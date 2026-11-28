@@ -80796,7 +80796,61 @@
           "hashes": {}
         }
       ],
-      "results": [],
+      "results": [
+        {
+          "ruleId": "Html.AttributeValueNotResolved",
+          "ruleIndex": 2330,
+          "kind": "fail",
+          "level": "warning",
+          "message": {
+            "text": "Cannot resolve attribute value 'switch'"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "UI.Shared/Pages/Settings.razor",
+                  "uriBaseId": "solutionDir",
+                  "index": 43
+                },
+                "region": {
+                  "startLine": 16,
+                  "startColumn": 34,
+                  "endLine": 16,
+                  "endColumn": 40,
+                  "charOffset": 683,
+                  "charLength": 6,
+                  "snippet": {
+                    "text": "switch"
+                  }
+                },
+                "contextRegion": {
+                  "startLine": 15,
+                  "startColumn": 1,
+                  "endLine": 17,
+                  "endColumn": 49,
+                  "charOffset": 607,
+                  "charLength": 132,
+                  "snippet": {
+                    "text": "                           type=\"checkbox\"\n                           role=\"switch\"\n                           id=\"dark-mode-switch\""
+                  }
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "equalIndicator/v1": "59F63DCBEA067860CBE63B8A40DF77B4D706A32C5A49612CE749520A8C96A8F5"
+          },
+          "baselineState": "unchanged",
+          "properties": {
+            "qodanaSeverity": "High",
+            "tags": [
+              "Razor Component",
+              ".NET 10.0"
+            ]
+          }
+        }
+      ],
       "automationDetails": {
         "id": "QDNETC/qodana/2026-08-23",
         "guid": "f0c416f4-b4f8-417b-9cb4-5caa8cec1ad6",

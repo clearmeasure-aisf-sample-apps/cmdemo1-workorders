@@ -23,7 +23,7 @@ public class WorkOrderStatus : IEquatable<WorkOrderStatus>
         FriendlyName = null!;
     }
 
-    protected internal WorkOrderStatus(string code, string key, string friendlyName, byte sortBy)
+    internal WorkOrderStatus(string code, string key, string friendlyName, byte sortBy)
     {
         Code = code;
         Key = key;
