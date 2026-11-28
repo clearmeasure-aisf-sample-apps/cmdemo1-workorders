@@ -311,6 +311,19 @@ public class WorkOrderStatusTests
     }
 
     [Test]
+    public void FromKey_ShouldRejectFriendlyName()
+    {
+        Should.Throw<ArgumentOutOfRangeException>(() => WorkOrderStatus.FromKey("In Progress"));
+    }
+
+    [Test]
+    public void FromKey_ShouldAcceptLowercaseAndUppercaseKeys()
+    {
+        WorkOrderStatus.FromKey("inprogress").ShouldBe(WorkOrderStatus.InProgress);
+        WorkOrderStatus.FromKey("INPROGRESS").ShouldBe(WorkOrderStatus.InProgress);
+    }
+
+    [Test]
     public void IsEmpty_ShouldBeTrue_ForNone()
     {
         WorkOrderStatus.None.IsEmpty().ShouldBeTrue();

@@ -16,6 +16,8 @@ public class WorkOrderStatus : IEquatable<WorkOrderStatus>
     public static readonly WorkOrderStatus Complete = new("CMP", "Complete", "Complete", 4);
     public static readonly WorkOrderStatus Cancelled = new("CNL", "Cancelled", "Cancelled", 5);
 
+    private static readonly WorkOrderStatus[] _all = [Draft, Assigned, InProgress, Complete, Cancelled];
+
     public WorkOrderStatus()
     {
         Code = null!;
@@ -33,7 +35,7 @@ public class WorkOrderStatus : IEquatable<WorkOrderStatus>
 
     public static WorkOrderStatus[] GetAllItems()
     {
-        return [Draft, Assigned, InProgress, Complete, Cancelled];
+        return (WorkOrderStatus[])_all.Clone();
     }
 
     public string Code { get; }
@@ -101,9 +103,8 @@ public class WorkOrderStatus : IEquatable<WorkOrderStatus>
 
         // SQL Server nchar(3) can surface trailing pads; trim before Code match.
         var normalized = code.Trim();
-        var items = GetAllItems();
         var match =
-            Array.Find(items, instance => instance.Code == normalized);
+            Array.Find(_all, instance => instance.Code == normalized);
 
         return match ?? throw new ArgumentOutOfRangeException(
             nameof(code),
@@ -114,8 +115,8 @@ public class WorkOrderStatus : IEquatable<WorkOrderStatus>
     {
         ArgumentNullException.ThrowIfNull(key);
 
-        var match = Array.Find(GetAllItems(),
-            instance => instance.Key.Equals(key, StringComparison.InvariantCultureIgnoreCase));
+        var match = Array.Find(_all,
+            instance => instance.Key.Equals(key, StringComparison.OrdinalIgnoreCase));
 
         return match ?? throw new ArgumentOutOfRangeException(
             nameof(key),
