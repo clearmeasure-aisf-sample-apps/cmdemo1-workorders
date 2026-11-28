@@ -124,6 +124,10 @@ public class WorkOrderStatusTests
     private static WorkOrderStatus? DraftOrNull(bool returnNull) =>
         returnNull ? null : WorkOrderStatus.Draft;
 
+    private static WorkOrderStatus SeparateDraft() =>
+        new(WorkOrderStatus.Draft.Code, WorkOrderStatus.Draft.Key, WorkOrderStatus.Draft.FriendlyName,
+            WorkOrderStatus.Draft.SortBy);
+
     [Test]
     public void WhenComparingRoundTrippedJsonStatusShouldReturnCanonicalInstanceEqualByValue()
     {
@@ -138,23 +142,12 @@ public class WorkOrderStatusTests
     [Test]
     public void WhenTwoSeparateInstancesShareTheSameCodeTheyShouldStillCompareEqualByValue()
     {
-        var separateInstance = CreateSeparateInstanceWithSameCodeAs(WorkOrderStatus.Draft);
+        var separateInstance = SeparateDraft();
 
         ReferenceEquals(separateInstance, WorkOrderStatus.Draft).ShouldBeFalse();
         (separateInstance == WorkOrderStatus.Draft).ShouldBeTrue();
         (separateInstance != WorkOrderStatus.Draft).ShouldBeFalse();
         separateInstance.Equals(WorkOrderStatus.Draft).ShouldBeTrue();
-    }
-
-    private static WorkOrderStatus CreateSeparateInstanceWithSameCodeAs(WorkOrderStatus source)
-    {
-        var ctor = typeof(WorkOrderStatus).GetConstructor(
-            System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance,
-            null,
-            [typeof(string), typeof(string), typeof(string), typeof(byte)],
-            null)!;
-
-        return (WorkOrderStatus)ctor.Invoke([source.Code, source.Key, source.FriendlyName, source.SortBy]);
     }
 
     [Test]
@@ -226,7 +219,7 @@ public class WorkOrderStatusTests
     public void ShouldAgreeBetweenEqualsOperatorForEveryCombinationOfNullAndNonNullCode()
     {
         var uninitialized = new WorkOrderStatus();
-        var separateInstance = CreateSeparateInstanceWithSameCodeAs(WorkOrderStatus.Draft);
+        var separateInstance = SeparateDraft();
 
         (WorkOrderStatus.Draft == separateInstance).ShouldBe(WorkOrderStatus.Draft.Equals(separateInstance));
         (WorkOrderStatus.Draft == uninitialized).ShouldBe(WorkOrderStatus.Draft.Equals(uninitialized));
@@ -239,7 +232,7 @@ public class WorkOrderStatusTests
     [Test]
     public void EqualStatusesShouldProduceEqualHashCodes()
     {
-        var separateInstance = CreateSeparateInstanceWithSameCodeAs(WorkOrderStatus.Draft);
+        var separateInstance = SeparateDraft();
 
         WorkOrderStatus.Draft.Equals(separateInstance).ShouldBeTrue();
         WorkOrderStatus.Draft.GetHashCode().ShouldBe(separateInstance.GetHashCode());
