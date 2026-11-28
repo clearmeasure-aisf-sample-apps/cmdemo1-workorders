@@ -125,8 +125,8 @@ public class WorkOrderStatusTests
         returnNull ? null : WorkOrderStatus.Draft;
 
     private static WorkOrderStatus SeparateDraft() =>
-        new(WorkOrderStatus.Draft.Code, WorkOrderStatus.Draft.Key, WorkOrderStatus.Draft.FriendlyName,
-            WorkOrderStatus.Draft.SortBy);
+        WorkOrderStatusTestFactory.Create(WorkOrderStatus.Draft.Code, WorkOrderStatus.Draft.Key,
+            WorkOrderStatus.Draft.FriendlyName, WorkOrderStatus.Draft.SortBy);
 
     [Test]
     public void WhenComparingRoundTrippedJsonStatusShouldReturnCanonicalInstanceEqualByValue()
