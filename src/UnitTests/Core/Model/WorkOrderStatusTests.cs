@@ -125,7 +125,7 @@ public class WorkOrderStatusTests
         returnNull ? null : WorkOrderStatus.Draft;
 
     private static WorkOrderStatus SeparateDraft() =>
-        WorkOrderStatusTestFactory.Create(WorkOrderStatus.Draft.Code, WorkOrderStatus.Draft.Key,
+        new WorkOrderStatus(WorkOrderStatus.Draft.Code, WorkOrderStatus.Draft.Key,
             WorkOrderStatus.Draft.FriendlyName, WorkOrderStatus.Draft.SortBy);
 
     [Test]
