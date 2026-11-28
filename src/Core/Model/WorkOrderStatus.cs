@@ -120,10 +120,6 @@ public class WorkOrderStatus : IEquatable<WorkOrderStatus>
             $"Key '{key}' is not a valid key for {nameof(WorkOrderStatus)}");
     }
 
-    public static WorkOrderStatus Parse(string? name)
-    {
-        return FromKey(name);
-    }
 }
 
 public class WorkOrderStatusJsonConverter : JsonConverter<WorkOrderStatus>

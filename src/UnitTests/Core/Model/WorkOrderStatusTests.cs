@@ -24,16 +24,16 @@ public class WorkOrderStatusTests
     [Test]
     public void CanParseOnKey()
     {
-        var draft = WorkOrderStatus.Parse("draft");
+        var draft = WorkOrderStatus.FromKey("draft");
         Assert.That(draft, Is.EqualTo(WorkOrderStatus.Draft));
 
-        var assigned = WorkOrderStatus.Parse("assigned");
+        var assigned = WorkOrderStatus.FromKey("assigned");
         Assert.That(assigned, Is.EqualTo(WorkOrderStatus.Assigned));
 
-        var inprogress = WorkOrderStatus.Parse("inprogress");
+        var inprogress = WorkOrderStatus.FromKey("inprogress");
         Assert.That(inprogress, Is.EqualTo(WorkOrderStatus.InProgress));
 
-        var complete = WorkOrderStatus.Parse("complete");
+        var complete = WorkOrderStatus.FromKey("complete");
         Assert.That(complete, Is.EqualTo(WorkOrderStatus.Complete));
     }
 
