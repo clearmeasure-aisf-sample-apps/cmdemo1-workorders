@@ -17,6 +17,7 @@ public class CsvFieldsTests
         new("a\"b,c\"d", new[] { "ab,cd" }),
         new("", new[] { "" }),
         new(",", new[] { "", "" }),
+        new("\"\"", new[] { "" }),
         new("\"\",x", new[] { "", "x" }),
         new("\"unclosed", new[] { "unclosed" })
     ];
@@ -32,6 +33,7 @@ public class CsvFieldsTests
     [TestCase("\"\"", 0, true)]
     [TestCase("\"a", 0, false)]
     [TestCase("a\"", 1, false)]
+    [TestCase("\"", 0, false)]
     public void ShouldRecognizeAnEscapedQuote_WhenTwoQuotesStartAtTheIndex(string text, int index, bool expected)
     {
         var escaped = CsvFields.IsEscapedQuote(text, index);
