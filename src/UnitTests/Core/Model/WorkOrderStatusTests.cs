@@ -241,16 +241,14 @@ public class WorkOrderStatusTests
         WorkOrderStatus.None.Display.ShouldBe("");
     }
 
-    [Test]
-    public void Display_ShouldMatchFriendlyName_ForAllCanonicalStatuses()
+    [TestCaseSource(nameof(AllCanonicalStatuses))]
+    public void Display_ShouldMatchFriendlyName_ForAllCanonicalStatuses(WorkOrderStatus status)
     {
-        var statuses = WorkOrderStatus.GetAllItems().Append(WorkOrderStatus.None).ToList();
-
-        foreach (var status in statuses)
-        {
-            status.Display.ShouldBe(status.FriendlyName);
-        }
+        status.Display.ShouldBe(status.FriendlyName);
     }
+
+    private static IEnumerable<WorkOrderStatus> AllCanonicalStatuses() =>
+        WorkOrderStatus.GetAllItems().Append(WorkOrderStatus.None);
 
     [Test]
     public void IsEmpty_ShouldBeTrue_ForNone()
