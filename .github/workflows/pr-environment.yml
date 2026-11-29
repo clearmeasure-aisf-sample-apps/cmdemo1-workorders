@@ -41,7 +41,7 @@ jobs:
       code: ${{ steps.detect.outputs.code }}
     steps:
       - name: Checkout code
-        uses: actions/checkout@v6.0.1
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
@@ -97,7 +97,7 @@ jobs:
       pull-requests: read
     steps:
       - name: Checkout code
-        uses: actions/checkout@v6.0.1
+        uses: actions/checkout@v7
 
       - name: Run helper script tests
         run: |
@@ -222,14 +222,14 @@ jobs:
     steps:
       # Privileged scripts come from the default branch only (not the pushed PR head).
       - name: Checkout trusted scripts (default branch)
-        uses: actions/checkout@v6.0.1
+        uses: actions/checkout@v7
         with:
           ref: ${{ github.event.repository.default_branch }}
           path: _trusted
           persist-credentials: false
 
       - name: Checkout pool manager (cmdemo1-system)
-        uses: actions/checkout@v6.0.1
+        uses: actions/checkout@v7
         with:
           repository: clearmeasure-aisf-sample-apps/cmdemo1-system
           path: _system
@@ -424,7 +424,7 @@ jobs:
       POOL_ARTIFACTS_STORAGE_ACCOUNT: ${{ vars.POOL_ARTIFACTS_STORAGE_ACCOUNT }}
     steps:
       - name: Checkout trusted scripts (default branch)
-        uses: actions/checkout@v6.0.1
+        uses: actions/checkout@v7
         with:
           ref: ${{ github.event.repository.default_branch }}
           path: _trusted
@@ -488,7 +488,7 @@ jobs:
       BUILD_CONFIGURATION: Release
     steps:
       - name: Checkout code
-        uses: actions/checkout@v6.0.1
+        uses: actions/checkout@v7
 
       - name: Cache NuGet packages
         uses: actions/cache@v4
@@ -619,7 +619,7 @@ jobs:
       BUILD_CONFIGURATION: Release
     steps:
       - name: Checkout code
-        uses: actions/checkout@v6.0.1
+        uses: actions/checkout@v7
 
       - name: Cache NuGet packages
         uses: actions/cache@v4
@@ -750,7 +750,7 @@ jobs:
       POOL_ARTIFACTS_STORAGE_ACCOUNT: ${{ vars.POOL_ARTIFACTS_STORAGE_ACCOUNT }}
     steps:
       - name: Checkout trusted scripts (default branch)
-        uses: actions/checkout@v6.0.1
+        uses: actions/checkout@v7
         with:
           ref: ${{ github.event.repository.default_branch }}
           path: _trusted
@@ -856,14 +856,14 @@ jobs:
       TRUSTED: _trusted
     steps:
       - name: Checkout trusted scripts (default branch)
-        uses: actions/checkout@v6.0.1
+        uses: actions/checkout@v7
         with:
           ref: ${{ github.event.repository.default_branch }}
           path: _trusted
           persist-credentials: false
 
       - name: Checkout pool manager (cmdemo1-system)
-        uses: actions/checkout@v6.0.1
+        uses: actions/checkout@v7
         with:
           repository: clearmeasure-aisf-sample-apps/cmdemo1-system
           path: _system

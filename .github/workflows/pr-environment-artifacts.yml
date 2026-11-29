@@ -54,7 +54,7 @@ jobs:
       github.event.workflow_run.event == 'push'
     steps:
       # Trusted checkout only — never head_sha / head_ref (pwn-request).
-      - uses: actions/checkout@v6.0.1
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
