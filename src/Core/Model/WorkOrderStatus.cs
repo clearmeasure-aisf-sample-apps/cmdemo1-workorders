@@ -36,6 +36,18 @@ public class WorkOrderStatus : IEquatable<WorkOrderStatus>
     /// </summary>
     private static readonly WorkOrderStatus[] AllStatuses = [Draft, Assigned, InProgress, Complete, Cancelled];
 
+    // Positional mapping from <see cref="WorkOrderStatusCode"/> ordinal to the canonical
+    // instance; the three-letter <see cref="Code"/> lives on the instance, so a single table
+    // serves both the key selector (<see cref="GetCode"/>) and value selector (<see cref="GetStatus"/>).
+    // Must be declared before <see cref="CodeLookup"/> (its initializer reads this array).
+    private static readonly WorkOrderStatus[] StatusByCode = [None, Draft, Assigned, InProgress, Complete, Cancelled];
+
+    private static WorkOrderStatus GetStatus(WorkOrderStatusCode code) =>
+        StatusByCode[(int)code];
+
+    private static string GetCode(WorkOrderStatusCode code) =>
+        GetStatus(code).Code;
+
     /// <summary>
     /// Backed by <see cref="WorkOrderStatusCode"/>: every non-<see cref="WorkOrderStatusCode.None"/>
     /// member contributes its mapped three-letter code as a lookup key.
@@ -47,28 +59,6 @@ public class WorkOrderStatus : IEquatable<WorkOrderStatus>
 
     // SQL Server nchar(3) columns surface trailing-pad spaces; trimming keeps lookups stable.
     private static string NormalizeCode(string code) => code.Trim();
-
-    private static string GetCode(WorkOrderStatusCode code) => code switch
-    {
-        WorkOrderStatusCode.None => "",
-        WorkOrderStatusCode.Draft => "DRT",
-        WorkOrderStatusCode.Assigned => "ASD",
-        WorkOrderStatusCode.InProgress => "IPG",
-        WorkOrderStatusCode.Complete => "CMP",
-        WorkOrderStatusCode.Cancelled => "CNL",
-        _ => throw new ArgumentOutOfRangeException(nameof(code), code, null)
-    };
-
-    private static WorkOrderStatus GetStatus(WorkOrderStatusCode code) => code switch
-    {
-        WorkOrderStatusCode.None => None,
-        WorkOrderStatusCode.Draft => Draft,
-        WorkOrderStatusCode.Assigned => Assigned,
-        WorkOrderStatusCode.InProgress => InProgress,
-        WorkOrderStatusCode.Complete => Complete,
-        WorkOrderStatusCode.Cancelled => Cancelled,
-        _ => throw new ArgumentOutOfRangeException(nameof(code), code, null)
-    };
 
     private static readonly ImmutableDictionary<string, WorkOrderStatus> KeyLookup =
         AllStatuses.ToImmutableDictionary(instance => instance.Key, StringComparer.OrdinalIgnoreCase);
