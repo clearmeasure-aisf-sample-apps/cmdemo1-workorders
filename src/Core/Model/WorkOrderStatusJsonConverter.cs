@@ -33,7 +33,7 @@ public class WorkOrderStatusJsonConverter : JsonConverter<WorkOrderStatus>
 
     public override void Write(Utf8JsonWriter writer, WorkOrderStatus value, JsonSerializerOptions options)
     {
-        // An empty state (None / transient Code == "") serializes as an empty key.
+        // The empty state (None) serializes as an empty key.
         writer.WriteStringValue(value.IsEmpty ? string.Empty : value.Key);
     }
 }
