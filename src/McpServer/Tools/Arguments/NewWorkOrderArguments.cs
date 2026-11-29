@@ -27,11 +27,12 @@ internal sealed record NewWorkOrderArguments
     public string? Error =>
         DescriptionError(Description)
         ?? DueDateError()
-        ?? ParsedPriority.Error
-        ?? ParsedBuilding.Error;
+        ?? PriorityArgument.Parse(Priority).Error
+        ?? BuildingArgument.Parse(Building).Error;
 
     public WorkOrder ToDraft(Employee creator, string number)
     {
+        DatedWorkOrderScheduling.TryParseOptionalDueDate(DueDate, out var dueDate, out _);
         return new WorkOrder
         {
             Title = Title,
@@ -41,9 +42,9 @@ internal sealed record NewWorkOrderArguments
             Status = WorkOrderStatus.Draft,
             Number = number,
             RoomNumber = RoomNumber,
-            DueDate = ParsedDueDate,
-            Priority = ParsedPriority.Value,
-            Building = ParsedBuilding.Value
+            DueDate = dueDate,
+            Priority = PriorityArgument.Parse(Priority).Value,
+            Building = BuildingArgument.Parse(Building).Value
         };
     }
 
@@ -53,19 +54,6 @@ internal sealed record NewWorkOrderArguments
             ? WorkOrderFieldMessages.DescriptionRequired
             : WorkOrderDescriptionRule.Validate(description);
 
-    private Lazy<PriorityArgument>? _parsedPriority;
-    private Lazy<BuildingArgument>? _parsedBuilding;
-    private Lazy<(DateOnly? Date, string? Error)>? _parsedDueDate;
-
-    private PriorityArgument ParsedPriority => (_parsedPriority ??= new(PriorityArgument.Parse(Priority))).Value;
-    private BuildingArgument ParsedBuilding => (_parsedBuilding ??= new(BuildingArgument.Parse(Building))).Value;
-    private (DateOnly? Date, string? Error) ParsedDueDateTuple =>
-        (_parsedDueDate ??= new(() =>
-            DatedWorkOrderScheduling.TryParseOptionalDueDate(DueDate, out var date, out var error)
-                ? (date, null)
-                : (default, error))).Value;
-
-    private DateOnly? ParsedDueDate => ParsedDueDateTuple.Date;
-
-    private string? DueDateError() => ParsedDueDateTuple.Error;
+    private string? DueDateError() =>
+        DatedWorkOrderScheduling.TryParseOptionalDueDate(DueDate, out _, out var error) ? null : error;
 }
