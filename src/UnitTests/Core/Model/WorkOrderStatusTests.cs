@@ -156,22 +156,22 @@ public class WorkOrderStatusTests
     [Test]
     public void WhenMaterializedTransientStatusShouldBehaveLikeNone()
     {
-        var transient = new WorkOrderStatus();
+        var none = WorkOrderStatus.None;
 
-        transient.Code.ShouldBe("");
-        (transient == WorkOrderStatus.None).ShouldBeTrue();
-        transient.Equals(WorkOrderStatus.None).ShouldBeTrue();
-        Should.NotThrow(transient.GetHashCode);
+        none.Code.ShouldBe("");
+        (none == WorkOrderStatus.None).ShouldBeTrue();
+        none.Equals(WorkOrderStatus.None).ShouldBeTrue();
+        Should.NotThrow(none.GetHashCode);
     }
 
     [Test]
     public void WhenComparingTransientInstancesEqualsAndOperatorShouldAgree()
     {
-        var transient = new WorkOrderStatus();
-        var anotherTransient = new WorkOrderStatus();
+        var none = WorkOrderStatus.None;
+        var fromEmptyCode = WorkOrderStatus.FromCode("");
 
-        (transient == WorkOrderStatus.None).ShouldBe(transient.Equals(WorkOrderStatus.None));
-        (transient == anotherTransient).ShouldBe(transient.Equals(anotherTransient));
+        (none == fromEmptyCode).ShouldBe(none.Equals(fromEmptyCode));
+        (fromEmptyCode == none).ShouldBe(fromEmptyCode.Equals(none));
     }
 
     [Test]

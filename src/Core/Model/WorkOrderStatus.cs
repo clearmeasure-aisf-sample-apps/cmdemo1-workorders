@@ -1,4 +1,4 @@
-// ReSharper disable PropertyCanBeMadeInitOnly.Global -- Qodana P5 (#9440): AutoBogus test-data materialization / System.Text.Json set-by-convention requires mutable setters
+// ReSharper disable PropertyCanBeMadeInitOnly.Global -- Qodana P5 (#9440): System.Text.Json set-by-convention requires a mutable setter on FriendlyName
 
 using System.Collections.Immutable;
 using System.Text.Json.Serialization;
@@ -31,17 +31,6 @@ public class WorkOrderStatus : IEquatable<WorkOrderStatus>
     private static readonly ImmutableDictionary<string, WorkOrderStatus> KeyLookup =
         AllStatuses.ToImmutableDictionary(instance => instance.Key, StringComparer.OrdinalIgnoreCase);
 
-    /// <summary>
-    /// Exists for test-data materialization (AutoBogus). Yields a
-    /// transient None-equivalent (<c>Code == ""</c>); not a canonical instance.
-    /// </summary>
-    public WorkOrderStatus()
-    {
-        Code = "";
-        Key = "";
-        FriendlyName = "";
-    }
-
     internal WorkOrderStatus(string code, string key, string friendlyName, byte sortBy)
     {
         Code = code;
@@ -61,7 +50,7 @@ public class WorkOrderStatus : IEquatable<WorkOrderStatus>
 
     public string FriendlyName { get; set; }
 
-    public byte SortBy { get; set; }
+    public byte SortBy { get; }
 
     /// <inheritdoc />
     public bool Equals(WorkOrderStatus? other) =>
@@ -99,8 +88,9 @@ public class WorkOrderStatus : IEquatable<WorkOrderStatus>
         !(left == right);
 
     /// <summary>
-    /// True when this is the explicit empty state (<see cref="None"/> or a transient
-    /// <c>Code == ""</c> materialization); false for any populated status.
+    /// True when this is the explicit empty state (<see cref="None"/>), the only status reachable
+    /// with <c>Code == ""</c> (via <see cref="None"/> directly, or <see cref="FromCode"/> /
+    /// <see cref="FromKey"/> resolving an empty string); false for any populated status.
     /// </summary>
     public bool IsEmpty => Code == "";
 
