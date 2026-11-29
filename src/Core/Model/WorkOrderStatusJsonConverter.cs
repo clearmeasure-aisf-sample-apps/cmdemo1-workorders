@@ -7,6 +7,7 @@ namespace ClearMeasure.Bootcamp.Core.Model;
 /// Serializes and deserializes <see cref="WorkOrderStatus"/> by its <see cref="WorkOrderStatus.Key"/>
 /// (JSON string form) rather than by its object shape.
 /// </summary>
+// ReSharper disable once ClassNeverInstantiated.Global -- instantiated by System.Text.Json via [JsonConverter] on WorkOrderStatus
 public class WorkOrderStatusJsonConverter : JsonConverter<WorkOrderStatus>
 {
     public override WorkOrderStatus Read(ref Utf8JsonReader reader, Type typeToConvert,
