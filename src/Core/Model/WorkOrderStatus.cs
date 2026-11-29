@@ -6,7 +6,7 @@ using System.Text.Json.Serialization;
 namespace ClearMeasure.Bootcamp.Core.Model;
 
 /// <summary>
-/// Immutable work-order status identity with distinct roles per member:
+/// Work-order status identity with distinct roles per member (the canonical static instances are immutable):
 /// <see cref="Code"/> is the database identity (SQL Server <c>nchar(3)</c>),
 /// <see cref="Key"/> is the JSON identity, <see cref="FriendlyName"/> is the human display text,
 /// <see cref="SortBy"/> is the presentation order, and <see cref="None"/> is the explicit empty state.
@@ -167,12 +167,11 @@ public class WorkOrderStatus : IEquatable<WorkOrderStatus>
             return None;
         }
 
-        var label = paramName.Length > 0 ? char.ToUpperInvariant(paramName[0]) + paramName[1..] : paramName;
         return lookup.TryGetValue(value, out var match)
             ? match
             : throw new ArgumentOutOfRangeException(
                 paramName,
-                $"{label} '{original}' is not a valid {paramName} for {nameof(WorkOrderStatus)}");
+                $"{char.ToUpperInvariant(paramName[0]) + paramName[1..]} '{original}' is not a valid {paramName} for {nameof(WorkOrderStatus)}");
     }
 
 }

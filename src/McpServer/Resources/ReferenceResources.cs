@@ -23,7 +23,7 @@ public class ReferenceResources
         {
             s.Code,
             s.Key,
-            s.Display
+            FriendlyName = s.Display
         }).ToArray();
 
         return JsonSerializer.Serialize(statuses, JsonOptions);
