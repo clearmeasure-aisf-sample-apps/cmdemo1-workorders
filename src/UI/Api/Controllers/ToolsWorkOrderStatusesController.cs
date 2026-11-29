@@ -34,6 +34,7 @@ public class ToolsWorkOrderStatusesController : ControllerBase
     }
 }
 
+// ReSharper disable NotAccessedPositionalProperty.Global -- serialized by System.Text.Json via reflection; positional slots are the JSON contract
 /// <summary>
 /// Represents a single work order status entry for the discovery endpoint.
 /// </summary>

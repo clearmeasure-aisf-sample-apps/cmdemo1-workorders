@@ -142,7 +142,7 @@ public class WorkOrderStatus : IEquatable<WorkOrderStatus>
 
         var normalized = NormalizeCode(code);
 
-        return Resolve(normalized, CodeLookup, nameof(code), "Code", code);
+        return Resolve(normalized, CodeLookup, nameof(code), code);
     }
 
     /// <summary>
@@ -153,14 +153,13 @@ public class WorkOrderStatus : IEquatable<WorkOrderStatus>
     {
         ArgumentNullException.ThrowIfNull(key, nameof(key));
 
-        return Resolve(key, KeyLookup, nameof(key), "Key", key);
+        return Resolve(key, KeyLookup, nameof(key), key);
     }
 
     private static WorkOrderStatus Resolve(
         string value,
         IReadOnlyDictionary<string, WorkOrderStatus> lookup,
         string paramName,
-        string label,
         string original)
     {
         if (value.Length == 0)
@@ -168,11 +167,12 @@ public class WorkOrderStatus : IEquatable<WorkOrderStatus>
             return None;
         }
 
+        var label = paramName.Length > 0 ? char.ToUpperInvariant(paramName[0]) + paramName[1..] : paramName;
         return lookup.TryGetValue(value, out var match)
             ? match
             : throw new ArgumentOutOfRangeException(
                 paramName,
-                $"{label} '{original}' is not a valid {label.ToLowerInvariant()} for {nameof(WorkOrderStatus)}");
+                $"{label} '{original}' is not a valid {paramName} for {nameof(WorkOrderStatus)}");
     }
 
 }
