@@ -17,8 +17,8 @@ public class WorkOrderStatus : IEquatable<WorkOrderStatus>
     public static readonly WorkOrderStatus Cancelled = new("CNL", "Cancelled", "Cancelled", 5);
 
     /// <summary>
-    /// Intentionally excludes <see cref="None"/> (empty-sentinel) so <see cref="FromCode"/>
-    /// and <see cref="FromKey"/> never resolve to <see cref="None"/>.
+    /// Intentionally excludes <see cref="None"/> (the single explicit empty state) so
+    /// <see cref="FromCode"/> and <see cref="FromKey"/> never resolve to <see cref="None"/>.
     /// </summary>
     private static readonly WorkOrderStatus[] AllStatuses = [Draft, Assigned, InProgress, Complete, Cancelled];
 
@@ -31,11 +31,15 @@ public class WorkOrderStatus : IEquatable<WorkOrderStatus>
     private static readonly ImmutableDictionary<string, WorkOrderStatus> KeyLookup =
         AllStatuses.ToImmutableDictionary(instance => instance.Key, StringComparer.OrdinalIgnoreCase);
 
+    /// <summary>
+    /// Exists only for NHibernate/EF Core/System.Text.Json materialization. Yields a
+    /// transient None-equivalent (<c>Code == ""</c>); not a canonical instance.
+    /// </summary>
     public WorkOrderStatus()
     {
-        Code = null!;
-        Key = null!;
-        FriendlyName = null!;
+        Code = "";
+        Key = "";
+        FriendlyName = "";
     }
 
     internal WorkOrderStatus(string code, string key, string friendlyName, byte sortBy)
@@ -69,9 +73,7 @@ public class WorkOrderStatus : IEquatable<WorkOrderStatus>
         && CodesEqual(other.Code);
 
     private bool CodesEqual(string? otherCode) =>
-        // Uninitialized (null!) Code never matches by value — including vs another null Code.
-        // ReSharper disable once ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract
-        Code is not null && string.Equals(Code, otherCode, StringComparison.Ordinal);
+        string.Equals(Code, otherCode, StringComparison.Ordinal);
 
     public override bool Equals(object? obj) => Equals(obj as WorkOrderStatus);
 
@@ -82,11 +84,7 @@ public class WorkOrderStatus : IEquatable<WorkOrderStatus>
 
     public override int GetHashCode()
     {
-        // Null-Code instances are never equal by value (see Equals); a fixed sentinel
-        // avoids NullReferenceException during materialization. Parameterless ctor uses
-        // null! so NRT claims Code is never null — suppress that contract mismatch.
-        // ReSharper disable once ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract
-        return Code is null ? 0 : Code.GetHashCode();
+        return Code.GetHashCode();
     }
 
     /// <summary>
@@ -102,11 +100,6 @@ public class WorkOrderStatus : IEquatable<WorkOrderStatus>
 
     public bool IsEmpty()
     {
-        // Code == "" is a string comparison, which string's own == operator handles
-        // safely for a null Code (null == "" is simply false, no exception). A
-        // null-Code (uninitialized) instance therefore correctly reports IsEmpty() as
-        // false rather than throwing - it is not "empty" in the None-singleton sense,
-        // it is transiently uninitialized. No change needed here.
         return Code == "";
     }
 
