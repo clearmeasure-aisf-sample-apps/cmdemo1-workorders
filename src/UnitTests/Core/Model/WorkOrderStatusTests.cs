@@ -352,9 +352,9 @@ public class WorkOrderStatusTests
 
         WorkOrderStatus.None.IsEmpty().ShouldBeTrue();
         ((int)statuses[0].SortBy).ShouldBeGreaterThan(0);
-        ((int)statuses[0].SortBy).ShouldBeLessThan((int)statuses[1].SortBy);
-        ((int)statuses[1].SortBy).ShouldBeLessThan((int)statuses[2].SortBy);
-        ((int)statuses[2].SortBy).ShouldBeLessThan((int)statuses[3].SortBy);
-        ((int)statuses[3].SortBy).ShouldBeLessThan((int)statuses[4].SortBy);
+        statuses[0].SortBy.ShouldBeLessThan(statuses[1].SortBy);
+        statuses[1].SortBy.ShouldBeLessThan(statuses[2].SortBy);
+        statuses[2].SortBy.ShouldBeLessThan(statuses[3].SortBy);
+        statuses[3].SortBy.ShouldBeLessThan(statuses[4].SortBy);
     }
 }
