@@ -5,7 +5,6 @@
 src/AcceptanceTests/AcceptanceTestBase.cs
 src/AcceptanceTests/PageLoadBudget.cs
 src/Core/Model/StateCommands/CreateDatedWorkOrdersCommand.cs
-src/Core/Model/WorkOrderStatus.cs
 src/Core/Queries/ApplicationChatQuery.cs
 src/Core/Queries/BuildingRoomSummary.cs
 src/Core/Queries/CreateTeamCommand.cs
