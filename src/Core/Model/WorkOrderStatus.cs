@@ -176,12 +176,12 @@ public class WorkOrderStatus : IEquatable<WorkOrderStatus>
     }
 
     /// <summary>
-    /// Resolves a status by its <see cref="Key"/> (ordinal, case-insensitive match).
-    /// An empty string resolves to <see cref="None"/>.
+    /// Resolves a status by its <see cref="Key"/> (trimmed, case-insensitive match).
+    /// The input is trimmed first; a normalized empty string resolves to <see cref="None"/>.
     /// </summary>
     public static WorkOrderStatus FromKey(string? key)
     {
-        return Resolve(key, nameof(key), static value => value, KeyLookup);
+        return Resolve(key, nameof(key), NormalizeCode, KeyLookup);
     }
 
     /// <summary>
