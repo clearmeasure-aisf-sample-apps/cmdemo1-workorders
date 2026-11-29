@@ -14,6 +14,8 @@ public sealed class WorkOrderStatus : IEquatable<WorkOrderStatus>
     public static readonly WorkOrderStatus Complete = new("CMP", "Complete", "Complete", 4);
     public static readonly WorkOrderStatus Cancelled = new("CNL", "Cancelled", "Cancelled", 5);
 
+    private static readonly WorkOrderStatus[] AllStatuses = [Draft, Assigned, InProgress, Complete, Cancelled];
+
     public WorkOrderStatus()
     {
         Code = null!;
@@ -21,7 +23,7 @@ public sealed class WorkOrderStatus : IEquatable<WorkOrderStatus>
         FriendlyName = null!;
     }
 
-    private WorkOrderStatus(string code, string key, string friendlyName, byte sortBy)
+    internal WorkOrderStatus(string code, string key, string friendlyName, byte sortBy)
     {
         Code = code;
         Key = key;
@@ -31,7 +33,7 @@ public sealed class WorkOrderStatus : IEquatable<WorkOrderStatus>
 
     public static WorkOrderStatus[] GetAllItems()
     {
-        return [Draft, Assigned, InProgress, Complete, Cancelled];
+        return (WorkOrderStatus[])AllStatuses.Clone();
     }
 
     public string Code { get; }
@@ -91,8 +93,10 @@ public sealed class WorkOrderStatus : IEquatable<WorkOrderStatus>
         return Code == "";
     }
 
-    public static WorkOrderStatus FromCode(string code)
+    public static WorkOrderStatus FromCode(string? code)
     {
+        ArgumentNullException.ThrowIfNull(code);
+
         // SQL Server nchar(3) can surface trailing pads; trim before Code match.
         var normalized = code.Trim();
 
@@ -104,7 +108,7 @@ public sealed class WorkOrderStatus : IEquatable<WorkOrderStatus>
         ArgumentNullException.ThrowIfNull(key);
 
         return FindOrThrow(key, "Key",
-            instance => instance.Key.Equals(key, StringComparison.InvariantCultureIgnoreCase));
+            instance => instance.Key.Equals(key, StringComparison.OrdinalIgnoreCase));
     }
 
     private static WorkOrderStatus FindOrThrow(string? actual, string label,
