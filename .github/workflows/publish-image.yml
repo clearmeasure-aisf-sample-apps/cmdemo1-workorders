@@ -42,7 +42,7 @@ jobs:
       ConnectionStrings__SqlConnectionString: "Data Source=ChurchBulletin.db"
     steps:
       - name: Checkout code
-        uses: actions/checkout@v6.0.1
+        uses: actions/checkout@v7
 
       - name: Run publish-helper script tests
         run: |

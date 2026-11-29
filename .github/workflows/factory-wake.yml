@@ -20,7 +20,7 @@ jobs:
   wake:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6.0.1
+      - uses: actions/checkout@v7
 
       - name: Factory wake self-test
         run: bash .github/scripts/factory-wake.tests.sh
