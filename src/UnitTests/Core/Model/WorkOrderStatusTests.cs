@@ -315,4 +315,17 @@ public class WorkOrderStatusTests
     {
         WorkOrderStatus.InProgress.ToString().ShouldBe("In Progress");
     }
+
+    [Test]
+    public void ShouldBeSealed()
+    {
+        typeof(WorkOrderStatus).IsSealed.ShouldBeTrue();
+    }
+
+    [Test]
+    public void FriendlyNameAndSortByShouldBeReadOnly()
+    {
+        typeof(WorkOrderStatus).GetProperty(nameof(WorkOrderStatus.FriendlyName))!.CanWrite.ShouldBeFalse();
+        typeof(WorkOrderStatus).GetProperty(nameof(WorkOrderStatus.SortBy))!.CanWrite.ShouldBeFalse();
+    }
 }

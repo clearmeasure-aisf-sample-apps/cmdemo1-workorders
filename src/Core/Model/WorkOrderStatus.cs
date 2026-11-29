@@ -1,12 +1,10 @@
-// ReSharper disable PropertyCanBeMadeInitOnly.Global -- Qodana P5 (#9440): NHibernate proxy / System.Text.Json set-by-convention requires mutable setters
-
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
 namespace ClearMeasure.Bootcamp.Core.Model;
 
 [JsonConverter(typeof(WorkOrderStatusJsonConverter))]
-public class WorkOrderStatus : IEquatable<WorkOrderStatus>
+public sealed class WorkOrderStatus : IEquatable<WorkOrderStatus>
 {
 
     public static readonly WorkOrderStatus None = new("", "", " ", 0);
@@ -23,7 +21,7 @@ public class WorkOrderStatus : IEquatable<WorkOrderStatus>
         FriendlyName = null!;
     }
 
-    protected WorkOrderStatus(string code, string key, string friendlyName, byte sortBy)
+    private WorkOrderStatus(string code, string key, string friendlyName, byte sortBy)
     {
         Code = code;
         Key = key;
@@ -40,18 +38,16 @@ public class WorkOrderStatus : IEquatable<WorkOrderStatus>
 
     public string Key { get; }
 
-    public string FriendlyName { get; set; }
+    public string FriendlyName { get; }
 
-    public byte SortBy { get; set; }
+    public byte SortBy { get; }
 
     /// <inheritdoc />
     public bool Equals(WorkOrderStatus? other) =>
         ReferenceEquals(this, other) || HasSameCode(other);
 
     private bool HasSameCode(WorkOrderStatus? other) =>
-        other is not null
-        && GetType() == other.GetType()
-        && CodesEqual(other.Code);
+        other is not null && CodesEqual(other.Code);
 
     private bool CodesEqual(string? otherCode) =>
         // Uninitialized (null!) Code never matches by value — including vs another null Code.
@@ -99,25 +95,26 @@ public class WorkOrderStatus : IEquatable<WorkOrderStatus>
     {
         // SQL Server nchar(3) can surface trailing pads; trim before Code match.
         var normalized = code.Trim();
-        var items = GetAllItems();
-        var match =
-            Array.Find(items, instance => instance.Code == normalized);
 
-        return match ?? throw new ArgumentOutOfRangeException(
-            nameof(code),
-            $"Code '{code}' is not a valid code for {nameof(WorkOrderStatus)}");
+        return FindOrThrow(code, "Code", instance => instance.Code == normalized);
     }
 
     public static WorkOrderStatus FromKey(string? key)
     {
         ArgumentNullException.ThrowIfNull(key);
 
-        var match = Array.Find(GetAllItems(),
+        return FindOrThrow(key, "Key",
             instance => instance.Key.Equals(key, StringComparison.InvariantCultureIgnoreCase));
+    }
 
-        return match ?? throw new ArgumentOutOfRangeException(
-            nameof(key),
-            $"Key '{key}' is not a valid key for {nameof(WorkOrderStatus)}");
+    private static WorkOrderStatus FindOrThrow(string? actual, string label,
+        Predicate<WorkOrderStatus> match)
+    {
+        var found = Array.Find(GetAllItems(), match);
+
+        return found ?? throw new ArgumentOutOfRangeException(
+            label.ToLowerInvariant(),
+            $"{label} '{actual}' is not a valid {label.ToLowerInvariant()} for {nameof(WorkOrderStatus)}");
     }
 
 }

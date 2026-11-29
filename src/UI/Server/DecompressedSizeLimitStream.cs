@@ -37,7 +37,17 @@ internal sealed class DecompressedSizeLimitStream(Stream inner, long limit) : St
 
     public override void SetLength(long value) => throw new NotSupportedException();
 
-    public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+    public override void Write(byte[] buffer, int offset, int count)
+    {
+        if (CanWrite)
+        {
+            inner.Write(buffer, offset, count);
+        }
+        else
+        {
+            throw new NotSupportedException();
+        }
+    }
 
     protected override void Dispose(bool disposing)
     {
