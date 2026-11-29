@@ -161,7 +161,6 @@ public class WorkOrderStatusTests
         transient.Code.ShouldBe("");
         (transient == WorkOrderStatus.None).ShouldBeTrue();
         transient.Equals(WorkOrderStatus.None).ShouldBeTrue();
-        transient.IsEmpty.ShouldBeTrue();
         Should.NotThrow(transient.GetHashCode);
     }
 
@@ -233,13 +232,6 @@ public class WorkOrderStatusTests
     {
         WorkOrderStatus.FromKey("inprogress").ShouldBe(WorkOrderStatus.InProgress);
         WorkOrderStatus.FromKey("INPROGRESS").ShouldBe(WorkOrderStatus.InProgress);
-    }
-
-    [Test]
-    public void IsEmpty_ShouldBeTrue_ForNone()
-    {
-        WorkOrderStatus.None.IsEmpty.ShouldBeTrue();
-        WorkOrderStatus.Draft.IsEmpty.ShouldBeFalse();
     }
 
     [Test]

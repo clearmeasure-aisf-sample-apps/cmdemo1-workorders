@@ -98,8 +98,6 @@ public class WorkOrderStatus : IEquatable<WorkOrderStatus>
     public static bool operator !=(WorkOrderStatus? left, WorkOrderStatus? right) =>
         !(left == right);
 
-    public bool IsEmpty => Code == "";
-
     /// <summary>
     /// Resolves a status by its trimmed <see cref="Code"/> (exact ordinal match).
     /// SQL Server nchar(3) can surface trailing pads; the input is trimmed first.
