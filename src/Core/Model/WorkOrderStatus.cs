@@ -16,10 +16,17 @@ public class WorkOrderStatus : IEquatable<WorkOrderStatus>
     public static readonly WorkOrderStatus Complete = new("CMP", "Complete", "Complete", 4);
     public static readonly WorkOrderStatus Cancelled = new("CNL", "Cancelled", "Cancelled", 5);
 
+    /// <summary>
+    /// Intentionally excludes <see cref="None"/> (empty-sentinel) so <see cref="FromCode"/>
+    /// and <see cref="FromKey"/> never resolve to <see cref="None"/>.
+    /// </summary>
     private static readonly WorkOrderStatus[] AllStatuses = [Draft, Assigned, InProgress, Complete, Cancelled];
 
     private static readonly ImmutableDictionary<string, WorkOrderStatus> CodeLookup =
-        AllStatuses.ToImmutableDictionary(instance => instance.Code.Trim(), StringComparer.Ordinal);
+        AllStatuses.ToImmutableDictionary(instance => NormalizeCode(instance.Code), StringComparer.Ordinal);
+
+    // SQL Server nchar(3) columns surface trailing-pad spaces; trimming keeps lookups stable.
+    private static string NormalizeCode(string code) => code.Trim();
 
     private static readonly ImmutableDictionary<string, WorkOrderStatus> KeyLookup =
         AllStatuses.ToImmutableDictionary(instance => instance.Key, StringComparer.OrdinalIgnoreCase);
@@ -111,7 +118,7 @@ public class WorkOrderStatus : IEquatable<WorkOrderStatus>
     {
         ArgumentNullException.ThrowIfNull(code);
 
-        var normalized = code.Trim();
+        var normalized = NormalizeCode(code);
 
         return CodeLookup.TryGetValue(normalized, out var match)
             ? match
