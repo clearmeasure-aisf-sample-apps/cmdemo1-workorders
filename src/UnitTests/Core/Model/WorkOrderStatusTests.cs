@@ -235,6 +235,13 @@ public class WorkOrderStatusTests
     }
 
     [Test]
+    public void IsEmpty_ShouldBeTrue_ForNone()
+    {
+        WorkOrderStatus.None.IsEmpty.ShouldBeTrue();
+        WorkOrderStatus.Draft.IsEmpty.ShouldBeFalse();
+    }
+
+    [Test]
     public void ToString_ShouldReturnFriendlyName()
     {
         WorkOrderStatus.InProgress.ToString().ShouldBe("In Progress");

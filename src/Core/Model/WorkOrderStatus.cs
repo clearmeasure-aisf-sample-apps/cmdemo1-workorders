@@ -99,6 +99,12 @@ public class WorkOrderStatus : IEquatable<WorkOrderStatus>
         !(left == right);
 
     /// <summary>
+    /// True when this is the explicit empty state (<see cref="None"/> or a transient
+    /// <c>Code == ""</c> materialization); false for any populated status.
+    /// </summary>
+    public bool IsEmpty => Code == "";
+
+    /// <summary>
     /// Resolves a status by its trimmed <see cref="Code"/> (exact ordinal match).
     /// SQL Server nchar(3) can surface trailing pads; the input is trimmed first.
     /// A normalized empty string resolves to <see cref="None"/>.
