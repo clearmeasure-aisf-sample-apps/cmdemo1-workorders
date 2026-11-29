@@ -62,7 +62,7 @@ public class WorkOrderCountByStatusQueryHandlerTests
         var handler = new WorkOrderCountByStatusQueryHandler(_context);
         var result = await handler.Handle(new WorkOrderCountByStatusQuery());
 
-        result.Count.ShouldBe(WorkOrderStatus.GetAllItems().Length);
+        result.Count.ShouldBe(WorkOrderStatus.GetAllItems().Count);
         result[WorkOrderStatus.Draft.Key].ShouldBe(0);
         result[WorkOrderStatus.Assigned.Key].ShouldBe(0);
         result[WorkOrderStatus.InProgress.Key].ShouldBe(0);

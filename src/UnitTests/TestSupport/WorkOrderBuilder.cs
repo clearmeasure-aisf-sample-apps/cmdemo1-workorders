@@ -190,7 +190,7 @@ public sealed class WorkOrderBuilder
     public static WorkOrder[] OnePerStatus(int perStatus)
     {
         var statuses = WorkOrderStatus.GetAllItems();
-        var total = statuses.Length * perStatus;
+        var total = statuses.Count * perStatus;
         var willie = EmployeeBuilder.Create("gwillie")
             .WithFirstName("Groundskeeper")
             .WithLastName("Willie")
@@ -201,13 +201,13 @@ public sealed class WorkOrderBuilder
             .ToArray();
     }
 
-    private static WorkOrder BuildOnePerStatusRow(int n, int total, WorkOrderStatus[] statuses, Employee willie)
+    private static WorkOrder BuildOnePerStatusRow(int n, int total, IReadOnlyList<WorkOrderStatus> statuses, Employee willie)
     {
         var even = n % 2 == 0;
         return Create()
             .WithNumber($"WO-{n:000}")
             .WithTitle($"Title {total - n + 1:000}")
-            .WithStatus(statuses[(n - 1) % statuses.Length])
+            .WithStatus(statuses[(n - 1) % statuses.Count])
             .WithPriority(even ? WorkOrderPriority.High : WorkOrderPriority.Low)
             .AssignedTo(even ? willie : null)
             .InRoom(even ? "101" : null)

@@ -74,7 +74,7 @@ public class WorkOrderSearchTests : WorkOrderAcceptanceTestBase
         assigneeOptionCount.ShouldBeGreaterThanOrEqualTo(minimumBaseEmployees + 1);
 
         var statusOptions = statusSelect.Locator("option");
-        await Expect(statusOptions).ToHaveCountAsync(WorkOrderStatus.GetAllItems().Length + 1);
+        await Expect(statusOptions).ToHaveCountAsync(WorkOrderStatus.GetAllItems().Count + 1);
         await Expect(statusOptions.First).ToHaveTextAsync("All statuses");
     }
 

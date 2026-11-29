@@ -31,10 +31,10 @@ internal class BogusOverrides : AutoGeneratorOverride
                     : null;
                 break;
             case WorkOrderStatus:
-                context.Instance = context.Faker.PickRandom(WorkOrderStatus.GetAllItems());
+                context.Instance = context.Faker.PickRandom((IEnumerable<WorkOrderStatus>)WorkOrderStatus.GetAllItems());
                 break;
             case WorkOrderSpecificationQuery query:
-                query.StatusKey = context.Faker.PickRandom(WorkOrderStatus.GetAllItems()).Key;
+                query.StatusKey = context.Faker.PickRandom((IEnumerable<WorkOrderStatus>)WorkOrderStatus.GetAllItems()).Key;
                 break;
             case Employee employee:
                 employee.MiddleName = null;
