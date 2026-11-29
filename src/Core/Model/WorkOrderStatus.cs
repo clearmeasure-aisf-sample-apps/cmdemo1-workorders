@@ -18,6 +18,12 @@ public class WorkOrderStatus : IEquatable<WorkOrderStatus>
 
     private static readonly WorkOrderStatus[] AllStatuses = [Draft, Assigned, InProgress, Complete, Cancelled];
 
+    private static readonly Dictionary<string, WorkOrderStatus> CodeLookup =
+        AllStatuses.ToDictionary(instance => instance.Code.Trim(), StringComparer.Ordinal);
+
+    private static readonly Dictionary<string, WorkOrderStatus> KeyLookup =
+        AllStatuses.ToDictionary(instance => instance.Key, StringComparer.OrdinalIgnoreCase);
+
     public WorkOrderStatus()
     {
         Code = null!;
@@ -97,30 +103,35 @@ public class WorkOrderStatus : IEquatable<WorkOrderStatus>
         return Code == "";
     }
 
+    /// <summary>
+    /// Resolves a status by its trimmed <see cref="Code"/> (exact ordinal match).
+    /// SQL Server nchar(3) can surface trailing pads; the input is trimmed first.
+    /// </summary>
     public static WorkOrderStatus FromCode(string? code)
     {
         ArgumentNullException.ThrowIfNull(code);
 
-        // SQL Server nchar(3) can surface trailing pads; trim before Code match.
         var normalized = code.Trim();
-        var match =
-            Array.Find(AllStatuses, instance => instance.Code == normalized);
 
-        return match ?? throw new ArgumentOutOfRangeException(
-            nameof(code),
-            $"Code '{code}' is not a valid code for {nameof(WorkOrderStatus)}");
+        return CodeLookup.TryGetValue(normalized, out var match)
+            ? match
+            : throw new ArgumentOutOfRangeException(
+                nameof(code),
+                $"Code '{code}' is not a valid code for {nameof(WorkOrderStatus)}");
     }
 
+    /// <summary>
+    /// Resolves a status by its <see cref="Key"/> (ordinal, case-insensitive match).
+    /// </summary>
     public static WorkOrderStatus FromKey(string? key)
     {
         ArgumentNullException.ThrowIfNull(key);
 
-        var match = Array.Find(AllStatuses,
-            instance => instance.Key.Equals(key, StringComparison.OrdinalIgnoreCase));
-
-        return match ?? throw new ArgumentOutOfRangeException(
-            nameof(key),
-            $"Key '{key}' is not a valid key for {nameof(WorkOrderStatus)}");
+        return KeyLookup.TryGetValue(key, out var match)
+            ? match
+            : throw new ArgumentOutOfRangeException(
+                nameof(key),
+                $"Key '{key}' is not a valid key for {nameof(WorkOrderStatus)}");
     }
 
 }
