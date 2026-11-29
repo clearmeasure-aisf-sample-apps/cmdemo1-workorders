@@ -1,4 +1,6 @@
-// ReSharper disable PropertyCanBeMadeInitOnly.Global -- Qodana P5 (#9440): NHibernate proxy / System.Text.Json set-by-convention requires mutable setters
+// Immutable value object: EF Core maps via WorkOrderStatusConverter (FromCode) and System.Text.Json via WorkOrderStatusJsonConverter
+// (FromKey), so the singletons are fixed and no mutable setters are needed. The parameterless ctor remains for
+// ORM/serialization compat: it assigns null! and the values are never set afterwards.
 
 using System.Collections.Immutable;
 using System.Text.Json;
@@ -49,9 +51,9 @@ public class WorkOrderStatus : IEquatable<WorkOrderStatus>
 
     public string Key { get; }
 
-    public string FriendlyName { get; set; }
+    public string FriendlyName { get; }
 
-    public byte SortBy { get; set; }
+    public byte SortBy { get; }
 
     /// <inheritdoc />
     public bool Equals(WorkOrderStatus? other) =>

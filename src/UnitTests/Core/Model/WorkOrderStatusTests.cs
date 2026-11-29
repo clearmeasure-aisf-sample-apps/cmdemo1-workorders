@@ -288,6 +288,16 @@ public class WorkOrderStatusTests
     }
 
     [Test]
+    public void FromCode_ShouldReturnCanonicalSingletonForEveryStatus()
+    {
+        foreach (var status in WorkOrderStatus.GetAllItems())
+        {
+            ReferenceEquals(WorkOrderStatus.FromCode(status.Code), status).ShouldBeTrue();
+            status.Code.Length.ShouldBe(3);
+        }
+    }
+
+    [Test]
     public void FromCode_ShouldThrow_WhenCodeIsNull()
     {
         var ex = Should.Throw<ArgumentNullException>(() => WorkOrderStatus.FromCode(null!));
@@ -324,5 +334,29 @@ public class WorkOrderStatusTests
     public void ToString_ShouldReturnFriendlyName()
     {
         WorkOrderStatus.InProgress.ToString().ShouldBe("In Progress");
+    }
+
+    [Test]
+    public void Singletons_ShouldExposeStableCodeKeyFriendlyNameAndSortBy()
+    {
+        var statuses = WorkOrderStatus.GetAllItems();
+        var previousSortBy = 0;
+
+        foreach (var status in statuses)
+        {
+            status.Code.Length.ShouldBe(3);
+            status.Code.ShouldNotBeEmpty();
+            status.Key.ShouldNotBeEmpty();
+            status.FriendlyName.ShouldNotBeEmpty();
+            ((int)status.SortBy).ShouldBeGreaterThan((int)previousSortBy);
+            previousSortBy = status.SortBy;
+        }
+
+        WorkOrderStatus.None.IsEmpty().ShouldBeTrue();
+
+        foreach (var status in statuses)
+        {
+            status.IsEmpty().ShouldBeFalse();
+        }
     }
 }
