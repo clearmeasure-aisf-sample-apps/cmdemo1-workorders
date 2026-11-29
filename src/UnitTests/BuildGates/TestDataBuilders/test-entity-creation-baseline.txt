@@ -310,7 +310,6 @@ WorkOrder src/UnitTests/Core/Model/WorkOrderIsOpenTests.cs#3
 WorkOrder src/UnitTests/Core/Model/WorkOrderIsOpenTests.cs#4
 WorkOrder src/UnitTests/Core/Model/WorkOrderIsOpenTests.cs#5
 WorkOrder src/UnitTests/Core/Model/WorkOrderIsOpenTests.cs#6
-WorkOrder src/UnitTests/Core/Model/WorkOrderStatusTests.cs#1
 WorkOrder src/UnitTests/Core/Model/WorkOrderTests.cs#1
 WorkOrder src/UnitTests/Core/Model/WorkOrderTests.cs#10
 WorkOrder src/UnitTests/Core/Model/WorkOrderTests.cs#11
