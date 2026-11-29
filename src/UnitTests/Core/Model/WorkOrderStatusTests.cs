@@ -119,14 +119,13 @@ public class WorkOrderStatusTests
     {
         WorkOrderStatus? left = null;
         WorkOrderStatus? right = null;
-        WorkOrderStatus? draft = WorkOrderStatus.Draft;
 
         (left == right).ShouldBeTrue();
-        // ReSharper disable once ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract -- exercises WorkOrderStatus? operator== with non-null value; analyzer proves non-null from the direct assignment
-        (draft == null).ShouldBeFalse();
-        // ReSharper disable once ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract -- same
-        (null == draft).ShouldBeFalse();
+        (AsNullable(WorkOrderStatus.Draft) == null).ShouldBeFalse();
+        (null == AsNullable(WorkOrderStatus.Draft)).ShouldBeFalse();
     }
+
+    private static WorkOrderStatus? AsNullable(WorkOrderStatus? status) => status;
 
     private static WorkOrderStatus SeparateDraft() =>
         new(WorkOrderStatus.Draft.Code, WorkOrderStatus.Draft.Key,
