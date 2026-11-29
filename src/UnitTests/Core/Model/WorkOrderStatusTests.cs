@@ -173,10 +173,10 @@ public class WorkOrderStatusTests
         var instanceProperties = type.GetProperties(BindingFlags.Public | BindingFlags.Instance);
         var instanceConstructors = type.GetMembers(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly)
             .Where(member => member is ConstructorInfo)
-            .Select(member => (ConstructorInfo)member!)
+            .Select(member => (ConstructorInfo)member)
             .ToList();
 
-        instanceProperties.Where(property => property.SetMethod is not null).Count().ShouldBe(0);
+        instanceProperties.Count(property => property.SetMethod is not null).ShouldBe(0);
         instanceConstructors.Count.ShouldBe(1);
         instanceConstructors[0].IsPublic.ShouldBeFalse();
         var parameters = instanceConstructors[0].GetParameters();
