@@ -2,7 +2,7 @@
 @using Microsoft.JSInterop
 @inject IJSRuntime Js
 
-<button type="button" data-testid="@WorkOrderManage.Elements.CopyWorkOrderNumber" class="btn-app btn-app--secondary" aria-label="Copy work order number" @onclick="CopyAsync">
+<button type="button" data-testid="@WorkOrderManage.Elements.CopyWorkOrderNumber" class="btn-app btn-app--secondary" aria-label="@AccessibleName" @onclick="CopyAsync">
     <i class="@(_showSuccess ? "bi bi-check2" : "bi bi-clipboard")" aria-hidden="true"></i>
     Copy
 </button>
@@ -11,36 +11,26 @@
 </span>
 
 @code {
-    private const string ClipboardModulePath = "./_content/ClearMeasure.Bootcamp.UI.Shared/js/clipboard.js";
-
-    private IJSObjectReference? _clipboardModule;
+    private ClipboardScript? _clipboard;
     private bool _showSuccess;
 
     /// <summary>The work-order number to copy; nothing is copied when it is empty.</summary>
     [Parameter] public string? Number { get; set; }
 
+    private string AccessibleName =>
+        string.IsNullOrEmpty(Number) ? "Copy work order number" : $"Copy work order number {Number}";
+
     /// <summary>Copies the number and shows "Copied" for two seconds. A browser without clipboard access is ignored.</summary>
     private async Task CopyAsync()
     {
-        try
+        if (string.IsNullOrEmpty(Number))
         {
-            if (string.IsNullOrEmpty(Number))
-            {
-                return;
-            }
+            return;
+        }
 
-            _clipboardModule ??= await Js.InvokeAsync<IJSObjectReference>("import", ClipboardModulePath);
-            await _clipboardModule.InvokeAsync<object>("copyToClipboard", Number);
+        _clipboard ??= new ClipboardScript(Js);
+        if (await _clipboard.CopyToClipboardAsync(Number))
             await ShowSuccessForTwoSecondsAsync();
-        }
-        catch (JSDisconnectedException)
-        {
-            // Clipboard API not available or page disconnected; silently ignore
-        }
-        catch (JSException)
-        {
-            // Clipboard permission denied or other JS error; silently ignore
-        }
     }
 
     private async Task ShowSuccessForTwoSecondsAsync()

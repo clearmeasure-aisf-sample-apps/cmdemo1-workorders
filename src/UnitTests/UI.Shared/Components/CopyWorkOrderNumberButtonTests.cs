@@ -8,7 +8,7 @@ namespace ClearMeasure.Bootcamp.UnitTests.UI.Shared.Components;
 [TestFixture]
 public class CopyWorkOrderNumberButtonTests
 {
-    private const string ClipboardModule = "./_content/ClearMeasure.Bootcamp.UI.Shared/js/clipboard.js";
+    private const string ClipboardModule = ClipboardScript.ModulePath;
 
     [Test]
     public async Task ShouldCopyTheNumberAndSayCopied_WhenClicked()
@@ -34,5 +34,27 @@ public class CopyWorkOrderNumberButtonTests
         await button.Find($"[data-testid='{nameof(WorkOrderManage.Elements.CopyWorkOrderNumber)}']").ClickAsync(new());
 
         ctx.JSInterop.Invocations.ShouldBeEmpty();
+    }
+
+    [Test]
+    public async Task ShouldIncludeTheNumberInTheAccessibleName_WhenNumberIsSet()
+    {
+        await using var ctx = ComponentContextBuilder.WithStubBuses();
+        var cut = ctx.Render<CopyWorkOrderNumberButton>(parameters => parameters.Add(p => p.Number, "WO-42"));
+
+        cut.Find($"[data-testid='{nameof(WorkOrderManage.Elements.CopyWorkOrderNumber)}']")
+            .GetAttribute("aria-label")
+            .ShouldBe("Copy work order number WO-42");
+    }
+
+    [Test]
+    public async Task ShouldUseTheDefaultAccessibleName_WhenNumberIsEmpty()
+    {
+        await using var ctx = ComponentContextBuilder.WithStubBuses();
+        var cut = ctx.Render<CopyWorkOrderNumberButton>();
+
+        cut.Find($"[data-testid='{nameof(WorkOrderManage.Elements.CopyWorkOrderNumber)}']")
+            .GetAttribute("aria-label")
+            .ShouldBe("Copy work order number");
     }
 }

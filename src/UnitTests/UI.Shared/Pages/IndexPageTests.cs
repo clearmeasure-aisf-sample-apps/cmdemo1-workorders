@@ -4,13 +4,13 @@ using ClearMeasure.Bootcamp.Core;
 using ClearMeasure.Bootcamp.Core.Model;
 using ClearMeasure.Bootcamp.Core.Model.StateCommands;
 using ClearMeasure.Bootcamp.Core.Services;
+using ClearMeasure.Bootcamp.UnitTests.UI.Client.Authentication;
 using ClearMeasure.Bootcamp.UI.Shared.Components;
 using ClearMeasure.Bootcamp.UI.Shared.Models;
 using ClearMeasure.Bootcamp.UI.Shared.Pages;
 using Microsoft.Extensions.DependencyInjection;
 using Palermo.BlazorMvc;
 using Shouldly;
-using StubUserSession = ClearMeasure.Bootcamp.UnitTests.UI.Shared.Components.StubUserSession;
 using IndexPage = ClearMeasure.Bootcamp.UI.Shared.Pages.Index;
 
 namespace ClearMeasure.Bootcamp.UnitTests.UI.Shared.Pages;
@@ -23,7 +23,7 @@ public class IndexPageTests
         var ctx = new BunitContext();
         ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
         ctx.Services.AddSingleton<IBus>(bus);
-        ctx.Services.AddSingleton<IUserSession>(new StubUserSession(user));
+        ctx.Services.AddSingleton<IUserSession>(new StubUserSession(signedIn ? user : null));
         var auth = ctx.AddAuthorization();
         if (signedIn)
         {
@@ -63,7 +63,7 @@ public class IndexPageTests
 
         var heading = component.Find(TestId(IndexPage.Elements.HomeHeadingTooltip));
         heading.GetAttribute("title").ShouldBe("Work order home");
-        heading.TextContent.ShouldBe("TechWeek Work Orders");
+        heading.TextContent.ShouldBe(".NET Conf Work Orders");
     }
 
     [Test]
@@ -159,6 +159,47 @@ public class IndexPageTests
     }
 
     [Test]
+    public async Task ShouldNameRecentActivityListForScreenReaders()
+    {
+        var order = new WorkOrder
+        {
+            Number = "ABC1234", Title = "Fix the organ", Status = WorkOrderStatus.Draft,
+            CreatedDate = new DateTime(2026, 10, 2, 18, 0, 0)
+        };
+        var bus = new StubBus { RecentWorkOrders = [order] };
+        await using var ctx = CreateContext(bus, User(true));
+
+        var component = ctx.Render<IndexPage>();
+
+        component.Find("ol.activity-list").GetAttribute("aria-label")
+            .ShouldBe("Recently updated work orders");
+    }
+
+    [TestCase("Fix the organ", "WO-ABC1234: Fix the organ")]
+    [TestCase(null, "WO-ABC1234")]
+    [TestCase("", "WO-ABC1234")]
+    [TestCase("   ", "WO-ABC1234")]
+    public async Task ShouldExposeRecentActivityLinkAccessibleName(string? title, string expectedAriaLabel)
+    {
+        var order = new WorkOrder
+        {
+            Number = "ABC1234", Title = title, Status = WorkOrderStatus.Complete,
+            CreatedDate = new DateTime(2026, 10, 1, 12, 0, 0), CompletedDate = new DateTime(2026, 10, 14, 3, 0, 0)
+        };
+        var bus = new StubBus { RecentWorkOrders = [order] };
+        await using var ctx = CreateContext(bus, User(true));
+
+        var component = ctx.Render<IndexPage>();
+
+        var link = component.Find(TestId(IndexPage.Elements.RecentActivityLink, "ABC1234"));
+        var linkAriaLabel = link.GetAttribute("aria-label");
+        linkAriaLabel.ShouldNotBeNull();
+        linkAriaLabel.ShouldStartWith(link.TextContent);
+        linkAriaLabel.ShouldNotEndWith(": ");
+        linkAriaLabel.ShouldBe(expectedAriaLabel);
+    }
+
+    [Test]
     public async Task ShouldShowEmptyRecentActivity()
     {
         await using var ctx = CreateContext(new StubBus(), User(true));
@@ -168,6 +209,16 @@ public class IndexPageTests
         component.Find(TestId(IndexPage.Elements.RecentActivityEmpty)).TextContent
             .ShouldBe("No work order activity yet.");
         component.FindAll($"{TestId(IndexPage.Elements.RecentActivity)} li").Count.ShouldBe(0);
+    }
+
+    [Test]
+    public async Task ShouldAnnounceEmptyRecentActivityWithRoleStatus()
+    {
+        await using var ctx = CreateContext(new StubBus(), User(true));
+
+        var component = ctx.Render<IndexPage>();
+
+        component.Find(TestId(IndexPage.Elements.RecentActivityEmpty)).GetAttribute("role").ShouldBe("status");
     }
 
     [TestCase(true)]
@@ -182,7 +233,10 @@ public class IndexPageTests
             .ShouldBe(canCreate ? 1 : 0);
         var workOrders = component.Find(TestId(IndexPage.Elements.QuickLinkWorkOrders));
         workOrders.GetAttribute("href").ShouldBe("workorder/search");
-        workOrders.GetAttribute("aria-label").ShouldBe("All Work Orders");
+        var workOrdersAriaLabel = workOrders.GetAttribute("aria-label");
+        workOrdersAriaLabel.ShouldNotBeNull();
+        workOrdersAriaLabel.ShouldStartWith("Work Orders");
+        workOrdersAriaLabel.ShouldBe("Work Orders (all)");
         component.Find(TestId(IndexPage.Elements.QuickLinkMyQueue)).GetAttribute("href")
             .ShouldBe(WorkOrderSearchUrlState.ForCard(SummaryCard.AssignedToMe).ToRelativeUri());
     }

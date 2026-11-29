@@ -168,6 +168,7 @@ public class FeatureFlagBehaviorTests
     private static ServiceProvider BuildPipeline(IFeatureFlagEvaluator evaluator)
     {
         var services = new ServiceCollection();
+        services.AddSingleton(TimeProvider.System);
         services.AddMediatR(cfg =>
         {
             cfg.RegisterServicesFromAssemblyContaining<IBus>();
@@ -198,7 +199,13 @@ public class FeatureFlagBehaviorTests
     {
         public List<string> Evaluated { get; } = [];
 
-        public Task<bool> IsEnabledAsync(string featureName, CancellationToken cancellationToken = default)
+        public Task<bool> IsEnabledAsync(string featureName, CancellationToken cancellationToken = default) =>
+            IsEnabledAsync(featureName, null, cancellationToken);
+
+        public Task<bool> IsEnabledAsync(
+            string featureName,
+            string? userName,
+            CancellationToken cancellationToken = default)
         {
             Evaluated.Add(featureName);
             return Task.FromResult(TryGetValue(featureName, out var enabled) && enabled);

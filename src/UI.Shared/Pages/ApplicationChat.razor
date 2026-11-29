@@ -1,11 +1,12 @@
 @page "/ai-agent"
 @inherits AppComponentBase
 @using ClearMeasure.Bootcamp.Core.Queries
+@using Microsoft.Extensions.Logging
 @using Microsoft.JSInterop
-@inject CustomAuthenticationStateProvider AuthStateProvider
+@inject IUserSession UserSession
 @inject IJSRuntime Js
 
-<PageTitle>AI Agent - TechWeek Work Orders</PageTitle>
+<PageTitle>AI Agent - .NET Conf Work Orders</PageTitle>
 
 <div class="ai-agent-page">
     <div data-testid="@Elements.ChatShell" class="ai-agent-container">
@@ -21,7 +22,7 @@
             @if (_chatMessages.Any())
             {
                 <div data-testid="@Elements.ChatHistory" class="chat-history-wrapper">
-                    <div @ref="_chatHistoryRef" data-testid="@Elements.ChatHistoryViewport" class="chat-history">
+                    <div @ref="_chatHistoryRef" data-testid="@Elements.ChatHistoryViewport" class="chat-history" role="log" aria-label="Conversation with the AI agent">
                         @for (int i = 0; i < _chatMessages.Count; i++)
                         {
                             var message = _chatMessages[i];
@@ -53,6 +54,7 @@
                            class="form-control chat-input"
                            placeholder="Ask the AI agent a question..."
                            aria-label="Ask the AI agent a question"
+                           autocomplete="off"
                            @onkeydown="HandleKeyDown"/>
                 <button type="button"
                         data-testid="@Elements.SendButton"
@@ -81,8 +83,14 @@
             {
                 await Js.InvokeVoidAsync("scrollToBottom", _chatHistoryRef);
             }
-            catch (JSDisconnectedException) { }
-            catch (JSException) { }
+            catch (JSDisconnectedException ex)
+            {
+                Logger.LogWarning(ex, "Chat history scroll skipped; circuit disconnected.");
+            }
+            catch (JSException ex)
+            {
+                Logger.LogWarning(ex, "Chat history scroll skipped; browser script failed.");
+            }
         }
     }
 
@@ -100,8 +108,7 @@
 
         try
         {
-            var username = AuthStateProvider.GetUsername() ?? "anonymous";
-            var currentUserName = username;
+            var currentUserName = await UserSession.GetCurrentUserNameAsync() ?? "anonymous";
             var chatHistory = _chatMessages
                 .Where(m => m != _chatMessages.Last())
                 .Select(m => new ChatHistoryMessage(m.IsUser ? "user" : "assistant", m.Content))
@@ -116,6 +123,7 @@
         }
         catch (Exception ex)
         {
+            Logger.LogWarning(ex, "Application chat request failed.");
             _chatMessages.Add(new ChatMessage { Content = $"Error: {ex.Message}", IsUser = false });
         }
         finally

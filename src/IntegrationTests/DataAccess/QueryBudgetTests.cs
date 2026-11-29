@@ -3,6 +3,7 @@ using ClearMeasure.Bootcamp.Core.Model;
 using ClearMeasure.Bootcamp.Core.Queries;
 using ClearMeasure.Bootcamp.Core.Services;
 using ClearMeasure.Bootcamp.DataAccess.Handlers;
+using ClearMeasure.Bootcamp.UnitTests.TestSupport;
 using Microsoft.EntityFrameworkCore;
 using Shouldly;
 
@@ -22,6 +23,11 @@ public sealed class QueryBudgetTests
     /// Teams and Vendors loads every assignable employee's workload in one grouped statement (#1491).
     /// </summary>
     private const int EmployeeWorkLoadSummaryCommandBudget = 1;
+
+    /// <summary>
+    /// One employee lookup plus one aggregated load-flag projection (#1806). Flat as assigned orders grow.
+    /// </summary>
+    private const int EmployeeWorkLoadCommandBudget = 2;
 
     /// <summary>
     /// Commands issued by <see cref="SlaHealthQueryHandler"/> today.
@@ -101,6 +107,15 @@ public sealed class QueryBudgetTests
     }
 
     [Test]
+    public async Task ShouldKeepEmployeeWorkLoadWithinBudget_WhenAssignedOrdersGrowFrom3To30()
+    {
+        var clock = TestData.FixedClock(FixedNow);
+        var small = await RunEmployeeWorkLoad(FewRows, clock);
+        var large = await RunEmployeeWorkLoad(ManyRows, clock);
+        ShouldMatchBudget(small, large, EmployeeWorkLoadCommandBudget);
+    }
+
+    [Test]
     public async Task ShouldKeepSlaHealthWithinBudget_WhenCompletedOrdersGrowFrom3To30()
     {
         var clock = TestData.FutureClock();
@@ -125,9 +140,22 @@ public sealed class QueryBudgetTests
         await context.SaveChangesAsync();
 
         using var budget = context.Begin();
-        var summaries = await new EmployeeWorkLoadSummaryQueryHandler(context, clock)
+        var summaries = await new EmployeeWorkLoadSummaryQueryHandler(context, clock, new ChurchCalendar(clock))
             .Handle(new EmployeeWorkLoadSummaryQuery());
         summaries.Length.ShouldBeGreaterThanOrEqualTo(employeeCount);
+        return Budget(budget);
+    }
+
+    private static async Task<BudgetResult> RunEmployeeWorkLoad(int assignedOrderCount, TimeProvider clock)
+    {
+        await using var context = NewContext();
+        var workerUserName = SeedWorkerWithAssignedOrders(context, assignedOrderCount, clock);
+        await context.SaveChangesAsync();
+
+        using var budget = context.Begin();
+        var load = await new EmployeeWorkLoadQueryHandler(context, clock, new ChurchCalendar(clock))
+            .Handle(new EmployeeWorkLoadQuery(workerUserName));
+        load.AssignedAndOpen.ShouldBe(assignedOrderCount);
         return Budget(budget);
     }
 
@@ -138,7 +166,7 @@ public sealed class QueryBudgetTests
         await context.SaveChangesAsync();
 
         using var budget = context.Begin();
-        var health = await new SlaHealthQueryHandler(context, clock).Handle(new SlaHealthQuery());
+        var health = await new SlaHealthQueryHandler(context, new ChurchCalendar(clock)).Handle(new SlaHealthQuery());
         health.CurrentMonthOrderCount.ShouldBeGreaterThanOrEqualTo(orderCount);
         return Budget(budget);
     }
@@ -150,7 +178,7 @@ public sealed class QueryBudgetTests
         await context.SaveChangesAsync();
 
         using var budget = context.Begin();
-        var data = await new WorkOrderReportsQueryHandler(context, clock).Handle(new WorkOrderReportsQuery());
+        var data = await new WorkOrderReportsQueryHandler(context, clock, new ChurchCalendar(clock)).Handle(new WorkOrderReportsQuery());
         data.CompletedPerWeek.Count.ShouldBe(8);
         return Budget(budget);
     }
@@ -159,11 +187,11 @@ public sealed class QueryBudgetTests
     {
         var today = ChurchTimeZone.Today(clock);
         var numbers = TestData.NumberSeries(employeeCount);
-        var creator = NewEmployee("qbc");
+        var creator = EmployeeBuilder.Create(TestData.UserName("qbc")).WithFirstName("Budget").WithLastName("Tester").Build();
         context.Add(creator);
         for (var index = 0; index < employeeCount; index++)
         {
-            var worker = NewEmployee("qbw");
+            var worker = EmployeeBuilder.Create(TestData.UserName("qbw")).WithFirstName("Budget").WithLastName("Tester").Build();
             worker.AddRole(new Role("Worker", canCreate: false, canFulfill: true));
             context.Add(worker);
             context.Add(new WorkOrder
@@ -178,11 +206,37 @@ public sealed class QueryBudgetTests
         }
     }
 
+    private static string SeedWorkerWithAssignedOrders(
+        QueryBudgetContext context, int assignedOrderCount, TimeProvider clock)
+    {
+        var today = ChurchTimeZone.Today(clock);
+        var numbers = TestData.NumberSeries(assignedOrderCount);
+        var creator = EmployeeBuilder.Create(TestData.UserName("qbc1")).WithFirstName("Budget").WithLastName("Tester").Build();
+        var worker = EmployeeBuilder.Create(TestData.UserName("qbw1")).WithFirstName("Budget").WithLastName("Tester").Build();
+        worker.AddRole(new Role("Worker", canCreate: false, canFulfill: true));
+        context.Add(creator);
+        context.Add(worker);
+        for (var index = 0; index < assignedOrderCount; index++)
+        {
+            context.Add(new WorkOrder
+            {
+                Number = numbers[index],
+                Title = "single workload budget",
+                Creator = creator,
+                Assignee = worker,
+                Status = WorkOrderStatus.Assigned,
+                DueDate = today
+            });
+        }
+
+        return worker.UserName;
+    }
+
     private static void SeedCompletedOrders(QueryBudgetContext context, int orderCount, TimeProvider clock)
     {
         var today = ChurchTimeZone.Today(clock);
         var numbers = TestData.NumberSeries(orderCount);
-        var creator = NewEmployee("qbs");
+        var creator = EmployeeBuilder.Create(TestData.UserName("qbs")).WithFirstName("Budget").WithLastName("Tester").Build();
         context.Add(creator);
         var completed = today.ToDateTime(new TimeOnly(16, 0), DateTimeKind.Utc);
         for (var index = 0; index < orderCount; index++)
@@ -202,7 +256,7 @@ public sealed class QueryBudgetTests
     private static void SeedOpenOrders(QueryBudgetContext context, int orderCount, TimeProvider clock)
     {
         var numbers = TestData.NumberSeries(orderCount);
-        var creator = NewEmployee("qbr");
+        var creator = EmployeeBuilder.Create(TestData.UserName("qbr")).WithFirstName("Budget").WithLastName("Tester").Build();
         context.Add(creator);
         var created = clock.GetUtcNow().UtcDateTime;
         var today = ChurchTimeZone.Today(clock);
@@ -221,11 +275,6 @@ public sealed class QueryBudgetTests
         }
     }
 
-    private static Employee NewEmployee(string prefix)
-    {
-        var userName = TestData.UserName(prefix);
-        return new Employee(userName, "Budget", "Tester", TestData.Email(userName));
-    }
 
     private static QueryBudgetContext NewContext()
     {

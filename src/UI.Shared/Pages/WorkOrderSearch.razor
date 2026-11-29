@@ -1,8 +1,12 @@
 @using ClearMeasure.Bootcamp.UI.Shared.Components.Search
-<PageTitle>Search - TechWeek Work Orders</PageTitle>
+<PageTitle>Search - .NET Conf Work Orders</PageTitle>
 
 <div class="search-page">
     <div class="search-container">
+        @if (_earlyAccessBanner)
+        {
+            <p class="early-access-banner" role="status">Early access: you are seeing a feature that is not yet available to everyone.</p>
+        }
         <PageHeader Title="Work Order Search" TitleTooltip="Search every work order"
                     TitleTestId="@nameof(Elements.SearchHeadingTooltip)"
                     Subtitle="Find, triage and track maintenance requests across all church facilities."
@@ -12,7 +16,7 @@
                         disabled="@(Model.Results.Length == 0)" title="Download the filtered work orders as CSV" @onclick="ExportAllAsync">
                     <i class="bi bi-download" aria-hidden="true"></i> Export CSV
                 </button>
-                <SearchSavedViewsMenu CurrentUserName="@_currentUserName" CurrentQuery="@SavedViewQuery"/>
+                <SearchSavedViewsMenu CurrentUserName="@_signedInUserName" CurrentQuery="@SavedViewQuery"/>
                 @if (_canCreate)
                 {
                     <a class="btn-app btn-app--primary" data-testid="@Elements.NewWorkOrderButton" href="workorder/manage?mode=New">
@@ -92,7 +96,7 @@
 
             @if (Model.Results.Length == 0)
             {
-                <div class="empty-results">
+                <div class="empty-results" role="status">
                     <div class="empty-results-icon">
                         <i class="bi bi-inbox" aria-hidden="true"></i>
                     </div>

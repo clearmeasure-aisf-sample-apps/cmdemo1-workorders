@@ -14,6 +14,11 @@ internal sealed record WorkOrderRequestContext(WorkOrder WorkOrder, Employee Exe
         string workOrderNumber,
         string executingUsername)
     {
+        if (string.IsNullOrWhiteSpace(workOrderNumber))
+        {
+            return (null, $"No work order found with number '{workOrderNumber}'.");
+        }
+
         var workOrder = await bus.Send(new WorkOrderByNumberQuery(workOrderNumber));
         if (workOrder == null)
         {
@@ -32,6 +37,6 @@ internal sealed record WorkOrderRequestContext(WorkOrder WorkOrder, Employee Exe
         string workOrderNumber,
         string executingUsername) =>
         string.IsNullOrWhiteSpace(workOrderNumber)
-            ? Task.FromResult<(WorkOrderRequestContext?, string?)>((null, "Work order number is required."))
+            ? Task.FromResult<(WorkOrderRequestContext?, string?)>((null, WorkOrderFieldRules.WorkOrderNumberRequired))
             : LoadAsync(bus, workOrderNumber, executingUsername);
 }

@@ -1,5 +1,6 @@
 ﻿@inherits AppComponentBase
 @using ClearMeasure.Bootcamp.LlmGateway
+@using Microsoft.Extensions.Logging
 @implements Palermo.BlazorMvc.IListener<WorkOrderSelectedEvent>
 
 @if (_currentWorkOrder != null && _currentWorkOrder.Assignee != null)
@@ -34,6 +35,7 @@
                 <InputText @bind-Value="_prompt"
                     @onkeydown="OnKeyDownAsync"
                     id="work-order-chat-input"
+                    autocomplete="off"
                     data-testid="@nameof(Elements.ChatInput)"
                     class="form-control chat-input"
                     placeholder="Ask the AI assistant about this work order..."/>
@@ -85,6 +87,7 @@
         }
         catch (Exception ex)
         {
+            Logger.LogWarning(ex, "Work-order chat request failed.");
             _chatMessages.Add(new ChatMessage { Content = $"Error: {ex.Message}", IsUser = false });
         }
         finally

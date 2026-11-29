@@ -19,7 +19,7 @@ internal class BogusOverrides : AutoGeneratorOverride
         {
             case WorkOrder order:
                 order.Number = new WorkOrderNumberGenerator().GenerateNumber();
-                order.Title = order.Title.ClampLength(1, WorkOrder.TitleMaxLength); // HasMaxLength(300)
+                order.Title = order.Title.ClampLength(1, WorkOrder.TitleMaxLength); // HasMaxLength(600)
                 order.Description = order.Description.ClampLength(1, 4000); // HasMaxLength(4000)
                 order.RoomNumber = order.RoomNumber.ClampLength(1, WorkOrder.RoomNumberEntryMaxLength);
                 order.Building = order.Building.ClampLength(1, WorkOrder.BuildingMaxLength);
@@ -31,10 +31,10 @@ internal class BogusOverrides : AutoGeneratorOverride
                     : null;
                 break;
             case WorkOrderStatus:
-                context.Instance = context.Faker.PickRandom(WorkOrderStatus.GetAllItems());
+                context.Instance = context.Faker.PickRandom((IEnumerable<WorkOrderStatus>)WorkOrderStatus.GetAllItems());
                 break;
             case WorkOrderSpecificationQuery query:
-                query.StatusKey = context.Faker.PickRandom(WorkOrderStatus.GetAllItems()).Key;
+                query.StatusKey = context.Faker.PickRandom((IEnumerable<WorkOrderStatus>)WorkOrderStatus.GetAllItems()).Key;
                 break;
             case Employee employee:
                 employee.MiddleName = null;

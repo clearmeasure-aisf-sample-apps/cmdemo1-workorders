@@ -8,6 +8,7 @@ using ClearMeasure.Bootcamp.UI.Shared;
 using ClearMeasure.Bootcamp.UI.Shared.Authentication;
 using ClearMeasure.Bootcamp.UI.Shared.Pages;
 using ClearMeasure.Bootcamp.UI.Shared.Services;
+using ClearMeasure.Bootcamp.UnitTests.TestSupport;
 using ClearMeasure.Bootcamp.UnitTests.UI.Client.Authentication;
 using ClearMeasure.Bootcamp.UnitTests.UI.Shared.Components;
 using MediatR;
@@ -17,6 +18,8 @@ using Microsoft.Extensions.DependencyInjection;
 using Palermo.BlazorMvc;
 using Shouldly;
 using Toolbelt.Blazor.Extensions.DependencyInjection;
+using WorkOrderSearchPage = ClearMeasure.Bootcamp.UI.Shared.Pages.WorkOrderSearch;
+using WorkOrderManagePage = ClearMeasure.Bootcamp.UI.Shared.Pages.WorkOrderManage;
 
 namespace ClearMeasure.Bootcamp.UnitTests.UI.Shared.Pages;
 
@@ -25,10 +28,12 @@ public class ClientDateFormatterTests
 {
     private static readonly DateOnly Due = new(2026, 10, 23);
     private static readonly DateTime Created = new(2026, 10, 23, 15, 4, 5, DateTimeKind.Utc);
-    private static readonly Employee Creator = new("jpalermo", "Jeffrey", "Palermo", "jp@example.com")
-    {
-        Id = Guid.NewGuid()
-    };
+    private static readonly Employee Creator = EmployeeBuilder.Create("jpalermo")
+        .WithFirstName("Jeffrey")
+        .WithLastName("Palermo")
+        .WithEmail("jp@example.com")
+        .WithId(Guid.NewGuid())
+        .Build();
 
     [Test]
     public async Task ShouldShowDayFirstDueDate_WhenCultureIsEnGb_OnPageAndList()
@@ -119,8 +124,8 @@ public class ClientDateFormatterTests
         var order = SampleWorkOrder();
 
         await using var search = CreateSearchContext(order);
-        var list = search.Render<WorkOrderSearch>();
-        var cells = list.FindAll($"[data-testid='{WorkOrderSearch.Elements.DueDateCell}{order.Number}']");
+        var list = search.Render<WorkOrderSearchPage>();
+        var cells = list.FindAll($"[data-testid='{WorkOrderSearchPage.Elements.DueDateCell}{order.Number}']");
         cells.Count.ShouldBeGreaterThan(0);
         foreach (var cell in cells)
         {
@@ -128,24 +133,24 @@ public class ClientDateFormatterTests
         }
 
         await using var manage = CreateManageContext(order);
-        var page = manage.Render<WorkOrderManage>();
-        var due = await page.WaitForElementAsync($"[data-testid='{WorkOrderManage.Elements.DueDateDisplay}']");
+        var page = manage.Render<WorkOrderManagePage>();
+        var due = await page.WaitForElementAsync($"[data-testid='{WorkOrderManagePage.Elements.DueDateDisplay}']");
         due.TextContent.ShouldContain(expectedDue);
-        var created = page.Find($"[data-testid='{WorkOrderManage.Elements.CreatedDate}']");
+        var created = page.Find($"[data-testid='{WorkOrderManagePage.Elements.CreatedDate}']");
         created.TextContent.Trim().ShouldBe(Created.ToString("G", culture));
     }
 
-    private static WorkOrder SampleWorkOrder() => new()
-    {
-        Id = Guid.NewGuid(),
-        Number = "WO-603",
-        Title = "Culture dates",
-        Description = "Dates follow the browser culture",
-        Status = WorkOrderStatus.Complete,
-        Creator = Creator,
-        CreatedDate = Created,
-        DueDate = Due
-    };
+    private static WorkOrder SampleWorkOrder() =>
+        WorkOrderBuilder.Create()
+            .WithId(Guid.NewGuid())
+            .WithNumber("WO-603")
+            .WithTitle("Culture dates")
+            .WithDescription("Dates follow the browser culture")
+            .WithStatus(WorkOrderStatus.Complete)
+            .CreatedBy(Creator)
+            .CreatedAt(Created)
+            .DueOn(Due)
+            .Build();
 
     private static BunitContext CreateSearchContext(WorkOrder order)
     {
@@ -154,10 +159,11 @@ public class ClientDateFormatterTests
         var bus = new StubBus([order]);
         var uiBus = new StubUiBus();
         ctx.Services.AddSingleton<IBus>(bus);
-        ctx.Services.AddSingleton<IUserSession>(new StubUserSession(null));
+        ctx.Services.AddSingleton<IUserSession>(new StubUserSession(userName: "jpalermo"));
         ctx.Services.AddSingleton<IUiBus>(uiBus);
         ctx.Services.AddSingleton(new WorkOrderBulkActionService(bus, uiBus));
         ctx.Services.AddSingleton(TimeProvider.System);
+        ctx.Services.AddSingleton(new ChurchCalendar(TimeProvider.System));
         ctx.Services.AddSingleton(new WorkOrderSearchState());
         ctx.Services.AddSingleton<IFeatureFlags>(new StubFeatureFlags());
 
@@ -174,6 +180,7 @@ public class ClientDateFormatterTests
         ctx.Services.AddSingleton<IBus>(new ManageBus(order));
         ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
         ctx.Services.AddSingleton(TimeProvider.System);
+        ctx.Services.AddSingleton(new ChurchCalendar(TimeProvider.System));
         ctx.Services.AddSingleton<IWorkOrderBuilder>(new StubWorkOrderBuilder());
         ctx.Services.AddSingleton<IUserSession>(new StubUserSession(Creator));
         ctx.Services.AddSingleton<ITranslationService>(new StubTranslationService());

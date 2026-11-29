@@ -7,7 +7,6 @@ using ClearMeasure.Bootcamp.UI.Shared.Models;
 using ClearMeasure.Bootcamp.UI.Shared.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Components;
-using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.JSInterop;
 
 namespace ClearMeasure.Bootcamp.UI.Shared.Pages;
@@ -18,22 +17,22 @@ public partial class WorkOrderSearch : AppComponentBase
 {
     private bool _assignedToMe;
     private Employee? _currentUser;
+    private string? _signedInUserName;
     private WorkOrderSearchResultRow[] _rawResults = [];
     private readonly WorkOrderRowSelection _selection = new();
     private string? _bulkOutcome;
     private SearchPageScript? _script;
     private bool _canCreate;
-    private string? _currentUserName;
     private WorkOrderSearchTable? _table;
     private WorkOrderSearchSummary? _summary;
     private WorkOrderSearchUrlState _state = WorkOrderSearchUrlState.Default;
     private WorkOrderSearchUrlState? _lastUrlState;
     private int _searchVersion;
     private bool _showPriorityBadges;
+    private bool _earlyAccessBanner;
 
-    [Inject] public TimeProvider Clock { get; set; } = TimeProvider.System;
+    [Inject] public ChurchCalendar Calendar { get; set; } = null!;
     [Inject] private IFeatureFlags FeatureFlags { get; set; } = null!;
-    [Inject] private AuthenticationStateProvider AuthStateProvider { get; set; } = null!;
     [Inject] private WorkOrderSearchState SearchState { get; set; } = null!;
     [Inject] private NavigationManager Navigation { get; set; } = null!;
     [Inject] private IUserSession UserSession { get; set; } = null!;
@@ -72,6 +71,7 @@ public partial class WorkOrderSearch : AppComponentBase
     protected override async Task OnInitializedAsync()
     {
         _showPriorityBadges = await FeatureFlags.IsEnabledAsync(FeatureFlagNames.ShowPriorityBadges);
+        _earlyAccessBanner = await FeatureFlags.IsEnabledAsync(FeatureFlagNames.EarlyAccessBanner);
         StatusOptions = WorkOrderStatus.GetAllItems().Select(s => new SelectListItem(s.Key, s.FriendlyName)).ToList();
         var employees = await Bus.Send(new EmployeeGetAllQuery());
         UserOptions = employees.Select(e => new SelectListItem(e.UserName, e.DisplayName)).ToList();
@@ -79,7 +79,7 @@ public partial class WorkOrderSearch : AppComponentBase
         {
             BuildingOptions = (await Bus.Send(new WorkOrderBuildingsQuery())).ToList();
         }
-        _currentUserName = (await AuthStateProvider.GetAuthenticationStateAsync()).User.Identity?.Name;
+        _signedInUserName = await UserSession.GetCurrentUserNameAsync();
         _currentUser = await UserSession.GetCurrentUserAsync();
         _canCreate = _currentUser?.CanCreateWorkOrder() == true;
         await LoadSummaryAsync();
@@ -133,7 +133,7 @@ public partial class WorkOrderSearch : AppComponentBase
         _selection.Clear();
         _table?.CloseRowMenu();
         _assignedToMe = state.AssignedToMe;
-        Model.Filters.Show(state, _currentUserName);
+        Model.Filters.Show(state, _signedInUserName);
         EnsureSelectedBuildingIsListed();
         await SearchWorkOrders();
     }
@@ -186,7 +186,7 @@ public partial class WorkOrderSearch : AppComponentBase
 
     private async Task LoadSummaryAsync()
     {
-        _summary = await Bus.Send(new WorkOrderSearchSummaryQuery(_currentUserName));
+        _summary = await Bus.Send(new WorkOrderSearchSummaryQuery(_signedInUserName));
     }
 
     private string EmployeeName(string userName) =>
@@ -203,7 +203,7 @@ public partial class WorkOrderSearch : AppComponentBase
             return;
         }
 
-        _rawResults = workOrders.Select(workOrder => WorkOrderSearchResultRow.For(workOrder, Clock)).ToArray();
+        _rawResults = workOrders.Select(workOrder => WorkOrderSearchResultRow.For(workOrder, Calendar)).ToArray();
         Model.Results = WorkOrderSearchSorter.Sort(_rawResults, _state.Sort, _state.Descending);
         StateHasChanged();
     }
@@ -289,5 +289,5 @@ public partial class WorkOrderSearch : AppComponentBase
 
     private Task DownloadCsvAsync(IEnumerable<WorkOrderSearchResultRow> rows) =>
         (_script ??= new SearchPageScript(Js)).DownloadCsvAsync(
-            WorkOrderCsvExporter.FileName(ChurchTimeZone.Today(Clock)), WorkOrderCsvExporter.ToCsv(rows));
+            WorkOrderCsvExporter.FileName(Calendar.Today), WorkOrderCsvExporter.ToCsv(rows));
 }

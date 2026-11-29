@@ -46,11 +46,13 @@
     }
 </style>
 
+<PageTitle>Detailed Application Health Status - .NET Conf Work Orders</PageTitle>
+
 <h3>Detailed Application Health Status</h3>
 
 @if (_report == null)
 {
-    <p>Loading detailed health report...</p>
+    <p role="status" aria-live="polite">Loading detailed health report...</p>
 }
 else
 {
@@ -61,7 +63,7 @@ else
     </p>
     <p><strong>Total Duration:</strong> @_report.TotalDuration.TotalMilliseconds.ToString("F2") ms</p>
 
-    <ul>
+    <ul aria-label="Detailed health check entries">
         @foreach (var entry in _report.Entries.OrderBy(e => e.Key))
         {
             <li>
@@ -87,11 +89,11 @@ else
                 {
                     <div>
                         <strong>Diagnostic Data:</strong>
-                        <table class="data-table">
+                        <table class="data-table" aria-label="@($"Diagnostic data for {entry.Key}")">
                             <thead>
                             <tr>
-                                <th>Key</th>
-                                <th>Value</th>
+                                <th scope="col">Key</th>
+                                <th scope="col">Value</th>
                             </tr>
                             </thead>
                             <tbody>

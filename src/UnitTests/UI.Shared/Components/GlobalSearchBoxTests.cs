@@ -45,6 +45,16 @@ public class GlobalSearchBoxTests
     }
 
     [Test]
+    public async Task ShouldExposeEnterKeyHintSearch_OnGlobalSearchInput()
+    {
+        await using var ctx = CreateContext();
+        var component = ctx.Render<GlobalSearchBox>();
+        var input = component.Find($"[data-testid='{GlobalSearchBox.Elements.GlobalSearchInput}']");
+
+        input.GetAttribute("enterkeyhint").ShouldBe("search");
+    }
+
+    [Test]
     public async Task ShouldShowSlashHint_WhenRendered_AnnouncesPressSlashToSearch()
     {
         await using var ctx = CreateContext();
@@ -78,7 +88,7 @@ public class GlobalSearchBoxTests
     public async Task ShouldRegisterCtrlKShortcut_AfterFirstRender()
     {
         await using var ctx = CreateContext();
-        var module = ctx.JSInterop.SetupModule("./_content/ClearMeasure.Bootcamp.UI.Shared/js/mainLayoutNav.js");
+        var module = ctx.JSInterop.SetupModule(MainLayoutNavScript.ModulePath);
         module.SetupModule(invocation => invocation.Identifier == "initGlobalSearchShortcut");
 
         ctx.Render<GlobalSearchBox>();

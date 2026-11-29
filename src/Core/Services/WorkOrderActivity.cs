@@ -6,33 +6,36 @@ namespace ClearMeasure.Bootcamp.Core.Services;
 /// The most recent dated event of a work order (created, assigned or completed), used to list
 /// recent activity without an audit table.
 /// </summary>
-/// <param name="Verb">The event name shown to people, for example "Completed".</param>
+/// <param name="Kind">The kind of event; <see cref="WorkOrderActivityKindText.DisplayName"/> gives
+/// its person-facing text.</param>
 /// <param name="WhenUtc">When the event happened, in UTC.</param>
-public sealed record WorkOrderActivity(string Verb, DateTime WhenUtc)
+public sealed record WorkOrderActivity(WorkOrderActivityKind Kind, DateTime WhenUtc)
 {
     /// <summary>
-    /// Gets the church calendar date (America/Chicago) of the event. Stored values come back with
-    /// <see cref="DateTimeKind.Unspecified"/>, so the value is treated as UTC.
+    /// Gets the church calendar date of the event; see <see cref="ChurchTimeZone.ChurchDate"/>.
     /// </summary>
-    public DateOnly ChurchDate =>
-        DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(
-            DateTime.SpecifyKind(WhenUtc, DateTimeKind.Utc), ChurchTimeZone.Chicago));
+    public DateOnly ChurchDate => ChurchTimeZone.ChurchDate(WhenUtc);
 
     /// <summary>
     /// Returns the latest of the order's completed, assigned and created dates, or null when it has
-    /// none. On equal dates Completed wins over Assigned, and Assigned over Created.
+    /// none. On equal dates the higher <see cref="WorkOrderActivityKind"/> wins: Completed over
+    /// Assigned, Assigned over Created.
     /// </summary>
     public static WorkOrderActivity? Latest(WorkOrder workOrder)
     {
         WorkOrderActivity?[] candidates =
         [
-            Candidate("Completed", workOrder.CompletedDate),
-            Candidate("Assigned", workOrder.AssignedDate),
-            Candidate("Created", workOrder.CreatedDate)
+            Candidate(WorkOrderActivityKind.Completed, workOrder.CompletedDate),
+            Candidate(WorkOrderActivityKind.Assigned, workOrder.AssignedDate),
+            Candidate(WorkOrderActivityKind.Created, workOrder.CreatedDate)
         ];
-        return candidates.OfType<WorkOrderActivity>().MaxBy(a => a.WhenUtc);
+        return candidates
+            .OfType<WorkOrderActivity>()
+            .OrderByDescending(a => a.WhenUtc)
+            .ThenByDescending(a => a.Kind)
+            .FirstOrDefault();
     }
 
-    private static WorkOrderActivity? Candidate(string verb, DateTime? when) =>
-        when == null ? null : new WorkOrderActivity(verb, when.Value);
+    private static WorkOrderActivity? Candidate(WorkOrderActivityKind kind, DateTime? when) =>
+        when == null ? null : new WorkOrderActivity(kind, when.Value);
 }

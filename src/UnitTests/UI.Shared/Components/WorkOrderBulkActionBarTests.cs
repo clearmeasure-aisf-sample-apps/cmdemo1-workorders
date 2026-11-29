@@ -10,6 +10,42 @@ namespace ClearMeasure.Bootcamp.UnitTests.UI.Shared.Components;
 public class WorkOrderBulkActionBarTests
 {
     [Test]
+    public void SelectedCount_HasStatusRoleAndExactText()
+    {
+        using var ctx = new BunitContext();
+        var component = ctx.Render<WorkOrderBulkActionBar>(p => p
+            .Add(c => c.SelectedCount, 3));
+
+        var count = component.Find("[data-testid='BulkSelectedCount']");
+        count.GetAttribute("role").ShouldBe("status");
+        count.TextContent.ShouldBe("3 selected");
+    }
+
+    [Test]
+    public void ApplyButton_HasDescriptiveAriaLabelAndVisibleTextApply()
+    {
+        using var ctx = new BunitContext();
+        var component = ctx.Render<WorkOrderBulkActionBar>(p => p
+            .Add(c => c.SelectedCount, 1));
+
+        var apply = component.Find("[data-testid='BulkChangeStatusButton']");
+        apply.GetAttribute("aria-label").ShouldBe("Apply status change to selected");
+        apply.TextContent.ShouldBe("Apply");
+    }
+
+    [Test]
+    public void AssignButton_HasDescriptiveAriaLabelAndVisibleTextAssign()
+    {
+        using var ctx = new BunitContext();
+        var component = ctx.Render<WorkOrderBulkActionBar>(p => p
+            .Add(c => c.SelectedCount, 1));
+
+        var assign = component.Find("[data-testid='BulkAssignButton']");
+        assign.GetAttribute("aria-label").ShouldBe("Assign selected work orders");
+        assign.TextContent.ShouldBe("Assign");
+    }
+
+    [Test]
     public async Task ShouldRaiseAssignAndChangeStatusWithChosenValues()
     {
         await using var ctx = new BunitContext();

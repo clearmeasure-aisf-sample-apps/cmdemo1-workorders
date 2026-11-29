@@ -1,4 +1,5 @@
 using Bunit;
+using Microsoft.Extensions.DependencyInjection;
 using ClearMeasure.Bootcamp.UI.Shared.Components.Search;
 using ClearMeasure.Bootcamp.UI.Shared.Models;
 using ClearMeasure.Bootcamp.UI.Shared.Pages;
@@ -16,10 +17,19 @@ public class WorkOrderSearchTableTests
     {
         _ctx = new BunitContext();
         _ctx.JSInterop.Mode = JSRuntimeMode.Loose;
+        _ctx.Services.AddSingleton(TimeProvider.System);
     }
 
     [TearDown]
     public void DisposeContext() => _ctx.Dispose();
+
+    [Test]
+    public void ShouldExposeWorkOrdersAsTheAccessibleName_OnTheResultsTable()
+    {
+        var table = RenderTable(SearchResultRowMother.Numbered("500"), new WorkOrderRowSelection());
+
+        table.Find("table.grid-data").GetAttribute("aria-label").ShouldBe("Work orders");
+    }
 
     [Test]
     public void ShouldMarkTheSortedColumnDescending_WhenSortedDescending()
@@ -66,6 +76,20 @@ public class WorkOrderSearchTableTests
         table.Render();
 
         table.FindAll($"[data-testid='{WorkOrderSearch.Elements.RowMenuOpen}505']").ShouldBeEmpty();
+    }
+
+    [Test]
+    public void ShouldShowADashAndSayThereIsNoRoom_WhenTheRowHasNone()
+    {
+        var table = RenderTable(SearchResultRowMother.Numbered("506"), new WorkOrderRowSelection());
+
+        var cell = table.Find($"[data-testid='{WorkOrderSearch.Elements.RoomCell}506']");
+        var dash = cell.QuerySelector(".muted-cell");
+        dash.ShouldNotBeNull();
+        dash.GetAttribute("aria-hidden").ShouldBe("true");
+        dash.HasAttribute("aria-label").ShouldBeFalse();
+        dash.TextContent.ShouldBe("–");
+        cell.QuerySelector(".visually-hidden")!.TextContent.ShouldBe("No room");
     }
 
     private IRenderedComponent<WorkOrderSearchTable> RenderTable(WorkOrderSearchResultRow[] rows, WorkOrderRowSelection selection,

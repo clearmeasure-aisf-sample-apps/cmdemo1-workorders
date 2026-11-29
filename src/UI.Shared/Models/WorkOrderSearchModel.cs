@@ -83,16 +83,16 @@ public class WorkOrderSearchResultRow
     public string? DueDateUrgencyText { get; init; }
     public DueDateUrgency Urgency { get; init; }
 
-    /// <summary>The row for <paramref name="workOrder"/>, with its due date and urgency as of <paramref name="clock"/>.</summary>
-    public static WorkOrderSearchResultRow For(WorkOrder workOrder, TimeProvider clock)
+    /// <summary>The row for <paramref name="workOrder"/>, with its due date and urgency as of <paramref name="calendar"/>.</summary>
+    public static WorkOrderSearchResultRow For(WorkOrder workOrder, ChurchCalendar calendar)
     {
-        var urgency = DueDateUrgencyCalculator.Calculate(workOrder, clock);
+        var urgency = DueDateUrgencyCalculator.Calculate(workOrder, calendar);
         return new WorkOrderSearchResultRow
         {
             WorkOrder = workOrder,
             DueDateDisplay = ClientDateFormatter.Format(workOrder.DueDate),
-            DueDateCssClass = DueDateUrgencyCalculator.CssClass(urgency),
-            DueDateUrgencyText = DueDateUrgencyCalculator.ScreenReaderText(urgency),
+            DueDateCssClass = DueDateUrgencyPresenter.CssClass(urgency),
+            DueDateUrgencyText = DueDateUrgencyPresenter.ScreenReaderText(urgency),
             Urgency = urgency
         };
     }

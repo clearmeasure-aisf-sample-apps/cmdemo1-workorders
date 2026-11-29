@@ -11,7 +11,13 @@ public static class OutputCachePolicyNames
     public const string VersionMetadata = nameof(VersionMetadata);
 
     /// <summary>
-    /// Sample weather data; short TTL limits how long random demo rows are reused.
+    /// Anonymous <c>/api/ping</c> reachability probe; same body for every caller, short TTL.
     /// </summary>
-    public const string WeatherSample = nameof(WeatherSample);
+    public const string Ping = nameof(Ping);
+
+    /// <summary>
+    /// Anonymous plain-text <c>/_healthcheck</c>; short TTL so a health change shows within seconds.
+    /// The detailed health check is deliberately not cached.
+    /// </summary>
+    public const string SimpleHealth = nameof(SimpleHealth);
 }

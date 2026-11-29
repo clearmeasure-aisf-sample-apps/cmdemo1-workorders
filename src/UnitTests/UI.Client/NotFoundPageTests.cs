@@ -60,4 +60,48 @@ public class NotFoundPageTests
         var home = component.Find($"section.not-found-card [data-testid='{nameof(NotFound.Elements.NotFoundHomeLink)}']");
         home.GetAttribute("href").ShouldBe("/");
     }
+
+    [Test]
+    public void Should_RenderSuggestedPagesNav_WithThreeLinksInsideLabeledLandmark()
+    {
+        using var ctx = new BunitContext();
+        ctx.Services.AddSingleton<IBus>(new StubBus());
+        ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
+
+        var component = ctx.Render<NotFound>();
+
+        var nav = component.Find("nav.not-found-links[aria-label='Suggested pages']");
+        nav.QuerySelector($"[data-testid='{nameof(NotFound.Elements.NotFoundDashboardLink)}']").ShouldNotBeNull();
+        nav.QuerySelector($"[data-testid='{nameof(NotFound.Elements.NotFoundWorkOrdersLink)}']").ShouldNotBeNull();
+        nav.QuerySelector($"[data-testid='{nameof(NotFound.Elements.NotFoundHomeLink)}']").ShouldNotBeNull();
+    }
+
+    [Test]
+    public void Should_RenderSuggestedPagesNav_WithUnorderedListOfThreeLinkItems()
+    {
+        using var ctx = new BunitContext();
+        ctx.Services.AddSingleton<IBus>(new StubBus());
+        ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
+
+        var component = ctx.Render<NotFound>();
+
+        var nav = component.Find("nav.not-found-links[aria-label='Suggested pages']");
+        var items = nav.QuerySelectorAll("ul > li");
+        items.Length.ShouldBe(3);
+        items[0].QuerySelector($"[data-testid='{nameof(NotFound.Elements.NotFoundDashboardLink)}']").ShouldNotBeNull();
+        items[1].QuerySelector($"[data-testid='{nameof(NotFound.Elements.NotFoundWorkOrdersLink)}']").ShouldNotBeNull();
+        items[2].QuerySelector($"[data-testid='{nameof(NotFound.Elements.NotFoundHomeLink)}']").ShouldNotBeNull();
+    }
+
+    [Test]
+    public void Should_RenderCard_AsRegionNamedPageNotFound()
+    {
+        using var ctx = new BunitContext();
+        ctx.Services.AddSingleton<IBus>(new StubBus());
+        ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
+
+        var component = ctx.Render<NotFound>();
+
+        component.Find("section.not-found-card").GetAttribute("aria-label").ShouldBe("Page not found");
+    }
 }

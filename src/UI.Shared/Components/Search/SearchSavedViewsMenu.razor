@@ -20,7 +20,7 @@
                 <a role="menuitem" class="popover-menu-item" data-testid="@($"{WorkOrderSearch.Elements.UserSavedViewLink}{view.Name}")"
                    href="@WorkOrderSearchUrlState.RelativeUriForQuery(view.Query)" @onclick="Close">@view.Name</a>
                 <button type="button" role="menuitem" class="user-view-delete" data-testid="@($"{WorkOrderSearch.Elements.UserSavedViewDeleteButton}{view.Name}")"
-                        aria-label="@($"Delete saved view {view.Name}")" title="Delete" @onclick="() => HandleDelete(view)">
+                        aria-label="@($"Delete saved view {view.Name}")" title="@($"Delete saved view {view.Name}")" @onclick="() => HandleDelete(view)">
                     <i class="bi bi-trash" aria-hidden="true"></i>
                 </button>
             </li>
@@ -36,9 +36,9 @@
     </ul>
     @if (_open && _saveFormOpen)
     {
-        <form class="save-view-form" @onsubmit="HandleSave" @onsubmit:preventDefault>
+        <form class="save-view-form" aria-label="Save current view" @onsubmit="HandleSave" @onsubmit:preventDefault>
             <label for="saved-view-name" class="form-label">View name</label>
-            <input id="saved-view-name" type="text" class="form-control" maxlength="100"
+            <input id="saved-view-name" type="text" autocomplete="off" class="form-control" maxlength="100"
                    data-testid="@WorkOrderSearch.Elements.SavedViewNameInput" @ref="_nameInput" @bind="_newName" @bind:event="oninput" />
             @if (_saveError is not null)
             {

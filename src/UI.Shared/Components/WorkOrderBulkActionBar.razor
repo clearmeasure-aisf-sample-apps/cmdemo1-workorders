@@ -2,7 +2,7 @@
 @inherits ComponentBase
 
 <div class="bulk-bar" role="toolbar" aria-label="Bulk actions" data-testid="@Elements.BulkActionBar" @onkeydown="HandleKeyDown">
-    <span class="bulk-count" data-testid="@Elements.BulkSelectedCount">@SelectedCount selected</span>
+    <span class="bulk-count" role="status" data-testid="@Elements.BulkSelectedCount">@SelectedCount selected</span>
 
     <span class="bulk-group">
         <label for="@Elements.BulkAssignSelect" class="visually-hidden">Assign selected to</label>
@@ -14,6 +14,7 @@
             }
         </select>
         <button type="button" class="bulk-button" data-testid="@Elements.BulkAssignButton"
+                aria-label="Assign selected work orders"
                 disabled="@string.IsNullOrEmpty(_assignee)" @onclick="AssignAsync">Assign</button>
     </span>
 
@@ -27,6 +28,7 @@
             }
         </select>
         <button type="button" class="bulk-button" data-testid="@Elements.BulkChangeStatusButton"
+                aria-label="Apply status change to selected"
                 disabled="@string.IsNullOrEmpty(_verb)" @onclick="ChangeStatusAsync">Apply</button>
     </span>
 

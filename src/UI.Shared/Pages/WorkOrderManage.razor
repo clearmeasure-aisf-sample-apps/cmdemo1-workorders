@@ -1,6 +1,6 @@
 @using ClearMeasure.Bootcamp.Core.Model.StateCommands
 
-<PageTitle>@(Model.Mode == EditMode.New ? "New Work Order" : $"Work Order {Model.WorkOrderNumber}") - TechWeek Work Orders</PageTitle>
+<PageTitle>@(Model.Mode == EditMode.New ? "New Work Order" : $"Work Order {Model.WorkOrderNumber}") - .NET Conf Work Orders</PageTitle>
 
 <div class="work-order-container">
     <PageHeader Title="Work Order #" TitleTooltip="Create or edit a work order"
@@ -25,8 +25,8 @@
             }
             @if (Model.Mode != EditMode.New)
             {
-                <a data-testid="@Elements.PrintLink" class="btn-app btn-app--secondary" href="/workorder/print/@Model.WorkOrderNumber" target="_blank">
-                    <i class="bi bi-printer" aria-hidden="true"></i> Print
+                <a data-testid="@Elements.PrintLink" class="btn-app btn-app--secondary" href="/workorder/print/@Model.WorkOrderNumber" target="_blank" rel="noopener noreferrer">
+                    <i class="bi bi-printer" aria-hidden="true"></i> Print <span class="visually-hidden">(opens in a new tab)</span>
                 </a>
             }
         </Actions>
@@ -194,7 +194,7 @@
             }
 
             <WorkOrderAttachmentList Attachments="_attachments" CanRemove="_canRemoveAttachments"
-                                     WorkOrderId="@(_workOrder?.Id ?? Guid.Empty)" CurrentUserName="@_currentUserName"
+                                     WorkOrderId="@(_workOrder?.Id ?? Guid.Empty)" CurrentUserName="@(_currentUser?.UserName ?? "")"
                                      AttachmentsChanged="ReloadAttachmentsAsync" />
 
             <WorkOrderStatusHistory Changes="_statusHistory" />

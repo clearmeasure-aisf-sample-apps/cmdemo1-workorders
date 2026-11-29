@@ -4,7 +4,6 @@ using ClearMeasure.Bootcamp.Core.Queries;
 using ClearMeasure.Bootcamp.Core.Services;
 using ClearMeasure.Bootcamp.UI.Shared.Models;
 using Microsoft.AspNetCore.Components;
-using Microsoft.AspNetCore.Components.Authorization;
 using Palermo.BlazorMvc;
 
 namespace ClearMeasure.Bootcamp.UI.Shared.Pages;
@@ -25,12 +24,11 @@ public partial class Index : AppComponentBase, IListener<WorkOrderChangedEvent>
     private Dictionary<string, int>? _statusCounts;
     private WorkOrder[] _recent = [];
 
-    [Inject] private AuthenticationStateProvider AuthStateProvider { get; set; } = null!;
     [Inject] private IUserSession UserSession { get; set; } = null!;
 
     protected override async Task OnInitializedAsync()
     {
-        _userName = (await AuthStateProvider.GetAuthenticationStateAsync()).User.Identity?.Name;
+        _userName = await UserSession.GetCurrentUserNameAsync();
         if (_userName == null)
         {
             return;
@@ -67,7 +65,13 @@ public partial class Index : AppComponentBase, IListener<WorkOrderChangedEvent>
         var activity = WorkOrderActivity.Latest(order);
         var when = activity == null
             ? ""
-            : $"{activity.Verb} {activity.ChurchDate.ToString("MMM d, yyyy", CultureInfo.InvariantCulture)} · ";
+            : $"{WorkOrderActivityKindText.DisplayName(activity.Kind)} {activity.ChurchDate.ToString("MMM d, yyyy", CultureInfo.InvariantCulture)} · ";
         return when + order.Status.FriendlyName;
+    }
+
+    private static string RecentActivityLinkLabel(WorkOrder order)
+    {
+        var number = $"WO-{order.Number}";
+        return string.IsNullOrWhiteSpace(order.Title) ? number : $"{number}: {order.Title}";
     }
 }

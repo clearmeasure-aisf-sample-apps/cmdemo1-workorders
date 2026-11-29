@@ -3,6 +3,7 @@ using ClearMeasure.Bootcamp.Core.Model;
 using ClearMeasure.Bootcamp.Core.Model.StateCommands;
 using ClearMeasure.Bootcamp.Core.Queries;
 using ClearMeasure.Bootcamp.McpServer.Tools;
+using ClearMeasure.Bootcamp.UnitTests.TestSupport;
 using MediatR;
 using Shouldly;
 
@@ -12,19 +13,19 @@ namespace ClearMeasure.Bootcamp.UnitTests.McpServer;
 public class WorkOrderToolsSaveTitleLengthTests
 {
     [Test]
-    public async Task SaveWorkOrder_TitleOver300_ReturnsLengthMessageWithoutSaving()
+    public async Task SaveWorkOrder_TitleOver600_ReturnsLengthMessageWithoutSaving()
     {
         var bus = new StubWorkOrderToolsBus();
 
         var result = await WorkOrderTools.SaveWorkOrder(bus, "WO-001", "creator1",
             title: new string('T', WorkOrder.TitleMaxLength + 1));
 
-        result.ShouldBe("Title cannot exceed 300 characters.");
+        result.ShouldBe(WorkOrderFieldRules.TitleCannotExceed);
         bus.SavedCommands.ShouldBeEmpty();
     }
 
     [Test]
-    public async Task SaveWorkOrder_TitleAt300_SendsSaveDraft()
+    public async Task SaveWorkOrder_TitleAt600_SendsSaveDraft()
     {
         var bus = new StubWorkOrderToolsBus();
 
@@ -37,7 +38,12 @@ public class WorkOrderToolsSaveTitleLengthTests
 
     private class StubWorkOrderToolsBus : IBus
     {
-        private readonly Employee _creator = new("creator1", "Creator", "One", "creator1@example.com");
+        private readonly Employee _creator = EmployeeBuilder.Create("creator1")
+            .WithFirstName("Creator")
+            .WithLastName("One")
+            .WithEmail("creator1@example.com")
+            .Build();
+
         private readonly WorkOrder _workOrder;
 
         public StubWorkOrderToolsBus()

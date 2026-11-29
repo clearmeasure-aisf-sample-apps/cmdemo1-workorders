@@ -1,5 +1,5 @@
 using System.Threading.RateLimiting;
-using ClearMeasure.Bootcamp.UI.Shared;
+using ClearMeasure.Bootcamp.UI.Server.RateLimiting;
 using Microsoft.Extensions.Options;
 
 // ReSharper disable UnusedMethodReturnValue.Global -- Qodana C6 (#9039): fluent
@@ -7,73 +7,22 @@ using Microsoft.Extensions.Options;
 namespace ClearMeasure.Bootcamp.UI.Server;
 
 /// <summary>
-/// Registers partitioned sliding-window rate limiting used by <see cref="RateLimiting.RateLimitingMiddleware"/>.
+/// Registers partitioned sliding-window rate limiting used by <see cref="RateLimitingMiddleware"/>.
 /// </summary>
 public static class ApiRateLimitingExtensions
 {
     /// <summary>
-    /// Binds <see cref="ApiRateLimitingOptions"/> and registers the shared <see cref="PartitionedRateLimiter{TResource}"/> for API routes.
+    /// Binds <see cref="ApiRateLimitingOptions"/> and registers the shared <see cref="PartitionedRateLimiter{TResource}"/> for API routes,
+    /// plus the stricter chat-only <see cref="LlmRequestThrottleGuard"/> bound to <see cref="LlmRequestThrottleOptions"/>.
     /// </summary>
     public static IServiceCollection AddApiRateLimiting(this IServiceCollection services, IConfiguration configuration)
     {
         services.Configure<ApiRateLimitingOptions>(configuration.GetSection(ApiRateLimitingOptions.SectionName));
-        services.AddSingleton(CreatePartitionedLimiter);
+        // Qualified with the type name on purpose: extension-method call sites never name this class, and the
+        // TestOnlyReferenceScan gate reads a type named only by tests as production code kept for tests only.
+        services.AddSingleton(sp => ApiRateLimitPartitioner.CreateLimiter(sp.GetRequiredService<IOptionsMonitor<ApiRateLimitingOptions>>()));
+        services.Configure<LlmRequestThrottleOptions>(configuration.GetSection(LlmRequestThrottleOptions.SectionName));
+        services.AddSingleton(sp => new LlmRequestThrottleGuard(sp.GetRequiredService<IOptions<LlmRequestThrottleOptions>>()));
         return services;
     }
-
-    private static PartitionedRateLimiter<HttpContext> CreatePartitionedLimiter(IServiceProvider sp)
-    {
-        var monitor = sp.GetRequiredService<IOptionsMonitor<ApiRateLimitingOptions>>();
-        return PartitionedRateLimiter.Create<HttpContext, string>(httpContext =>
-        {
-            var opts = monitor.CurrentValue;
-            if (!opts.Enabled || !ShouldApplyToPath(httpContext.Request.Path))
-            {
-                return RateLimitPartition.GetNoLimiter(string.Empty);
-            }
-
-            var window = TimeSpan.FromSeconds(Math.Max(1, opts.WindowSeconds));
-            var partitionKey = ResolvePartitionKey(httpContext, opts.ApiKeyHeaderName);
-
-            return RateLimitPartition.GetSlidingWindowLimiter(
-                partitionKey,
-                _ => new SlidingWindowRateLimiterOptions
-                {
-                    PermitLimit = Math.Max(1, opts.PermitLimit),
-                    Window = window,
-                    SegmentsPerWindow = Math.Max(1, opts.SegmentsPerWindow),
-                    QueueProcessingOrder = QueueProcessingOrder.OldestFirst,
-                    QueueLimit = Math.Max(0, opts.QueueLimit),
-                    AutoReplenishment = true
-                });
-        });
-    }
-
-    private static readonly PathString ApiPrefix = new("/api");
-
-    private static readonly PathString BlazorSingleApiPath = new("/" + WebServiceApiRoutes.LegacyRelativeUrl);
-
-    private static readonly PathString BlazorSingleApiPathV1 =
-        new("/api/v1.0/" + WebServiceApiRoutes.AbstractPathSegment);
-
-    /// <remarks>
-    /// gRPC requests are not matched by this helper, so they are not subject to the API sliding-window policy.
-    /// </remarks>
-    internal static bool ShouldApplyToPath(PathString path)
-    {
-        if (path.StartsWithSegments(ApiPrefix, StringComparison.OrdinalIgnoreCase))
-        {
-            return true;
-        }
-
-        if (path.StartsWithSegments(BlazorSingleApiPath, StringComparison.OrdinalIgnoreCase))
-        {
-            return true;
-        }
-
-        return path.StartsWithSegments(BlazorSingleApiPathV1, StringComparison.OrdinalIgnoreCase);
-    }
-
-    internal static string ResolvePartitionKey(HttpContext httpContext, string apiKeyHeaderName) =>
-        ApiRateLimitPartitionResolver.Resolve(httpContext, apiKeyHeaderName);
 }

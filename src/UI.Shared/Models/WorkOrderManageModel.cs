@@ -10,7 +10,7 @@ namespace ClearMeasure.Bootcamp.UI.Shared.Models;
 public class WorkOrderManageModel : IValidatableObject
 {
     /// <summary>The form for <paramref name="workOrder"/>, with its dates shown in the church time zone.</summary>
-    public static WorkOrderManageModel For(EditMode mode, WorkOrder workOrder, TimeProvider clock) => new()
+    public static WorkOrderManageModel For(EditMode mode, WorkOrder workOrder, TimeProvider clock, ChurchCalendar calendar) => new()
     {
         WorkOrder = workOrder,
         Mode = mode,
@@ -28,7 +28,7 @@ public class WorkOrderManageModel : IValidatableObject
         CompletedDate = ClientDateFormatter.Format(workOrder.CompletedDate),
         DueDateInput = workOrder.DueDate,
         OriginalDueDate = workOrder.DueDate,
-        ChurchToday = ChurchTimeZone.Today(clock),
+        ChurchToday = calendar.Today,
         Priority = workOrder.Priority,
         Building = workOrder.Building,
         Floor = workOrder.Floor,
@@ -59,13 +59,13 @@ public class WorkOrderManageModel : IValidatableObject
 
     public string? AssignedToUserName { get; set; }
 
-    [Required, StringLength(WorkOrder.TitleMaxLength, ErrorMessage = "Title cannot exceed 300 characters.")]
+    [Required, StringLength(WorkOrder.TitleMaxLength, ErrorMessage = WorkOrderFieldRules.TitleCannotExceed)]
     public string? Title { get; set; }
 
-    [Required, StringLength(WorkOrder.DescriptionMaxLength, ErrorMessage = "Description cannot exceed 4000 characters.")]
+    [Required, StringLength(WorkOrder.DescriptionMaxLength, ErrorMessage = WorkOrderFieldRules.DescriptionCannotExceed)]
     public string? Description { get; set; }
 
-    [StringLength(WorkOrder.InstructionsMaxLength, ErrorMessage = "Instructions cannot exceed 4000 characters.")]
+    [StringLength(WorkOrder.InstructionsMaxLength, ErrorMessage = WorkOrderFieldRules.InstructionsCannotExceed)]
     public string? Instructions { get; set; }
 
     public bool IsReadOnly { get; set; }
@@ -92,9 +92,9 @@ public class WorkOrderManageModel : IValidatableObject
     public DateOnly? OriginalDueDate { get; private init; }
 
     /// <summary>
-    /// Church calendar day the form validates against. The system clock is used when unset.
+    /// Church calendar day the form validates against. Always set by <see cref="For"/>; required for past-due checks.
     /// </summary>
-    private DateOnly? ChurchToday { get; init; }
+    private DateOnly ChurchToday { get; init; }
 
     /// <summary>
     /// Display text for the due date in the client culture's short-date pattern, when set.
@@ -117,32 +117,27 @@ public class WorkOrderManageModel : IValidatableObject
     /// <summary>
     /// Optional building the work happens in.
     /// </summary>
-    [StringLength(WorkOrder.BuildingMaxLength, ErrorMessage = "Building cannot exceed 100 characters.")]
+    [StringLength(WorkOrder.BuildingMaxLength, ErrorMessage = WorkOrderFieldRules.BuildingCannotExceed)]
     public string? Building { get; set; }
 
     /// <summary>
     /// Optional floor the work happens on.
     /// </summary>
-    [StringLength(WorkOrder.FloorMaxLength, ErrorMessage = "Floor cannot exceed 20 characters.")]
+    [StringLength(WorkOrder.FloorMaxLength, ErrorMessage = WorkOrderFieldRules.FloorCannotExceed)]
     public string? Floor { get; set; }
 
-    /// <summary>
-    /// Reason typed when shelving an in-progress work order. At most 200 characters.
-    /// </summary>
+    /// <summary>Reason typed when shelving an in-progress work order.</summary>
     public string? ShelveReason { get; set; }
 
     public IEnumerable<ValidationResult> Validate(ValidationContext context)
     {
-        // Skip room number entry length validation when the value is unchanged
-        if (RoomNumber != OriginalRoomNumber && RoomNumber?.Length > WorkOrder.RoomNumberEntryMaxLength)
+        var roomError = WorkOrderFieldRules.RoomNumberEntryLengthError(RoomNumber, OriginalRoomNumber);
+        if (roomError != null)
         {
-            yield return new ValidationResult(
-                "Room number cannot exceed 50 characters.",
-                [nameof(RoomNumber)]);
+            yield return new ValidationResult(roomError, [nameof(RoomNumber)]);
         }
 
-        var today = ChurchToday ?? ChurchTimeZone.Today(TimeProvider.System);
-        if (WorkOrder.IsNewlySetPastDueDate(DueDateInput, OriginalDueDate, today))
+        if (WorkOrder.IsNewlySetPastDueDate(DueDateInput, OriginalDueDate, ChurchToday))
         {
             yield return new ValidationResult(
                 WorkOrder.DueDateInThePastMessage,

@@ -1,4 +1,4 @@
-<PageTitle>Settings - TechWeek Work Orders</PageTitle>
+<PageTitle>Settings - .NET Conf Work Orders</PageTitle>
 
 <div class="settings-page">
     <div class="settings-container">
@@ -16,12 +16,11 @@
                            id="dark-mode-switch"
                            data-testid="@nameof(Elements.DarkModeSwitch)"
                            checked="@Theme.IsDarkMode"
-                           aria-checked="@Theme.IsDarkMode.ToString().ToLowerInvariant()"
                            aria-describedby="dark-mode-help"
                            @onchange="OnDarkModeChanged" />
                     <div class="settings-switch-labels">
                         <label class="form-check-label" for="dark-mode-switch">Dark mode</label>
-                        <p data-testid="@nameof(Elements.DarkModeStatus)">@(Theme.IsDarkMode ? "Dark mode is on." : "Dark mode is off.")</p>
+                        <p role="status" data-testid="@nameof(Elements.DarkModeStatus)">@(Theme.IsDarkMode ? "Dark mode is on." : "Dark mode is off.")</p>
                         <p class="settings-helper" id="dark-mode-help">
                             Applies to the whole app on this device. The choice is saved in this browser until changed again.
                             If no saved choice exists, the site follows the device light or dark setting until a choice is made here.

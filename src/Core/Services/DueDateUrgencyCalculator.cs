@@ -1,4 +1,5 @@
 using ClearMeasure.Bootcamp.Core.Model;
+using ClearMeasure.Bootcamp.Core.Queries;
 
 namespace ClearMeasure.Bootcamp.Core.Services;
 
@@ -7,6 +8,16 @@ namespace ClearMeasure.Bootcamp.Core.Services;
 /// </summary>
 public static class DueDateUrgencyCalculator
 {
+    /// <summary>
+    /// Returns urgency for the given work order as of the church calendar's today.
+    /// </summary>
+    public static DueDateUrgency Calculate(WorkOrder workOrder, ChurchCalendar calendar)
+    {
+        ArgumentNullException.ThrowIfNull(workOrder);
+        ArgumentNullException.ThrowIfNull(calendar);
+        return Calculate(workOrder.DueDate, workOrder.Status, calendar.Today);
+    }
+
     /// <summary>
     /// Returns urgency for the given work order relative to Chicago "today".
     /// </summary>
@@ -26,56 +37,26 @@ public static class DueDateUrgencyCalculator
     {
         ArgumentNullException.ThrowIfNull(status);
         ArgumentNullException.ThrowIfNull(timeProvider);
+        return Calculate(dueDate, status, ChurchTimeZone.Today(timeProvider));
+    }
 
-        if (dueDate is not { } due || !IsOpen(status))
+    /// <summary>
+    /// Returns urgency for an editable due date and work-order status relative to <paramref name="today"/>.
+    /// </summary>
+    public static DueDateUrgency Calculate(DateOnly? dueDate, WorkOrderStatus status, DateOnly today)
+    {
+        ArgumentNullException.ThrowIfNull(status);
+
+        if (dueDate is not { } due || !WorkOrderSpecifications.IsOpen(status))
         {
             return DueDateUrgency.None;
         }
 
-        return due.CompareTo(ChurchTimeZone.Today(timeProvider)) switch
+        return due.CompareTo(today) switch
         {
             0 => DueDateUrgency.DueToday,
             < 0 => DueDateUrgency.Overdue,
             _ => DueDateUrgency.None
         };
     }
-
-    /// <summary>
-    /// CSS class for the Due Date cell only (empty when no urgency color).
-    /// </summary>
-    public static string CssClass(DueDateUrgency urgency) =>
-        urgency switch
-        {
-            DueDateUrgency.DueToday => "due-date-today",
-            DueDateUrgency.Overdue => "due-date-overdue",
-            _ => string.Empty
-        };
-
-    /// <summary>
-    /// Accessible label next to the date when urgency applies.
-    /// </summary>
-    public static string? ScreenReaderText(DueDateUrgency urgency) =>
-        urgency switch
-        {
-            DueDateUrgency.DueToday => "Due today",
-            DueDateUrgency.Overdue => "Overdue",
-            _ => null
-        };
-
-    /// <summary>
-    /// Badge label for the urgency pill shown in the work order list.
-    /// Returns null when no badge should be rendered (no due date).
-    /// </summary>
-    public static string? BadgeText(DueDateUrgency urgency, DateOnly? dueDate) =>
-        urgency switch
-        {
-            DueDateUrgency.Overdue => "Overdue",
-            DueDateUrgency.DueToday => "Due Today",
-            _ => dueDate.HasValue ? "On Track" : null
-        };
-
-    private static bool IsOpen(WorkOrderStatus status) =>
-        status == WorkOrderStatus.Draft
-        || status == WorkOrderStatus.Assigned
-        || status == WorkOrderStatus.InProgress;
 }

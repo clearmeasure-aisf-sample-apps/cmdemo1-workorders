@@ -1,5 +1,6 @@
 // ReSharper disable PropertyCanBeMadeInitOnly.Global -- Qodana P5 (#9440): NHibernate proxy / System.Text.Json set-by-convention requires mutable setters
 
+using System.Collections.Immutable;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -16,6 +17,14 @@ public class WorkOrderStatus : IEquatable<WorkOrderStatus>
     public static readonly WorkOrderStatus Complete = new("CMP", "Complete", "Complete", 4);
     public static readonly WorkOrderStatus Cancelled = new("CNL", "Cancelled", "Cancelled", 5);
 
+    private static readonly WorkOrderStatus[] AllStatuses = [Draft, Assigned, InProgress, Complete, Cancelled];
+
+    private static readonly ImmutableDictionary<string, WorkOrderStatus> CodeLookup =
+        AllStatuses.ToImmutableDictionary(instance => instance.Code.Trim(), StringComparer.Ordinal);
+
+    private static readonly ImmutableDictionary<string, WorkOrderStatus> KeyLookup =
+        AllStatuses.ToImmutableDictionary(instance => instance.Key, StringComparer.OrdinalIgnoreCase);
+
     public WorkOrderStatus()
     {
         Code = null!;
@@ -23,7 +32,7 @@ public class WorkOrderStatus : IEquatable<WorkOrderStatus>
         FriendlyName = null!;
     }
 
-    protected WorkOrderStatus(string code, string key, string friendlyName, byte sortBy)
+    internal WorkOrderStatus(string code, string key, string friendlyName, byte sortBy)
     {
         Code = code;
         Key = key;
@@ -31,9 +40,9 @@ public class WorkOrderStatus : IEquatable<WorkOrderStatus>
         SortBy = sortBy;
     }
 
-    public static WorkOrderStatus[] GetAllItems()
+    public static IReadOnlyList<WorkOrderStatus> GetAllItems()
     {
-        return [Draft, Assigned, InProgress, Complete, Cancelled];
+        return AllStatuses;
     }
 
     public string Code { get; }
@@ -95,35 +104,37 @@ public class WorkOrderStatus : IEquatable<WorkOrderStatus>
         return Code == "";
     }
 
-    public static WorkOrderStatus FromCode(string code)
+    /// <summary>
+    /// Resolves a status by its trimmed <see cref="Code"/> (exact ordinal match).
+    /// SQL Server nchar(3) can surface trailing pads; the input is trimmed first.
+    /// </summary>
+    public static WorkOrderStatus FromCode(string? code)
     {
-        // SQL Server nchar(3) can surface trailing pads; trim before Code match.
-        var normalized = code.Trim();
-        var items = GetAllItems();
-        var match =
-            Array.Find(items, instance => instance.Code == normalized);
+        ArgumentNullException.ThrowIfNull(code);
 
-        return match ?? throw new ArgumentOutOfRangeException(
-            nameof(code),
-            $"Code '{code}' is not a valid code for {nameof(WorkOrderStatus)}");
+        var normalized = code.Trim();
+
+        return CodeLookup.TryGetValue(normalized, out var match)
+            ? match
+            : throw new ArgumentOutOfRangeException(
+                nameof(code),
+                $"Code '{code}' is not a valid code for {nameof(WorkOrderStatus)}");
     }
 
+    /// <summary>
+    /// Resolves a status by its <see cref="Key"/> (ordinal, case-insensitive match).
+    /// </summary>
     public static WorkOrderStatus FromKey(string? key)
     {
         ArgumentNullException.ThrowIfNull(key);
 
-        var match = Array.Find(GetAllItems(),
-            instance => instance.Key.Equals(key, StringComparison.InvariantCultureIgnoreCase));
-
-        return match ?? throw new ArgumentOutOfRangeException(
-            nameof(key),
-            $"Key '{key}' is not a valid key for {nameof(WorkOrderStatus)}");
+        return KeyLookup.TryGetValue(key, out var match)
+            ? match
+            : throw new ArgumentOutOfRangeException(
+                nameof(key),
+                $"Key '{key}' is not a valid key for {nameof(WorkOrderStatus)}");
     }
 
-    public static WorkOrderStatus Parse(string? name)
-    {
-        return FromKey(name);
-    }
 }
 
 public class WorkOrderStatusJsonConverter : JsonConverter<WorkOrderStatus>

@@ -7,6 +7,7 @@ using ClearMeasure.Bootcamp.UI.Server.Middleware;
 using ClearMeasure.Bootcamp.UI.Server.Notifications;
 using ClearMeasure.Bootcamp.UI.Server.RateLimiting;
 using ClearMeasure.Bootcamp.UI.Server.Testing;
+using ClearMeasure.Bootcamp.UI.Server.TestSupport;
 using ChurchBulletin.ServiceDefaults;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 
@@ -41,7 +42,7 @@ public static class ServerPipeline
     private static void UseErrorHandling(WebApplication app)
     {
         app.UseWhen(
-            context => ProblemDetailsPaths.IsMachineOriented(context.Request.Path),
+            context => ApiRoutePolicy.IsMachineClientPath(context.Request.Path),
             branch => branch.UseExceptionHandler(new ExceptionHandlerOptions
             {
                 ExceptionHandler = context => ProblemDetailsExceptionHandler.HandleAsync(context, app.Environment)
@@ -75,9 +76,11 @@ public static class ServerPipeline
     private static void UseApiGuards(WebApplication app)
     {
         app.UseWhen(
-            context => ApiRateLimitingExtensions.ShouldApplyToPath(context.Request.Path),
+            context => ApiRoutePolicy.IsRateLimitedPath(context.Request.Path),
             branch => branch.UseRequestTimeouts());
         app.UseMiddleware<ApiKeyAuthenticationMiddleware>();
+        app.UseMiddleware<DiagnosticEndpointAccessMiddleware>();
+        app.UseTestSupport();
         app.UseMachineClientStatusCodeProblemDetails();
         if (app.Services.IsServerCorsActive())
         {
@@ -94,6 +97,7 @@ public static class ServerPipeline
         app.UseMiddleware<IdempotencyMiddleware>();
         app.UseMiddleware<WebServiceMessageValidationMiddleware>();
         app.UseMiddleware<RateLimitingMiddleware>();
+        app.UseMiddleware<LlmRequestThrottleMiddleware>();
         app.UseOutputCache();
     }
 
@@ -103,6 +107,7 @@ public static class ServerPipeline
         var apiControllers = app.MapControllers();
         ApiControllerMapping.ApplyRequestTimeout(app, apiControllers);
         ApiControllerMapping.ApplyCorsWhenActive(app, apiControllers);
+        app.MapTestSupport();
         app.MapGrpcService<WorkOrdersGrpcService>();
         app.MapMcp("/mcp");
         app.MapFallback(FallbackToIndexHtml);
@@ -123,7 +128,7 @@ public static class ServerPipeline
         app.MapHealthChecks("_healthcheck", new HealthCheckOptions
         {
             ResponseWriter = HealthCheckPlainTextResponseWriter.WriteAsync
-        });
+        }).CacheOutput(OutputCachePolicyNames.SimpleHealth);
         app.MapHealthChecks("_healthcheck/detailed", new HealthCheckOptions
         {
             ResponseWriter = DetailedHealthCheckResponseWriter.WriteAsync
@@ -134,9 +139,9 @@ public static class ServerPipeline
         typeof(ServerPipeline).Assembly
             .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
 
-    private static async Task FallbackToIndexHtml(HttpContext context)
+    internal static async Task FallbackToIndexHtml(HttpContext context)
     {
-        if (ProblemDetailsPaths.IsMachineOriented(context.Request.Path))
+        if (ApiRoutePolicy.IsMachineClientPath(context.Request.Path))
         {
             context.Response.StatusCode = StatusCodes.Status404NotFound;
             return;

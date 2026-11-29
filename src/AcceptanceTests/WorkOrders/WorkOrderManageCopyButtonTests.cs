@@ -6,7 +6,8 @@ using Microsoft.Playwright;
 
 namespace ClearMeasure.Bootcamp.AcceptanceTests.WorkOrders;
 
-public class WorkOrderManageCopyButtonTests : AcceptanceTestBase
+[Parallelizable(ParallelScope.All)]
+public class WorkOrderManageCopyButtonTests : WorkOrderAcceptanceTestBase
 {
     [Test, Retry(2)]
     public async Task ShouldRenderCopyButton_WhenViewingExistingWorkOrder()
@@ -19,7 +20,7 @@ public class WorkOrderManageCopyButtonTests : AcceptanceTestBase
 
         var copyButton = Page.GetByTestId(nameof(WorkOrderManage.Elements.CopyWorkOrderNumber));
         await Expect(copyButton).ToBeVisibleAsync();
-        await Expect(copyButton).ToHaveAttributeAsync("aria-label", "Copy work order number");
+        await Expect(copyButton).ToHaveAttributeAsync("aria-label", $"Copy work order number {order.Number}");
     }
 
     [Test, Retry(2)]

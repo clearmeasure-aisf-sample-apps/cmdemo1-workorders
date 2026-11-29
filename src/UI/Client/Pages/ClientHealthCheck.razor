@@ -1,6 +1,8 @@
 ﻿@page "/_clienthealthcheck"
 @using Microsoft.Extensions.Diagnostics.HealthChecks
 
+<PageTitle>Application Health Summary - .NET Conf Work Orders</PageTitle>
+
 <style>
     .health-status-healthy {
         color: var(--color-success);
@@ -22,12 +24,12 @@
 
 @if (_report == null)
 {
-    <p>Loading health report...</p>
+    <p role="status" aria-live="polite">Loading health report...</p>
 }
 else
 {
     <p><strong>Overall Status:</strong> <span data-testid="@Elements.Status">@_report.Status</span></p>
-    <ul>
+    <ul aria-label="Health check entries">
         @foreach (var entry in _report.Entries)
         {
             <li>

@@ -1,16 +1,17 @@
 using Asp.Versioning;
 using ClearMeasure.Bootcamp.Core;
+using ClearMeasure.Bootcamp.Core.Import;
 using ClearMeasure.Bootcamp.DataAccess.Messaging;
 using ClearMeasure.Bootcamp.LlmGateway;
 using ClearMeasure.Bootcamp.McpServer;
 using ClearMeasure.Bootcamp.McpServer.Resources;
 using ClearMeasure.Bootcamp.McpServer.Tools;
-using ClearMeasure.Bootcamp.UI.Api;
 using ClearMeasure.Bootcamp.UI.Api.Controllers;
 using ClearMeasure.Bootcamp.UI.Server.BuildFacts;
 using ClearMeasure.Bootcamp.UI.Server.LiveTelemetry;
 using ClearMeasure.Bootcamp.UI.Server.Middleware;
 using ClearMeasure.Bootcamp.UI.Server.Testing;
+using ClearMeasure.Bootcamp.UI.Server.TestSupport;
 using ChurchBulletin.ServiceDefaults;
 using Microsoft.AspNetCore.ResponseCompression;
 
@@ -56,7 +57,7 @@ public static class ServerServices
         builder.Services.Configure<LlmHealthCheckOptions>(builder.Configuration.GetSection("LlmHealthCheck"));
     }
 
-    /// <summary>Idempotency, rate limits, timeouts, API keys, body buffering, decompression and CORS.</summary>
+    /// <summary>Idempotency, rate limits, timeouts, API keys, body buffering, decompression, CORS and the CSV import row cap.</summary>
     private static void AddRequestProtections(IServiceCollection services, IConfiguration configuration)
     {
         services.Configure<IdempotencyOptions>(configuration.GetSection(IdempotencyOptions.SectionName));
@@ -64,27 +65,24 @@ public static class ServerServices
         services.AddApiRateLimiting(configuration);
         services.AddApiRequestTimeouts(configuration);
         services.Configure<ApiKeyAuthenticationOptions>(configuration.GetSection(ApiKeyAuthenticationOptions.SectionName));
-        services.PostConfigure<ApiKeyAuthenticationOptions>(o =>
-            o.ValidationKey = string.IsNullOrWhiteSpace(o.ValidationKey) ? null : o.ValidationKey.Trim());
-        services.AddRequestDecompression();
+        services.AddTestSupport();
+        services.AddRequestDecompressionBombGuard(configuration);
         services.Configure<RequestBodyBufferingOptions>(configuration.GetSection(RequestBodyBufferingOptions.SectionName));
         services.AddServerCors(configuration);
+        AddCsvImportRowLimit(services, configuration);
+    }
+
+    /// <summary>Binds <see cref="CsvImportRowLimitOptions"/> and registers the bulk-import <see cref="CsvImportRowLimitGuard"/>.</summary>
+    private static void AddCsvImportRowLimit(IServiceCollection services, IConfiguration configuration)
+    {
+        var options = configuration.GetSection(CsvImportRowLimitOptions.SectionName).Get<CsvImportRowLimitOptions>()
+                      ?? new CsvImportRowLimitOptions();
+        services.AddSingleton(new CsvImportRowLimitGuard(options.MaxRows));
     }
 
     private static void AddResponseCaching(IServiceCollection services)
     {
-        services.AddOutputCache(options =>
-        {
-            options.AddBasePolicy(policy => policy.NoCache());
-            options.AddPolicy(OutputCachePolicyNames.VersionMetadata, policy => policy
-                .Expire(TimeSpan.FromMinutes(10))
-                .SetVaryByQuery("*")
-                .SetVaryByHeader("Accept"));
-            options.AddPolicy(OutputCachePolicyNames.WeatherSample, policy => policy
-                .Expire(TimeSpan.FromSeconds(30))
-                .SetVaryByQuery("*")
-                .SetVaryByHeader("Accept"));
-        });
+        services.AddOutputCache(HotPathOutputCacheGuard.AddPolicies);
         services.AddResponseCompression(options =>
         {
             options.EnableForHttps = true;

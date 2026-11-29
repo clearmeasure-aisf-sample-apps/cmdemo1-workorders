@@ -18,6 +18,23 @@ namespace ClearMeasure.Bootcamp.UnitTests.UI.Shared.Pages;
 public class ReportsTests
 {
     [Test]
+    public async Task Reports_WhileLoading_AnnouncesStatusToScreenReaders()
+    {
+        var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        await using var ctx = CreateContext();
+        ctx.Services.AddSingleton<IBus>(new StubBusPending(gate.Task));
+
+        var component = ctx.Render<CascadingAuthenticationState>(p => p.AddChildContent<Reports>());
+
+        var loading = component.Find(".loading-placeholder");
+        loading.GetAttribute("role").ShouldBe("status");
+        loading.GetAttribute("aria-live").ShouldBe("polite");
+        loading.TextContent.ShouldBe("Loading...");
+
+        gate.SetResult();
+    }
+
+    [Test]
     public async Task Reports_OnInitialize_ShouldLoadDataViaQuery()
     {
         await using var ctx = CreateContext();
@@ -158,7 +175,8 @@ public class ReportsTests
     public async Task Reports_ExportButton_ShouldInvokeCsvDownloadModule()
     {
         await using var ctx = CreateContext();
-        var module = ctx.JSInterop.SetupModule("./_content/ClearMeasure.Bootcamp.UI.Shared/js/searchExport.js");
+        var module = ctx.JSInterop.SetupModule(
+            ClearMeasure.Bootcamp.UI.Shared.Components.Search.SearchPageScript.ModulePath);
         module.SetupVoid("downloadCsv", _ => true).SetVoidResult();
         var component = ctx.Render<CascadingAuthenticationState>(p => p.AddChildContent<Reports>());
 
@@ -207,6 +225,29 @@ public class ReportsTests
     }
 
     [Test]
+    public async Task Reports_WithData_HidesDecorativeBarTracksFromScreenReaders()
+    {
+        await using var ctx = CreateContext();
+        var component = ctx.Render<CascadingAuthenticationState>(p => p.AddChildContent<Reports>());
+
+        await component.WaitForAssertionAsync(() =>
+        {
+            var summaryCards = component.Find(".summary-cards");
+            var containers = summaryCards.QuerySelectorAll(".bar-container");
+            containers.Length.ShouldBe(8);
+            containers.ShouldAllBe(c => c.GetAttribute("aria-hidden") == "true");
+
+            var labels = summaryCards.QuerySelectorAll(".bar-label");
+            labels.Length.ShouldBe(8);
+            labels.ShouldAllBe(l => l.GetAttribute("aria-hidden") == null);
+
+            var values = summaryCards.QuerySelectorAll(".bar-value");
+            values.Length.ShouldBe(8);
+            values.ShouldAllBe(v => v.GetAttribute("aria-hidden") == null);
+        });
+    }
+
+    [Test]
     public async Task Reports_AverageDaysToClose_ShouldDisplayCorrectValue()
     {
         await using var ctx = CreateContext();
@@ -231,6 +272,7 @@ public class ReportsTests
     private static BunitContext CreateContext()
     {
         var ctx = new BunitContext();
+        ctx.Services.AddLogging();
         ctx.Services.AddSingleton<IBus>(new StubBus());
         ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
         ctx.Services.AddSingleton(TimeProvider.System);
@@ -253,6 +295,23 @@ public class ReportsTests
             if (request is WorkOrderReportsQuery)
             {
                 return Task.FromResult((TResponse?)(object?)null)!;
+            }
+
+            throw new NotImplementedException();
+        }
+    }
+
+    private class StubBusPending(Task pending) : Bus(null!)
+    {
+        public override Task Publish(INotification notification) => Task.CompletedTask;
+
+        public override async Task<TResponse> Send<TResponse>(IRequest<TResponse> request)
+        {
+            await pending;
+
+            if (request is WorkOrderReportsQuery)
+            {
+                return (TResponse)(object)new WorkOrderReportsData();
             }
 
             throw new NotImplementedException();

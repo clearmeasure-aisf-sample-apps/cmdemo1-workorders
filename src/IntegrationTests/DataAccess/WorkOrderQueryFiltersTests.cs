@@ -2,6 +2,7 @@ using ClearMeasure.Bootcamp.Core.Model;
 using ClearMeasure.Bootcamp.Core.Queries;
 using ClearMeasure.Bootcamp.Core.Services;
 using ClearMeasure.Bootcamp.DataAccess.Handlers;
+using ClearMeasure.Bootcamp.UnitTests;
 using Shouldly;
 
 namespace ClearMeasure.Bootcamp.IntegrationTests.DataAccess;
@@ -9,7 +10,7 @@ namespace ClearMeasure.Bootcamp.IntegrationTests.DataAccess;
 [TestFixture]
 public class WorkOrderQueryFiltersTests
 {
-    private static readonly TimeProvider Clock = new FixedClock(new DateTimeOffset(2026, 10, 13, 18, 0, 0, TimeSpan.Zero));
+    private static readonly TimeProvider Clock = ChurchClock.AtUtc(new DateTimeOffset(2026, 10, 13, 18, 0, 0, TimeSpan.Zero));
 
     [Test]
     public void ShouldApplyAllFilters_WhenSpecificationPopulated()
@@ -45,7 +46,7 @@ public class WorkOrderQueryFiltersTests
         var query = new WorkOrderSpecificationQuery();
         query.MatchPriority(WorkOrderPriority.High);
 
-        Numbers(WorkOrderQueryFilters.Apply(orders, query, Clock)).ShouldBe(["1"]);
+        Numbers(WorkOrderQueryFilters.Apply(orders, query, Clock, new ChurchCalendar(Clock))).ShouldBe(["1"]);
     }
 
     [Test]
@@ -61,7 +62,7 @@ public class WorkOrderQueryFiltersTests
         var query = new WorkOrderSpecificationQuery();
         query.MatchBuilding("Sanctuary");
 
-        Numbers(WorkOrderQueryFilters.Apply(orders, query, Clock)).ShouldBe(["1", "2"]);
+        Numbers(WorkOrderQueryFilters.Apply(orders, query, Clock, new ChurchCalendar(Clock))).ShouldBe(["1", "2"]);
     }
 
     [Test]
@@ -78,7 +79,7 @@ public class WorkOrderQueryFiltersTests
         var query = new WorkOrderSpecificationQuery();
         query.MatchOpenOnly(true);
 
-        Numbers(WorkOrderQueryFilters.Apply(orders, query, Clock)).ShouldBe(["1", "2", "3"]);
+        Numbers(WorkOrderQueryFilters.Apply(orders, query, Clock, new ChurchCalendar(Clock))).ShouldBe(["1", "2", "3"]);
     }
 
     [Test]
@@ -95,7 +96,7 @@ public class WorkOrderQueryFiltersTests
         var query = new WorkOrderSpecificationQuery();
         query.MatchCompletedWithinDays(30);
 
-        Numbers(WorkOrderQueryFilters.Apply(orders, query, Clock)).ShouldBe(["1"]);
+        Numbers(WorkOrderQueryFilters.Apply(orders, query, Clock, new ChurchCalendar(Clock))).ShouldBe(["1"]);
     }
 
     [Test]
@@ -112,17 +113,17 @@ public class WorkOrderQueryFiltersTests
             new WorkOrder { Number = "4", Title = null, RoomNumber = null, Creator = null }
         }.AsQueryable();
 
-        Numbers(WorkOrderQueryFilters.Apply(orders, Search("173b"), Clock)).ShouldBe(["38173BA"]);
-        Numbers(WorkOrderQueryFilters.Apply(orders, Search(" organ "), Clock)).ShouldBe(["1", "2"]);
-        Numbers(WorkOrderQueryFilters.Apply(orders, Search("WILLIE"), Clock)).ShouldBe(["3"]);
-        Numbers(WorkOrderQueryFilters.Apply(orders, Search("flanders"), Clock)).ShouldBe(["38173BA", "1", "2", "3"]);
-        Numbers(WorkOrderQueryFilters.Apply(orders, Search("   "), Clock)).Length.ShouldBe(5);
+        Numbers(WorkOrderQueryFilters.Apply(orders, Search("173b"), Clock, new ChurchCalendar(Clock))).ShouldBe(["38173BA"]);
+        Numbers(WorkOrderQueryFilters.Apply(orders, Search(" organ "), Clock, new ChurchCalendar(Clock))).ShouldBe(["1", "2"]);
+        Numbers(WorkOrderQueryFilters.Apply(orders, Search("WILLIE"), Clock, new ChurchCalendar(Clock))).ShouldBe(["3"]);
+        Numbers(WorkOrderQueryFilters.Apply(orders, Search("flanders"), Clock, new ChurchCalendar(Clock))).ShouldBe(["38173BA", "1", "2", "3"]);
+        Numbers(WorkOrderQueryFilters.Apply(orders, Search("   "), Clock, new ChurchCalendar(Clock))).Length.ShouldBe(5);
     }
 
     [Test]
     public void ShouldTreatOrderDueBeforeChurchTodayAsOverdue()
     {
-        var lateEveningUtc = new FixedClock(new DateTimeOffset(2026, 10, 14, 3, 0, 0, TimeSpan.Zero));
+        var lateEveningUtc = ChurchClock.AtUtc(new DateTimeOffset(2026, 10, 14, 3, 0, 0, TimeSpan.Zero));
         var orders = new[]
         {
             new WorkOrder { Number = "1", Status = WorkOrderStatus.InProgress, DueDate = new DateOnly(2026, 10, 12) },
@@ -132,13 +133,13 @@ public class WorkOrderQueryFiltersTests
         var query = new WorkOrderSpecificationQuery();
         query.MatchOverdueOnly(true);
 
-        Numbers(WorkOrderQueryFilters.Apply(orders, query, lateEveningUtc)).ShouldBe(["1"]);
+        Numbers(WorkOrderQueryFilters.Apply(orders, query, lateEveningUtc, new ChurchCalendar(lateEveningUtc))).ShouldBe(["1"]);
     }
 
     [Test]
     public void ShouldAgreeWithFilters_WhenPredicatesUsedAsExpressions()
     {
-        var lateEveningUtc = new FixedClock(new DateTimeOffset(2026, 10, 14, 3, 0, 0, TimeSpan.Zero));
+        var lateEveningUtc = ChurchClock.AtUtc(new DateTimeOffset(2026, 10, 14, 3, 0, 0, TimeSpan.Zero));
         var today = new DateOnly(2026, 10, 13);
         var now = lateEveningUtc.GetUtcNow().DateTime;
         var orders = new[]
@@ -151,13 +152,13 @@ public class WorkOrderQueryFiltersTests
             new WorkOrder { Number = "6", Status = WorkOrderStatus.Cancelled, DueDate = today.AddDays(-9) }
         }.AsQueryable();
 
-        Numbers(orders.Where(WorkOrderQueryFilters.IsOpen())).ShouldBe(Numbers(WorkOrderQueryFilters.OpenOnly(orders)));
-        Numbers(orders.Where(WorkOrderQueryFilters.IsOpen())).ShouldBe(["1", "2", "3"]);
-        Numbers(orders.Where(WorkOrderQueryFilters.IsOverdue(today))).ShouldBe(Numbers(WorkOrderQueryFilters.Overdue(orders, today)));
-        Numbers(orders.Where(WorkOrderQueryFilters.IsOverdue(today))).ShouldBe(["1"]);
-        Numbers(orders.Where(WorkOrderQueryFilters.IsCompletedWithin(30, lateEveningUtc)))
+        Numbers(orders.Where(WorkOrderSpecifications.Open)).ShouldBe(Numbers(WorkOrderQueryFilters.OpenOnly(orders)));
+        Numbers(orders.Where(WorkOrderSpecifications.Open)).ShouldBe(["1", "2", "3"]);
+        Numbers(orders.Where(WorkOrderSpecifications.Overdue(today))).ShouldBe(Numbers(WorkOrderQueryFilters.Overdue(orders, today)));
+        Numbers(orders.Where(WorkOrderSpecifications.Overdue(today))).ShouldBe(["1"]);
+        Numbers(orders.Where(WorkOrderSpecifications.CompletedWithin(30, lateEveningUtc)))
             .ShouldBe(Numbers(WorkOrderQueryFilters.CompletedWithin(orders, 30, lateEveningUtc)));
-        Numbers(orders.Where(WorkOrderQueryFilters.IsCompletedWithin(30, lateEveningUtc))).ShouldBe(["4"]);
+        Numbers(orders.Where(WorkOrderSpecifications.CompletedWithin(30, lateEveningUtc))).ShouldBe(["4"]);
     }
 
     [Test]
@@ -172,7 +173,7 @@ public class WorkOrderQueryFiltersTests
             new WorkOrder { Number = "3", Building = "", RoomNumber = null, Status = WorkOrderStatus.Cancelled, DueDate = today.AddDays(-1) }
         }.AsQueryable();
 
-        var rows = orders.Select(WorkOrderQueryFilters.CountRow(today, Clock, 30)).ToArray();
+        var rows = orders.Select(WorkOrderProjection.CountRow(today, Clock, 30)).ToArray();
 
         rows.Select(r => (r.Number, r.Building, r.Room, r.Open, r.Overdue, r.Completed)).ShouldBe(
         [
@@ -190,9 +191,4 @@ public class WorkOrderQueryFiltersTests
     }
 
     private static string?[] Numbers(IQueryable<WorkOrder> query) => query.Select(o => o.Number).ToArray();
-
-    private sealed class FixedClock(DateTimeOffset utcNow) : TimeProvider
-    {
-        public override DateTimeOffset GetUtcNow() => utcNow;
-    }
 }

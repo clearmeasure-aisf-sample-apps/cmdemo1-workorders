@@ -105,7 +105,7 @@ jobs:
       pull-requests: write
     env:
       BUILD_CONFIGURATION: Release
-      DOTNET_ROLL_FORWARD: LatestMajor
+      DOTNET_ROLL_FORWARD: LatestMinor
 
     steps:
       # Checkout code
@@ -116,7 +116,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.nuget/packages
-          key: nuget-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('src/**/*.csproj') }}
+          key: nuget-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('src/**/*.csproj', 'src/Directory.Packages.props') }}
           restore-keys: |
             nuget-${{ runner.os }}-${{ runner.arch }}-
 
@@ -146,6 +146,7 @@ jobs:
       # The private build's word: which command built this (build.ps1 writes it). The Release adds it to the build facts.
       - name: Upload the private build's word
         uses: actions/upload-artifact@v4
+        timeout-minutes: 3
         if: success()
         with:
           name: private-build
@@ -172,6 +173,7 @@ jobs:
       # Publish CRAP reports (method report, file rollups, summary, gate result) as a downloadable artifact
       - name: Upload CRAP metrics
         uses: actions/upload-artifact@v4
+        timeout-minutes: 3
         if: always()
         with:
           name: crap-metrics-linux
@@ -207,6 +209,7 @@ jobs:
       # Upload test results as artifacts
       - name: Upload Test Results
         uses: actions/upload-artifact@v4
+        timeout-minutes: 3
         if: always()
         with:
           name: test-results-linux
@@ -216,11 +219,26 @@ jobs:
       # Upload code coverage as artifacts
       - name: Upload Code Coverage
         uses: actions/upload-artifact@v4
+        timeout-minutes: 3
         if: always()
         with:
           name: code-coverage-linux
           path: '**/build/test/**/In/**/coverage.cobertura.xml'
           retention-days: 2
+
+      # Runs on every code build (including PRs) so install regressions surface before master pack.
+      # Packaging below stays master/workflow_dispatch-only.
+      - name: Install Octopus.DotNet.Cli
+        shell: pwsh
+        env:
+          # LatestPatch during install: LatestMajor lets the host CLI roll onto a newer runtime
+          # whose System.Transactions lacks s_maximumTimeout, and SDK TransactionalAction then
+          # NREs in SetTransactionManagerField (#1681). Initialize also forces LatestPatch.
+          DOTNET_ROLL_FORWARD: LatestPatch
+        run: |
+          $ErrorActionPreference = 'Stop'
+          . ./scripts/ci/OctopusDotNetCli.ps1
+          Initialize-OctopusDotNetCli
 
       # Package Everything as NuGet Packages
       - name: Create NuGet Packages
@@ -230,6 +248,8 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           BUILD_BUILDNUMBER: ${{ env.VERSION }}
+          # LatestMajor only when running net6-targeted dotnet-octo (not during tool install).
+          DOTNET_ROLL_FORWARD: LatestMajor
         run: |
           . ./build.ps1
           Package-Everything
@@ -238,6 +258,7 @@ jobs:
       - name: Upload NuGet Package artifacts
         if: (github.ref == 'refs/heads/master' || github.event_name == 'workflow_dispatch') && success()
         uses: actions/upload-artifact@v4
+        timeout-minutes: 3
         with:
           name: churchbulletin-nuget-packages
           path: build/*.nupkg
@@ -246,6 +267,7 @@ jobs:
       - name: Upload build_version.txt artifact
         if: (github.ref == 'refs/heads/master' || github.event_name == 'workflow_dispatch') && success()
         uses: actions/upload-artifact@v4
+        timeout-minutes: 3
         with:
           name: build-version
           path: build_version.txt
@@ -274,7 +296,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.nuget/packages
-          key: nuget-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('src/**/*.csproj') }}
+          key: nuget-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('src/**/*.csproj', 'src/Directory.Packages.props') }}
           restore-keys: |
             nuget-${{ runner.os }}-${{ runner.arch }}-
 
@@ -306,6 +328,7 @@ jobs:
 
       - name: Upload Test Results
         uses: actions/upload-artifact@v4
+        timeout-minutes: 3
         if: always()
         with:
           name: test-results-sqlite
@@ -335,7 +358,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.nuget/packages
-          key: nuget-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('src/**/*.csproj') }}
+          key: nuget-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('src/**/*.csproj', 'src/Directory.Packages.props') }}
           restore-keys: |
             nuget-${{ runner.os }}-${{ runner.arch }}-
 
@@ -367,6 +390,7 @@ jobs:
 
       - name: Upload Test Results
         uses: actions/upload-artifact@v4
+        timeout-minutes: 3
         if: always()
         with:
           name: test-results-arm-sqlite
@@ -393,7 +417,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.nuget/packages
-          key: nuget-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('src/**/*.csproj') }}
+          key: nuget-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('src/**/*.csproj', 'src/Directory.Packages.props') }}
           restore-keys: |
             nuget-${{ runner.os }}-${{ runner.arch }}-
 
@@ -452,6 +476,7 @@ jobs:
       - name: Upload SARIF to code scanning
         if: always()
         uses: github/codeql-action/upload-sarif@v3
+        timeout-minutes: 3
         with:
           sarif_file: ${{ runner.temp }}/qodana/results/qodana.sarif.json
 
@@ -477,7 +502,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.nuget/packages
-          key: nuget-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('src/**/*.csproj') }}
+          key: nuget-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('src/**/*.csproj', 'src/Directory.Packages.props') }}
           restore-keys: |
             nuget-${{ runner.os }}-${{ runner.arch }}-
 
@@ -509,6 +534,7 @@ jobs:
 
       - name: Upload Test Results
         uses: actions/upload-artifact@v4
+        timeout-minutes: 3
         if: always()
         with:
           name: test-results-windows
@@ -572,7 +598,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.nuget/packages
-          key: nuget-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('src/**/*.csproj') }}
+          key: nuget-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('src/**/*.csproj', 'src/Directory.Packages.props') }}
           restore-keys: |
             nuget-${{ runner.os }}-${{ runner.arch }}-
 
@@ -642,6 +668,7 @@ jobs:
 
       - name: Upload security reports
         uses: actions/upload-artifact@v4
+        timeout-minutes: 3
         if: always()
         with:
           name: security-reports
@@ -677,7 +704,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.nuget/packages
-          key: nuget-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('src/**/*.csproj') }}
+          key: nuget-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('src/**/*.csproj', 'src/Directory.Packages.props') }}
           restore-keys: |
             nuget-${{ runner.os }}-${{ runner.arch }}-
 
@@ -686,7 +713,7 @@ jobs:
         id: playwright-cache
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('src/AcceptanceTests/AcceptanceTests.csproj') }}
+          key: playwright-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('src/AcceptanceTests/AcceptanceTests.csproj', 'src/Directory.Packages.props') }}
           restore-keys: |
             playwright-${{ runner.os }}-${{ runner.arch }}-
 
@@ -717,6 +744,7 @@ jobs:
 
       - name: Upload Test Results (Shard ${{ matrix.shard }}/6)
         uses: actions/upload-artifact@v4
+        timeout-minutes: 3
         if: always()
         with:
           name: test-results-acceptance-linux-shard-${{ matrix.shard }}
@@ -751,7 +779,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.nuget/packages
-          key: nuget-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('src/**/*.csproj') }}
+          key: nuget-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('src/**/*.csproj', 'src/Directory.Packages.props') }}
           restore-keys: |
             nuget-${{ runner.os }}-${{ runner.arch }}-
 
@@ -760,7 +788,7 @@ jobs:
         id: playwright-cache
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('src/AcceptanceTests/AcceptanceTests.csproj') }}
+          key: playwright-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('src/AcceptanceTests/AcceptanceTests.csproj', 'src/Directory.Packages.props') }}
           restore-keys: |
             playwright-${{ runner.os }}-${{ runner.arch }}-
 
@@ -792,6 +820,7 @@ jobs:
 
       - name: Upload Test Results (Shard ${{ matrix.shard }}/6)
         uses: actions/upload-artifact@v4
+        timeout-minutes: 3
         if: always()
         with:
           name: test-results-acceptance-arm-shard-${{ matrix.shard }}
@@ -815,7 +844,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.nuget/packages
-          key: nuget-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('src/AcceptanceTests/**/*.csproj') }}
+          key: nuget-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('src/AcceptanceTests/**/*.csproj', 'src/Directory.Packages.props') }}
           restore-keys: |
             nuget-${{ runner.os }}-${{ runner.arch }}-
 
@@ -890,6 +919,8 @@ jobs:
             exit 1
           }
           Write-Host "✓ No missing tests"
+
+          Assert-AcceptanceShardBalance -ListedTests $shards
 
           Write-Host ""
           Write-Host "Coverage validation PASSED"

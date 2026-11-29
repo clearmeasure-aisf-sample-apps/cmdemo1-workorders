@@ -6,7 +6,7 @@ namespace ClearMeasure.Bootcamp.UI.Server.Middleware;
 
 /// <summary>
 /// Validates a Blazor WASM single-API POST before MVC: the body must be a <see cref="WebServiceMessage"/>, the
-/// envelope must pass its validator, and the request it carries must pass the validator of its type.
+/// envelope must pass its validator, and the payload must be remotable (and pass its validator when one exists).
 /// </summary>
 public sealed class WebServiceMessageValidationMiddleware(
     RequestDelegate next,
@@ -92,7 +92,8 @@ public sealed class WebServiceMessageValidationMiddleware(
         return false;
     }
 
-    private static async Task<string> ReadRequestBodyAsync(HttpRequest request)
+    /// <summary>Reads the buffered request body and rewinds it so later middleware can read it again.</summary>
+    internal static async Task<string> ReadRequestBodyAsync(HttpRequest request)
     {
         request.EnableBuffering();
         using var reader = new StreamReader(request.Body, leaveOpen: true);

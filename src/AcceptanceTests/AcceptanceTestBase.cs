@@ -1,6 +1,7 @@
 using ClearMeasure.Bootcamp.Core;
 using ClearMeasure.Bootcamp.Core.Model.StateCommands;
 using ClearMeasure.Bootcamp.Core.Queries;
+using ClearMeasure.Bootcamp.AcceptanceTests.TestSupport;
 using ClearMeasure.Bootcamp.LlmGateway;
 using ClearMeasure.Bootcamp.UI.Shared;
 using ClearMeasure.Bootcamp.UI.Shared.Components;
@@ -19,23 +20,25 @@ namespace ClearMeasure.Bootcamp.AcceptanceTests;
 /// </summary>
 public class TestState
 {
-    public required IPage Page { get; init; }
-    public required IBrowserContext BrowserContext { get; init; }
-    public required IBrowser Browser { get; init; }
+    /// <summary>Browser page when <see cref="AcceptanceTestBase.RequiresBrowser"/> is true; otherwise null.</summary>
+    public IPage? Page { get; init; }
+
+    /// <summary>Browser context when a page is open; otherwise null.</summary>
+    public IBrowserContext? BrowserContext { get; init; }
+
     public Employee CurrentUser { get; init; } = null!;
     public required string TestTag { get; init; }
 }
 
 /// <summary>
-/// Base class for acceptance tests supporting parallel execution with ParallelScope.Children.
-/// Each test gets its own browser, page, user, and test tag for complete isolation.
+/// Base class for acceptance tests with one browser per NUnit worker and a new context per test.
+/// Parallelism defaults to <see cref="ParallelScope.Fixtures"/>; fixtures proven safe may use <see cref="ParallelScope.All"/>.
 /// Does not inherit from PageTest to avoid thread-safety issues with Playwright's internal collections.
 /// </summary>
 public abstract class AcceptanceTestBase
 {
     private static readonly ConcurrentDictionary<string, TestState> TestStates = new();
-    
-    private bool? Headless { get; } = ServerFixture.HeadlessTestBrowser;
+
     private bool SkipScreenshotsForSpeed { get; } = ServerFixture.SkipScreenshotsForSpeed;
     protected IBus Bus => TestHost.GetRequiredService<IBus>();
 
@@ -51,99 +54,56 @@ public abstract class AcceptanceTestBase
     }
 
     private string TestId => TestContext.CurrentContext.Test.ID;
-    
+
     /// <summary>
     /// Gets the current test's state container.
     /// </summary>
     private TestState State => TestStates[TestId];
-    
+
     /// <summary>
     /// Gets the browser page for the current test.
     /// </summary>
-    protected IPage Page => State.Page;
-    
+    protected IPage Page =>
+        State.Page ?? throw new InvalidOperationException("This test did not open a browser page.");
+
     /// <summary>
     /// Gets the current user for the current test.
     /// </summary>
     protected Employee CurrentUser => State.CurrentUser;
-    
+
     /// <summary>
     /// Unique tag for this test instance to isolate test data in parallel execution.
     /// </summary>
     protected string TestTag => State.TestTag;
 
-    private static readonly Random RandomPosition = new();
-
     protected virtual bool RequiresBrowser => true;
+
+    /// <summary>
+    /// When true, signs in via Playwright storage state (no 1,000-row employee list).
+    /// Login-page fixtures override to false so they can exercise the dropdown.
+    /// </summary>
+    protected virtual bool UseStorageStateSignIn => true;
 
     [SetUp]
     public async Task SetUpAsync()
     {
-        if (!RequiresBrowser) return;
-
-        var testTag = Guid.NewGuid().ToString("N")[..8];
-        var currentUser = CreateTestUser(testTag);
-
-        var x = RandomPosition.Next(0, 1200);
-        var y = RandomPosition.Next(0, 700);
-        var browser = await ServerFixture.Playwright.Chromium.LaunchAsync(new BrowserTypeLaunchOptions
+        if (!RequiresBrowser)
         {
-            Headless = Headless,
-            SlowMo = ServerFixture.SlowMo,
-            Args = [$"--window-position={x},{y}", "--window-size=800,600"]
-        });
-
-        var browserContext = await browser.NewContextAsync(new BrowserNewContextOptions
-        {
-            BaseURL = ServerFixture.ApplicationBaseUrl,
-            Locale = "en-US",
-            IgnoreHTTPSErrors = true,
-            Permissions = ["clipboard-read", "clipboard-write"],
-            ViewportSize = new ViewportSize { Width = 800, Height = 600 }
-        });
-        browserContext.SetDefaultTimeout(60_000);
-        
-        await browserContext.Tracing.StartAsync(new TracingStartOptions
-        {
-            Title = $"{TestContext.CurrentContext.Test.ClassName}.{TestContext.CurrentContext.Test.Name}",
-            Screenshots = true,
-            Snapshots = true,
-            Sources = true
-        });
-
-        var page = await browserContext.NewPageAsync().ConfigureAwait(false);
-        
-        var state = new TestState
-        {
-            Page = page,
-            BrowserContext = browserContext,
-            Browser = browser,
-            CurrentUser = currentUser,
-            TestTag = testTag
-        };
-        
-        TestStates[TestId] = state;
-
-        const int maxRetries = 3;
-        for (var attempt = 1; attempt <= maxRetries; attempt++)
-        {
-            try
+            TestStates[TestId] = new TestState
             {
-                await page.GotoAsync("/");
-                await page.WaitForURLAsync("/");
-                var loginLink = page.GetByTestId("LoginLink");
-                await loginLink.WaitForAsync(new LocatorWaitForOptions
-                {
-                    State = WaitForSelectorState.Visible,
-                    Timeout = 30_000
-                });
-                break;
-            }
-            catch (PlaywrightException) when (attempt < maxRetries)
-            {
-                await Task.Delay(2000);
-            }
+                TestTag = Guid.NewGuid().ToString("N")[..8]
+            };
+            return;
         }
+
+        TestStates[TestId] = await BrowserFixtureSetup.CreateAsync(new BrowserSetupRequest
+        {
+            Playwright = ServerFixture.Playwright,
+            Headless = ServerFixture.HeadlessTestBrowser,
+            SlowMo = ServerFixture.SlowMo,
+            ApplicationBaseUrl = ServerFixture.ApplicationBaseUrl,
+            UseStorageStateSignIn = UseStorageStateSignIn
+        });
     }
 
     [TearDown]
@@ -152,17 +112,20 @@ public abstract class AcceptanceTestBase
         if (!TestStates.TryRemove(TestId, out var state))
             return;
 
-        await SafeStopTracingAsync(state);
+        if (state.Page is null || state.BrowserContext is null)
+            return;
+
+        await SafeStopTracingAsync(state.BrowserContext);
         await SafeCloseAsync(() => state.Page.CloseAsync(), "Page");
         await SafeCloseAsync(() => state.BrowserContext.CloseAsync(), "BrowserContext");
-        await SafeCloseAsync(() => state.Browser.CloseAsync(), "Browser");
+        // Browser stays open for the worker until ServerFixture.OneTimeTearDown.
     }
 
-    private async Task SafeStopTracingAsync(TestState state)
+    private async Task SafeStopTracingAsync(IBrowserContext browserContext)
     {
         try
         {
-            await state.BrowserContext.Tracing.StopAsync(new TracingStopOptions
+            await browserContext.Tracing.StopAsync(new TracingStopOptions
             {
                 Path = Path.Combine(TestContext.CurrentContext.WorkDirectory, "playwright-traces",
                     $"{TestContext.CurrentContext.Test.ClassName}.{TestContext.CurrentContext.Test.Name}.zip")
@@ -215,42 +178,32 @@ public abstract class AcceptanceTestBase
         return TestHost.Faker<TK>();
     }
 
-    /// <summary>
-    /// Creates a unique test user for this test instance to enable parallel test execution.
-    /// </summary>
-    private static Employee CreateTestUser(string testTag)
-    {
-        using var context = TestHost.NewDbContext();
-        var employee = TestHost.Faker<Employee>();
-        employee.UserName = $"test_{testTag}_{employee.UserName}";
-        employee.AddRole(new Role("admin", true, true));
-        context.Add(employee);
-        context.SaveChanges();
-        return employee;
-    }
-
     protected async Task LoginAsCurrentUser()
     {
+        // WelcomeText is visually hidden inside the user menu; use the toggle to detect an existing session.
+        var userMenu = Page.GetByTestId(nameof(Logout.Elements.UserMenuToggle));
+        var welcomeText = Page.GetByTestId(nameof(Logout.Elements.WelcomeText));
+        if (await userMenu.CountAsync() > 0 && await userMenu.IsVisibleAsync())
+        {
+            await Expect(welcomeText).ToContainTextAsync($"Welcome {CurrentUser.UserName}");
+            return;
+        }
+
         var username = CurrentUser.UserName;
         await TakeScreenshotAsync();
         await Click(nameof(LoginLink.Elements.LoginLink));
         await Page.WaitForURLAsync("**/login");
         await Expect(Page.GetByTestId(nameof(Login.Elements.User))).ToBeVisibleAsync();
 
-        // Fill in username only
         await Select(nameof(Login.Elements.User), username);
 
-        // Submit form
         await TakeScreenshotAsync();
         await Click(nameof(Login.Elements.LoginButton));
 
-        var welcomeTextLocator = Page.GetByTestId(nameof(Logout.Elements.WelcomeText));
-        await Expect(welcomeTextLocator).ToBeVisibleAsync();
+        await Expect(Page.GetByTestId(nameof(Logout.Elements.UserMenuToggle))).ToBeVisibleAsync();
+        await Expect(welcomeText).ToContainTextAsync($"Welcome {CurrentUser.UserName}");
         await TakeScreenshotAsync();
-        // Assert: Should be redirected to home and see welcome message
-        await Expect(welcomeTextLocator).ToContainTextAsync($"Welcome {CurrentUser.UserName}");
-        // A double click finishes DOM loading. WelcomeText is visually hidden inside the user menu
-        // trigger (#251), so the trigger takes the clicks: the first opens the menu, the second closes it.
+        // WelcomeText is visually hidden inside the user menu trigger (#251): first click opens, second closes.
         await Page.GetByTestId(nameof(Logout.Elements.UserMenuToggle)).DblClickAsync();
     }
 
@@ -369,6 +322,10 @@ public abstract class AcceptanceTestBase
         await Expect(locator).ToHaveValueAsync(value ?? "");
     }
 
+    /// <summary>
+    /// Chooses <paramref name="value"/> in the select with test id <paramref name="elementTestId"/>, after
+    /// waiting for that option to render (<see cref="SelectOptionWait"/>).
+    /// </summary>
     protected async Task Select(string elementTestId, string? value)
     {
         var locator = Page.GetByTestId(elementTestId);
@@ -385,6 +342,11 @@ public abstract class AcceptanceTestBase
         }
 
         await Expect(locator).ToBeEditableAsync(new LocatorAssertionsToBeEditableOptions { Timeout = 30_000 });
+        if (!string.IsNullOrEmpty(value))
+        {
+            await SelectOptionWait.ForOptionAsync(locator, elementTestId, value);
+        }
+
         await locator.SelectOptionAsync(value ?? "");
     }
 
@@ -416,8 +378,10 @@ public abstract class AcceptanceTestBase
         await TakeScreenshotAsync(2, "FormFilled");
 
         var saveButtonTestId = nameof(WorkOrderManage.Elements.CommandButton) + SaveDraftCommand.Name;
+        // Click() submits with a script click, which a disabled button ignores without an error.
+        await Expect(Page.GetByTestId(saveButtonTestId)).ToBeEnabledAsync();
         await Click(saveButtonTestId);
-        await Page.WaitForURLAsync("**/workorder/search", new PageWaitForURLOptions { Timeout = 90_000 });
+        await SaveDraftWait.ForSearchPageAsync(Page, newWorkOrderNumber);
         var searchTable = Page.Locator(".grid-data tbody");
         await searchTable.WaitForAsync(new LocatorWaitForOptions
         {

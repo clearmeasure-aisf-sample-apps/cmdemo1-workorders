@@ -14,13 +14,19 @@ public static class ChurchTimeZone
     public static TimeZoneInfo Chicago { get; } = ResolveChicago();
 
     /// <summary>
-    /// Returns today's calendar date in America/Chicago for the given clock.
+    /// True when neither America/Chicago nor Central Standard Time could be found on this host and
+    /// <see cref="Chicago"/> fell back to UTC, so church calendar dates would be computed in UTC.
+    /// </summary>
+    public static bool IsFallback => Chicago.Id == TimeZoneInfo.Utc.Id;
+
+    /// <summary>
+    /// Returns today's calendar date in America/Chicago for the given clock, through
+    /// <see cref="ChurchDate"/>, the one place that converts a stored instant.
     /// </summary>
     public static DateOnly Today(TimeProvider timeProvider)
     {
         ArgumentNullException.ThrowIfNull(timeProvider);
-        var local = TimeZoneInfo.ConvertTime(timeProvider.GetUtcNow(), Chicago);
-        return DateOnly.FromDateTime(local.DateTime);
+        return ChurchDate(timeProvider.GetUtcNow().UtcDateTime);
     }
 
     /// <summary>
@@ -28,10 +34,19 @@ public static class ChurchTimeZone
     /// </summary>
     public static DateOnly ComingSaturday(TimeProvider timeProvider)
     {
+        ArgumentNullException.ThrowIfNull(timeProvider);
         var today = Today(timeProvider);
         var daysUntilSaturday = ((int)DayOfWeek.Saturday - (int)today.DayOfWeek + 7) % 7;
         return today.AddDays(daysUntilSaturday);
     }
+
+    /// <summary>
+    /// Returns the church calendar date (America/Chicago) of a stored instant. Persisted values are
+    /// UTC but come back as <see cref="DateTimeKind.Unspecified"/>, so the value is read as UTC.
+    /// </summary>
+    public static DateOnly ChurchDate(DateTime storedUtc) =>
+        DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(
+            DateTime.SpecifyKind(storedUtc, DateTimeKind.Utc), Chicago));
 
     private static TimeZoneInfo ResolveChicago() =>
         FindTimeZone(IanaId)

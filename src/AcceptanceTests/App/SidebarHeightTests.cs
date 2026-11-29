@@ -2,7 +2,7 @@ namespace ClearMeasure.Bootcamp.AcceptanceTests.App;
 
 /// <summary>The navy sidebar stretches to the bottom of a tall page in both themes.</summary>
 [TestFixture]
-public class SidebarHeightTests : AcceptanceTestBase
+public class SidebarHeightTests : AppAcceptanceTestBase
 {
     [SetUp]
     public async Task Setup()
@@ -17,10 +17,17 @@ public class SidebarHeightTests : AcceptanceTestBase
         await Page.EvaluateAsync(
             "() => { const host = document.querySelector('.content-wrapper'); const spacer = document.createElement('div'); spacer.style.height = '2500px'; host.appendChild(spacer); }");
 
-        await Page.EvaluateAsync("() => document.documentElement.setAttribute('data-theme', 'light')");
+        await SetThemeAsync("light");
         await AssertRailReachesPage(2500);
 
-        await Page.EvaluateAsync("() => document.documentElement.setAttribute('data-theme', 'dark')");
+        await SetThemeAsync("dark");
+        await Page.WaitForFunctionAsync(
+            """
+            () => {
+              const rail = document.getElementById('app-navigation-rail');
+              return !!rail && getComputedStyle(rail).backgroundImage.includes('rgb(7, 12, 22)');
+            }
+            """);
         await AssertRailReachesPage(2500);
 
         var background = await Page.Locator("#app-navigation-rail")

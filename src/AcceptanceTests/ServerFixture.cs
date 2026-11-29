@@ -2,6 +2,7 @@
 
 using System.Diagnostics;
 using System.Net;
+using ClearMeasure.Bootcamp.AcceptanceTests.TestUsers;
 using ClearMeasure.Bootcamp.Core;
 using Microsoft.EntityFrameworkCore;
 
@@ -39,7 +40,18 @@ public class ServerFixture
     [OneTimeSetUp]
     public async Task OneTimeSetUp()
     {
-        InitializeDatabaseOnce();
+        ReadHostSettings();
+        MaybeInitializeSharedData();
+        Assertions.SetDefaultExpectTimeout(30_000);
+        Playwright = await Microsoft.Playwright.Playwright.CreateAsync();
+        await StartLocalProcessesIfNeeded();
+        await WarmUpContainerApp();
+        await VerifyApplicationHealthy();
+        await new BlazorWasmWarmUp(Playwright, ApplicationBaseUrl).ExecuteAsync();
+    }
+
+    private static void ReadHostSettings()
+    {
         var configuration = TestHost.GetRequiredService<IConfiguration>();
         ApplicationBaseUrl = configuration["ApplicationBaseUrl"] ?? throw new InvalidOperationException();
         StartLocalServer = configuration.GetValue<bool>("StartLocalServer");
@@ -47,26 +59,30 @@ public class ServerFixture
         SkipScreenshotsForSpeed = configuration.GetValue<bool>("SkipScreenshotsForSpeed");
         SlowMo = configuration.GetValue<int>("SlowMo");
         HeadlessTestBrowser = configuration.GetValue<bool>("HeadlessTestBrowser");
+    }
 
-        // Playwright's Expect(...) assertions do NOT inherit the browser context's
-        // default timeout (set to 60s in AcceptanceTestBase) — they default to 5s.
-        // Under LevelOfParallelism(4) a cold Blazor WASM render can exceed 5s, so an
-        // assertion that is merely waiting for the first render fails with
-        // "<element(s) not found>". Align the assertion budget with the action budget.
-        Assertions.SetDefaultExpectTimeout(30_000);
-
-        Playwright = await Microsoft.Playwright.Playwright.CreateAsync();
-
-        if (StartLocalServer)
+    private static void MaybeInitializeSharedData()
+    {
+        if (!AcceptanceSharedDataPolicy.ShouldLoadSharedData(StartLocalServer))
         {
-            await StartAndWaitForServer();
-            await ResetServerDbConnections();
-            await StartAndWaitForWorker();
+            TestContext.Out.WriteLine(
+                "PR-environment / remote host: skipping ZDataLoader and leftover-employee sweep.");
+            return;
         }
 
-        await WarmUpContainerApp();
-        await VerifyApplicationHealthy();
-        await new BlazorWasmWarmUp(Playwright, ApplicationBaseUrl).ExecuteAsync();
+        InitializeDatabaseOnce();
+    }
+
+    private async Task StartLocalProcessesIfNeeded()
+    {
+        if (!StartLocalServer)
+        {
+            return;
+        }
+
+        await StartAndWaitForServer();
+        await ResetServerDbConnections();
+        await StartAndWaitForWorker();
     }
 
     /// <summary>
@@ -309,6 +325,9 @@ public class ServerFixture
         process.StartInfo.Environment["ApiKeyAuthentication__ValidationKey"] = "";
         process.StartInfo.Environment["FeatureFlags__BuildingManagement"] = "true";
         process.StartInfo.Environment["FeatureFlags__VendorManagement"] = "true";
+        // Pool-slot test-support surface: create data via HTTP instead of SQL from the suite.
+        process.StartInfo.Environment["TestSupport__Enabled"] = "true";
+        process.StartInfo.Environment["TestSupport__Secret"] = TestSupport.AcceptanceTestSupportSettings.Secret;
         if (useSqlite)
         {
             ApplySqliteServerEnvironment(process, connectionString);
@@ -536,6 +555,9 @@ public class ServerFixture
             new ZDataLoader().LoadData();
             TestContext.Out.WriteLine("ZDataLoader().LoadData(); - complete");
 
+            var deleted = AcceptanceTestEmployees.DeleteUnreferenced(context, AcceptanceTestEmployees.UserNamePrefix);
+            TestContext.Out.WriteLine($"Deleted {deleted} unreferenced employee(s) left by earlier acceptance runs");
+
             // Release all pooled connections so the server process opens the
             // database file with a clean view of the seeded data
             TestHost.GetRequiredService<IDatabaseConfiguration>().ResetConnectionPool();
@@ -555,6 +577,7 @@ public class ServerFixture
         await ProcessCleanupHelper.StopServerProcessAsync(_serverProcess, ApplicationBaseUrl);
         try { _serverProcess?.Dispose(); } catch (ObjectDisposedException) { }
         _serverProcess = null;
+        await TestSupport.WorkerBrowserPool.DisposeAllAsync();
         Playwright.Dispose();
     }
 }

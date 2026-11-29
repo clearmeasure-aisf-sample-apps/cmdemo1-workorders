@@ -1,6 +1,7 @@
 using System.Text.RegularExpressions;
 using Bunit;
 using ClearMeasure.Bootcamp.Core;
+using ClearMeasure.Bootcamp.Core.Services;
 using ClearMeasure.Bootcamp.Core.Queries;
 using ClearMeasure.Bootcamp.UI.Shared;
 using ClearMeasure.Bootcamp.UI.Shared.Authentication;
@@ -79,6 +80,23 @@ public class ApplicationChatTests
             component.Find($"[data-testid='{ApplicationChat.Elements.ChatHistory}']").ShouldNotBeNull();
             component.Find($"[data-testid='{ApplicationChat.Elements.ChatHistoryViewport}']").ShouldNotBeNull();
             component.FindAll(".chat-message").Count.ShouldBeGreaterThanOrEqualTo(2);
+        });
+    }
+
+    [Test]
+    public async Task ShouldAnnounceChatHistoryViewportAsLiveLogToScreenReaders()
+    {
+        await using var ctx = CreateContext();
+
+        var component = ctx.Render<ApplicationChat>();
+        await component.Find($"[data-testid='{ApplicationChat.Elements.ChatInput}']").ChangeAsync(new() { Value = "hello agent" });
+        await component.Find($"[data-testid='{ApplicationChat.Elements.SendButton}']").ClickAsync(new());
+
+        await component.WaitForAssertionAsync(() =>
+        {
+            var viewport = component.Find($"[data-testid='{ApplicationChat.Elements.ChatHistoryViewport}']");
+            viewport.GetAttribute("role").ShouldBe("log");
+            viewport.GetAttribute("aria-label").ShouldBe("Conversation with the AI agent");
         });
     }
 
@@ -165,6 +183,7 @@ public class ApplicationChatTests
     private static BunitContext CreateContext()
     {
         var ctx = new BunitContext();
+        ctx.Services.AddLogging();
         ctx.JSInterop.SetupVoid("scrollToBottom", _ => true).SetVoidResult();
         ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
         ctx.Services.AddSingleton<IBus>(new ApplicationChatStubBus());
@@ -172,6 +191,7 @@ public class ApplicationChatTests
         var provider = new CustomAuthenticationStateProvider(new StubUserSessionStore());
         provider.Login("hsimpson").GetAwaiter().GetResult();
         ctx.Services.AddSingleton(provider);
+        ctx.Services.AddSingleton<IUserSession>(new StubUserSession(userName: "hsimpson"));
 
         return ctx;
     }

@@ -17,8 +17,6 @@ public class RemotableRequestTests
     [Test]
     public void ShouldSerialize()
     {
-        AssertRemotable(new ForecastQuery());
-        AssertRemotable(new[] { ObjectMother.Faker<WeatherForecast>() });
         AssertRemotable(new HealthCheckRemotableRequest());
         AssertRemotable(HealthStatus.Degraded);
         AssertRemotable(ObjectMother.Faker<WorkOrderSpecificationQuery>());
@@ -110,6 +108,7 @@ public class RemotableRequestTests
     public void ShouldRoundTripFeatureFlagsQueryAndResult()
     {
         AssertRemotable(new FeatureFlagsQuery());
+        AssertRemotable(new FeatureFlagsQuery("tlovejoy"));
         var result = new FeatureFlagsResult(new Dictionary<string, bool>
         {
             [FeatureFlagNames.BuildingManagement] = true,
@@ -121,6 +120,18 @@ public class RemotableRequestTests
         rehydrated.Flags.Count.ShouldBe(2);
         rehydrated.Flags[FeatureFlagNames.BuildingManagement].ShouldBeTrue();
         rehydrated.Flags[FeatureFlagNames.VendorManagement].ShouldBeFalse();
+    }
+
+    [Test]
+    public void ShouldRoundTripDeploymentIdentityQueryAndResult()
+    {
+        AssertRemotable(new DeploymentIdentityQuery());
+        var identity = new DeploymentIdentity("0123456789abcdef", "tdd");
+
+        var rehydrated = SimulateRemoteObject(identity);
+
+        rehydrated.ShouldBe(identity);
+        rehydrated.ShortSha.ShouldBe("0123456");
     }
 
     [Test]

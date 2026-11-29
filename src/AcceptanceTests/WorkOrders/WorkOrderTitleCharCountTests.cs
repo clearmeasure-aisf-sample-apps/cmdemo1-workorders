@@ -3,7 +3,8 @@ using ClearMeasure.Bootcamp.UI.Shared.Pages;
 
 namespace ClearMeasure.Bootcamp.AcceptanceTests.WorkOrders;
 
-public class WorkOrderTitleCharCountTests : AcceptanceTestBase
+[Parallelizable(ParallelScope.All)]
+public class WorkOrderTitleCharCountTests : WorkOrderAcceptanceTestBase
 {
     [Test, Retry(2)]
     public async Task TitleCharCount_InitialCaption_ShowsFullLimit()
@@ -12,7 +13,7 @@ public class WorkOrderTitleCharCountTests : AcceptanceTestBase
 
         var caption = Page.GetByTestId(nameof(WorkOrderManage.Elements.TitleCharCount));
         await Expect(caption).ToBeVisibleAsync(new LocatorAssertionsToBeVisibleOptions { Timeout = 15_000 });
-        await Expect(caption).ToHaveTextAsync("300 characters remaining");
+        await Expect(caption).ToHaveTextAsync($"{WorkOrder.TitleMaxLength} characters remaining");
     }
 
     [Test, Retry(2)]
@@ -25,7 +26,7 @@ public class WorkOrderTitleCharCountTests : AcceptanceTestBase
         await titleField.BlurAsync();
 
         var caption = Page.GetByTestId(nameof(WorkOrderManage.Elements.TitleCharCount));
-        await Expect(caption).ToHaveTextAsync("290 characters remaining");
+        await Expect(caption).ToHaveTextAsync($"{WorkOrder.TitleMaxLength - 10} characters remaining");
         await Expect(caption).Not.ToHaveClassAsync(new System.Text.RegularExpressions.Regex("text-danger"));
     }
 
