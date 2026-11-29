@@ -154,82 +154,24 @@ public class WorkOrderStatusTests
     }
 
     [Test]
-    public void ShouldNotThrowWhenComparingAnInstanceWithNullCodeFromTheParameterlessConstructor()
+    public void WhenMaterializedTransientStatusShouldBehaveLikeNone()
     {
-        var uninitialized = new WorkOrderStatus();
+        var transient = new WorkOrderStatus();
 
-        Should.NotThrow(() => _ = uninitialized == WorkOrderStatus.Draft);
-        Should.NotThrow(() => _ = WorkOrderStatus.Draft == uninitialized);
-        (uninitialized == WorkOrderStatus.Draft).ShouldBeFalse();
-        (uninitialized != WorkOrderStatus.Draft).ShouldBeTrue();
+        transient.Code.ShouldBe("");
+        (transient == WorkOrderStatus.None).ShouldBeTrue();
+        transient.Equals(WorkOrderStatus.None).ShouldBeTrue();
+        Should.NotThrow(transient.GetHashCode);
     }
 
     [Test]
-    public void ShouldNotConsiderTwoSeparateUninitializedInstancesEqual()
+    public void WhenComparingTransientInstancesEqualsAndOperatorShouldAgree()
     {
-        var first = new WorkOrderStatus();
-        var second = new WorkOrderStatus();
+        var transient = new WorkOrderStatus();
+        var anotherTransient = new WorkOrderStatus();
 
-        ReferenceEquals(first, second).ShouldBeFalse();
-        Should.NotThrow(() => _ = first == second);
-        (first == second).ShouldBeFalse();
-        (first != second).ShouldBeTrue();
-    }
-
-    [Test]
-    public void ShouldConsiderAnUninitializedInstanceEqualToItselfByReference()
-    {
-        var uninitialized = new WorkOrderStatus();
-        var sameInstance = uninitialized;
-
-#pragma warning disable CS1718 // Comparison made to same variable is intentional here
-        (uninitialized == sameInstance).ShouldBeTrue();
-        (uninitialized != sameInstance).ShouldBeFalse();
-#pragma warning restore CS1718
-    }
-
-    [Test]
-    public void ShouldNotThrowWhenCallingEqualsOnAnInstanceWithNullCode()
-    {
-        var uninitialized = new WorkOrderStatus();
-
-        Should.NotThrow(() => uninitialized.Equals(WorkOrderStatus.Draft));
-        Should.NotThrow(() => WorkOrderStatus.Draft.Equals(uninitialized));
-        uninitialized.Equals(WorkOrderStatus.Draft).ShouldBeFalse();
-        WorkOrderStatus.Draft.Equals(uninitialized).ShouldBeFalse();
-    }
-
-    [Test]
-    public void ShouldNotThrowWhenCallingGetHashCodeOnAnInstanceWithNullCode()
-    {
-        var uninitialized = new WorkOrderStatus();
-
-        Should.NotThrow(uninitialized.GetHashCode);
-    }
-
-    [Test]
-    public void WhenComparingTwoUninitializedInstancesEqualsShouldAgreeWithOperator()
-    {
-        var first = new WorkOrderStatus();
-        var second = new WorkOrderStatus();
-
-        (first == second).ShouldBeFalse();
-        first.Equals(second).ShouldBeFalse();
-        (first == second).ShouldBe(first.Equals(second));
-    }
-
-    [Test]
-    public void ShouldAgreeBetweenEqualsOperatorForEveryCombinationOfNullAndNonNullCode()
-    {
-        var uninitialized = new WorkOrderStatus();
-        var separateInstance = SeparateDraft();
-
-        (WorkOrderStatus.Draft == separateInstance).ShouldBe(WorkOrderStatus.Draft.Equals(separateInstance));
-        (WorkOrderStatus.Draft == uninitialized).ShouldBe(WorkOrderStatus.Draft.Equals(uninitialized));
-        (uninitialized == WorkOrderStatus.Draft).ShouldBe(uninitialized.Equals(WorkOrderStatus.Draft));
-        var same = uninitialized;
-        same.Equals(uninitialized).ShouldBeTrue();
-        ReferenceEquals(same, uninitialized).ShouldBeTrue();
+        (transient == WorkOrderStatus.None).ShouldBe(transient.Equals(WorkOrderStatus.None));
+        (transient == anotherTransient).ShouldBe(transient.Equals(anotherTransient));
     }
 
     [Test]
@@ -239,27 +181,6 @@ public class WorkOrderStatusTests
 
         WorkOrderStatus.Draft.Equals(separateInstance).ShouldBeTrue();
         WorkOrderStatus.Draft.GetHashCode().ShouldBe(separateInstance.GetHashCode());
-    }
-
-    [Test]
-    public void ShouldNotThrowWhenUsingAnInstanceWithNullCodeAsADictionaryKey()
-    {
-        var uninitialized = new WorkOrderStatus();
-
-        Should.NotThrow(() =>
-        {
-            var dictionary = new Dictionary<WorkOrderStatus, string> { { uninitialized, "value" } };
-            dictionary.ContainsKey(uninitialized).ShouldBeTrue();
-        });
-    }
-
-    [Test]
-    public void ShouldNotThrowWhenCallingIsEmptyOnAnInstanceWithNullCode()
-    {
-        var uninitialized = new WorkOrderStatus();
-
-        Should.NotThrow(uninitialized.IsEmpty);
-        uninitialized.IsEmpty().ShouldBeFalse();
     }
 
     [Test]
@@ -316,13 +237,38 @@ public class WorkOrderStatusTests
     [Test]
     public void IsEmpty_ShouldBeTrue_ForNone()
     {
-        WorkOrderStatus.None.IsEmpty().ShouldBeTrue();
-        WorkOrderStatus.Draft.IsEmpty().ShouldBeFalse();
+        WorkOrderStatus.None.IsEmpty.ShouldBeTrue();
+        WorkOrderStatus.Draft.IsEmpty.ShouldBeFalse();
     }
 
     [Test]
     public void ToString_ShouldReturnFriendlyName()
     {
         WorkOrderStatus.InProgress.ToString().ShouldBe("In Progress");
+        WorkOrderStatus.None.ToString().ShouldBe("");
+    }
+
+    [Test]
+    public void WhenSerializingAndDeserializingNoneShouldRoundTripToNone()
+    {
+        var original = WorkOrderStatus.None;
+        var json = JsonSerializer.Serialize(original);
+        var deserialized = JsonSerializer.Deserialize<WorkOrderStatus>(json);
+
+        deserialized.ShouldBe(original);
+        ReferenceEquals(deserialized, original).ShouldBeTrue();
+    }
+
+    [Test]
+    public void FromCode_ShouldResolveEmptyStringToNone()
+    {
+        WorkOrderStatus.FromCode("").ShouldBe(WorkOrderStatus.None);
+        WorkOrderStatus.FromCode("   ").ShouldBe(WorkOrderStatus.None);
+    }
+
+    [Test]
+    public void FromKey_ShouldResolveEmptyStringToNone()
+    {
+        WorkOrderStatus.FromKey("").ShouldBe(WorkOrderStatus.None);
     }
 }

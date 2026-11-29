@@ -9,7 +9,6 @@ src/ChurchBulletin.ServiceDefaults/LocalTelemetryLoggerProvider.cs :: LocalTelem
 src/ChurchBulletin.ServiceDefaults/SerilogExtensions.cs :: SerilogExtensions
 src/Core/FeatureFlags/FeatureDisabledException.cs :: FeatureDisabledException.RequestName
 src/Core/Model/Employee.cs :: Employee.GetDisplayName()
-src/Core/Model/WorkOrderStatus.cs :: WorkOrderStatus.IsEmpty()
 src/Core/Validation/DeleteSearchViewCommandValidator.cs :: DeleteSearchViewCommandValidator
 src/Core/Validation/EmployeeByUserNameQueryValidator.cs :: EmployeeByUserNameQueryValidator
 src/Core/Validation/EmployeeGetAllQueryValidator.cs :: EmployeeGetAllQueryValidator
