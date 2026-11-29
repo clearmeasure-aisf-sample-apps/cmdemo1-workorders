@@ -1,10 +1,13 @@
+// ReSharper disable PropertyCanBeMadeInitOnly.Global -- Qodana P5 (#9440): NHibernate proxy / System.Text.Json set-by-convention requires mutable setters
+
+using System.Collections.Immutable;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
 namespace ClearMeasure.Bootcamp.Core.Model;
 
 [JsonConverter(typeof(WorkOrderStatusJsonConverter))]
-public sealed class WorkOrderStatus : IEquatable<WorkOrderStatus>
+public class WorkOrderStatus : IEquatable<WorkOrderStatus>
 {
 
     public static readonly WorkOrderStatus None = new("", "", " ", 0);
@@ -15,6 +18,12 @@ public sealed class WorkOrderStatus : IEquatable<WorkOrderStatus>
     public static readonly WorkOrderStatus Cancelled = new("CNL", "Cancelled", "Cancelled", 5);
 
     private static readonly WorkOrderStatus[] AllStatuses = [Draft, Assigned, InProgress, Complete, Cancelled];
+
+    private static readonly ImmutableDictionary<string, WorkOrderStatus> CodeLookup =
+        AllStatuses.ToImmutableDictionary(instance => instance.Code.Trim(), StringComparer.Ordinal);
+
+    private static readonly ImmutableDictionary<string, WorkOrderStatus> KeyLookup =
+        AllStatuses.ToImmutableDictionary(instance => instance.Key, StringComparer.OrdinalIgnoreCase);
 
     public WorkOrderStatus()
     {
@@ -31,25 +40,27 @@ public sealed class WorkOrderStatus : IEquatable<WorkOrderStatus>
         SortBy = sortBy;
     }
 
-    public static WorkOrderStatus[] GetAllItems()
+    public static IReadOnlyList<WorkOrderStatus> GetAllItems()
     {
-        return (WorkOrderStatus[])AllStatuses.Clone();
+        return AllStatuses;
     }
 
     public string Code { get; }
 
     public string Key { get; }
 
-    public string FriendlyName { get; }
+    public string FriendlyName { get; set; }
 
-    public byte SortBy { get; }
+    public byte SortBy { get; set; }
 
     /// <inheritdoc />
     public bool Equals(WorkOrderStatus? other) =>
         ReferenceEquals(this, other) || HasSameCode(other);
 
     private bool HasSameCode(WorkOrderStatus? other) =>
-        other is not null && CodesEqual(other.Code);
+        other is not null
+        && GetType() == other.GetType()
+        && CodesEqual(other.Code);
 
     private bool CodesEqual(string? otherCode) =>
         // Uninitialized (null!) Code never matches by value — including vs another null Code.
@@ -93,32 +104,35 @@ public sealed class WorkOrderStatus : IEquatable<WorkOrderStatus>
         return Code == "";
     }
 
+    /// <summary>
+    /// Resolves a status by its trimmed <see cref="Code"/> (exact ordinal match).
+    /// SQL Server nchar(3) can surface trailing pads; the input is trimmed first.
+    /// </summary>
     public static WorkOrderStatus FromCode(string? code)
     {
         ArgumentNullException.ThrowIfNull(code);
 
-        // SQL Server nchar(3) can surface trailing pads; trim before Code match.
         var normalized = code.Trim();
 
-        return FindOrThrow(code, "Code", instance => instance.Code == normalized);
+        return CodeLookup.TryGetValue(normalized, out var match)
+            ? match
+            : throw new ArgumentOutOfRangeException(
+                nameof(code),
+                $"Code '{code}' is not a valid code for {nameof(WorkOrderStatus)}");
     }
 
+    /// <summary>
+    /// Resolves a status by its <see cref="Key"/> (ordinal, case-insensitive match).
+    /// </summary>
     public static WorkOrderStatus FromKey(string? key)
     {
         ArgumentNullException.ThrowIfNull(key);
 
-        return FindOrThrow(key, "Key",
-            instance => instance.Key.Equals(key, StringComparison.OrdinalIgnoreCase));
-    }
-
-    private static WorkOrderStatus FindOrThrow(string? actual, string label,
-        Predicate<WorkOrderStatus> match)
-    {
-        var found = Array.Find(GetAllItems(), match);
-
-        return found ?? throw new ArgumentOutOfRangeException(
-            label.ToLowerInvariant(),
-            $"{label} '{actual}' is not a valid {label.ToLowerInvariant()} for {nameof(WorkOrderStatus)}");
+        return KeyLookup.TryGetValue(key, out var match)
+            ? match
+            : throw new ArgumentOutOfRangeException(
+                nameof(key),
+                $"Key '{key}' is not a valid key for {nameof(WorkOrderStatus)}");
     }
 
 }

@@ -13,28 +13,28 @@ public class WorkOrderStatusTests
     {
         var statuses = WorkOrderStatus.GetAllItems();
 
-        Assert.That(statuses.Length, Is.EqualTo(5));
-        Assert.That(statuses[0], Is.EqualTo(WorkOrderStatus.Draft));
-        Assert.That(statuses[1], Is.EqualTo(WorkOrderStatus.Assigned));
-        Assert.That(statuses[2], Is.EqualTo(WorkOrderStatus.InProgress));
-        Assert.That(statuses[3], Is.EqualTo(WorkOrderStatus.Complete));
-        Assert.That(statuses[4], Is.EqualTo(WorkOrderStatus.Cancelled));
+        statuses.Count.ShouldBe(5);
+        statuses[0].ShouldBe(WorkOrderStatus.Draft);
+        statuses[1].ShouldBe(WorkOrderStatus.Assigned);
+        statuses[2].ShouldBe(WorkOrderStatus.InProgress);
+        statuses[3].ShouldBe(WorkOrderStatus.Complete);
+        statuses[4].ShouldBe(WorkOrderStatus.Cancelled);
     }
 
     [Test]
     public void CanParseOnKey()
     {
         var draft = WorkOrderStatus.FromKey("draft");
-        Assert.That(draft, Is.EqualTo(WorkOrderStatus.Draft));
+        draft.ShouldBe(WorkOrderStatus.Draft);
 
         var assigned = WorkOrderStatus.FromKey("assigned");
-        Assert.That(assigned, Is.EqualTo(WorkOrderStatus.Assigned));
+        assigned.ShouldBe(WorkOrderStatus.Assigned);
 
         var inprogress = WorkOrderStatus.FromKey("inprogress");
-        Assert.That(inprogress, Is.EqualTo(WorkOrderStatus.InProgress));
+        inprogress.ShouldBe(WorkOrderStatus.InProgress);
 
         var complete = WorkOrderStatus.FromKey("complete");
-        Assert.That(complete, Is.EqualTo(WorkOrderStatus.Complete));
+        complete.ShouldBe(WorkOrderStatus.Complete);
     }
 
     [Test]
@@ -46,6 +46,14 @@ public class WorkOrderStatusTests
         WorkOrderStatus.FromCode("CNL").ShouldBe(WorkOrderStatus.Cancelled);
         WorkOrderStatus.FromCode("DRT").ShouldBe(WorkOrderStatus.Draft);
         WorkOrderStatus.FromCode("DRT  ").ShouldBe(WorkOrderStatus.Draft);
+    }
+
+    [Test]
+    public void FromCode_ShouldTrimWhitespaceBeforeLookup()
+    {
+        WorkOrderStatus.FromCode("  DRT  ").ShouldBe(WorkOrderStatus.Draft);
+        WorkOrderStatus.FromCode("\tASD\n").ShouldBe(WorkOrderStatus.Assigned);
+        WorkOrderStatus.FromCode(" CNL ").ShouldBe(WorkOrderStatus.Cancelled);
     }
 
     [Test]
@@ -67,26 +75,21 @@ public class WorkOrderStatusTests
         var json = JsonSerializer.Serialize(original);
         var deserialized = JsonSerializer.Deserialize<WorkOrderStatus>(json);
 
-        Assert.That(deserialized, Is.EqualTo(original));
-        Assert.That(json, Does.Contain(original.Key));
+        deserialized.ShouldBe(original);
+        json.ShouldContain(original.Key);
     }
 
     [Test]
     public void WorkOrderShouldSerializeCorrectly()
     {
-        var workOrder = new WorkOrder
-        {
-            Id = Guid.NewGuid(),
-            Title = "Test",
-            Description = "Test Description",
-            Status = WorkOrderStatus.Complete,
-            Number = "123"
-        };
+        var workOrder = ObjectMother.Faker<WorkOrder>();
+        workOrder.Status = WorkOrderStatus.Complete;
+        workOrder.Number = "123";
 
         var json = JsonSerializer.Serialize(workOrder);
         var deserialized = JsonSerializer.Deserialize<WorkOrder>(json);
 
-        Assert.That(deserialized!.Status, Is.EqualTo(workOrder.Status));
+        deserialized!.Status.ShouldBe(workOrder.Status);
     }
 
     [Test]
@@ -282,12 +285,6 @@ public class WorkOrderStatusTests
     public void Equals_ShouldReturnFalse_WhenCodesDiffer()
     {
         WorkOrderStatus.Draft.Equals(WorkOrderStatus.Assigned).ShouldBeFalse();
-    }
-
-    [Test]
-    public void FromCode_ShouldReturnMatchingStatus()
-    {
-        WorkOrderStatus.FromCode("ASD").ShouldBe(WorkOrderStatus.Assigned);
     }
 
     [Test]

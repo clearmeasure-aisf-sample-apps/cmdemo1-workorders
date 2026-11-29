@@ -33,7 +33,7 @@ public class WorkOrderCountByStatusQueryHandlerTests
 
         var result = await CountsAsync();
 
-        result.Count.ShouldBe(WorkOrderStatus.GetAllItems().Length);
+        result.Count.ShouldBe(WorkOrderStatus.GetAllItems().Count);
         (result[WorkOrderStatus.Draft.Key] - before[WorkOrderStatus.Draft.Key]).ShouldBe(2);
         (result[WorkOrderStatus.Assigned.Key] - before[WorkOrderStatus.Assigned.Key]).ShouldBe(0);
         (result[WorkOrderStatus.InProgress.Key] - before[WorkOrderStatus.InProgress.Key]).ShouldBe(1);
@@ -61,7 +61,7 @@ public class WorkOrderCountByStatusQueryHandlerTests
         var counts = await CountsAsync();
         await ThenMatchesFilterCountsAsync(counts);
 
-        counts.Count.ShouldBe(WorkOrderStatus.GetAllItems().Length);
+        counts.Count.ShouldBe(WorkOrderStatus.GetAllItems().Count);
     }
 
     private static async Task GivenOneOfEachStatusAsync()
