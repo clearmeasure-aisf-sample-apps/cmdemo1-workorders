@@ -2,12 +2,12 @@ namespace ClearMeasure.Bootcamp.Core.Model.FieldRules;
 
 /// <summary>
 /// Work-order title length rules.
-/// <see cref="MaxLength"/> and the message constant can be referenced from DataAnnotations attributes.
+/// <see cref="Message"/> can be referenced from DataAnnotations attributes.
 /// </summary>
 public static class WorkOrderTitleRule
 {
     /// <summary>Maximum length of <see cref="WorkOrder.Title"/>.</summary>
-    public const int MaxLength = WorkOrder.TitleMaxLength;
+    private const int MaxLength = WorkOrder.TitleMaxLength;
 
     /// <summary>User-visible message when the title is too long.</summary>
     public const string Message = "Title cannot exceed 600 characters.";

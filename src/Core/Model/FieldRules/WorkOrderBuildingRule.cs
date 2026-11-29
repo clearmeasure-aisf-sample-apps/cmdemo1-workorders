@@ -2,12 +2,12 @@ namespace ClearMeasure.Bootcamp.Core.Model.FieldRules;
 
 /// <summary>
 /// Work-order building length rules.
-/// <see cref="MaxLength"/> and the message constants can be referenced from DataAnnotations attributes.
+/// <see cref="Message"/> can be referenced from DataAnnotations attributes; <see cref="ValidateCsv"/> supplies the distinct CSV import wording.
 /// </summary>
 public static class WorkOrderBuildingRule
 {
     /// <summary>Maximum length of <see cref="WorkOrder.Building"/>.</summary>
-    public const int MaxLength = WorkOrder.BuildingMaxLength;
+    private const int MaxLength = WorkOrder.BuildingMaxLength;
 
     /// <summary>User-visible message when the building is too long.</summary>
     public const string Message = "Building cannot exceed 100 characters.";
@@ -15,7 +15,7 @@ public static class WorkOrderBuildingRule
     /// <summary>
     /// CSV import wording for an over-long building (kept distinct from <see cref="Message"/>).
     /// </summary>
-    public const string CsvMessage = WorkOrderFieldRules.BuildingMustBeAtMost;
+    private const string CsvMessage = WorkOrderFieldRules.BuildingMustBeAtMost;
 
     /// <summary>Building length error for forms and MCP, or null when within the limit.</summary>
     public static string? Validate(string? building) =>

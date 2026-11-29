@@ -4,12 +4,12 @@ namespace ClearMeasure.Bootcamp.Core.Model.FieldRules;
 
 /// <summary>
 /// Work-order shelve reason rules.
-/// <see cref="MaxLength"/> and the message constants can be referenced from DataAnnotations attributes.
+/// The message constants can be referenced from DataAnnotations attributes.
 /// </summary>
 public static class WorkOrderReasonRule
 {
     /// <summary>Maximum length of a shelve reason.</summary>
-    public const int MaxLength = InProgressToAssignedCommand.ReasonMaxLength;
+    private const int MaxLength = InProgressToAssignedCommand.ReasonMaxLength;
 
     /// <summary>Manage-page message when shelving without a reason.</summary>
     public const string RequiredMessage = "A reason is required to shelve a work order.";

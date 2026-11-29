@@ -2,12 +2,12 @@ namespace ClearMeasure.Bootcamp.Core.Model.FieldRules;
 
 /// <summary>
 /// Work-order description length rules.
-/// <see cref="MaxLength"/> and the message constant can be referenced from DataAnnotations attributes.
+/// <see cref="Message"/> can be referenced from DataAnnotations attributes.
 /// </summary>
 public static class WorkOrderDescriptionRule
 {
     /// <summary>Maximum length of <see cref="WorkOrder.Description"/>.</summary>
-    public const int MaxLength = WorkOrder.DescriptionMaxLength;
+    private const int MaxLength = WorkOrder.DescriptionMaxLength;
 
     /// <summary>User-visible message when the description is too long.</summary>
     public const string Message = "Description cannot exceed 4000 characters.";

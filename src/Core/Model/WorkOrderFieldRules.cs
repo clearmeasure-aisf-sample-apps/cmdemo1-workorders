@@ -87,10 +87,6 @@ public static class WorkOrderFieldRules
     public static string? DescriptionRequiredOrLengthError(string? description) =>
         string.IsNullOrWhiteSpace(description) ? DescriptionRequired : DescriptionLengthError(description);
 
-    /// <summary>Building length error for forms and MCP, or null when within the limit.</summary>
-    public static string? BuildingLengthError(string? building) =>
-        WorkOrderBuildingRule.Validate(building);
-
     /// <summary>Building length error for CSV import (distinct wording).</summary>
     public static string? BuildingCsvLengthError(string? building) =>
         WorkOrderBuildingRule.ValidateCsv(building);
