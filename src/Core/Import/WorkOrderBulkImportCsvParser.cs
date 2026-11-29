@@ -1,6 +1,4 @@
-using System.Globalization;
 using System.Text;
-using ClearMeasure.Bootcamp.Core.Model;
 
 namespace ClearMeasure.Bootcamp.Core.Import;
 
@@ -63,62 +61,9 @@ public static class WorkOrderBulkImportCsvParser
                 return WorkOrderBulkImportParseResult.Fail(rowLimit.OverLimitMessage);
             }
 
-            rows.Add(ParseRow(header, CsvFields.Split(record), records.LineNumber));
+            rows.Add(WorkOrderBulkImportRow.Create(header, CsvFields.Split(record), records.LineNumber));
         }
 
         return WorkOrderBulkImportParseResult.Ok(rows);
     }
-
-    private static WorkOrderBulkImportRow ParseRow(CsvHeader header, List<string> fields, int lineNumber)
-    {
-        var building = header.Cell(fields, WorkOrderBulkImportColumns.Building);
-        var description = header.Cell(fields, WorkOrderBulkImportColumns.Description);
-        var priorityText = header.Cell(fields, WorkOrderBulkImportColumns.Priority);
-        var dueDateText = header.Cell(fields, WorkOrderBulkImportColumns.DueDate);
-        var priority = ParsePriority(priorityText);
-        var dueDate = ParseDueDate(dueDateText);
-
-        return new WorkOrderBulkImportRow(
-            lineNumber,
-            header.Cell(fields, WorkOrderBulkImportColumns.Title),
-            description,
-            header.Cell(fields, WorkOrderBulkImportColumns.CreatorUsername),
-            header.Cell(fields, WorkOrderBulkImportColumns.RoomNumber),
-            building,
-            priority,
-            dueDate,
-            BuildingError(building) ?? DescriptionError(description) ?? PriorityError(priorityText, priority) ?? DueDateError(dueDateText, dueDate));
-    }
-
-    private static WorkOrderPriority? ParsePriority(string? text)
-    {
-        if (text == null || !char.IsLetter(text[0]))
-        {
-            return null;
-        }
-
-        return Enum.TryParse<WorkOrderPriority>(text, ignoreCase: true, out var value) && Enum.IsDefined(value)
-            ? value
-            : null;
-    }
-
-    private static string? PriorityError(string? text, WorkOrderPriority? parsed) =>
-        text != null && parsed == null
-            ? $"Priority '{text}' is not valid. Expected one of: {string.Join(", ", Enum.GetNames<WorkOrderPriority>())}."
-            : null;
-
-    private static DateOnly? ParseDueDate(string? text) =>
-        text != null && DateOnly.TryParseExact(text, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None,
-            out var value)
-            ? value
-            : null;
-
-    private static string? DueDateError(string? text, DateOnly? parsed) =>
-        text != null && parsed == null ? $"DueDate '{text}' is not a valid date (expected yyyy-MM-dd)." : null;
-
-    private static string? BuildingError(string? building) =>
-        WorkOrderFieldRules.BuildingCsvLengthError(building);
-
-    private static string? DescriptionError(string? description) =>
-        WorkOrderFieldRules.DescriptionLengthError(description);
 }
