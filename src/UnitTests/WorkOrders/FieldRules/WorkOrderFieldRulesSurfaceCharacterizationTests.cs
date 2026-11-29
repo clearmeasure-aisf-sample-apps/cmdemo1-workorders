@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using ClearMeasure.Bootcamp.Core.Import;
 using ClearMeasure.Bootcamp.Core.Model;
+using ClearMeasure.Bootcamp.Core.Model.FieldRules;
 using ClearMeasure.Bootcamp.Core.Model.StateCommands;
 using ClearMeasure.Bootcamp.Core.Validation;
 using ClearMeasure.Bootcamp.McpServer.Tools.Arguments;
@@ -28,7 +29,7 @@ public class WorkOrderFieldRulesSurfaceCharacterizationTests
         var results = ValidateModel(model);
 
         results.Single(r => r.MemberNames.Contains(nameof(WorkOrderManageModel.Title)))
-            .ErrorMessage.ShouldBe(WorkOrderFieldRules.TitleCannotExceed);
+            .ErrorMessage.ShouldBe(WorkOrderTitleRule.Message);
     }
 
     [Test]
@@ -45,7 +46,7 @@ public class WorkOrderFieldRulesSurfaceCharacterizationTests
         var results = ValidateModel(model);
 
         results.Single(r => r.MemberNames.Contains(nameof(WorkOrderManageModel.RoomNumber)))
-            .ErrorMessage.ShouldBe(WorkOrderFieldRules.RoomNumberCannotExceed);
+            .ErrorMessage.ShouldBe(WorkOrderRoomNumberRule.Message);
     }
 
     [Test]
@@ -53,19 +54,13 @@ public class WorkOrderFieldRulesSurfaceCharacterizationTests
     {
         var building = BuildingArgument.Parse(new string('B', WorkOrder.BuildingMaxLength + 1));
 
-        building.Error.ShouldBe(WorkOrderFieldRules.BuildingCannotExceed);
+        building.Error.ShouldBe(WorkOrderBuildingRule.Message);
     }
 
     [Test]
     public void McpShelveReason_Empty_UsesCoreMcpMessage()
     {
-        ShelveReason.For("Shelve", " ").Error.ShouldBe(WorkOrderFieldRules.ShelveRequiresReason);
-    }
-
-    [Test]
-    public void McpSaveTitlePatch_Blank_UsesCoreMessage()
-    {
-        WorkOrderFieldRules.TitlePatchError(" ").ShouldBe(WorkOrderFieldRules.TitleFieldRequired);
+        ShelveReason.For("Shelve", " ").Error.ShouldBe(WorkOrderReasonRule.McpRequiredMessage);
     }
 
     [Test]
@@ -77,7 +72,7 @@ public class WorkOrderFieldRulesSurfaceCharacterizationTests
 
         var result = WorkOrderBulkImportCsvParser.Parse(stream);
 
-        result.Rows[0].Error.ShouldBe(WorkOrderFieldRules.DescriptionCannotExceed);
+        result.Rows[0].Error.ShouldBe(WorkOrderDescriptionRule.Message);
     }
 
     [Test]
@@ -90,7 +85,7 @@ public class WorkOrderFieldRulesSurfaceCharacterizationTests
 
         validator.TestValidate(command)
             .ShouldHaveValidationErrorFor(x => x.WorkOrder.Title)
-            .WithErrorMessage(WorkOrderFieldRules.TitleCannotExceed);
+            .WithErrorMessage(WorkOrderTitleRule.Message);
     }
 
     [Test]
@@ -102,7 +97,7 @@ public class WorkOrderFieldRulesSurfaceCharacterizationTests
 
         new InProgressToAssignedCommandValidator().TestValidate(command)
             .ShouldHaveValidationErrorFor(c => c.Reason)
-            .WithErrorMessage(WorkOrderFieldRules.ShelveReasonRequired);
+            .WithErrorMessage(WorkOrderReasonRule.RequiredMessage);
     }
 
     private static List<ValidationResult> ValidateModel(WorkOrderManageModel model)

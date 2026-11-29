@@ -1,4 +1,5 @@
 using ClearMeasure.Bootcamp.Core.Model;
+using ClearMeasure.Bootcamp.Core.Model.FieldRules;
 using ClearMeasure.Bootcamp.McpServer.Tools.Arguments;
 using Shouldly;
 
@@ -62,6 +63,6 @@ public class NewWorkOrderArgumentsTests
 
         var error = NewWorkOrderArguments.DescriptionError(description);
 
-        error.ShouldBe(WorkOrderFieldRules.DescriptionCannotExceed);
+        error.ShouldBe(WorkOrderDescriptionRule.Message);
     }
 }

@@ -1,4 +1,5 @@
 using ClearMeasure.Bootcamp.Core.Model;
+using ClearMeasure.Bootcamp.Core.Model.FieldRules;
 using ClearMeasure.Bootcamp.McpServer.Tools.Arguments;
 using Shouldly;
 
@@ -36,7 +37,7 @@ public class RoomNumberPatchTests
 
         var error = new RoomNumberPatch(new string('r', WorkOrder.RoomNumberEntryMaxLength + 1)).ErrorFor(workOrder);
 
-        error.ShouldBe(WorkOrderFieldRules.RoomNumberCannotExceed);
+        error.ShouldBe(WorkOrderRoomNumberRule.Message);
     }
 
     [Test]

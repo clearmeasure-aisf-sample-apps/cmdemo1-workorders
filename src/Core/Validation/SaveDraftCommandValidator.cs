@@ -1,4 +1,5 @@
 using ClearMeasure.Bootcamp.Core.Model;
+using ClearMeasure.Bootcamp.Core.Model.FieldRules;
 using ClearMeasure.Bootcamp.Core.Model.StateCommands;
 using ClearMeasure.Bootcamp.Core.Services;
 using FluentValidation;
@@ -9,10 +10,10 @@ namespace ClearMeasure.Bootcamp.Core.Validation;
 
 /// <summary>
 /// Validator for <see cref="SaveDraftCommand"/>: rejects a work order title longer than
-/// <see cref="WorkOrder.TitleMaxLength"/>, a changed room number longer than
-/// <see cref="WorkOrder.RoomNumberEntryMaxLength"/>, a building longer than
-/// <see cref="WorkOrder.BuildingMaxLength"/>, a floor longer than
-/// <see cref="WorkOrder.FloorMaxLength"/> and a newly set due date earlier than today
+/// <see cref="WorkOrderTitleRule.MaxLength"/>, a changed room number entry longer than
+/// <see cref="WorkOrderRoomNumberRule.EntryMaxLength"/>, a building longer than
+/// <see cref="WorkOrderBuildingRule.MaxLength"/>, a floor longer than
+/// <see cref="WorkOrderFloorRule.MaxLength"/> and a newly set due date earlier than today
 /// in America/Chicago before it reaches persistence.
 /// </summary>
 public sealed class SaveDraftCommandValidator : AbstractValidator<SaveDraftCommand>
@@ -20,25 +21,25 @@ public sealed class SaveDraftCommandValidator : AbstractValidator<SaveDraftComma
     public SaveDraftCommandValidator(TimeProvider timeProvider)
     {
         RuleFor(x => x.WorkOrder.Title)
-            .MaximumLength(WorkOrder.TitleMaxLength)
-            .WithMessage(WorkOrderFieldRules.TitleCannotExceed);
+            .MaximumLength(WorkOrderTitleRule.MaxLength)
+            .WithMessage(WorkOrderTitleRule.Message);
 
         RuleFor(x => x.WorkOrder.Description)
-            .MaximumLength(WorkOrder.DescriptionMaxLength)
-            .WithMessage(WorkOrderFieldRules.DescriptionCannotExceed);
+            .MaximumLength(WorkOrderDescriptionRule.MaxLength)
+            .WithMessage(WorkOrderDescriptionRule.Message);
 
         RuleFor(x => x.WorkOrder.RoomNumber)
-            .MaximumLength(WorkOrder.RoomNumberEntryMaxLength)
-            .WithMessage(WorkOrderFieldRules.RoomNumberCannotExceed)
+            .MaximumLength(WorkOrderRoomNumberRule.EntryMaxLength)
+            .WithMessage(WorkOrderRoomNumberRule.Message)
             .When(x => x.WorkOrder.RoomNumber != x.PreviousRoomNumber);
 
         RuleFor(x => x.WorkOrder.Building)
-            .MaximumLength(WorkOrder.BuildingMaxLength)
-            .WithMessage(WorkOrderFieldRules.BuildingCannotExceed);
+            .MaximumLength(WorkOrderBuildingRule.MaxLength)
+            .WithMessage(WorkOrderBuildingRule.Message);
 
         RuleFor(x => x.WorkOrder.Floor)
-            .MaximumLength(WorkOrder.FloorMaxLength)
-            .WithMessage(WorkOrderFieldRules.FloorCannotExceed);
+            .MaximumLength(WorkOrderFloorRule.MaxLength)
+            .WithMessage(WorkOrderFloorRule.CannotExceed);
 
         RuleFor(x => x.WorkOrder.DueDate)
             .Must((command, dueDate) => !WorkOrder.IsNewlySetPastDueDate(

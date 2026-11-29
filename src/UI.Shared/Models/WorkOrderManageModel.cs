@@ -2,6 +2,7 @@
 
 using System.ComponentModel.DataAnnotations;
 using ClearMeasure.Bootcamp.Core.Model;
+using ClearMeasure.Bootcamp.Core.Model.FieldRules;
 using ClearMeasure.Bootcamp.Core.Services;
 using ClearMeasure.Bootcamp.UI.Shared.Pages;
 
@@ -59,13 +60,13 @@ public class WorkOrderManageModel : IValidatableObject
 
     public string? AssignedToUserName { get; set; }
 
-    [Required, StringLength(WorkOrder.TitleMaxLength, ErrorMessage = WorkOrderFieldRules.TitleCannotExceed)]
+    [Required, StringLength(WorkOrderTitleRule.MaxLength, ErrorMessage = WorkOrderTitleRule.Message)]
     public string? Title { get; set; }
 
-    [Required, StringLength(WorkOrder.DescriptionMaxLength, ErrorMessage = WorkOrderFieldRules.DescriptionCannotExceed)]
+    [Required, StringLength(WorkOrderDescriptionRule.MaxLength, ErrorMessage = WorkOrderDescriptionRule.Message)]
     public string? Description { get; set; }
 
-    [StringLength(WorkOrder.InstructionsMaxLength, ErrorMessage = WorkOrderFieldRules.InstructionsCannotExceed)]
+    [StringLength(WorkOrderInstructionsRule.MaxLength, ErrorMessage = WorkOrderInstructionsRule.CannotExceed)]
     public string? Instructions { get; set; }
 
     public bool IsReadOnly { get; set; }
@@ -117,13 +118,13 @@ public class WorkOrderManageModel : IValidatableObject
     /// <summary>
     /// Optional building the work happens in.
     /// </summary>
-    [StringLength(WorkOrder.BuildingMaxLength, ErrorMessage = WorkOrderFieldRules.BuildingCannotExceed)]
+    [StringLength(WorkOrderBuildingRule.MaxLength, ErrorMessage = WorkOrderBuildingRule.Message)]
     public string? Building { get; set; }
 
     /// <summary>
     /// Optional floor the work happens on.
     /// </summary>
-    [StringLength(WorkOrder.FloorMaxLength, ErrorMessage = WorkOrderFieldRules.FloorCannotExceed)]
+    [StringLength(WorkOrderFloorRule.MaxLength, ErrorMessage = WorkOrderFloorRule.CannotExceed)]
     public string? Floor { get; set; }
 
     /// <summary>Reason typed when shelving an in-progress work order.</summary>
@@ -131,7 +132,7 @@ public class WorkOrderManageModel : IValidatableObject
 
     public IEnumerable<ValidationResult> Validate(ValidationContext context)
     {
-        var roomError = WorkOrderFieldRules.RoomNumberEntryLengthError(RoomNumber, OriginalRoomNumber);
+        var roomError = WorkOrderRoomNumberRule.ValidateChanged(RoomNumber, OriginalRoomNumber);
         if (roomError != null)
         {
             yield return new ValidationResult(roomError, [nameof(RoomNumber)]);

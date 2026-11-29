@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using ClearMeasure.Bootcamp.Core.Model;
+using ClearMeasure.Bootcamp.Core.Model.FieldRules;
 using ClearMeasure.Bootcamp.UI.Shared.Models;
 using Shouldly;
 
@@ -61,7 +62,7 @@ public class WorkOrderManageModelInstructionsTests
         var results = Validate(model);
 
         results.Single(r => r.MemberNames.Contains(nameof(WorkOrderManageModel.Instructions)))
-            .ErrorMessage.ShouldBe(WorkOrderFieldRules.InstructionsCannotExceed);
+            .ErrorMessage.ShouldBe(WorkOrderInstructionsRule.CannotExceed);
     }
 
     private static WorkOrderManageModel ValidModel()

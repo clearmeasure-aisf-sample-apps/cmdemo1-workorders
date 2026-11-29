@@ -1,5 +1,6 @@
 using System.Globalization;
 using ClearMeasure.Bootcamp.Core.Model;
+using ClearMeasure.Bootcamp.Core.Model.FieldRules;
 
 namespace ClearMeasure.Bootcamp.Core.Import;
 
@@ -58,8 +59,8 @@ public sealed record WorkOrderBulkImportRow(int LineNumber, string? Title, strin
         text != null && parsed == null ? $"DueDate '{text}' is not a valid date (expected yyyy-MM-dd)." : null;
 
     private static string? BuildingError(string? building) =>
-        WorkOrderFieldRules.BuildingCsvLengthError(building);
+        WorkOrderBuildingRule.ValidateCsv(building);
 
     private static string? DescriptionError(string? description) =>
-        WorkOrderFieldRules.DescriptionLengthError(description);
+        WorkOrderDescriptionRule.Validate(description);
 }

@@ -7,7 +7,7 @@ namespace ClearMeasure.Bootcamp.Core.Model.FieldRules;
 public static class WorkOrderDescriptionRule
 {
     /// <summary>Maximum length of <see cref="WorkOrder.Description"/>.</summary>
-    private const int MaxLength = WorkOrder.DescriptionMaxLength;
+    public const int MaxLength = WorkOrder.DescriptionMaxLength;
 
     /// <summary>User-visible message when the description is too long.</summary>
     public const string Message = "Description cannot exceed 4000 characters.";

@@ -7,7 +7,7 @@ namespace ClearMeasure.Bootcamp.Core.Model.FieldRules;
 public static class WorkOrderBuildingRule
 {
     /// <summary>Maximum length of <see cref="WorkOrder.Building"/>.</summary>
-    private const int MaxLength = WorkOrder.BuildingMaxLength;
+    public const int MaxLength = WorkOrder.BuildingMaxLength;
 
     /// <summary>User-visible message when the building is too long.</summary>
     public const string Message = "Building cannot exceed 100 characters.";

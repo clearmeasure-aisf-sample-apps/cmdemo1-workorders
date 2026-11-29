@@ -25,6 +25,6 @@ internal readonly record struct RoomNumberPatch(string? Text)
         }
 
         var room = string.IsNullOrWhiteSpace(Text) ? string.Empty : Text;
-        workOrder.RoomNumber = room.Length <= WorkOrder.RoomNumberMaxLength ? room : room[..WorkOrder.RoomNumberMaxLength];
+        workOrder.RoomNumber = WorkOrderRoomNumberRule.TruncateForStorage(room);
     }
 }

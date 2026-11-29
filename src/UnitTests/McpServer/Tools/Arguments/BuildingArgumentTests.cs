@@ -1,4 +1,5 @@
 using ClearMeasure.Bootcamp.Core.Model;
+using ClearMeasure.Bootcamp.Core.Model.FieldRules;
 using ClearMeasure.Bootcamp.McpServer.Tools.Arguments;
 using Shouldly;
 
@@ -39,6 +40,6 @@ public class BuildingArgumentTests
         var building = BuildingArgument.Parse(name);
 
         building.Value.ShouldBeNull();
-        building.Error.ShouldBe(WorkOrderFieldRules.BuildingCannotExceed);
+        building.Error.ShouldBe(WorkOrderBuildingRule.Message);
     }
 }

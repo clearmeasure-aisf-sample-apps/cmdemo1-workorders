@@ -1,4 +1,5 @@
 using ClearMeasure.Bootcamp.Core.Model;
+using ClearMeasure.Bootcamp.Core.Model.FieldRules;
 using ClearMeasure.Bootcamp.Core.Model.StateCommands;
 using ClearMeasure.Bootcamp.Core.Queries;
 using ClearMeasure.Bootcamp.Core.Validation;
@@ -23,7 +24,7 @@ public class ValidationBehaviorTests
 
         ex.Errors.ShouldContain(failure =>
             failure.PropertyName == "WorkOrder.Title" &&
-            failure.ErrorMessage == WorkOrderFieldRules.TitleCannotExceed);
+            failure.ErrorMessage == WorkOrderTitleRule.Message);
     }
 
     [Test]
@@ -55,7 +56,7 @@ public class ValidationBehaviorTests
 
         ex.Errors.ShouldContain(failure =>
             failure.PropertyName == "WorkOrder.Building" &&
-            failure.ErrorMessage == WorkOrderFieldRules.BuildingCannotExceed);
+            failure.ErrorMessage == WorkOrderBuildingRule.Message);
     }
 
     [Test]

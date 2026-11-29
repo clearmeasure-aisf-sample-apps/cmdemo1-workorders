@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using ClearMeasure.Bootcamp.Core.Model;
+using ClearMeasure.Bootcamp.Core.Model.FieldRules;
 using ClearMeasure.Bootcamp.UI.Shared.Models;
 using Shouldly;
 
@@ -61,7 +62,7 @@ public class WorkOrderManageModelDescriptionTests
         var results = Validate(model);
 
         results.Single(r => r.MemberNames.Contains(nameof(WorkOrderManageModel.Description)))
-            .ErrorMessage.ShouldBe(WorkOrderFieldRules.DescriptionCannotExceed);
+            .ErrorMessage.ShouldBe(WorkOrderDescriptionRule.Message);
     }
 
     [Test]

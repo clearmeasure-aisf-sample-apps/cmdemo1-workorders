@@ -9,7 +9,7 @@ namespace ClearMeasure.Bootcamp.Core.Model.FieldRules;
 public static class WorkOrderReasonRule
 {
     /// <summary>Maximum length of a shelve reason.</summary>
-    private const int MaxLength = InProgressToAssignedCommand.ReasonMaxLength;
+    public const int MaxLength = InProgressToAssignedCommand.ReasonMaxLength;
 
     /// <summary>Manage-page message when shelving without a reason.</summary>
     public const string RequiredMessage = "A reason is required to shelve a work order.";

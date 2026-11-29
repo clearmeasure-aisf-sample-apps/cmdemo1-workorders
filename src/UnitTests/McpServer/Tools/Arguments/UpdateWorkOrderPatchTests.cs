@@ -1,4 +1,5 @@
 using ClearMeasure.Bootcamp.Core.Model;
+using ClearMeasure.Bootcamp.Core.Model.FieldRules;
 using ClearMeasure.Bootcamp.McpServer.Tools;
 using ClearMeasure.Bootcamp.McpServer.Tools.Arguments;
 using Shouldly;
@@ -73,7 +74,7 @@ public class UpdateWorkOrderPatchTests
 
         var error = patch.ErrorFor(draft, creator);
 
-        error.ShouldBe(WorkOrderFieldRules.BuildingCannotExceed);
+        error.ShouldBe(WorkOrderBuildingRule.Message);
     }
 
     [Test]

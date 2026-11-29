@@ -1,4 +1,5 @@
 using ClearMeasure.Bootcamp.Core.Model;
+using ClearMeasure.Bootcamp.Core.Model.FieldRules;
 using ClearMeasure.Bootcamp.Core.Model.StateCommands;
 using ClearMeasure.Bootcamp.Core.Queries;
 using ClearMeasure.Bootcamp.Core.Services;
@@ -191,7 +192,7 @@ public partial class WorkOrderManage : AppComponentBase, IAsyncDisposable
     private InProgressToAssignedCommand? ShelvedCommand(InProgressToAssignedCommand shelve)
     {
         var reason = Model.ShelveReason?.Trim() ?? "";
-        var error = WorkOrderFieldRules.ShelveReasonError(reason);
+        var error = WorkOrderReasonRule.Validate(reason);
         if (error != null)
         {
             _shelveReasonError = error;

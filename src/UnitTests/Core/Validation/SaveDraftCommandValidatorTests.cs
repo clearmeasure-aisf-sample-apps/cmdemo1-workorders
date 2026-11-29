@@ -1,4 +1,5 @@
 using ClearMeasure.Bootcamp.Core.Model;
+using ClearMeasure.Bootcamp.Core.Model.FieldRules;
 using ClearMeasure.Bootcamp.Core.Model.StateCommands;
 using ClearMeasure.Bootcamp.Core.Services;
 using ClearMeasure.Bootcamp.Core.Services.Impl;
@@ -37,7 +38,7 @@ public class SaveDraftCommandValidatorTests
         var result = _validator.TestValidate(command);
 
         result.ShouldHaveValidationErrorFor(x => x.WorkOrder.Title)
-            .WithErrorMessage(WorkOrderFieldRules.TitleCannotExceed);
+            .WithErrorMessage(WorkOrderTitleRule.Message);
     }
 
     [Test]
@@ -126,7 +127,7 @@ public class SaveDraftCommandValidatorTests
         var result = _validator.TestValidate(command);
 
         result.ShouldHaveValidationErrorFor(x => x.WorkOrder.RoomNumber)
-            .WithErrorMessage(WorkOrderFieldRules.RoomNumberCannotExceed);
+            .WithErrorMessage(WorkOrderRoomNumberRule.Message);
     }
 
     [Test]
@@ -164,7 +165,7 @@ public class SaveDraftCommandValidatorTests
 
         result.IsValid.ShouldBeFalse();
         result.ShouldHaveValidationErrorFor(x => x.WorkOrder.RoomNumber)
-            .WithErrorMessage(WorkOrderFieldRules.RoomNumberCannotExceed);
+            .WithErrorMessage(WorkOrderRoomNumberRule.Message);
     }
 
     [Test]
@@ -185,7 +186,7 @@ public class SaveDraftCommandValidatorTests
         var result = _validator.TestValidate(command);
 
         result.ShouldHaveValidationErrorFor(x => x.WorkOrder.Building)
-            .WithErrorMessage(WorkOrderFieldRules.BuildingCannotExceed);
+            .WithErrorMessage(WorkOrderBuildingRule.Message);
     }
 
     [Test]
@@ -226,7 +227,7 @@ public class SaveDraftCommandValidatorTests
         var result = _validator.TestValidate(command);
 
         result.ShouldHaveValidationErrorFor(x => x.WorkOrder.Floor)
-            .WithErrorMessage(WorkOrderFieldRules.FloorCannotExceed);
+            .WithErrorMessage(WorkOrderFloorRule.CannotExceed);
     }
 
     [Test]

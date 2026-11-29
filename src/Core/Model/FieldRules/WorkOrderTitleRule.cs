@@ -7,7 +7,7 @@ namespace ClearMeasure.Bootcamp.Core.Model.FieldRules;
 public static class WorkOrderTitleRule
 {
     /// <summary>Maximum length of <see cref="WorkOrder.Title"/>.</summary>
-    private const int MaxLength = WorkOrder.TitleMaxLength;
+    public const int MaxLength = WorkOrder.TitleMaxLength;
 
     /// <summary>User-visible message when the title is too long.</summary>
     public const string Message = "Title cannot exceed 600 characters.";
