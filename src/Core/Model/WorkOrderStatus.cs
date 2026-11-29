@@ -36,16 +36,22 @@ public class WorkOrderStatus : IEquatable<WorkOrderStatus>
     /// </summary>
     private static readonly WorkOrderStatus[] AllStatuses = [Draft, Assigned, InProgress, Complete, Cancelled];
 
-    private static WorkOrderStatus GetStatus(WorkOrderStatusCode code) => code switch
-    {
-        WorkOrderStatusCode.None => None,
-        WorkOrderStatusCode.Draft => Draft,
-        WorkOrderStatusCode.Assigned => Assigned,
-        WorkOrderStatusCode.InProgress => InProgress,
-        WorkOrderStatusCode.Complete => Complete,
-        WorkOrderStatusCode.Cancelled => Cancelled,
-        _ => throw new ArgumentOutOfRangeException(nameof(code), code, $"{nameof(code)} {code} has no matching {nameof(WorkOrderStatus)}.")
-    };
+    /// <summary>
+    /// Maps every <see cref="WorkOrderStatusCode"/> member to its canonical <see cref="WorkOrderStatus"/>
+    /// (a table rather than a switch keeps the mapping branch-free).
+    /// </summary>
+    private static readonly ImmutableDictionary<WorkOrderStatusCode, WorkOrderStatus> StatusByCode =
+        new Dictionary<WorkOrderStatusCode, WorkOrderStatus>
+        {
+            [WorkOrderStatusCode.None] = None,
+            [WorkOrderStatusCode.Draft] = Draft,
+            [WorkOrderStatusCode.Assigned] = Assigned,
+            [WorkOrderStatusCode.InProgress] = InProgress,
+            [WorkOrderStatusCode.Complete] = Complete,
+            [WorkOrderStatusCode.Cancelled] = Cancelled
+        }.ToImmutableDictionary();
+
+    private static WorkOrderStatus GetStatus(WorkOrderStatusCode code) => StatusByCode[code];
 
     private static string GetCode(WorkOrderStatusCode code) =>
         GetStatus(code).Code;
