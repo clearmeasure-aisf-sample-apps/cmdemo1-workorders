@@ -1,7 +1,6 @@
 // ReSharper disable PropertyCanBeMadeInitOnly.Global -- Qodana P5 (#9440): NHibernate proxy / System.Text.Json set-by-convention requires mutable setters
 
 using System.Collections.Immutable;
-using System.Text.Json;
 using System.Text.Json.Serialization;
 
 namespace ClearMeasure.Bootcamp.Core.Model;
@@ -135,19 +134,4 @@ public class WorkOrderStatus : IEquatable<WorkOrderStatus>
                 $"Key '{key}' is not a valid key for {nameof(WorkOrderStatus)}");
     }
 
-}
-
-public class WorkOrderStatusJsonConverter : JsonConverter<WorkOrderStatus>
-{
-    public override WorkOrderStatus Read(ref Utf8JsonReader reader, Type typeToConvert,
-        JsonSerializerOptions options)
-    {
-        var key = reader.GetString();
-        return WorkOrderStatus.FromKey(key);
-    }
-
-    public override void Write(Utf8JsonWriter writer, WorkOrderStatus value, JsonSerializerOptions options)
-    {
-        writer.WriteStringValue(value.Key);
-    }
 }
