@@ -5,6 +5,12 @@ using System.Text.Json.Serialization;
 
 namespace ClearMeasure.Bootcamp.Core.Model;
 
+/// <summary>
+/// Work-order status identity with distinct roles per member (the canonical static instances are immutable):
+/// <see cref="Code"/> is the database identity (SQL Server <c>nchar(3)</c>),
+/// <see cref="Key"/> is the JSON identity, <see cref="FriendlyName"/> is the human display text,
+/// <see cref="SortBy"/> is the presentation order, and <see cref="None"/> is the explicit empty state.
+/// </summary>
 [JsonConverter(typeof(WorkOrderStatusJsonConverter))]
 public class WorkOrderStatus : IEquatable<WorkOrderStatus>
 {
@@ -90,18 +96,43 @@ public class WorkOrderStatus : IEquatable<WorkOrderStatus>
         SortBy = sortBy;
     }
 
+    /// <summary>
+    /// All populated statuses in <see cref="SortBy"/> order. Intentionally excludes
+    /// <see cref="None"/> (the single explicit empty state); it is resolved directly from the
+    /// empty string by <see cref="FromCode"/> and <see cref="FromKey"/>, not via lookup.
+    /// </summary>
     public static IReadOnlyList<WorkOrderStatus> GetAllItems()
     {
         return AllStatuses;
     }
 
+    /// <summary>
+    /// Database/ORM identity (SQL Server <c>nchar(3)</c>). Trailing pad spaces from the column
+    /// are trimmed on lookup by <see cref="FromCode"/>; never used as the JSON wire identity.
+    /// </summary>
     public string Code { get; }
 
+    /// <summary>
+    /// JSON wire identity. Serialized/deserialized by <see cref="WorkOrderStatusJsonConverter"/>
+    /// and resolved via <see cref="FromKey"/> (case-insensitive).
+    /// </summary>
     public string Key { get; }
 
+    /// <summary>
+    /// Display-only text. Never used for identity, lookup, or the wire format;
+    /// use <see cref="Display"/> for presentation.
+    /// </summary>
     public string FriendlyName { get; set; }
 
+    /// <summary>
+    /// Stable presentation ordering; higher values sort later.
+    /// </summary>
     public byte SortBy { get; set; }
+
+    /// <summary>
+    /// The single display entry point for user-facing text (delegates to <see cref="FriendlyName"/>).
+    /// </summary>
+    public string Display => FriendlyName;
 
     /// <inheritdoc />
     public bool Equals(WorkOrderStatus? other) =>

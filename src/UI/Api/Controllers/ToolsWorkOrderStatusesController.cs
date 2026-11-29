@@ -27,7 +27,6 @@ public class ToolsWorkOrderStatusesController : ControllerBase
     public IActionResult Get()
     {
         var statuses = WorkOrderStatus.GetAllItems()
-            .OrderBy(s => s.SortBy)
             .Select(s => new WorkOrderStatusDto(s.Code, s.Key, s.FriendlyName, s.SortBy))
             .ToArray();
 
@@ -35,7 +34,16 @@ public class ToolsWorkOrderStatusesController : ControllerBase
     }
 }
 
+// ReSharper disable NotAccessedPositionalProperty.Global -- serialized by System.Text.Json via reflection; positional slots are the JSON contract
 /// <summary>
 /// Represents a single work order status entry for the discovery endpoint.
 /// </summary>
-public record WorkOrderStatusDto(string Code, string Key, string FriendlyName, byte SortBy);
+/// <param name="Code">Database/ORM identity.</param>
+/// <param name="Key">Stable JSON wire identity (part of the public contract).</param>
+/// <param name="FriendlyName">Display name (value only; the JSON field name is part of the endpoint contract and must not be renamed).</param>
+/// <param name="SortBy">Ordering of the status in the response.</param>
+public record WorkOrderStatusDto(
+    string Code,
+    string Key,
+    string FriendlyName,
+    byte SortBy);
