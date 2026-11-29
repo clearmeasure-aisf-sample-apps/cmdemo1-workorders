@@ -119,12 +119,10 @@ public class WorkOrderStatusTests
     {
         WorkOrderStatus? left = null;
         WorkOrderStatus? right = null;
-        WorkOrderStatus? draft = WorkOrderStatus.Draft;
+        WorkOrderStatus? draft = JsonSerializer.Deserialize<WorkOrderStatus>(JsonSerializer.Serialize(WorkOrderStatus.Draft));
 
         (left == right).ShouldBeTrue();
-        // ReSharper disable once ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract -- exercises WorkOrderStatus? operator== with a non-null value; analyzer proves non-null from the direct assignment
         (draft == null).ShouldBeFalse();
-        // ReSharper disable once ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract -- same
         (null == draft).ShouldBeFalse();
     }
 
