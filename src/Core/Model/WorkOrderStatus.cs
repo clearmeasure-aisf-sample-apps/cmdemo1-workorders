@@ -7,7 +7,7 @@ using System.Text.Json.Serialization;
 namespace ClearMeasure.Bootcamp.Core.Model;
 
 [JsonConverter(typeof(WorkOrderStatusJsonConverter))]
-public class WorkOrderStatus : IEquatable<WorkOrderStatus>
+public sealed class WorkOrderStatus : IEquatable<WorkOrderStatus>
 {
 
     public static readonly WorkOrderStatus None = new("", "", " ", 0);
@@ -49,18 +49,16 @@ public class WorkOrderStatus : IEquatable<WorkOrderStatus>
 
     public string Key { get; }
 
-    public string FriendlyName { get; set; }
+    public string FriendlyName { get; }
 
-    public byte SortBy { get; set; }
+    public byte SortBy { get; }
 
     /// <inheritdoc />
     public bool Equals(WorkOrderStatus? other) =>
         ReferenceEquals(this, other) || HasSameCode(other);
 
     private bool HasSameCode(WorkOrderStatus? other) =>
-        other is not null
-        && GetType() == other.GetType()
-        && CodesEqual(other.Code);
+        other is not null && CodesEqual(other.Code);
 
     private bool CodesEqual(string? otherCode) =>
         // Uninitialized (null!) Code never matches by value — including vs another null Code.
