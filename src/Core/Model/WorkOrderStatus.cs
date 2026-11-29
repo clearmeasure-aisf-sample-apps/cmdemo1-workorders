@@ -1,5 +1,6 @@
 // ReSharper disable PropertyCanBeMadeInitOnly.Global -- Qodana P5 (#9440): NHibernate proxy / System.Text.Json set-by-convention requires mutable setters
 
+using System.Collections.Immutable;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -18,11 +19,11 @@ public class WorkOrderStatus : IEquatable<WorkOrderStatus>
 
     private static readonly WorkOrderStatus[] AllStatuses = [Draft, Assigned, InProgress, Complete, Cancelled];
 
-    private static readonly Dictionary<string, WorkOrderStatus> CodeLookup =
-        AllStatuses.ToDictionary(instance => instance.Code.Trim(), StringComparer.Ordinal);
+    private static readonly ImmutableDictionary<string, WorkOrderStatus> CodeLookup =
+        AllStatuses.ToImmutableDictionary(instance => instance.Code.Trim(), StringComparer.Ordinal);
 
-    private static readonly Dictionary<string, WorkOrderStatus> KeyLookup =
-        AllStatuses.ToDictionary(instance => instance.Key, StringComparer.OrdinalIgnoreCase);
+    private static readonly ImmutableDictionary<string, WorkOrderStatus> KeyLookup =
+        AllStatuses.ToImmutableDictionary(instance => instance.Key, StringComparer.OrdinalIgnoreCase);
 
     public WorkOrderStatus()
     {
@@ -39,9 +40,9 @@ public class WorkOrderStatus : IEquatable<WorkOrderStatus>
         SortBy = sortBy;
     }
 
-    public static WorkOrderStatus[] GetAllItems()
+    public static IReadOnlyList<WorkOrderStatus> GetAllItems()
     {
-        return (WorkOrderStatus[])AllStatuses.Clone();
+        return AllStatuses;
     }
 
     public string Code { get; }

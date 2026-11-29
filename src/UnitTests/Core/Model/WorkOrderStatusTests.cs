@@ -13,7 +13,7 @@ public class WorkOrderStatusTests
     {
         var statuses = WorkOrderStatus.GetAllItems();
 
-        statuses.Length.ShouldBe(5);
+        statuses.Count.ShouldBe(5);
         statuses[0].ShouldBe(WorkOrderStatus.Draft);
         statuses[1].ShouldBe(WorkOrderStatus.Assigned);
         statuses[2].ShouldBe(WorkOrderStatus.InProgress);
@@ -46,6 +46,14 @@ public class WorkOrderStatusTests
         WorkOrderStatus.FromCode("CNL").ShouldBe(WorkOrderStatus.Cancelled);
         WorkOrderStatus.FromCode("DRT").ShouldBe(WorkOrderStatus.Draft);
         WorkOrderStatus.FromCode("DRT  ").ShouldBe(WorkOrderStatus.Draft);
+    }
+
+    [Test]
+    public void FromCode_ShouldTrimWhitespaceBeforeLookup()
+    {
+        WorkOrderStatus.FromCode("  DRT  ").ShouldBe(WorkOrderStatus.Draft);
+        WorkOrderStatus.FromCode("\tASD\n").ShouldBe(WorkOrderStatus.Assigned);
+        WorkOrderStatus.FromCode(" CNL ").ShouldBe(WorkOrderStatus.Cancelled);
     }
 
     [Test]
