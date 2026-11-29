@@ -1,4 +1,5 @@
 using ClearMeasure.Bootcamp.Core.Model;
+using ClearMeasure.Bootcamp.Core.Model.FieldRules;
 using ClearMeasure.Bootcamp.Core.Model.StateCommands;
 using Shouldly;
 
@@ -13,21 +14,21 @@ public class WorkOrderFieldRulesLimitEmbeddingTests
     [Test]
     public void FloorCannotExceed_EmbedsFloorMaxLength()
     {
-        WorkOrderFieldRules.FloorCannotExceed.ShouldBe(
+        WorkOrderFloorRule.CannotExceed.ShouldBe(
             $"Floor cannot exceed {WorkOrder.FloorMaxLength} characters.");
     }
 
     [Test]
     public void RoomNumberCannotExceed_EmbedsRoomNumberEntryMaxLength()
     {
-        WorkOrderFieldRules.RoomNumberCannotExceed.ShouldBe(
+        WorkOrderRoomNumberRule.Message.ShouldBe(
             $"Room number cannot exceed {WorkOrder.RoomNumberEntryMaxLength} characters.");
     }
 
     [Test]
     public void InstructionsCannotExceed_EmbedsInstructionsMaxLength()
     {
-        WorkOrderFieldRules.InstructionsCannotExceed.ShouldBe(
+        WorkOrderInstructionsRule.CannotExceed.ShouldBe(
             $"Instructions cannot exceed {WorkOrder.InstructionsMaxLength} characters.");
     }
 

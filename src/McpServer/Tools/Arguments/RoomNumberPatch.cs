@@ -1,11 +1,12 @@
 using ClearMeasure.Bootcamp.Core.Model;
+using ClearMeasure.Bootcamp.Core.Model.FieldRules;
 
 namespace ClearMeasure.Bootcamp.McpServer.Tools.Arguments;
 
 /// <summary>
 /// A room-number patch from an MCP tool: omitted (null) leaves the room unchanged, blank stores an empty room, and a
 /// stored room is cut to <see cref="WorkOrder.RoomNumberMaxLength"/> characters. Entry length uses
-/// <see cref="WorkOrderFieldRules"/>.
+/// <see cref="WorkOrderRoomNumberRule"/>.
 /// </summary>
 internal readonly record struct RoomNumberPatch(string? Text)
 {
@@ -14,7 +15,7 @@ internal readonly record struct RoomNumberPatch(string? Text)
     /// current room is always allowed.
     /// </summary>
     public string? ErrorFor(WorkOrder workOrder) =>
-        WorkOrderFieldRules.RoomNumberEntryLengthError(Text, workOrder.RoomNumber);
+        WorkOrderRoomNumberRule.ValidateChanged(Text, workOrder.RoomNumber);
 
     public void ApplyTo(WorkOrder workOrder)
     {
@@ -24,6 +25,6 @@ internal readonly record struct RoomNumberPatch(string? Text)
         }
 
         var room = string.IsNullOrWhiteSpace(Text) ? string.Empty : Text;
-        workOrder.RoomNumber = room.Length <= WorkOrder.RoomNumberMaxLength ? room : room[..WorkOrder.RoomNumberMaxLength];
+        workOrder.RoomNumber = WorkOrderRoomNumberRule.TruncateForStorage(room);
     }
 }

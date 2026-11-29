@@ -1,4 +1,5 @@
 using ClearMeasure.Bootcamp.Core.Model;
+using ClearMeasure.Bootcamp.Core.Model.FieldRules;
 using ClearMeasure.Bootcamp.McpServer.Tools;
 using ClearMeasure.Bootcamp.McpServer.Tools.Arguments;
 using Shouldly;
@@ -55,8 +56,8 @@ public class SaveWorkOrderPatchTests
     private static IEnumerable<TestCaseData> BrokenTitlesAndDescriptions() =>
     [
         new(" ", null, WorkOrderFieldRules.TitleFieldRequired),
-        new(new string('t', WorkOrder.TitleMaxLength + 1), null, WorkOrderFieldRules.TitleCannotExceed),
-        new(null, new string('d', WorkOrder.DescriptionMaxLength + 1), WorkOrderFieldRules.DescriptionCannotExceed)
+        new(new string('t', WorkOrder.TitleMaxLength + 1), null, WorkOrderTitleRule.Message),
+        new(null, new string('d', WorkOrder.DescriptionMaxLength + 1), WorkOrderDescriptionRule.Message)
     ];
 
     [TestCaseSource(nameof(BrokenTitlesAndDescriptions))]

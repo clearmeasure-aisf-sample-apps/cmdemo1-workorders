@@ -1,4 +1,5 @@
 using ClearMeasure.Bootcamp.Core.Model;
+using ClearMeasure.Bootcamp.Core.Model.FieldRules;
 using ClearMeasure.Bootcamp.Core.Model.StateCommands;
 using Shouldly;
 
@@ -13,25 +14,25 @@ public class WorkOrderFieldRulesMessageCharacterizationTests
     [Test]
     public void TitleCannotExceed_MatchesPreRefactorWording()
     {
-        WorkOrderFieldRules.TitleCannotExceed.ShouldBe("Title cannot exceed 600 characters.");
+        WorkOrderTitleRule.Message.ShouldBe("Title cannot exceed 600 characters.");
     }
 
     [Test]
     public void DescriptionCannotExceed_MatchesPreRefactorWording()
     {
-        WorkOrderFieldRules.DescriptionCannotExceed.ShouldBe("Description cannot exceed 4000 characters.");
+        WorkOrderDescriptionRule.Message.ShouldBe("Description cannot exceed 4000 characters.");
     }
 
     [Test]
     public void InstructionsCannotExceed_MatchesPreRefactorWording()
     {
-        WorkOrderFieldRules.InstructionsCannotExceed.ShouldBe("Instructions cannot exceed 4000 characters.");
+        WorkOrderInstructionsRule.CannotExceed.ShouldBe("Instructions cannot exceed 4000 characters.");
     }
 
     [Test]
     public void BuildingCannotExceed_MatchesPreRefactorWording()
     {
-        WorkOrderFieldRules.BuildingCannotExceed.ShouldBe("Building cannot exceed 100 characters.");
+        WorkOrderBuildingRule.Message.ShouldBe("Building cannot exceed 100 characters.");
     }
 
     [Test]
@@ -43,46 +44,46 @@ public class WorkOrderFieldRulesMessageCharacterizationTests
     [Test]
     public void FloorCannotExceed_MatchesPreRefactorWording()
     {
-        WorkOrderFieldRules.FloorCannotExceed.ShouldBe("Floor cannot exceed 20 characters.");
+        WorkOrderFloorRule.CannotExceed.ShouldBe("Floor cannot exceed 20 characters.");
     }
 
     [Test]
     public void RoomNumberCannotExceed_MatchesPreRefactorWording()
     {
-        WorkOrderFieldRules.RoomNumberCannotExceed.ShouldBe("Room number cannot exceed 50 characters.");
+        WorkOrderRoomNumberRule.Message.ShouldBe("Room number cannot exceed 50 characters.");
     }
 
     [Test]
     public void ReasonCannotExceed_MatchesPreRefactorWording()
     {
-        WorkOrderFieldRules.ReasonCannotExceed.ShouldBe("Reason cannot exceed 200 characters.");
+        WorkOrderReasonRule.Message.ShouldBe("Reason cannot exceed 200 characters.");
     }
 
     [Test]
     public void TitleCannotExceed_EmbedsTitleMaxLength()
     {
-        WorkOrderFieldRules.TitleCannotExceed.ShouldBe(
+        WorkOrderTitleRule.Message.ShouldBe(
             $"Title cannot exceed {WorkOrder.TitleMaxLength} characters.");
     }
 
     [Test]
     public void DescriptionCannotExceed_EmbedsDescriptionMaxLength()
     {
-        WorkOrderFieldRules.DescriptionCannotExceed.ShouldBe(
+        WorkOrderDescriptionRule.Message.ShouldBe(
             $"Description cannot exceed {WorkOrder.DescriptionMaxLength} characters.");
     }
 
     [Test]
     public void BuildingCannotExceed_EmbedsBuildingMaxLength()
     {
-        WorkOrderFieldRules.BuildingCannotExceed.ShouldBe(
+        WorkOrderBuildingRule.Message.ShouldBe(
             $"Building cannot exceed {WorkOrder.BuildingMaxLength} characters.");
     }
 
     [Test]
     public void ReasonCannotExceed_EmbedsReasonMaxLength()
     {
-        WorkOrderFieldRules.ReasonCannotExceed.ShouldBe(
+        WorkOrderReasonRule.Message.ShouldBe(
             $"Reason cannot exceed {InProgressToAssignedCommand.ReasonMaxLength} characters.");
     }
 
@@ -103,13 +104,13 @@ public class WorkOrderFieldRulesMessageCharacterizationTests
     [Test]
     public void ShelveReasonRequired_MatchesManagePageWording()
     {
-        WorkOrderFieldRules.ShelveReasonRequired.ShouldBe("A reason is required to shelve a work order.");
+        WorkOrderReasonRule.RequiredMessage.ShouldBe("A reason is required to shelve a work order.");
     }
 
     [Test]
     public void ShelveRequiresReason_MatchesMcpWording()
     {
-        WorkOrderFieldRules.ShelveRequiresReason.ShouldBe("Shelve requires a reason.");
+        WorkOrderReasonRule.McpRequiredMessage.ShouldBe("Shelve requires a reason.");
     }
 
     [Test]

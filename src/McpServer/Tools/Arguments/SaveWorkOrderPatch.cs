@@ -1,4 +1,5 @@
 using ClearMeasure.Bootcamp.Core.Model;
+using ClearMeasure.Bootcamp.Core.Model.FieldRules;
 using ClearMeasure.Bootcamp.Core.Model.StateCommands;
 
 namespace ClearMeasure.Bootcamp.McpServer.Tools.Arguments;
@@ -47,9 +48,12 @@ internal sealed record SaveWorkOrderPatch
         DueDate.ApplyTo(workOrder);
     }
 
-    private string? TitleError() => WorkOrderFieldRules.TitlePatchError(Title);
+    private string? TitleError() =>
+        Title is not null && string.IsNullOrWhiteSpace(Title)
+            ? WorkOrderFieldRules.TitleFieldRequired
+            : WorkOrderTitleRule.Validate(Title);
 
-    private string? DescriptionError() => WorkOrderFieldRules.DescriptionLengthError(Description);
+    private string? DescriptionError() => WorkOrderDescriptionRule.Validate(Description);
 
     private static string BlankToEmpty(string value) => string.IsNullOrWhiteSpace(value) ? string.Empty : value;
 }

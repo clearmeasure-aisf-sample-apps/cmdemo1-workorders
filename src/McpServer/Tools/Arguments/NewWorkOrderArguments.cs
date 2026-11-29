@@ -1,4 +1,5 @@
 using ClearMeasure.Bootcamp.Core.Model;
+using ClearMeasure.Bootcamp.Core.Model.FieldRules;
 
 namespace ClearMeasure.Bootcamp.McpServer.Tools.Arguments;
 
@@ -47,9 +48,11 @@ internal sealed record NewWorkOrderArguments
         };
     }
 
-    /// <summary>A work-order description is required and at most <see cref="WorkOrder.DescriptionMaxLength"/> characters.</summary>
+    /// <summary>A work-order description is required and at most <see cref="WorkOrderDescriptionRule.MaxLength"/> characters.</summary>
     public static string? DescriptionError(string? description) =>
-        WorkOrderFieldRules.DescriptionRequiredOrLengthError(description);
+        string.IsNullOrWhiteSpace(description)
+            ? WorkOrderFieldRules.DescriptionRequired
+            : WorkOrderDescriptionRule.Validate(description);
 
     private string? DueDateError() =>
         DatedWorkOrderScheduling.TryParseOptionalDueDate(DueDate, out _, out var error) ? null : error;

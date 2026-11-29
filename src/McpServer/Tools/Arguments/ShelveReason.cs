@@ -1,10 +1,10 @@
-using ClearMeasure.Bootcamp.Core.Model;
+using ClearMeasure.Bootcamp.Core.Model.FieldRules;
 
 namespace ClearMeasure.Bootcamp.McpServer.Tools.Arguments;
 
 /// <summary>
 /// Why an in-progress work order goes back to assigned. Shelve and InProgressToAssignedCommand require a reason;
-/// length and required checks come from <see cref="WorkOrderFieldRules"/>.
+/// length and required checks come from <see cref="WorkOrderReasonRule"/>.
 /// </summary>
 internal readonly record struct ShelveReason(string? Text, string? Error)
 {
@@ -16,7 +16,10 @@ internal readonly record struct ShelveReason(string? Text, string? Error)
         }
 
         var trimmed = reason?.Trim() ?? "";
-        return WorkOrderFieldRules.McpShelveReasonError(trimmed) is { } error
+        var error = trimmed.Length == 0
+            ? WorkOrderReasonRule.McpRequiredMessage
+            : WorkOrderReasonRule.Validate(trimmed);
+        return error is { }
             ? new ShelveReason(null, error)
             : new ShelveReason(trimmed, null);
     }

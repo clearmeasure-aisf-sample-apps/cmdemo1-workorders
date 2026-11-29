@@ -1,4 +1,5 @@
 using ClearMeasure.Bootcamp.Core.Model;
+using ClearMeasure.Bootcamp.Core.Model.FieldRules;
 using ClearMeasure.Bootcamp.Core.Model.StateCommands;
 using ClearMeasure.Bootcamp.McpServer.Tools.Arguments;
 using Shouldly;
@@ -24,7 +25,7 @@ public class ShelveReasonTests
     {
         var reason = ShelveReason.For("Shelve", text);
 
-        reason.Error.ShouldBe(WorkOrderFieldRules.ShelveRequiresReason);
+        reason.Error.ShouldBe(WorkOrderReasonRule.McpRequiredMessage);
     }
 
     [Test]
@@ -32,7 +33,7 @@ public class ShelveReasonTests
     {
         var reason = ShelveReason.For("Shelve", new string('r', InProgressToAssignedCommand.ReasonMaxLength + 1));
 
-        reason.Error.ShouldBe(WorkOrderFieldRules.ReasonCannotExceed);
+        reason.Error.ShouldBe(WorkOrderReasonRule.Message);
     }
 
     [Test]

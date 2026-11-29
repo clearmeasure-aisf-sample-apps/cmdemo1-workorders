@@ -1,6 +1,7 @@
 using System.Text;
 using ClearMeasure.Bootcamp.Core.Import;
 using ClearMeasure.Bootcamp.Core.Model;
+using ClearMeasure.Bootcamp.Core.Model.FieldRules;
 using Shouldly;
 
 namespace ClearMeasure.Bootcamp.UnitTests.Core.Import;
@@ -205,7 +206,7 @@ public class WorkOrderBulkImportCsvParserTests
 
         result.Rows[0].Error.ShouldBeNull();
         result.Rows[1].LineNumber.ShouldBe(3);
-        result.Rows[1].Error.ShouldBe(WorkOrderFieldRules.DescriptionCannotExceed);
+        result.Rows[1].Error.ShouldBe(WorkOrderDescriptionRule.Message);
     }
 
     [Test]

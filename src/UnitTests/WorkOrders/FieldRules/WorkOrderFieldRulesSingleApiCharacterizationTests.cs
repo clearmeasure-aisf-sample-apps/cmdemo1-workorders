@@ -1,6 +1,7 @@
 using System.Text.Json;
 using ClearMeasure.Bootcamp.Core.Messaging;
 using ClearMeasure.Bootcamp.Core.Model;
+using ClearMeasure.Bootcamp.Core.Model.FieldRules;
 using ClearMeasure.Bootcamp.Core.Model.StateCommands;
 using ClearMeasure.Bootcamp.Core.Validation;
 using ClearMeasure.Bootcamp.UI.Server.Middleware;
@@ -36,6 +37,6 @@ public class WorkOrderFieldRulesSingleApiCharacterizationTests
         using var problem = JsonDocument.Parse(((MemoryStream)context.Response.Body).ToArray());
         context.Response.StatusCode.ShouldBe(400);
         problem.RootElement.GetProperty("errors").GetProperty("WorkOrder.Title")[0].GetString()
-            .ShouldBe(WorkOrderFieldRules.TitleCannotExceed);
+            .ShouldBe(WorkOrderTitleRule.Message);
     }
 }

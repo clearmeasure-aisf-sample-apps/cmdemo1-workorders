@@ -1,4 +1,4 @@
-using ClearMeasure.Bootcamp.Core.Model;
+using ClearMeasure.Bootcamp.Core.Model.FieldRules;
 using ClearMeasure.Bootcamp.Core.Model.StateCommands;
 using FluentValidation;
 
@@ -15,8 +15,8 @@ public sealed class InProgressToAssignedCommandValidator : AbstractValidator<InP
     {
         RuleFor(command => command.Reason)
             .NotEmpty()
-            .WithMessage(WorkOrderFieldRules.ShelveReasonRequired)
-            .MaximumLength(InProgressToAssignedCommand.ReasonMaxLength)
-            .WithMessage(WorkOrderFieldRules.ReasonCannotExceed);
+            .WithMessage(WorkOrderReasonRule.RequiredMessage)
+            .MaximumLength(WorkOrderReasonRule.MaxLength)
+            .WithMessage(WorkOrderReasonRule.Message);
     }
 }

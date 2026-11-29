@@ -1,5 +1,6 @@
 using ClearMeasure.Bootcamp.Core;
 using ClearMeasure.Bootcamp.Core.Model;
+using ClearMeasure.Bootcamp.Core.Model.FieldRules;
 using ClearMeasure.Bootcamp.Core.Model.StateCommands;
 using ClearMeasure.Bootcamp.Core.Queries;
 using ClearMeasure.Bootcamp.McpServer.Tools;
@@ -20,7 +21,7 @@ public class WorkOrderToolsSaveTitleLengthTests
         var result = await WorkOrderTools.SaveWorkOrder(bus, "WO-001", "creator1",
             title: new string('T', WorkOrder.TitleMaxLength + 1));
 
-        result.ShouldBe(WorkOrderFieldRules.TitleCannotExceed);
+        result.ShouldBe(WorkOrderTitleRule.Message);
         bus.SavedCommands.ShouldBeEmpty();
     }
 

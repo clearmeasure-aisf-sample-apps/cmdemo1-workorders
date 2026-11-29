@@ -1,4 +1,4 @@
-using ClearMeasure.Bootcamp.Core.Model;
+using ClearMeasure.Bootcamp.Core.Model.FieldRules;
 using ClearMeasure.Bootcamp.Core.Model.StateCommands;
 using FluentValidation;
 
@@ -21,8 +21,8 @@ public sealed class CreateDatedWorkOrdersCommandValidator : AbstractValidator<Cr
         RuleFor(x => x.Title).NotEmpty();
         RuleFor(x => x.Description)
             .NotEmpty()
-            .MaximumLength(WorkOrder.DescriptionMaxLength)
-            .WithMessage(WorkOrderFieldRules.DescriptionCannotExceed);
+            .MaximumLength(WorkOrderDescriptionRule.MaxLength)
+            .WithMessage(WorkOrderDescriptionRule.Message);
         RuleFor(x => x.DueDates)
             .Cascade(CascadeMode.Stop)
             .NotEmpty()
