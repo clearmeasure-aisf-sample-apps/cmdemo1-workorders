@@ -172,8 +172,7 @@ public class WorkOrderStatusTests
         var type = typeof(WorkOrderStatus);
         var instanceProperties = type.GetProperties(BindingFlags.Public | BindingFlags.Instance);
         var instanceConstructors = type.GetMembers(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly)
-            .Where(member => member is ConstructorInfo)
-            .Select(member => (ConstructorInfo)member)
+            .OfType<ConstructorInfo>()
             .ToList();
 
         instanceProperties.Count(property => property.SetMethod is not null).ShouldBe(0);
