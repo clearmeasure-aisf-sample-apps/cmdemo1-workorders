@@ -119,12 +119,13 @@ public class WorkOrderStatusTests
     {
         WorkOrderStatus? left = null;
         WorkOrderStatus? right = null;
-        WorkOrderStatus? draft = JsonSerializer.Deserialize<WorkOrderStatus>(JsonSerializer.Serialize(WorkOrderStatus.Draft));
 
         (left == right).ShouldBeTrue();
-        (draft == null).ShouldBeFalse();
-        (null == draft).ShouldBeFalse();
+        (NullableDraft() == null).ShouldBeFalse();
+        (null == NullableDraft()).ShouldBeFalse();
     }
+
+    private static WorkOrderStatus? NullableDraft() => WorkOrderStatus.Draft;
 
     private static WorkOrderStatus SeparateDraft() =>
         new(WorkOrderStatus.Draft.Code, WorkOrderStatus.Draft.Key,
