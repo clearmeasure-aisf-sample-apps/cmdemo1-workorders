@@ -161,7 +161,7 @@ public class WorkOrderStatusTests
         transient.Code.ShouldBe("");
         (transient == WorkOrderStatus.None).ShouldBeTrue();
         transient.Equals(WorkOrderStatus.None).ShouldBeTrue();
-        transient.IsEmpty().ShouldBeTrue();
+        transient.IsEmpty.ShouldBeTrue();
         Should.NotThrow(transient.GetHashCode);
     }
 
@@ -238,13 +238,38 @@ public class WorkOrderStatusTests
     [Test]
     public void IsEmpty_ShouldBeTrue_ForNone()
     {
-        WorkOrderStatus.None.IsEmpty().ShouldBeTrue();
-        WorkOrderStatus.Draft.IsEmpty().ShouldBeFalse();
+        WorkOrderStatus.None.IsEmpty.ShouldBeTrue();
+        WorkOrderStatus.Draft.IsEmpty.ShouldBeFalse();
     }
 
     [Test]
     public void ToString_ShouldReturnFriendlyName()
     {
         WorkOrderStatus.InProgress.ToString().ShouldBe("In Progress");
+        WorkOrderStatus.None.ToString().ShouldBe("");
+    }
+
+    [Test]
+    public void WhenSerializingAndDeserializingNoneShouldRoundTripToNone()
+    {
+        var original = WorkOrderStatus.None;
+        var json = JsonSerializer.Serialize(original);
+        var deserialized = JsonSerializer.Deserialize<WorkOrderStatus>(json);
+
+        deserialized.ShouldBe(original);
+        ReferenceEquals(deserialized, original).ShouldBeTrue();
+    }
+
+    [Test]
+    public void FromCode_ShouldResolveEmptyStringToNone()
+    {
+        WorkOrderStatus.FromCode("").ShouldBe(WorkOrderStatus.None);
+        WorkOrderStatus.FromCode("   ").ShouldBe(WorkOrderStatus.None);
+    }
+
+    [Test]
+    public void FromKey_ShouldResolveEmptyStringToNone()
+    {
+        WorkOrderStatus.FromKey("").ShouldBe(WorkOrderStatus.None);
     }
 }

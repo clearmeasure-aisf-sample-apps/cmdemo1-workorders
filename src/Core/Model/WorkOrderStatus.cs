@@ -1,4 +1,4 @@
-// ReSharper disable PropertyCanBeMadeInitOnly.Global -- Qodana P5 (#9440): NHibernate proxy / System.Text.Json set-by-convention requires mutable setters
+// ReSharper disable PropertyCanBeMadeInitOnly.Global -- Qodana P5 (#9440): AutoBogus test-data materialization / System.Text.Json set-by-convention requires mutable setters
 
 using System.Collections.Immutable;
 using System.Text.Json.Serialization;
@@ -9,7 +9,7 @@ namespace ClearMeasure.Bootcamp.Core.Model;
 public class WorkOrderStatus : IEquatable<WorkOrderStatus>
 {
 
-    public static readonly WorkOrderStatus None = new("", "", " ", 0);
+    public static readonly WorkOrderStatus None = new("", "", "", 0);
     public static readonly WorkOrderStatus Draft = new("DRT", "Draft", "Draft", 1);
     public static readonly WorkOrderStatus Assigned = new("ASD", "Assigned", "Assigned", 2);
     public static readonly WorkOrderStatus InProgress = new("IPG", "InProgress", "In Progress", 3);
@@ -17,8 +17,8 @@ public class WorkOrderStatus : IEquatable<WorkOrderStatus>
     public static readonly WorkOrderStatus Cancelled = new("CNL", "Cancelled", "Cancelled", 5);
 
     /// <summary>
-    /// Intentionally excludes <see cref="None"/> (the single explicit empty state) so
-    /// <see cref="FromCode"/> and <see cref="FromKey"/> never resolve to <see cref="None"/>.
+    /// Intentionally excludes <see cref="None"/> (the single explicit empty state); it is resolved
+    /// directly from the empty string by <see cref="FromCode"/> and <see cref="FromKey"/>, not via lookup.
     /// </summary>
     private static readonly WorkOrderStatus[] AllStatuses = [Draft, Assigned, InProgress, Complete, Cancelled];
 
@@ -32,7 +32,7 @@ public class WorkOrderStatus : IEquatable<WorkOrderStatus>
         AllStatuses.ToImmutableDictionary(instance => instance.Key, StringComparer.OrdinalIgnoreCase);
 
     /// <summary>
-    /// Exists only for NHibernate/EF Core/System.Text.Json materialization. Yields a
+    /// Exists for test-data materialization (AutoBogus). Yields a
     /// transient None-equivalent (<c>Code == ""</c>); not a canonical instance.
     /// </summary>
     public WorkOrderStatus()
@@ -98,20 +98,23 @@ public class WorkOrderStatus : IEquatable<WorkOrderStatus>
     public static bool operator !=(WorkOrderStatus? left, WorkOrderStatus? right) =>
         !(left == right);
 
-    public bool IsEmpty()
-    {
-        return Code == "";
-    }
+    public bool IsEmpty => Code == "";
 
     /// <summary>
     /// Resolves a status by its trimmed <see cref="Code"/> (exact ordinal match).
     /// SQL Server nchar(3) can surface trailing pads; the input is trimmed first.
+    /// A normalized empty string resolves to <see cref="None"/>.
     /// </summary>
     public static WorkOrderStatus FromCode(string? code)
     {
         ArgumentNullException.ThrowIfNull(code);
 
         var normalized = NormalizeCode(code);
+
+        if (normalized.Length == 0)
+        {
+            return None;
+        }
 
         return CodeLookup.TryGetValue(normalized, out var match)
             ? match
@@ -122,10 +125,16 @@ public class WorkOrderStatus : IEquatable<WorkOrderStatus>
 
     /// <summary>
     /// Resolves a status by its <see cref="Key"/> (ordinal, case-insensitive match).
+    /// An empty string resolves to <see cref="None"/>.
     /// </summary>
     public static WorkOrderStatus FromKey(string? key)
     {
         ArgumentNullException.ThrowIfNull(key);
+
+        if (key.Length == 0)
+        {
+            return None;
+        }
 
         return KeyLookup.TryGetValue(key, out var match)
             ? match
