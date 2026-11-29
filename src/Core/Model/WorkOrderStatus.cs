@@ -36,16 +36,10 @@ public class WorkOrderStatus : IEquatable<WorkOrderStatus>
     /// </summary>
     private static readonly WorkOrderStatus[] AllStatuses = [Draft, Assigned, InProgress, Complete, Cancelled];
 
-    private static WorkOrderStatus GetStatus(WorkOrderStatusCode code) => code switch
-    {
-        WorkOrderStatusCode.None => None,
-        WorkOrderStatusCode.Draft => Draft,
-        WorkOrderStatusCode.Assigned => Assigned,
-        WorkOrderStatusCode.InProgress => InProgress,
-        WorkOrderStatusCode.Complete => Complete,
-        WorkOrderStatusCode.Cancelled => Cancelled,
-        _ => throw new ArgumentOutOfRangeException(nameof(code), code, $"{nameof(code)} {code} has no matching {nameof(WorkOrderStatus)}.")
-    };
+    // Positional order matches <see cref="WorkOrderStatusCode"/>; lookup is an array index, no branch.
+    private static readonly WorkOrderStatus[] Statuses = [None, Draft, Assigned, InProgress, Complete, Cancelled];
+
+    private static WorkOrderStatus GetStatus(WorkOrderStatusCode code) => Statuses[(int)code];
 
     private static string GetCode(WorkOrderStatusCode code) =>
         GetStatus(code).Code;
