@@ -1,4 +1,4 @@
-using ClearMeasure.Bootcamp.Core.Model.StateCommands;
+using ClearMeasure.Bootcamp.Core.Model.FieldRules;
 
 namespace ClearMeasure.Bootcamp.Core.Model;
 
@@ -7,20 +7,21 @@ namespace ClearMeasure.Bootcamp.Core.Model;
 /// MCP tools and CSV import all read these constants so a limit change stays in Core.
 /// Numbers in the message text match <see cref="WorkOrder"/> / shelve max-length constants; characterization
 /// tests fail when a limit changes without updating the matching message.
+/// Message constants mirror the per-field rule value objects in <c>FieldRules</c>; error methods delegate to them.
 /// </summary>
 public static class WorkOrderFieldRules
 {
     /// <summary>User-visible message when <see cref="WorkOrder.Title"/> is too long.</summary>
-    public const string TitleCannotExceed = "Title cannot exceed 600 characters.";
+    public const string TitleCannotExceed = WorkOrderTitleRule.Message;
 
     /// <summary>User-visible message when <see cref="WorkOrder.Description"/> is too long.</summary>
-    public const string DescriptionCannotExceed = "Description cannot exceed 4000 characters.";
+    public const string DescriptionCannotExceed = WorkOrderDescriptionRule.Message;
 
     /// <summary>User-visible message when <see cref="WorkOrder.Instructions"/> is too long.</summary>
-    public const string InstructionsCannotExceed = "Instructions cannot exceed 4000 characters.";
+    public const string InstructionsCannotExceed = WorkOrderInstructionsRule.Message;
 
     /// <summary>User-visible message when <see cref="WorkOrder.Building"/> is too long.</summary>
-    public const string BuildingCannotExceed = "Building cannot exceed 100 characters.";
+    public const string BuildingCannotExceed = WorkOrderBuildingRule.Message;
 
     /// <summary>
     /// CSV import wording for an over-long building (kept distinct from <see cref="BuildingCannotExceed"/>).
@@ -28,19 +29,19 @@ public static class WorkOrderFieldRules
     public const string BuildingMustBeAtMost = "Building must be at most 100 characters.";
 
     /// <summary>User-visible message when <see cref="WorkOrder.Floor"/> is too long.</summary>
-    public const string FloorCannotExceed = "Floor cannot exceed 20 characters.";
+    public const string FloorCannotExceed = WorkOrderFloorRule.Message;
 
     /// <summary>User-visible message when a changed room number entry is too long.</summary>
-    public const string RoomNumberCannotExceed = "Room number cannot exceed 50 characters.";
+    public const string RoomNumberCannotExceed = WorkOrderRoomNumberRule.Message;
 
     /// <summary>User-visible message when a shelve reason is too long.</summary>
-    public const string ReasonCannotExceed = "Reason cannot exceed 200 characters.";
+    public const string ReasonCannotExceed = WorkOrderReasonRule.Message;
 
     /// <summary>Manage-page and FluentValidation message when shelving without a reason.</summary>
-    public const string ShelveReasonRequired = "A reason is required to shelve a work order.";
+    public const string ShelveReasonRequired = WorkOrderReasonRule.RequiredMessage;
 
     /// <summary>MCP shelve-tool wording when a reason is missing (kept byte-identical to prior MCP text).</summary>
-    public const string ShelveRequiresReason = "Shelve requires a reason.";
+    public const string ShelveRequiresReason = WorkOrderReasonRule.McpRequiredMessage;
 
     /// <summary>MCP create-work-order message when description is blank.</summary>
     public const string DescriptionRequired = "Description is required.";
@@ -74,17 +75,13 @@ public static class WorkOrderFieldRules
     public const string ShelveReasonParameterDescription =
         "Reason for shelving (required for Shelve and InProgressToAssignedCommand, at most 200 characters)";
 
-    /// <summary>True when <paramref name="value"/> is longer than <paramref name="maxLength"/>.</summary>
-    private static bool Exceeds(string? value, int maxLength) =>
-        value is { Length: var length } && length > maxLength;
-
     /// <summary>Title length error, or null when within <see cref="WorkOrder.TitleMaxLength"/>.</summary>
     public static string? TitleLengthError(string? title) =>
-        Exceeds(title, WorkOrder.TitleMaxLength) ? TitleCannotExceed : null;
+        WorkOrderTitleRule.Validate(title);
 
     /// <summary>Description length error, or null when within <see cref="WorkOrder.DescriptionMaxLength"/>.</summary>
     public static string? DescriptionLengthError(string? description) =>
-        Exceeds(description, WorkOrder.DescriptionMaxLength) ? DescriptionCannotExceed : null;
+        WorkOrderDescriptionRule.Validate(description);
 
     /// <summary>Required and length checks for a create-work-order description.</summary>
     public static string? DescriptionRequiredOrLengthError(string? description) =>
@@ -92,35 +89,27 @@ public static class WorkOrderFieldRules
 
     /// <summary>Building length error for forms and MCP, or null when within the limit.</summary>
     public static string? BuildingLengthError(string? building) =>
-        Exceeds(building, WorkOrder.BuildingMaxLength) ? BuildingCannotExceed : null;
+        WorkOrderBuildingRule.Validate(building);
 
     /// <summary>Building length error for CSV import (distinct wording).</summary>
     public static string? BuildingCsvLengthError(string? building) =>
-        Exceeds(building, WorkOrder.BuildingMaxLength) ? BuildingMustBeAtMost : null;
+        WorkOrderBuildingRule.ValidateCsv(building);
 
     /// <summary>
     /// Room entry length error when the value changed; an unchanged legacy room is allowed.
     /// </summary>
     public static string? RoomNumberEntryLengthError(string? roomNumber, string? previousRoomNumber) =>
-        roomNumber != previousRoomNumber && Exceeds(roomNumber, WorkOrder.RoomNumberEntryMaxLength)
-            ? RoomNumberCannotExceed
-            : null;
+        WorkOrderRoomNumberRule.ValidateChanged(roomNumber, previousRoomNumber);
 
     /// <summary>Manage-page shelve reason required and length checks after trim.</summary>
     public static string? ShelveReasonError(string trimmedReason) =>
-        trimmedReason.Length == 0
-            ? ShelveReasonRequired
-            : Exceeds(trimmedReason, InProgressToAssignedCommand.ReasonMaxLength)
-                ? ReasonCannotExceed
-                : null;
+        WorkOrderReasonRule.Validate(trimmedReason);
 
     /// <summary>MCP shelve reason required and length checks after trim.</summary>
     public static string? McpShelveReasonError(string trimmedReason) =>
         trimmedReason.Length == 0
             ? ShelveRequiresReason
-            : Exceeds(trimmedReason, InProgressToAssignedCommand.ReasonMaxLength)
-                ? ReasonCannotExceed
-                : null;
+            : WorkOrderReasonRule.Validate(trimmedReason);
 
     /// <summary>Save-work-order title patch: blank is refused; over-long uses <see cref="TitleCannotExceed"/>.</summary>
     public static string? TitlePatchError(string? title)

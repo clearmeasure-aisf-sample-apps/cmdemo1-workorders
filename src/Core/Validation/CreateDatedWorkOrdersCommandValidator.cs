@@ -27,6 +27,6 @@ public sealed class CreateDatedWorkOrdersCommandValidator : AbstractValidator<Cr
             .Cascade(CascadeMode.Stop)
             .NotEmpty()
             .Must(dates => dates.Count <= CreateDatedWorkOrdersCommand.MaximumBatchSize)
-            .WithMessage($"At most {CreateDatedWorkOrdersCommand.MaximumBatchSize} due dates are allowed.");
+            .WithMessage(CreateDatedWorkOrdersCommand.DueDatesCannotExceed);
     }
 }

@@ -23,6 +23,9 @@ public record CreateDatedWorkOrdersCommand(
     /// <summary>User-visible message when the due-date list is larger than <see cref="MaximumBatchSize"/>.</summary>
     public const string BatchCannotExceed = "A dated work-order batch cannot exceed 10 dates.";
 
+    /// <summary>FluentValidation wording when the due-date list is larger than <see cref="MaximumBatchSize"/>.</summary>
+    public static readonly string DueDatesCannotExceed = $"At most {MaximumBatchSize} due dates are allowed.";
+
     /// <summary>
     /// In-process DueDates empty / over-ten checks (#1824) with master's Failed messages. Shape
     /// rules (usernames, title, description) run in the handler via the injected
