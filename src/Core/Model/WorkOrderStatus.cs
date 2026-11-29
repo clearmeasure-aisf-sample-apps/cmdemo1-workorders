@@ -17,16 +17,58 @@ public class WorkOrderStatus : IEquatable<WorkOrderStatus>
     public static readonly WorkOrderStatus Cancelled = new("CNL", "Cancelled", "Cancelled", 5);
 
     /// <summary>
+    /// Internal identity for the canonical statuses; each member maps to the three-letter
+    /// <see cref="Code"/> string stored on the matching <see cref="WorkOrderStatus"/> instance.
+    /// </summary>
+    internal enum WorkOrderStatusCode
+    {
+        None = 0,
+        Draft,
+        Assigned,
+        InProgress,
+        Complete,
+        Cancelled
+    }
+
+    /// <summary>
     /// Intentionally excludes <see cref="None"/> (the single explicit empty state); it is resolved
     /// directly from the empty string by <see cref="FromCode"/> and <see cref="FromKey"/>, not via lookup.
     /// </summary>
     private static readonly WorkOrderStatus[] AllStatuses = [Draft, Assigned, InProgress, Complete, Cancelled];
 
+    /// <summary>
+    /// Backed by <see cref="WorkOrderStatusCode"/>: every non-<see cref="WorkOrderStatusCode.None"/>
+    /// member contributes its mapped three-letter code as a lookup key.
+    /// </summary>
     private static readonly ImmutableDictionary<string, WorkOrderStatus> CodeLookup =
-        AllStatuses.ToImmutableDictionary(instance => NormalizeCode(instance.Code), StringComparer.Ordinal);
+        Enum.GetValues<WorkOrderStatusCode>()
+            .Where(instance => instance != WorkOrderStatusCode.None)
+            .ToImmutableDictionary(GetCode, GetStatus, StringComparer.Ordinal);
 
     // SQL Server nchar(3) columns surface trailing-pad spaces; trimming keeps lookups stable.
     private static string NormalizeCode(string code) => code.Trim();
+
+    private static string GetCode(WorkOrderStatusCode code) => code switch
+    {
+        WorkOrderStatusCode.None => "",
+        WorkOrderStatusCode.Draft => "DRT",
+        WorkOrderStatusCode.Assigned => "ASD",
+        WorkOrderStatusCode.InProgress => "IPG",
+        WorkOrderStatusCode.Complete => "CMP",
+        WorkOrderStatusCode.Cancelled => "CNL",
+        _ => throw new ArgumentOutOfRangeException(nameof(code), code, null)
+    };
+
+    private static WorkOrderStatus GetStatus(WorkOrderStatusCode code) => code switch
+    {
+        WorkOrderStatusCode.None => None,
+        WorkOrderStatusCode.Draft => Draft,
+        WorkOrderStatusCode.Assigned => Assigned,
+        WorkOrderStatusCode.InProgress => InProgress,
+        WorkOrderStatusCode.Complete => Complete,
+        WorkOrderStatusCode.Cancelled => Cancelled,
+        _ => throw new ArgumentOutOfRangeException(nameof(code), code, null)
+    };
 
     private static readonly ImmutableDictionary<string, WorkOrderStatus> KeyLookup =
         AllStatuses.ToImmutableDictionary(instance => instance.Key, StringComparer.OrdinalIgnoreCase);
@@ -111,20 +153,7 @@ public class WorkOrderStatus : IEquatable<WorkOrderStatus>
     /// </summary>
     public static WorkOrderStatus FromCode(string? code)
     {
-        ArgumentNullException.ThrowIfNull(code);
-
-        var normalized = NormalizeCode(code);
-
-        if (normalized.Length == 0)
-        {
-            return None;
-        }
-
-        return CodeLookup.TryGetValue(normalized, out var match)
-            ? match
-            : throw new ArgumentOutOfRangeException(
-                nameof(code),
-                $"Code '{code}' is not a valid code for {nameof(WorkOrderStatus)}");
+        return Resolve(code, nameof(code), NormalizeCode, CodeLookup);
     }
 
     /// <summary>
@@ -133,18 +162,37 @@ public class WorkOrderStatus : IEquatable<WorkOrderStatus>
     /// </summary>
     public static WorkOrderStatus FromKey(string? key)
     {
-        ArgumentNullException.ThrowIfNull(key);
+        return Resolve(key, nameof(key), static value => value, KeyLookup);
+    }
 
-        if (key.Length == 0)
+    /// <summary>
+    /// Shared resolve-or-throw skeleton for <see cref="FromCode"/> and <see cref="FromKey"/>:
+    /// null guard, empty check (resolves <see cref="None"/>), dictionary lookup, and
+    /// <see cref="ArgumentOutOfRangeException"/> on miss.
+    /// </summary>
+    private static WorkOrderStatus Resolve(
+        string? value,
+        string parameterName,
+        Func<string, string> normalize,
+        ImmutableDictionary<string, WorkOrderStatus> lookup)
+    {
+        if (value is null)
+        {
+            throw new ArgumentNullException(parameterName);
+        }
+
+        var normalized = normalize(value);
+
+        if (normalized.Length == 0)
         {
             return None;
         }
 
-        return KeyLookup.TryGetValue(key, out var match)
+        return lookup.TryGetValue(normalized, out var match)
             ? match
             : throw new ArgumentOutOfRangeException(
-                nameof(key),
-                $"Key '{key}' is not a valid key for {nameof(WorkOrderStatus)}");
+                parameterName,
+                $"{parameterName.ToUpperInvariant()} '{value}' is not a valid {parameterName} for {nameof(WorkOrderStatus)}");
     }
 
 }

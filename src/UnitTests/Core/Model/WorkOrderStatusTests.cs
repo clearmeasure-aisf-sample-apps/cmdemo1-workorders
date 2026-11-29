@@ -51,6 +51,10 @@ public class WorkOrderStatusTests
     [Test]
     public void FromCode_ShouldTrimWhitespaceBeforeLookup()
     {
+        WorkOrderStatus.FromCode("DRT ").ShouldBe(WorkOrderStatus.Draft);
+        WorkOrderStatus.FromCode(" DRT").ShouldBe(WorkOrderStatus.Draft);
+        ReferenceEquals(WorkOrderStatus.FromCode("DRT "), WorkOrderStatus.Draft).ShouldBeTrue();
+        ReferenceEquals(WorkOrderStatus.FromCode(" DRT"), WorkOrderStatus.Draft).ShouldBeTrue();
         WorkOrderStatus.FromCode("  DRT  ").ShouldBe(WorkOrderStatus.Draft);
         WorkOrderStatus.FromCode("\tASD\n").ShouldBe(WorkOrderStatus.Assigned);
         WorkOrderStatus.FromCode(" CNL ").ShouldBe(WorkOrderStatus.Cancelled);
@@ -115,17 +119,12 @@ public class WorkOrderStatusTests
     {
         WorkOrderStatus? left = null;
         WorkOrderStatus? right = null;
-        WorkOrderStatus? draft = DraftOrNull(false);
+        WorkOrderStatus? draft = WorkOrderStatus.Draft;
 
         (left == right).ShouldBeTrue();
-        // ReSharper disable once ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract -- exercises WorkOrderStatus? operator== with non-null value; analyzer proves non-null despite runtime-null branch in DraftOrNull
         (draft == null).ShouldBeFalse();
-        // ReSharper disable once ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract -- same
         (null == draft).ShouldBeFalse();
     }
-
-    private static WorkOrderStatus? DraftOrNull(bool returnNull) =>
-        returnNull ? null : WorkOrderStatus.Draft;
 
     private static WorkOrderStatus SeparateDraft() =>
         new(WorkOrderStatus.Draft.Code, WorkOrderStatus.Draft.Key,
