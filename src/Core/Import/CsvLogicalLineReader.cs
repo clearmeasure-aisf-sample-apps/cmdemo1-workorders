@@ -21,7 +21,7 @@ public sealed class CsvLogicalLineReader(TextReader reader)
         }
 
         var record = new StringBuilder(first);
-        while (HasUnclosedQuote(record.ToString()) && ReadContinuation(cancellationToken) is { } next)
+        while (CsvRecordScanner.Scan(record.ToString()).HasUnclosedQuote && ReadContinuation(cancellationToken) is { } next)
         {
             record.Append('\n').Append(next);
         }
@@ -44,23 +44,5 @@ public sealed class CsvLogicalLineReader(TextReader reader)
         }
 
         return line;
-    }
-
-    private static bool HasUnclosedQuote(string text)
-    {
-        var quotes = 0;
-        for (var i = 0; i < text.Length; i++)
-        {
-            if (CsvFields.IsEscapedQuote(text, i))
-            {
-                i++;
-            }
-            else if (text[i] == '"')
-            {
-                quotes++;
-            }
-        }
-
-        return quotes % 2 != 0;
     }
 }

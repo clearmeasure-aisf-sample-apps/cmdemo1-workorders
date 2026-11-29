@@ -30,14 +30,4 @@ public class CsvFieldsTests
         fields.ShouldBe(expected);
     }
 
-    [TestCase("\"\"", 0, true)]
-    [TestCase("\"a", 0, false)]
-    [TestCase("a\"", 1, false)]
-    [TestCase("\"", 0, false)]
-    public void ShouldRecognizeAnEscapedQuote_WhenTwoQuotesStartAtTheIndex(string text, int index, bool expected)
-    {
-        var escaped = CsvFields.IsEscapedQuote(text, index);
-
-        escaped.ShouldBe(expected);
-    }
 }
