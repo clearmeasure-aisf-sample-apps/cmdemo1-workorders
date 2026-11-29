@@ -121,11 +121,11 @@ public class WorkOrderStatusTests
         WorkOrderStatus? right = null;
 
         (left == right).ShouldBeTrue();
-        (NullableDraft() == null).ShouldBeFalse();
-        (null == NullableDraft()).ShouldBeFalse();
+        (AsNullable(WorkOrderStatus.Draft) == null).ShouldBeFalse();
+        (null == AsNullable(WorkOrderStatus.Draft)).ShouldBeFalse();
     }
 
-    private static WorkOrderStatus? NullableDraft() => WorkOrderStatus.Draft;
+    private static WorkOrderStatus? AsNullable(WorkOrderStatus? status) => status;
 
     private static WorkOrderStatus SeparateDraft() =>
         new(WorkOrderStatus.Draft.Code, WorkOrderStatus.Draft.Key,
