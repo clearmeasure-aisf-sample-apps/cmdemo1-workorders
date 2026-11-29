@@ -288,4 +288,12 @@ public class WorkOrderStatusTests
     {
         WorkOrderStatus.FromKey("").ShouldBe(WorkOrderStatus.None);
     }
+
+    [Test]
+    public void FromKey_ShouldTrimWhitespaceBeforeLookup()
+    {
+        ReferenceEquals(WorkOrderStatus.FromKey(" draft "), WorkOrderStatus.Draft).ShouldBeTrue();
+        WorkOrderStatus.FromKey("\tINPROGRESS\n").ShouldBe(WorkOrderStatus.InProgress);
+        WorkOrderStatus.FromKey("   ").ShouldBe(WorkOrderStatus.None);
+    }
 }

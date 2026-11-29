@@ -184,7 +184,7 @@ public sealed class TestSupportDataService(
             return WorkOrderStatus.Draft;
         }
 
-        return WorkOrderStatus.FromKey(statusKey.Trim());
+        return WorkOrderStatus.FromKey(statusKey);
     }
 
     private static WorkOrderPriority ResolvePriority(string? priority)
