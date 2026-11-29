@@ -38,20 +38,12 @@ public class ToolsWorkOrderStatusesController : ControllerBase
 /// <summary>
 /// Represents a single work order status entry for the discovery endpoint.
 /// </summary>
+/// <param name="Code">Database/ORM identity.</param>
+/// <param name="Key">Stable JSON wire identity (part of the public contract).</param>
+/// <param name="FriendlyName">Display name (value only; the JSON field name is part of the endpoint contract and must not be renamed).</param>
+/// <param name="SortBy">Ordering of the status in the response.</param>
 public record WorkOrderStatusDto(
-    /// <summary>
-    /// Database/ORM identity.
-    /// </summary>
     string Code,
-    /// <summary>
-    /// Stable JSON wire identity (part of the public contract).
-    /// </summary>
     string Key,
-    /// <summary>
-    /// Display name (value only; the JSON field name is part of the endpoint contract and must not be renamed).
-    /// </summary>
     string FriendlyName,
-    /// <summary>
-    /// Ordering of the status in the response.
-    /// </summary>
     byte SortBy);

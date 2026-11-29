@@ -138,7 +138,7 @@ public class WorkOrderStatus : IEquatable<WorkOrderStatus>
     /// </summary>
     public static WorkOrderStatus FromCode(string? code)
     {
-        ArgumentNullException.ThrowIfNull(code, nameof(code));
+        ArgumentNullException.ThrowIfNull(code);
 
         var normalized = NormalizeCode(code);
 
@@ -151,7 +151,7 @@ public class WorkOrderStatus : IEquatable<WorkOrderStatus>
     /// </summary>
     public static WorkOrderStatus FromKey(string? key)
     {
-        ArgumentNullException.ThrowIfNull(key, nameof(key));
+        ArgumentNullException.ThrowIfNull(key);
 
         return Resolve(key, KeyLookup, nameof(key), key);
     }
