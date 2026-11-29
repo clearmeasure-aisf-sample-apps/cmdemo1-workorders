@@ -51,7 +51,7 @@ internal sealed record NewWorkOrderArguments
     /// <summary>A work-order description is required and at most <see cref="WorkOrderDescriptionRule.MaxLength"/> characters.</summary>
     public static string? DescriptionError(string? description) =>
         string.IsNullOrWhiteSpace(description)
-            ? WorkOrderFieldRules.DescriptionRequired
+            ? WorkOrderFieldMessages.DescriptionRequired
             : WorkOrderDescriptionRule.Validate(description);
 
     private string? DueDateError() =>

@@ -55,7 +55,7 @@ public class SaveWorkOrderPatchTests
 
     private static IEnumerable<TestCaseData> BrokenTitlesAndDescriptions() =>
     [
-        new(" ", null, WorkOrderFieldRules.TitleFieldRequired),
+        new(" ", null, WorkOrderFieldMessages.TitleFieldRequired),
         new(new string('t', WorkOrder.TitleMaxLength + 1), null, WorkOrderTitleRule.Message),
         new(null, new string('d', WorkOrder.DescriptionMaxLength + 1), WorkOrderDescriptionRule.Message)
     ];

@@ -3,8 +3,9 @@ using ClearMeasure.Bootcamp.Core.Model.FieldRules;
 namespace ClearMeasure.Bootcamp.Core.Model;
 
 /// <summary>
-/// One source for the MCP work-order tool descriptions and the required-field messages that have no
-/// per-field rule value object in <c>FieldRules</c>. Limit and over-length messages are read by
+/// The length-adjacent work-order rules only: the MCP tool-description and parameter-description
+/// consts, plus the building CSV wording that embeds a length limit. Required-field messages live in
+/// <see cref="FieldRules.WorkOrderFieldMessages"/>; all other limit and over-length messages are read by
 /// validators, the manage form, MCP tools and CSV import from the per-field rule value objects, so a
 /// limit change stays in Core; characterization tests fail when a limit changes without updating the
 /// matching message.
@@ -15,15 +16,6 @@ public static class WorkOrderFieldRules
     /// CSV import wording for an over-long building (kept distinct from <see cref="WorkOrderBuildingRule.Message"/>).
     /// </summary>
     public const string BuildingMustBeAtMost = "Building must be at most 100 characters.";
-
-    /// <summary>MCP create-work-order message when description is blank.</summary>
-    public const string DescriptionRequired = "Description is required.";
-
-    /// <summary>MCP save-work-order message when a title patch is blank.</summary>
-    public const string TitleFieldRequired = "The Title field is required.";
-
-    /// <summary>MCP edit tools message when the work-order number is blank.</summary>
-    public const string WorkOrderNumberRequired = "Work order number is required.";
 
     /// <summary>
     /// MCP create-work-order tool description. Used in an attribute, so it must stay a literal <c>const</c>;

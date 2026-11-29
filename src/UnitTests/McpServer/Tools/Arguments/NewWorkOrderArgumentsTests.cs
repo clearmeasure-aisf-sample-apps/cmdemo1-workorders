@@ -41,7 +41,7 @@ public class NewWorkOrderArgumentsTests
         draft.Building.ShouldBeNull();
     }
 
-    [TestCase(" ", null, null, WorkOrderFieldRules.DescriptionRequired)]
+    [TestCase(" ", null, null, WorkOrderFieldMessages.DescriptionRequired)]
     [TestCase("It is cold.", "03/01/2027", null, "Invalid due date '03/01/2027'. Use yyyy-MM-dd.")]
     [TestCase("It is cold.", null, "Urgent", "Invalid priority 'Urgent'. Valid values are: Low, Medium, High.")]
     public void ShouldReportTheFirstError_WhenAnArgumentBreaksItsRule(string description, string? dueDate, string? priority, string expected)
