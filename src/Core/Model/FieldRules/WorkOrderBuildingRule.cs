@@ -1,10 +1,10 @@
 namespace ClearMeasure.Bootcamp.Core.Model.FieldRules;
 
 /// <summary>
-/// Value object for work-order building length rules.
+/// Work-order building length rules.
 /// <see cref="MaxLength"/> and the message constants can be referenced from DataAnnotations attributes.
 /// </summary>
-public readonly record struct WorkOrderBuildingRule
+public static class WorkOrderBuildingRule
 {
     /// <summary>Maximum length of <see cref="WorkOrder.Building"/>.</summary>
     public const int MaxLength = WorkOrder.BuildingMaxLength;

@@ -3,10 +3,10 @@ using ClearMeasure.Bootcamp.Core.Model.StateCommands;
 namespace ClearMeasure.Bootcamp.Core.Model.FieldRules;
 
 /// <summary>
-/// Value object for work-order shelve reason rules.
+/// Work-order shelve reason rules.
 /// <see cref="MaxLength"/> and the message constants can be referenced from DataAnnotations attributes.
 /// </summary>
-public readonly record struct WorkOrderReasonRule
+public static class WorkOrderReasonRule
 {
     /// <summary>Maximum length of a shelve reason.</summary>
     public const int MaxLength = InProgressToAssignedCommand.ReasonMaxLength;

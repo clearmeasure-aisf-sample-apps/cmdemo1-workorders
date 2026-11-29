@@ -1,10 +1,10 @@
 namespace ClearMeasure.Bootcamp.Core.Model.FieldRules;
 
 /// <summary>
-/// Value object for work-order description length rules.
+/// Work-order description length rules.
 /// <see cref="MaxLength"/> and the message constant can be referenced from DataAnnotations attributes.
 /// </summary>
-public readonly record struct WorkOrderDescriptionRule
+public static class WorkOrderDescriptionRule
 {
     /// <summary>Maximum length of <see cref="WorkOrder.Description"/>.</summary>
     public const int MaxLength = WorkOrder.DescriptionMaxLength;
