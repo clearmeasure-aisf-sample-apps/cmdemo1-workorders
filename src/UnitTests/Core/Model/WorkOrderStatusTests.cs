@@ -287,15 +287,14 @@ public class WorkOrderStatusTests
         WorkOrderStatus.Draft.Equals(WorkOrderStatus.Assigned).ShouldBeFalse();
     }
 
-    [Test]
-    public void FromCode_ShouldReturnCanonicalSingletonForEveryStatus()
+    [TestCaseSource(nameof(AllStatuses))]
+    public void FromCode_ShouldReturnCanonicalSingleton_ForEveryStatus(WorkOrderStatus status)
     {
-        foreach (var status in WorkOrderStatus.GetAllItems())
-        {
-            ReferenceEquals(WorkOrderStatus.FromCode(status.Code), status).ShouldBeTrue();
-            status.Code.Length.ShouldBe(3);
-        }
+        ReferenceEquals(WorkOrderStatus.FromCode(status.Code), status).ShouldBeTrue();
+        status.Code.Length.ShouldBe(3);
     }
+
+    private static IEnumerable<WorkOrderStatus> AllStatuses() => WorkOrderStatus.GetAllItems();
 
     [Test]
     public void FromCode_ShouldThrow_WhenCodeIsNull()
@@ -336,27 +335,26 @@ public class WorkOrderStatusTests
         WorkOrderStatus.InProgress.ToString().ShouldBe("In Progress");
     }
 
+    [TestCaseSource(nameof(AllStatuses))]
+    public void Singletons_ShouldExposeStableCodeKeyFriendlyName_And_NonEmpty_WhenStatusIsASingleton(WorkOrderStatus status)
+    {
+        status.Code.Length.ShouldBe(3);
+        status.Code.ShouldNotBeEmpty();
+        status.Key.ShouldNotBeEmpty();
+        status.FriendlyName.ShouldNotBeEmpty();
+        status.IsEmpty().ShouldBeFalse();
+    }
+
     [Test]
-    public void Singletons_ShouldExposeStableCodeKeyFriendlyNameAndSortBy()
+    public void SortBy_ShouldStrictlyIncreaseInListOrder()
     {
         var statuses = WorkOrderStatus.GetAllItems();
-        var previousSortBy = 0;
-
-        foreach (var status in statuses)
-        {
-            status.Code.Length.ShouldBe(3);
-            status.Code.ShouldNotBeEmpty();
-            status.Key.ShouldNotBeEmpty();
-            status.FriendlyName.ShouldNotBeEmpty();
-            ((int)status.SortBy).ShouldBeGreaterThan((int)previousSortBy);
-            previousSortBy = status.SortBy;
-        }
 
         WorkOrderStatus.None.IsEmpty().ShouldBeTrue();
-
-        foreach (var status in statuses)
-        {
-            status.IsEmpty().ShouldBeFalse();
-        }
+        ((int)statuses[0].SortBy).ShouldBeGreaterThan(0);
+        ((int)statuses[0].SortBy).ShouldBeLessThan((int)statuses[1].SortBy);
+        ((int)statuses[1].SortBy).ShouldBeLessThan((int)statuses[2].SortBy);
+        ((int)statuses[2].SortBy).ShouldBeLessThan((int)statuses[3].SortBy);
+        ((int)statuses[3].SortBy).ShouldBeLessThan((int)statuses[4].SortBy);
     }
 }
