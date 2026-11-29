@@ -10,6 +10,11 @@ public class ReferenceResources
 {
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
 
+    /// <summary>
+    /// Returns all work order statuses. Contract (do not rename): <c>Code</c> is the DB identity,
+    /// <c>Key</c> is the JSON wire identity, and the friendly name is the display name exposed
+    /// under its established JSON field name.
+    /// </summary>
     [McpServerResource(UriTemplate = "churchbulletin://reference/work-order-statuses", Name = "work-order-statuses"),
      Description("All valid work order statuses with their code, key, and friendly name.")]
     public static string GetWorkOrderStatuses()
@@ -18,7 +23,7 @@ public class ReferenceResources
         {
             s.Code,
             s.Key,
-            s.FriendlyName
+            s.Display
         }).ToArray();
 
         return JsonSerializer.Serialize(statuses, JsonOptions);
@@ -28,10 +33,10 @@ public class ReferenceResources
      Description("All valid work order priorities with their name and value.")]
     public static string GetWorkOrderPriorities()
     {
-        var priorities = Enum.GetNames<WorkOrderPriority>().Select(name => new
+        var priorities = Enum.GetValues<WorkOrderPriority>().Select(value => new
         {
-            Name = name,
-            Value = (int)Enum.Parse<WorkOrderPriority>(name)
+            Name = value.ToString(),
+            Value = (int)value
         }).ToArray();
 
         return JsonSerializer.Serialize(priorities, JsonOptions);

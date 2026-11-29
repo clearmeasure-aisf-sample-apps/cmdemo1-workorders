@@ -27,7 +27,6 @@ public class ToolsWorkOrderStatusesController : ControllerBase
     public IActionResult Get()
     {
         var statuses = WorkOrderStatus.GetAllItems()
-            .OrderBy(s => s.SortBy)
             .Select(s => new WorkOrderStatusDto(s.Code, s.Key, s.FriendlyName, s.SortBy))
             .ToArray();
 
@@ -38,4 +37,20 @@ public class ToolsWorkOrderStatusesController : ControllerBase
 /// <summary>
 /// Represents a single work order status entry for the discovery endpoint.
 /// </summary>
-public record WorkOrderStatusDto(string Code, string Key, string FriendlyName, byte SortBy);
+public record WorkOrderStatusDto(
+    /// <summary>
+    /// Database/ORM identity.
+    /// </summary>
+    string Code,
+    /// <summary>
+    /// Stable JSON wire identity (part of the public contract).
+    /// </summary>
+    string Key,
+    /// <summary>
+    /// Display name (value only; the JSON field name is part of the endpoint contract and must not be renamed).
+    /// </summary>
+    string FriendlyName,
+    /// <summary>
+    /// Ordering of the status in the response.
+    /// </summary>
+    byte SortBy);

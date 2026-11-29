@@ -235,6 +235,24 @@ public class WorkOrderStatusTests
     }
 
     [Test]
+    public void Display_ShouldReturnFriendlyName()
+    {
+        WorkOrderStatus.Draft.Display.ShouldBe("Draft");
+        WorkOrderStatus.None.Display.ShouldBe("");
+    }
+
+    [Test]
+    public void Display_ShouldMatchFriendlyName_ForAllCanonicalStatuses()
+    {
+        var statuses = WorkOrderStatus.GetAllItems().Append(WorkOrderStatus.None).ToList();
+
+        foreach (var status in statuses)
+        {
+            status.Display.ShouldBe(status.FriendlyName);
+        }
+    }
+
+    [Test]
     public void IsEmpty_ShouldBeTrue_ForNone()
     {
         WorkOrderStatus.None.IsEmpty.ShouldBeTrue();

@@ -21,7 +21,7 @@ internal static class WorkOrderJson
         workOrder.Title,
         workOrder.Description,
         Instructions = workOrder.Instructions ?? "",
-        Status = workOrder.Status.FriendlyName,
+        Status = workOrder.Status.Display,
         workOrder.RoomNumber,
         Creator = workOrder.Creator?.GetFullName(),
         CreatorUsername = workOrder.Creator?.UserName,
@@ -51,7 +51,7 @@ internal static class WorkOrderJson
     {
         workOrder.Number,
         workOrder.Title,
-        Status = workOrder.Status.FriendlyName,
+        Status = workOrder.Status.Display,
         Creator = workOrder.Creator?.GetFullName(),
         Assignee = workOrder.Assignee?.GetFullName(),
         DueDate = FormatDueDate(workOrder),
