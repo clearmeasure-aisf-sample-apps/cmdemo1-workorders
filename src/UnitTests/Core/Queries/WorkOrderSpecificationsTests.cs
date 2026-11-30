@@ -1,6 +1,7 @@
 using ClearMeasure.Bootcamp.Core.Model;
 using ClearMeasure.Bootcamp.Core.Queries;
 using ClearMeasure.Bootcamp.UnitTests;
+using ClearMeasure.Bootcamp.UnitTests.TestSupport;
 using Shouldly;
 
 namespace ClearMeasure.Bootcamp.UnitTests.Core.Queries;
@@ -62,6 +63,17 @@ public class WorkOrderSpecificationsTests
         var orders = SampleOrders().AsQueryable();
 
         Numbers(orders.Where(WorkOrderSpecifications.DueThisWeek(Today))).ShouldBe(["2"]);
+    }
+
+    [Test]
+    public void ShouldIncludeLastDayAndExcludeDayAfter_WhenDueThisWeekBoundaryChecked()
+    {
+        // The named constant DueWindowDays = 6 gives an inclusive seven-day window:
+        // today through today.AddDays(6) inclusive; today.AddDays(7) is outside.
+        var spec = WorkOrderSpecifications.DueThisWeek(Today);
+
+        spec.Compile()(WorkOrderBuilder.Create().WithStatus(WorkOrderStatus.Assigned).DueOn(Today.AddDays(6)).Build()).ShouldBeTrue();
+        spec.Compile()(WorkOrderBuilder.Create().WithStatus(WorkOrderStatus.Assigned).DueOn(Today.AddDays(7)).Build()).ShouldBeFalse();
     }
 
     [Test]
