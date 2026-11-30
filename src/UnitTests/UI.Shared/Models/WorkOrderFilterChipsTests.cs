@@ -14,8 +14,15 @@ public class WorkOrderFilterChipsTests
     {
         var state = new WorkOrderSearchUrlState
         {
-            Creator = "tlovejoy", Assignee = "gwillie", Status = WorkOrderStatus.InProgress.Key,
-            Priority = WorkOrderPriority.High, Building = "Kitchen", Room = "101", OpenOnly = true, CompletedWithinDays = 30, Q = "organ"
+            Creator = "tlovejoy",
+            Assignee = "gwillie",
+            Status = WorkOrderStatus.InProgress.Key,
+            Priority = WorkOrderPriority.High,
+            Building = "Kitchen",
+            Room = "101",
+            OpenOnly = true,
+            CompletedWithinDays = 30,
+            Q = "organ"
         };
 
         var chips = WorkOrderFilterChips.Build(state, Name);
@@ -94,11 +101,7 @@ public class WorkOrderFilterChipsTests
     [TestCase(FilterChipKey.Q)]
     public void Remove_ClearsOnlyThatFilter_AndResetsPage(FilterChipKey key)
     {
-        var state = new WorkOrderSearchUrlState
-        {
-            Creator = "tlovejoy", Assignee = "gwillie", Status = WorkOrderStatus.Draft.Key, Priority = WorkOrderPriority.Low,
-            Building = "Kitchen", Room = "101", OpenOnly = true, CompletedWithinDays = 30, Q = "organ", Page = 4
-        };
+        var state = EveryTextFilterOnPageFour();
 
         var after = WorkOrderFilterChips.Remove(state, key);
 
@@ -120,4 +123,18 @@ public class WorkOrderFilterChipsTests
         WorkOrderFilterChips.Build(after, Name).Select(c => c.Key).ShouldNotContain(key);
         after.Page.ShouldBe(1);
     }
+
+    private static WorkOrderSearchUrlState EveryTextFilterOnPageFour() => new()
+    {
+        Creator = "tlovejoy",
+        Assignee = "gwillie",
+        Status = WorkOrderStatus.Draft.Key,
+        Priority = WorkOrderPriority.Low,
+        Building = "Kitchen",
+        Room = "101",
+        OpenOnly = true,
+        CompletedWithinDays = 30,
+        Q = "organ",
+        Page = 4
+    };
 }

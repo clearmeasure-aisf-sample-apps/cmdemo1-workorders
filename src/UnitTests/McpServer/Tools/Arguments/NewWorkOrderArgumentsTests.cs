@@ -14,8 +14,13 @@ public class NewWorkOrderArgumentsTests
         var creator = WorkOrderToolMother.Creator();
         var arguments = new NewWorkOrderArguments
         {
-            Title = "Fix the boiler", Description = "It is cold.", RoomNumber = "101", DueDate = "2027-03-01",
-            Instructions = "Call first", Priority = "high", Building = " Annex "
+            Title = "Fix the boiler",
+            Description = "It is cold.",
+            RoomNumber = "101",
+            DueDate = "2027-03-01",
+            Instructions = "Call first",
+            Priority = "high",
+            Building = " Annex "
         };
 
         var draft = arguments.ToDraft(creator, "WO-42");
@@ -48,7 +53,10 @@ public class NewWorkOrderArgumentsTests
     {
         var arguments = new NewWorkOrderArguments
         {
-            Title = "Fix the boiler", Description = description, DueDate = dueDate, Priority = priority
+            Title = "Fix the boiler",
+            Description = description,
+            DueDate = dueDate,
+            Priority = priority
         };
 
         var error = arguments.Error;
@@ -61,8 +69,11 @@ public class NewWorkOrderArgumentsTests
     {
         var arguments = new NewWorkOrderArguments
         {
-            Title = "Fix the boiler", Description = "It is cold.", DueDate = "2027-03-01",
-            Priority = "high", Building = "Annex"
+            Title = "Fix the boiler",
+            Description = "It is cold.",
+            DueDate = "2027-03-01",
+            Priority = "high",
+            Building = "Annex"
         };
 
         var draft = arguments.ToDraft(WorkOrderToolMother.Creator(), "WO-44");
@@ -79,7 +90,10 @@ public class NewWorkOrderArgumentsTests
     {
         var arguments = new NewWorkOrderArguments
         {
-            Title = "Fix the boiler", Description = "It is cold.", Priority = "High", Building = "Annex"
+            Title = "Fix the boiler",
+            Description = "It is cold.",
+            Priority = "High",
+            Building = "Annex"
         };
 
         var draft = arguments.ToDraft(WorkOrderToolMother.Creator(), "WO-45");
@@ -94,7 +108,9 @@ public class NewWorkOrderArgumentsTests
     {
         var arguments = new NewWorkOrderArguments
         {
-            Title = "Fix the boiler", Description = "It is cold.", Building = new string('b', WorkOrderBuildingRule.MaxLength + 1)
+            Title = "Fix the boiler",
+            Description = "It is cold.",
+            Building = new string('b', WorkOrderBuildingRule.MaxLength + 1)
         };
 
         var draft = arguments.ToDraft(WorkOrderToolMother.Creator(), "WO-46");
@@ -109,7 +125,10 @@ public class NewWorkOrderArgumentsTests
     {
         var arguments = new NewWorkOrderArguments
         {
-            Title = "Fix the boiler", Description = "It is cold.", Priority = "Urgent", Building = " Annex "
+            Title = "Fix the boiler",
+            Description = "It is cold.",
+            Priority = "Urgent",
+            Building = " Annex "
         };
 
         var draft = arguments.ToDraft(WorkOrderToolMother.Creator(), "WO-47");

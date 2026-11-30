@@ -56,9 +56,20 @@ public class WorkOrderTools
     {
         var arguments = new NewWorkOrderArguments
         {
-            Title = title, Description = description, RoomNumber = roomNumber, DueDate = dueDate,
-            Instructions = instructions, Priority = priority, Building = building
+            Title = title,
+            Description = description,
+            RoomNumber = roomNumber,
+            DueDate = dueDate,
+            Instructions = instructions,
+            Priority = priority,
+            Building = building
         };
+        return await CreateAsync(bus, numberGenerator, creatorUsername, arguments);
+    }
+
+    private static async Task<string> CreateAsync(
+        IBus bus, IWorkOrderNumberGenerator numberGenerator, string creatorUsername, NewWorkOrderArguments arguments)
+    {
         try
         {
             var creator = await EmployeeLookup.FindAsync(bus, creatorUsername);
@@ -116,8 +127,11 @@ public class WorkOrderTools
     {
         var patch = new SaveWorkOrderPatch
         {
-            Title = title, Description = description, Instructions = instructions,
-            RoomNumber = new RoomNumberPatch(roomNumber), DueDate = new DueDatePatch(dueDate)
+            Title = title,
+            Description = description,
+            Instructions = instructions,
+            RoomNumber = new RoomNumberPatch(roomNumber),
+            DueDate = new DueDatePatch(dueDate)
         };
         var (context, error) = await WorkOrderRequestContext.LoadForEditAsync(bus, workOrderNumber, executingUsername);
         error ??= patch.ErrorFor(context!.WorkOrder, context.ExecutingUser);
@@ -150,8 +164,11 @@ public class WorkOrderTools
         [Description(WorkOrderFieldRules.ShelveReasonParameterDescription)] string? reason = null) =>
         WorkOrderCommandExecutor.ExecuteCommandAsync(bus, new WorkOrderCommandRequest
         {
-            WorkOrderNumber = workOrderNumber, CommandName = commandName, ExecutingUsername = executingUsername,
-            AssigneeUsername = assigneeUsername, Reason = reason
+            WorkOrderNumber = workOrderNumber,
+            CommandName = commandName,
+            ExecutingUsername = executingUsername,
+            AssigneeUsername = assigneeUsername,
+            Reason = reason
         });
 
     [McpServerTool(Name = "list-work-order-attachments"), Description("Lists all attachment metadata for a given work order by its number.")]

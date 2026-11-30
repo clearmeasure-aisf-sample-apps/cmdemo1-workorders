@@ -31,7 +31,7 @@ public class ServerFixture
     public static bool HeadlessTestBrowser { get; private set; } = true;
     private static bool DatabaseInitialized { get; set; }
     private static readonly Lock DatabaseLock = new();
-    
+
     /// <summary>
     /// Shared Playwright instance for all tests. Thread-safe for parallel execution.
     /// </summary>

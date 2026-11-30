@@ -4,6 +4,7 @@ using ClearMeasure.Bootcamp.Core;
 using ClearMeasure.Bootcamp.Core.Model;
 using ClearMeasure.Bootcamp.Core.Model.StateCommands;
 using ClearMeasure.Bootcamp.Core.Services;
+using ClearMeasure.Bootcamp.UnitTests.TestSupport;
 using ClearMeasure.Bootcamp.UnitTests.UI.Client.Authentication;
 using ClearMeasure.Bootcamp.UI.Shared.Components;
 using ClearMeasure.Bootcamp.UI.Shared.Models;
@@ -130,16 +131,11 @@ public class IndexPageTests
     [Test]
     public async Task ShouldListRecentActivity()
     {
-        var completed = new WorkOrder
-        {
-            Number = "ABC1234", Title = "Fix the organ", Status = WorkOrderStatus.Complete,
-            CreatedDate = new DateTime(2026, 10, 1, 12, 0, 0), CompletedDate = new DateTime(2026, 10, 14, 3, 0, 0)
-        };
-        var created = new WorkOrder
-        {
-            Number = "DEF5678", Title = "Paint the hall", Status = WorkOrderStatus.Draft,
-            CreatedDate = new DateTime(2026, 10, 2, 18, 0, 0)
-        };
+        var completed = WorkOrderBuilder.Create().WithNumber("ABC1234").WithTitle("Fix the organ")
+            .WithStatus(WorkOrderStatus.Complete).CreatedAt(new DateTime(2026, 10, 1, 12, 0, 0))
+            .CompletedAt(new DateTime(2026, 10, 14, 3, 0, 0)).Build();
+        var created = WorkOrderBuilder.Create().WithNumber("DEF5678").WithTitle("Paint the hall")
+            .WithStatus(WorkOrderStatus.Draft).CreatedAt(new DateTime(2026, 10, 2, 18, 0, 0)).Build();
         var bus = new StubBus { RecentWorkOrders = [completed, created] };
         await using var ctx = CreateContext(bus, User(true));
 
@@ -163,7 +159,9 @@ public class IndexPageTests
     {
         var order = new WorkOrder
         {
-            Number = "ABC1234", Title = "Fix the organ", Status = WorkOrderStatus.Draft,
+            Number = "ABC1234",
+            Title = "Fix the organ",
+            Status = WorkOrderStatus.Draft,
             CreatedDate = new DateTime(2026, 10, 2, 18, 0, 0)
         };
         var bus = new StubBus { RecentWorkOrders = [order] };
@@ -183,8 +181,11 @@ public class IndexPageTests
     {
         var order = new WorkOrder
         {
-            Number = "ABC1234", Title = title, Status = WorkOrderStatus.Complete,
-            CreatedDate = new DateTime(2026, 10, 1, 12, 0, 0), CompletedDate = new DateTime(2026, 10, 14, 3, 0, 0)
+            Number = "ABC1234",
+            Title = title,
+            Status = WorkOrderStatus.Complete,
+            CreatedDate = new DateTime(2026, 10, 1, 12, 0, 0),
+            CompletedDate = new DateTime(2026, 10, 14, 3, 0, 0)
         };
         var bus = new StubBus { RecentWorkOrders = [order] };
         await using var ctx = CreateContext(bus, User(true));

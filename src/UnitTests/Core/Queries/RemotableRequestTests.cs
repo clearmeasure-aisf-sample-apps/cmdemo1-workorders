@@ -94,9 +94,17 @@ public class RemotableRequestTests
         AssertRemotable(new DeleteSearchViewCommand("tlovejoy", Guid.NewGuid()));
         var summary = new WorkOrderSearchSummary
         {
-            OpenCount = 24, OpenedLast7Days = 3, AssignedToMeCount = 2, AssignedToMeTotal = 4,
-            AssignedToMeDueToday = 1, OverdueCount = 3, DueThisWeekCount = 6, CompletedLast30Days = 41, AverageDaysToClose = 2.4,
-            CreatedByMeCount = 7, InProgressCount = 5
+            OpenCount = 24,
+            OpenedLast7Days = 3,
+            AssignedToMeCount = 2,
+            AssignedToMeTotal = 4,
+            AssignedToMeDueToday = 1,
+            OverdueCount = 3,
+            DueThisWeekCount = 6,
+            CompletedLast30Days = 41,
+            AverageDaysToClose = 2.4,
+            CreatedByMeCount = 7,
+            InProgressCount = 5
         };
 
         var rehydrated = SimulateRemoteObject(summary);
@@ -173,7 +181,9 @@ public class RemotableRequestTests
             CountByPriority = { ["High"] = 3 },
             CountByBuilding = { ["Sanctuary"] = 3 },
             CompletedPerWeek = { new WorkOrderReportsData.WeeklyCount { WeekEndingDate = new DateOnly(2026, 10, 11), Count = 4 } },
-            AverageDaysToClose = 2.5, OverdueCount = 1, CompletedLast30Days = 9
+            AverageDaysToClose = 2.5,
+            OverdueCount = 1,
+            CompletedLast30Days = 9
         };
 
         var rehydrated = SimulateRemoteObject(data);
@@ -259,8 +269,13 @@ public class RemotableRequestTests
 
         var vendor = new Vendor
         {
-            Id = Guid.NewGuid(), Name = "Acme", Trade = "HVAC", ContactName = "Pat",
-            EmailAddress = "pat@acme.test", PhoneNumber = "555", IsActive = false
+            Id = Guid.NewGuid(),
+            Name = "Acme",
+            Trade = "HVAC",
+            ContactName = "Pat",
+            EmailAddress = "pat@acme.test",
+            PhoneNumber = "555",
+            IsActive = false
         };
         AssertRemotable(vendor);
     }
