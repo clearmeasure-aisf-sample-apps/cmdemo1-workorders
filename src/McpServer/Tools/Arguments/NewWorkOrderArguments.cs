@@ -24,15 +24,32 @@ internal sealed record NewWorkOrderArguments
 
     public string? Building { get; init; }
 
+    private PriorityArgument? _priority;
+    private BuildingArgument? _building;
+    private (DateOnly? Value, string? Error)? _dueDateParse;
+
+    private PriorityArgument ParsedPriority => _priority ??= PriorityArgument.Parse(Priority);
+
+    private BuildingArgument ParsedBuilding => _building ??= BuildingArgument.Parse(Building);
+
+    private (DateOnly? Value, string? Error) ParsedDueDate =>
+        _dueDateParse ??= DatedWorkOrderScheduling.TryParseOptionalDueDate(DueDate, out var value, out var error)
+            ? (value, null)
+            : (null, error);
+
+    /// <summary>
+    /// The first validation error for these arguments, if any. Combines the required description rule with the
+    /// due-date, priority, and building parse results.
+    /// </summary>
     public string? Error =>
         DescriptionError(Description)
         ?? DueDateError()
-        ?? PriorityArgument.Parse(Priority).Error
-        ?? BuildingArgument.Parse(Building).Error;
+        ?? ParsedPriority.Error
+        ?? ParsedBuilding.Error;
 
+    /// <summary>Builds the draft work order from these arguments; call <see cref="Error"/> first.</summary>
     public WorkOrder ToDraft(Employee creator, string number)
     {
-        DatedWorkOrderScheduling.TryParseOptionalDueDate(DueDate, out var dueDate, out _);
         return new WorkOrder
         {
             Title = Title,
@@ -42,9 +59,9 @@ internal sealed record NewWorkOrderArguments
             Status = WorkOrderStatus.Draft,
             Number = number,
             RoomNumber = RoomNumber,
-            DueDate = dueDate,
-            Priority = PriorityArgument.Parse(Priority).Value,
-            Building = BuildingArgument.Parse(Building).Value
+            DueDate = ParsedDueDate.Value,
+            Priority = ParsedPriority.Value,
+            Building = ParsedBuilding.Value
         };
     }
 
@@ -54,6 +71,5 @@ internal sealed record NewWorkOrderArguments
             ? WorkOrderFieldMessages.DescriptionRequired
             : WorkOrderDescriptionRule.Validate(description);
 
-    private string? DueDateError() =>
-        DatedWorkOrderScheduling.TryParseOptionalDueDate(DueDate, out _, out var error) ? null : error;
+    private string? DueDateError() => ParsedDueDate.Error;
 }
