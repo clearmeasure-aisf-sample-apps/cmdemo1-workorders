@@ -35,7 +35,7 @@
                     {
                         var count = Data.CountByStatus.GetValueOrDefault(statusKey);
                         var percentage = maxCount > 0 ? (count * 100) / maxCount : 0;
-                        var statusName = WorkOrderStatus.FromKey(statusKey).FriendlyName;
+                        var statusName = WorkOrderStatus.FromKey(statusKey).Display;
                         <div class="bar-item">
                             <div class="bar-label">@statusName</div>
                             <div class="bar-container" aria-hidden="true">
