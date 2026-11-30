@@ -15,7 +15,7 @@ public static class WorkOrderBuildingRule
     /// <summary>
     /// CSV import wording for an over-long building (kept distinct from <see cref="Message"/>).
     /// </summary>
-    private const string CsvMessage = WorkOrderFieldRules.BuildingMustBeAtMost;
+    public const string CsvMessage = "Building must be at most 100 characters.";
 
     /// <summary>Building length error for forms and MCP, or null when within the limit.</summary>
     public static string? Validate(string? building) =>
