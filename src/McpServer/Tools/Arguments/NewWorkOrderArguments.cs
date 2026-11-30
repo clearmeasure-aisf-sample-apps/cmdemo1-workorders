@@ -26,12 +26,13 @@ internal sealed record NewWorkOrderArguments
 
     public string? Error =>
         DescriptionError(Description)
-        ?? DueDateParsed.Error
-        ?? PriorityParsed.Error
-        ?? BuildingParsed.Error;
+        ?? DueDateError()
+        ?? PriorityArgument.Parse(Priority).Error
+        ?? BuildingArgument.Parse(Building).Error;
 
     public WorkOrder ToDraft(Employee creator, string number)
     {
+        DatedWorkOrderScheduling.TryParseOptionalDueDate(DueDate, out var dueDate, out _);
         return new WorkOrder
         {
             Title = Title,
@@ -41,9 +42,9 @@ internal sealed record NewWorkOrderArguments
             Status = WorkOrderStatus.Draft,
             Number = number,
             RoomNumber = RoomNumber,
-            DueDate = DueDateParsed.DueDate,
-            Priority = PriorityParsed.Value,
-            Building = BuildingParsed.Value
+            DueDate = dueDate,
+            Priority = PriorityArgument.Parse(Priority).Value,
+            Building = BuildingArgument.Parse(Building).Value
         };
     }
 
@@ -53,18 +54,6 @@ internal sealed record NewWorkOrderArguments
             ? WorkOrderFieldMessages.DescriptionRequired
             : WorkOrderDescriptionRule.Validate(description);
 
-    private PriorityArgument? _parsedPriority;
-
-    private BuildingArgument? _parsedBuilding;
-
-    private (DateOnly? DueDate, string? Error)? _parsedDueDate;
-
-    private PriorityArgument PriorityParsed => _parsedPriority ??= PriorityArgument.Parse(Priority);
-
-    private BuildingArgument BuildingParsed => _parsedBuilding ??= BuildingArgument.Parse(Building);
-
-    private (DateOnly? DueDate, string? Error) DueDateParsed =>
-        _parsedDueDate ??= DatedWorkOrderScheduling.TryParseOptionalDueDate(DueDate, out var dueDate, out var error)
-            ? (dueDate, null)
-            : (null, error);
+    private string? DueDateError() =>
+        DatedWorkOrderScheduling.TryParseOptionalDueDate(DueDate, out _, out var error) ? null : error;
 }
