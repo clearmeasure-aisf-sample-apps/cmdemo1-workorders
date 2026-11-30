@@ -85,19 +85,6 @@ public class WorkOrderStatusTests
     }
 
     [Test]
-    public void WorkOrderShouldSerializeCorrectly()
-    {
-        var workOrder = ObjectMother.Faker<WorkOrder>();
-        workOrder.Status = WorkOrderStatus.Complete;
-        workOrder.Number = "123";
-
-        var json = JsonSerializer.Serialize(workOrder);
-        var deserialized = JsonSerializer.Deserialize<WorkOrder>(json);
-
-        deserialized!.Status.ShouldBe(workOrder.Status);
-    }
-
-    [Test]
     public void ShouldConsiderStatusesFromDifferentFactoryMethodsEqualByValue()
     {
         var fromCode = WorkOrderStatus.FromCode("DRT");

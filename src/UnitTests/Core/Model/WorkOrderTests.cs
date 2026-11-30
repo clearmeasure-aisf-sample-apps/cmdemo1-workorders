@@ -1,3 +1,4 @@
+using System.Text.Json;
 using ClearMeasure.Bootcamp.Core.Model;
 using Shouldly;
 using ClearMeasure.Bootcamp.UnitTests.TestSupport;
@@ -198,5 +199,18 @@ public class WorkOrderTests
         var workOrder = new WorkOrder { Title = "Fix  the door" };
 
         workOrder.Title.ShouldBe("Fix  the door");
+    }
+
+    [Test]
+    public void WorkOrderShouldSerializeCorrectly()
+    {
+        var workOrder = ObjectMother.Faker<WorkOrder>();
+        workOrder.Status = WorkOrderStatus.Complete;
+        workOrder.Number = "123";
+
+        var json = JsonSerializer.Serialize(workOrder);
+        var deserialized = JsonSerializer.Deserialize<WorkOrder>(json);
+
+        deserialized!.Status.ShouldBe(workOrder.Status);
     }
 }
