@@ -319,6 +319,12 @@ public class WorkOrderStatusTests
         WorkOrderStatus.None.ToString().ShouldBe("");
     }
 
+    [TestCaseSource(nameof(AllCanonicalStatuses))]
+    public void ToString_ShouldDelegateToDisplay_ForAllCanonicalStatuses(WorkOrderStatus status)
+    {
+        status.ToString().ShouldBe(status.Display);
+    }
+
     [Test]
     public void WhenSerializingAndDeserializingNoneShouldRoundTripToNone()
     {

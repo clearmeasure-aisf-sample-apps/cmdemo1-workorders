@@ -139,7 +139,7 @@ public class WorkOrderStatus : IEquatable<WorkOrderStatus>
 
     public override string ToString()
     {
-        return FriendlyName;
+        return Display;
     }
 
     public override int GetHashCode()
