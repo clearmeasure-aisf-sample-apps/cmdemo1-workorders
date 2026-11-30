@@ -41,6 +41,6 @@ public abstract record StateCommandBase(WorkOrder WorkOrder, Employee CurrentUse
 
     public virtual void Execute(StateCommandContext context)
     {
-        WorkOrder.ChangeStatus(CurrentUser, context.CurrentDateTime, GetEndStatus());
+        WorkOrder.ChangeStatus(GetEndStatus());
     }
 }
