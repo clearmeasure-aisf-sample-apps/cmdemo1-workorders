@@ -62,6 +62,15 @@ public static class ObjectMother
             .WithRole("Creator", canCreate: true, canFulfill: false)
             .Build();
 
+    /// <summary>
+    /// A WorkOrderStatus with the given code, key, friendly name and sort-by value,
+    /// built through the internal 4-arg constructor so the test project touches the ctor in
+    /// exactly one place.
+    /// </summary>
+    public static WorkOrderStatus SeparateWorkOrderStatus(
+        string code, string key, string friendlyName, byte sortBy) =>
+        new WorkOrderStatus(code, key, friendlyName, sortBy);
+
 
     private static void ConfigureBogus()
     {
