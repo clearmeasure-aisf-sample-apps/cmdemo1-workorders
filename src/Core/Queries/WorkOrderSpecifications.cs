@@ -22,10 +22,13 @@ public static class WorkOrderSpecifications
     public static Expression<Func<WorkOrder, bool>> Overdue(DateOnly today) =>
         WorkOrderExpression.AndAlso(Open, wo => wo.DueDate < today);
 
-    /// <summary>Open work orders due from <paramref name="today"/> through the next six days.</summary>
+    /// <summary>Offset in days from <paramref name="today"/> to the last day of the <see cref="DueThisWeek"/> window (an inclusive seven-day window).</summary>
+    private const int DueWindowDays = 6;
+
+    /// <summary>Open work orders due from <paramref name="today"/> through <see cref="DueWindowDays"/> days after (an inclusive seven-day window).</summary>
     public static Expression<Func<WorkOrder, bool>> DueThisWeek(DateOnly today)
     {
-        var lastDay = today.AddDays(6);
+        var lastDay = today.AddDays(DueWindowDays);
         return WorkOrderExpression.AndAlso(Open, wo => wo.DueDate >= today && wo.DueDate <= lastDay);
     }
 
