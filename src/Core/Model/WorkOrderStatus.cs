@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Text.Json.Serialization;
 
@@ -17,6 +18,12 @@ public class WorkOrderStatus : IEquatable<WorkOrderStatus>
     public static readonly WorkOrderStatus Draft = new("DRT", "Draft", "Draft", 1);
     public static readonly WorkOrderStatus Assigned = new("ASD", "Assigned", "Assigned", 2);
     public static readonly WorkOrderStatus InProgress = new("IPG", "InProgress", "In Progress", 3);
+
+    /// <summary>
+    /// Open work-order statuses: Draft, Assigned and InProgress.
+    /// </summary>
+    public static readonly IReadOnlyList<WorkOrderStatus> OpenStatuses = [Draft, Assigned, InProgress];
+
     public static readonly WorkOrderStatus Complete = new("CMP", "Complete", "Complete", 4);
     public static readonly WorkOrderStatus Cancelled = new("CNL", "Cancelled", "Cancelled", 5);
 
@@ -162,6 +169,12 @@ public class WorkOrderStatus : IEquatable<WorkOrderStatus>
     /// <see cref="FromKey"/> resolving an empty string); false for any populated status.
     /// </summary>
     public bool IsEmpty => Code == "";
+
+    /// <summary>
+    /// True when this status is one of the open statuses (<see cref="Draft"/>, <see cref="Assigned"/>,
+    /// <see cref="InProgress"/>); see <see cref="OpenStatuses"/>.
+    /// </summary>
+    public bool IsOpen => OpenStatuses.Contains(this);
 
     /// <summary>
     /// Resolves a status by its trimmed <see cref="Code"/> (exact ordinal match).

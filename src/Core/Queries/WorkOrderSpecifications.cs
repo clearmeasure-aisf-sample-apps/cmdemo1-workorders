@@ -15,11 +15,8 @@ public static class WorkOrderSpecifications
     /// <summary>True when <paramref name="workOrder"/> satisfies <see cref="Open"/>.</summary>
     public static bool IsOpen(WorkOrder workOrder) => IsOpen(workOrder.Status);
 
-    /// <summary>True when <paramref name="status"/> is Draft, Assigned or In Progress (same as <see cref="Open"/>).</summary>
-    public static bool IsOpen(WorkOrderStatus status) =>
-        status == WorkOrderStatus.Draft
-        || status == WorkOrderStatus.Assigned
-        || status == WorkOrderStatus.InProgress;
+    /// <summary>True when <paramref name="status"/> is open; delegates to the single source <see cref="WorkOrderStatus.IsOpen"/>.</summary>
+    public static bool IsOpen(WorkOrderStatus status) => status.IsOpen;
 
     /// <summary>Open work orders whose due date is before <paramref name="today"/>.</summary>
     public static Expression<Func<WorkOrder, bool>> Overdue(DateOnly today) =>
@@ -42,9 +39,16 @@ public static class WorkOrderSpecifications
 
     private static Expression<Func<WorkOrder, bool>> CreateOpen()
     {
-        var draft = WorkOrderStatus.Draft;
-        var assigned = WorkOrderStatus.Assigned;
-        var inProgress = WorkOrderStatus.InProgress;
-        return wo => wo.Status == draft || wo.Status == assigned || wo.Status == inProgress;
+        var parameter = Expression.Parameter(typeof(WorkOrder), "wo");
+        var body = WorkOrderStatus.OpenStatuses
+            .Select(status =>
+            {
+                var captured = status;
+                return Expression.Equal(
+                    Expression.Property(parameter, nameof(WorkOrder.Status)),
+                    Expression.Constant(captured));
+            })
+            .Aggregate((left, right) => Expression.OrElse(left, right));
+        return Expression.Lambda<Func<WorkOrder, bool>>(body, parameter);
     }
 }
