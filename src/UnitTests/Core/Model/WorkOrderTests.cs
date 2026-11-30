@@ -204,9 +204,10 @@ public class WorkOrderTests
     [Test]
     public void WorkOrderShouldSerializeCorrectly()
     {
-        var workOrder = ObjectMother.Faker<WorkOrder>();
-        workOrder.Status = WorkOrderStatus.Complete;
-        workOrder.Number = "123";
+        var workOrder = WorkOrderBuilder.Create()
+            .WithStatus(WorkOrderStatus.Complete)
+            .WithNumber("123")
+            .Build();
 
         var json = JsonSerializer.Serialize(workOrder);
         var deserialized = JsonSerializer.Deserialize<WorkOrder>(json);
