@@ -24,6 +24,13 @@ internal sealed record NewWorkOrderArguments
 
     public string? Building { get; init; }
 
+    private PriorityArgument? priority;
+    private BuildingArgument? building;
+
+    private PriorityArgument ParsedPriority => priority ??= PriorityArgument.Parse(Priority);
+
+    private BuildingArgument ParsedBuilding => building ??= BuildingArgument.Parse(Building);
+
     /// <summary>
     /// The first validation error for these arguments, if any. Combines the required description rule with the
     /// due-date, priority, and building parse results.
@@ -31,8 +38,8 @@ internal sealed record NewWorkOrderArguments
     public string? Error =>
         DescriptionError(Description)
         ?? DueDateError()
-        ?? PriorityArgument.Parse(Priority).Error
-        ?? BuildingArgument.Parse(Building).Error;
+        ?? ParsedPriority.Error
+        ?? ParsedBuilding.Error;
 
     /// <summary>Builds the draft work order from these arguments; call <see cref="Error"/> first.</summary>
     public WorkOrder ToDraft(Employee creator, string number)
@@ -48,8 +55,8 @@ internal sealed record NewWorkOrderArguments
             Number = number,
             RoomNumber = RoomNumber,
             DueDate = dueDate,
-            Priority = PriorityArgument.Parse(Priority).Value,
-            Building = BuildingArgument.Parse(Building).Value
+            Priority = ParsedPriority.Value,
+            Building = ParsedBuilding.Value
         };
     }
 
