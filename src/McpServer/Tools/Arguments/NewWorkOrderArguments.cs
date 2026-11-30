@@ -24,19 +24,6 @@ internal sealed record NewWorkOrderArguments
 
     public string? Building { get; init; }
 
-    // The cached parse results rely on the tool flow building this record once and only reading it afterwards
-    // (see WorkOrderTools.CreateWorkOrder); the init properties must not be mutated after first read.
-
-    private PriorityArgument? parsedPriority;
-
-    private BuildingArgument? parsedBuilding;
-
-    private bool dueDateParsed;
-
-    private DateOnly? parsedDueDate;
-
-    private string? dueDateError;
-
     /// <summary>
     /// The first validation error for these arguments, if any. Combines the required description rule with the
     /// due-date, priority, and building parse results.
@@ -44,12 +31,13 @@ internal sealed record NewWorkOrderArguments
     public string? Error =>
         DescriptionError(Description)
         ?? DueDateError()
-        ?? ParsedPriority.Error
-        ?? ParsedBuilding.Error;
+        ?? PriorityArgument.Parse(Priority).Error
+        ?? BuildingArgument.Parse(Building).Error;
 
     /// <summary>Builds the draft work order from these arguments; call <see cref="Error"/> first.</summary>
     public WorkOrder ToDraft(Employee creator, string number)
     {
+        DatedWorkOrderScheduling.TryParseOptionalDueDate(DueDate, out var dueDate, out _);
         return new WorkOrder
         {
             Title = Title,
@@ -59,9 +47,9 @@ internal sealed record NewWorkOrderArguments
             Status = WorkOrderStatus.Draft,
             Number = number,
             RoomNumber = RoomNumber,
-            DueDate = ParsedDueDate(),
-            Priority = ParsedPriority.Value,
-            Building = ParsedBuilding.Value
+            DueDate = dueDate,
+            Priority = PriorityArgument.Parse(Priority).Value,
+            Building = BuildingArgument.Parse(Building).Value
         };
     }
 
@@ -71,30 +59,6 @@ internal sealed record NewWorkOrderArguments
             ? WorkOrderFieldRules.DescriptionRequired
             : WorkOrderDescriptionRule.Validate(description);
 
-    /// <summary>
-    /// The lazily parsed priority, parsed once from <see cref="Priority"/> and cached in <c>parsedPriority</c>.
-    /// </summary>
-    private PriorityArgument ParsedPriority => parsedPriority ??= PriorityArgument.Parse(Priority);
-
-    /// <summary>
-    /// The lazily parsed building, parsed once from <see cref="Building"/> and cached in <c>parsedBuilding</c>.
-    /// </summary>
-    private BuildingArgument ParsedBuilding => parsedBuilding ??= BuildingArgument.Parse(Building);
-
-    private string? DueDateError()
-    {
-        ParsedDueDate();
-        return dueDateError;
-    }
-
-    private DateOnly? ParsedDueDate()
-    {
-        if (!dueDateParsed)
-        {
-            DatedWorkOrderScheduling.TryParseOptionalDueDate(DueDate, out parsedDueDate, out dueDateError);
-            dueDateParsed = true;
-        }
-
-        return parsedDueDate;
-    }
+    private string? DueDateError() =>
+        DatedWorkOrderScheduling.TryParseOptionalDueDate(DueDate, out _, out var error) ? null : error;
 }
