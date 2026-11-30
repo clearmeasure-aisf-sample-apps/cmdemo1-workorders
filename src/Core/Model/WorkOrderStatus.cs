@@ -27,6 +27,12 @@ public class WorkOrderStatus : IEquatable<WorkOrderStatus>
     public static readonly WorkOrderStatus Draft = new("DRT", "Draft", "Draft", 1);
     public static readonly WorkOrderStatus Assigned = new("ASD", "Assigned", "Assigned", 2);
     public static readonly WorkOrderStatus InProgress = new("IPG", "InProgress", "In Progress", 3);
+
+    /// <summary>
+    /// Open work-order statuses: Draft, Assigned and InProgress.
+    /// </summary>
+    public static readonly IReadOnlyList<WorkOrderStatus> OpenStatuses = [Draft, Assigned, InProgress];
+
     public static readonly WorkOrderStatus Complete = new("CMP", "Complete", "Complete", 4);
     public static readonly WorkOrderStatus Cancelled = new("CNL", "Cancelled", "Cancelled", 5);
 
@@ -151,6 +157,12 @@ public class WorkOrderStatus : IEquatable<WorkOrderStatus>
 
     public static bool operator !=(WorkOrderStatus? left, WorkOrderStatus? right) =>
         !(left == right);
+
+    /// <summary>
+    /// True when this status is one of the open statuses (<see cref="Draft"/>, <see cref="Assigned"/>,
+    /// <see cref="InProgress"/>); see <see cref="OpenStatuses"/>.
+    /// </summary>
+    internal bool IsOpen => OpenStatuses.Contains(this);
 
     /// <summary>
     /// Resolves a status by its trimmed <see cref="Code"/> (exact ordinal match).

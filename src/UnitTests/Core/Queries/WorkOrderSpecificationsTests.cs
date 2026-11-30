@@ -43,6 +43,12 @@ public class WorkOrderSpecificationsTests
     }
 
     [Test]
+    public void ShouldContainExactlyOpenStatuses_WhenOpenStatusesInspected()
+    {
+        WorkOrderStatus.OpenStatuses.ShouldBe([WorkOrderStatus.Draft, WorkOrderStatus.Assigned, WorkOrderStatus.InProgress]);
+    }
+
+    [Test]
     public void ShouldMatchPastDueOpenOrders_WhenOverdueSpecificationApplied()
     {
         var orders = SampleOrders().AsQueryable();
