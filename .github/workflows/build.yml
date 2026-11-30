@@ -217,21 +217,20 @@ jobs:
       # digital twin shows for this build's steps. Reports, never gates; the jobs above and "Build result" stay the gates.
       - name: Build step metrics
         if: always()
-        continue-on-error: true
+        # Each report may fail without failing the job (no continue-on-error in a workflow that calls std-ci).
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
-          python3 scripts/ci/build_metrics.py warnings --step warnings --log build/compile.log --warnings-as-errors
-          python3 scripts/ci/build_metrics.py tests --step unit-tests --suite unit --trx 'build/test/UnitTests/**/*.trx'
-          python3 scripts/ci/build_metrics.py tests --step integration-tests --suite integration --trx 'build/test/IntegrationTests/**/*.trx'
-          python3 scripts/ci/build_metrics.py architecture --step architecture --trx 'build/test/UnitTests/**/*.trx' --class-contains .Architecture.
-          python3 scripts/ci/build_metrics.py coverage --step coverage --cobertura 'build/test/**/In/**/coverage.cobertura.xml' --baseline coverage-baseline.json
+          python3 scripts/ci/build_metrics.py warnings --step warnings --log build/compile.log --warnings-as-errors || echo "::warning::warnings metrics not published"
+          python3 scripts/ci/build_metrics.py tests --step unit-tests --suite unit --trx 'build/test/UnitTests/**/*.trx' || echo "::warning::unit-test metrics not published"
+          python3 scripts/ci/build_metrics.py tests --step integration-tests --suite integration --trx 'build/test/IntegrationTests/**/*.trx' || echo "::warning::integration-test metrics not published"
+          python3 scripts/ci/build_metrics.py architecture --step architecture --trx 'build/test/UnitTests/**/*.trx' --class-contains .Architecture. || echo "::warning::architecture metrics not published"
+          python3 scripts/ci/build_metrics.py coverage --step coverage --cobertura 'build/test/**/In/**/coverage.cobertura.xml' --baseline coverage-baseline.json || echo "::warning::coverage metrics not published"
 
       # Publish code coverage
       - name: Publish Code Coverage
         uses: codecov/codecov-action@v4
-        continue-on-error: true
         if: always()
         with:
           fail_ci_if_error: false
@@ -519,11 +518,10 @@ jobs:
 
       - name: Build step metrics (Qodana findings not in the baseline)
         if: always()
-        continue-on-error: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
-        run: python3 scripts/ci/build_metrics.py findings --step static-analysis --category static-analysis --tool Qodana --sarif '${{ runner.temp }}/qodana/results/qodana.sarif.json'
+        run: python3 scripts/ci/build_metrics.py findings --step static-analysis --category static-analysis --tool Qodana --sarif '${{ runner.temp }}/qodana/results/qodana.sarif.json' || echo "::warning::static-analysis metrics not published"
 
   # Security scan: gate G6 of the system pipeline standard (cmdemo1-system std-v1.1): CodeQL advanced setup with
   # security-extended queries, no open high or critical alert on this ref. GitHub-hosted tooling, the job's own token only.
@@ -562,11 +560,10 @@ jobs:
 
       - name: Build step metrics (CodeQL findings)
         if: always()
-        continue-on-error: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
-        run: python3 scripts/ci/build_metrics.py findings --step "security-scan (${{ matrix.language }})" --category security --tool CodeQL --sarif 'codeql-results/*.sarif'
+        run: python3 scripts/ci/build_metrics.py findings --step "security-scan (${{ matrix.language }})" --category security --tool CodeQL --sarif 'codeql-results/*.sarif' || echo "::warning::security-scan metrics not published"
 
       - name: No high or critical alerts on this ref
         env:
@@ -932,7 +929,6 @@ jobs:
     if: always() && !cancelled() && needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    continue-on-error: true
     permissions:
       contents: read
       checks: write # build step metrics (#83)
@@ -944,7 +940,6 @@ jobs:
 
       - name: Download the shards' test results
         uses: actions/download-artifact@v4
-        continue-on-error: true
         with:
           pattern: test-results-acceptance-linux-shard-*
           path: acceptance-trx
@@ -953,7 +948,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
-        run: python3 scripts/ci/build_metrics.py tests --step acceptance-tests --suite acceptance --trx 'acceptance-trx/**/*.trx'
+        run: python3 scripts/ci/build_metrics.py tests --step acceptance-tests --suite acceptance --trx 'acceptance-trx/**/*.trx' || echo "::warning::acceptance-test metrics not published"
 
   build-result:
     name: Build result
