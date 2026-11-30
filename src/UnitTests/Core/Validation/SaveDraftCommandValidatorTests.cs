@@ -227,7 +227,7 @@ public class SaveDraftCommandValidatorTests
         var result = _validator.TestValidate(command);
 
         result.ShouldHaveValidationErrorFor(x => x.WorkOrder.Floor)
-            .WithErrorMessage(WorkOrderFloorRule.CannotExceed);
+            .WithErrorMessage(WorkOrderFloorRule.Message);
     }
 
     [Test]

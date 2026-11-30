@@ -39,7 +39,7 @@ public sealed class SaveDraftCommandValidator : AbstractValidator<SaveDraftComma
 
         RuleFor(x => x.WorkOrder.Floor)
             .MaximumLength(WorkOrderFloorRule.MaxLength)
-            .WithMessage(WorkOrderFloorRule.CannotExceed);
+            .WithMessage(WorkOrderFloorRule.Message);
 
         RuleFor(x => x.WorkOrder.DueDate)
             .Must((command, dueDate) => !WorkOrder.IsNewlySetPastDueDate(

@@ -14,9 +14,5 @@ public static class WorkOrderTitleRule
 
     /// <summary>Title length error, or null when within <see cref="MaxLength"/>.</summary>
     public static string? Validate(string? title) =>
-        Exceeds(title, MaxLength) ? Message : null;
-
-    /// <summary>True when <paramref name="value"/> is longer than <paramref name="maxLength"/>.</summary>
-    private static bool Exceeds(string? value, int maxLength) =>
-        value is { Length: var length } && length > maxLength;
+        WorkOrderLengths.Exceeds(title, MaxLength) ? Message : null;
 }
