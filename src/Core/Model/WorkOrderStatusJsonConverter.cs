@@ -10,7 +10,8 @@ namespace ClearMeasure.Bootcamp.Core.Model;
 /// <remarks>
 /// <para>
 /// <see cref="WorkOrderStatus.Key"/> is the JSON wire identity. On write, the converter writes the
-/// <see cref="WorkOrderStatus.Key"/> (or the empty string for the empty state). On read, the converter
+/// <see cref="WorkOrderStatus.Key"/> directly: <see cref="WorkOrderStatus.None"/> carries the empty string
+/// as its <see cref="WorkOrderStatus.Key"/>, so the empty state serializes as "". On read, the converter
 /// resolves the JSON string via <see cref="WorkOrderStatus.FromKey"/>.
 /// </para>
 /// <para>
@@ -33,7 +34,6 @@ public class WorkOrderStatusJsonConverter : JsonConverter<WorkOrderStatus>
 
     public override void Write(Utf8JsonWriter writer, WorkOrderStatus value, JsonSerializerOptions options)
     {
-        // The empty state (None) serializes as an empty key.
-        writer.WriteStringValue(value.IsEmpty ? string.Empty : value.Key);
+        writer.WriteStringValue(value.Key);
     }
 }
