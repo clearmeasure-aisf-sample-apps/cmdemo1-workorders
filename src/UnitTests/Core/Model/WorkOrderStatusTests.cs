@@ -78,10 +78,10 @@ public class WorkOrderStatusTests
     {
         var original = WorkOrderStatus.Complete;
         var json = JsonSerializer.Serialize(original);
-        var deserialized = JsonSerializer.Deserialize<WorkOrderStatus>(json);
 
-        deserialized.ShouldBe(original);
+        json.ShouldBe("\"Complete\"");
         json.ShouldContain(original.Key);
+        RoundTrip<WorkOrderStatus>(json).ShouldBe(original);
     }
 
     [Test]
@@ -127,6 +127,9 @@ public class WorkOrderStatusTests
         (WorkOrderStatus.Draft == none).ShouldBeFalse();
         (none == WorkOrderStatus.Draft).ShouldBeFalse();
     }
+
+    private static T RoundTrip<T>(string json) =>
+        JsonSerializer.Deserialize<T>(json)!;
 
     private static WorkOrderStatus SeparateDraft() =>
         new(WorkOrderStatus.Draft.Code, WorkOrderStatus.Draft.Key,
@@ -308,10 +311,42 @@ public class WorkOrderStatusTests
     {
         var original = WorkOrderStatus.None;
         var json = JsonSerializer.Serialize(original);
+
+        json.ShouldBe("\"\"");
         var deserialized = JsonSerializer.Deserialize<WorkOrderStatus>(json);
 
         deserialized.ShouldBe(original);
         ReferenceEquals(deserialized, original).ShouldBeTrue();
+    }
+
+    [Test]
+    public void ShouldSerializeNonNoneStatusesWithUnchangedKeyWireFormat()
+    {
+        foreach (var status in WorkOrderStatus.GetAllItems())
+        {
+            var statusJson = JsonSerializer.Serialize(status);
+            var keyJson = JsonSerializer.Serialize(status.Key);
+
+            statusJson.ShouldBe(keyJson);
+
+            var deserialized = JsonSerializer.Deserialize<WorkOrderStatus>(statusJson);
+
+            ReferenceEquals(deserialized, status).ShouldBeTrue();
+        }
+    }
+
+    [Test]
+    public void ShouldSerializeNoneAsEmptyJsonStringAndRoundTripToNone()
+    {
+        var original = WorkOrderStatus.None;
+
+        var json = JsonSerializer.Serialize(original);
+
+        json.ShouldBe("\"\"");
+
+        var deserialized = JsonSerializer.Deserialize<WorkOrderStatus>(json);
+
+        ReferenceEquals(deserialized, WorkOrderStatus.None).ShouldBeTrue();
     }
 
     [Test]
