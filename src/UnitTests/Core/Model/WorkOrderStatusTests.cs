@@ -131,9 +131,6 @@ public class WorkOrderStatusTests
     private static T RoundTrip<T>(string json) =>
         JsonSerializer.Deserialize<T>(json)!;
 
-    private static WorkOrderStatus SeparateDraft() =>
-        new(WorkOrderStatus.Draft.Code, WorkOrderStatus.Draft.Key,
-            WorkOrderStatus.Draft.FriendlyName, WorkOrderStatus.Draft.SortBy);
 
     [Test]
     public void WhenComparingRoundTrippedJsonStatusShouldReturnCanonicalInstanceEqualByValue()
@@ -149,7 +146,9 @@ public class WorkOrderStatusTests
     [Test]
     public void WhenTwoSeparateInstancesShareTheSameCodeTheyShouldStillCompareEqualByValue()
     {
-        var separateInstance = SeparateDraft();
+        var separateInstance = ObjectMother.SeparateWorkOrderStatus(
+            WorkOrderStatus.Draft.Code, WorkOrderStatus.Draft.Key,
+            WorkOrderStatus.Draft.FriendlyName, WorkOrderStatus.Draft.SortBy);
 
         ReferenceEquals(separateInstance, WorkOrderStatus.Draft).ShouldBeFalse();
         (separateInstance == WorkOrderStatus.Draft).ShouldBeTrue();
@@ -198,13 +197,11 @@ public class WorkOrderStatusTests
         WorkOrderStatus.None.IsEmpty.ShouldBeTrue();
         WorkOrderStatus.None.Code.ShouldBe("");
 
-        var codeOnlyEmpty = SeparateEmptyCode();
+        var codeOnlyEmpty = ObjectMother.SeparateWorkOrderStatus("", "", "", 0);
         codeOnlyEmpty.Code.ShouldBe("");
         codeOnlyEmpty.IsEmpty.ShouldBeFalse();
     }
 
-    private static WorkOrderStatus SeparateEmptyCode() =>
-        new("", "", "", 0);
 
     [Test]
     public void WhenComparingTransientInstancesEqualsAndOperatorShouldAgree()
@@ -219,7 +216,9 @@ public class WorkOrderStatusTests
     [Test]
     public void EqualStatusesShouldProduceEqualHashCodes()
     {
-        var separateInstance = SeparateDraft();
+        var separateInstance = ObjectMother.SeparateWorkOrderStatus(
+            WorkOrderStatus.Draft.Code, WorkOrderStatus.Draft.Key,
+            WorkOrderStatus.Draft.FriendlyName, WorkOrderStatus.Draft.SortBy);
 
         WorkOrderStatus.Draft.Equals(separateInstance).ShouldBeTrue();
         WorkOrderStatus.Draft.GetHashCode().ShouldBe(separateInstance.GetHashCode());
@@ -228,7 +227,7 @@ public class WorkOrderStatusTests
     [Test]
     public void PaddedCodeInstancesShouldBeEqualAndHashEqualToCanonicalForm()
     {
-        var paddedDraft = new WorkOrderStatus("DRT ", "draft", "Draft", 1);
+        var paddedDraft = ObjectMother.SeparateWorkOrderStatus("DRT ", "draft", "Draft", 1);
 
         paddedDraft.Equals(WorkOrderStatus.Draft).ShouldBeTrue();
         WorkOrderStatus.Draft.Equals(paddedDraft).ShouldBeTrue();
@@ -236,7 +235,7 @@ public class WorkOrderStatusTests
         (paddedDraft != WorkOrderStatus.Draft).ShouldBeFalse();
         paddedDraft.GetHashCode().ShouldBe(WorkOrderStatus.Draft.GetHashCode());
 
-        var frontPadded = new WorkOrderStatus(" CNL", "cancelled", "Cancelled", 5);
+        var frontPadded = ObjectMother.SeparateWorkOrderStatus(" CNL", "cancelled", "Cancelled", 5);
         frontPadded.Equals(WorkOrderStatus.Cancelled).ShouldBeTrue();
         frontPadded.GetHashCode().ShouldBe(WorkOrderStatus.Cancelled.GetHashCode());
     }
@@ -244,7 +243,9 @@ public class WorkOrderStatusTests
     [Test]
     public void CanonicalCodeEqualityAndHashShouldBeUnchangedByRefactor()
     {
-        var canonicalCopy = SeparateDraft();
+        var canonicalCopy = ObjectMother.SeparateWorkOrderStatus(
+            WorkOrderStatus.Draft.Code, WorkOrderStatus.Draft.Key,
+            WorkOrderStatus.Draft.FriendlyName, WorkOrderStatus.Draft.SortBy);
 
         canonicalCopy.Equals(WorkOrderStatus.Draft).ShouldBeTrue();
         canonicalCopy.GetHashCode().ShouldBe(WorkOrderStatus.Draft.GetHashCode());
