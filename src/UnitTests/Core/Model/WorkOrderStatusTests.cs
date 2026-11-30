@@ -122,8 +122,10 @@ public class WorkOrderStatusTests
         WorkOrderStatus? right = null;
 
         (left == right).ShouldBeTrue();
-        (WorkOrderStatus.Draft == null).ShouldBeFalse();
-        (null == WorkOrderStatus.Draft).ShouldBeFalse();
+        WorkOrderStatus? none = null;
+
+        (WorkOrderStatus.Draft == none).ShouldBeFalse();
+        (none == WorkOrderStatus.Draft).ShouldBeFalse();
     }
 
     private static WorkOrderStatus SeparateDraft() =>
