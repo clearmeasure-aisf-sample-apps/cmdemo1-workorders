@@ -133,7 +133,7 @@ public class WorkOrderStatus : IEquatable<WorkOrderStatus>
         && CodesEqual(other.Code);
 
     private bool CodesEqual(string otherCode) =>
-        string.Equals(Code, otherCode, StringComparison.Ordinal);
+        string.Equals(NormalizeCode(Code), NormalizeCode(otherCode), StringComparison.Ordinal);
 
     public override bool Equals(object? obj) => Equals(obj as WorkOrderStatus);
 
@@ -144,7 +144,7 @@ public class WorkOrderStatus : IEquatable<WorkOrderStatus>
 
     public override int GetHashCode()
     {
-        return Code.GetHashCode();
+        return NormalizeCode(Code).GetHashCode();
     }
 
     /// <summary>
