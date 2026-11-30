@@ -7,7 +7,7 @@ name: Build
 run-name: "2.4.${{ github.run_number }} • Build • ${{ github.event.pull_request.title != '' && github.event.pull_request.title || github.head_ref || github.ref_name }}"
 # cmdemo1 pipeline standard (rollout step 11): pull requests, the merge queue and master pushes run the Build, like the
 # other deployables (it ran on every branch push before). The ci job is std-ci from cmdemo1-system, pinned to
-# std-v1.2, with the settings in pipeline.json; the jobs below it stay as this repository's extras (SQL Server,
+# std-v1.4, with the settings in pipeline.json; the jobs below it stay as this repository's extras (SQL Server,
 # Windows LocalDB, ARM, acceptance shards, dead-code gates, and the Qodana/CodeQL build step metrics for the twin).
 # std-ci G7 (vulnerable dependencies) and G8 (gitleaks) replace the Security Scan job that had been off (`if: false`).
 on:
@@ -22,9 +22,9 @@ env:
 
 jobs:
   ci:
-    uses: clearmeasure-aisf-sample-apps/cmdemo1-system/.github/workflows/std-ci.yml@std-v1.2
+    uses: clearmeasure-aisf-sample-apps/cmdemo1-system/.github/workflows/std-ci.yml@std-v1.4
     with:
-      std-ref: std-v1.2
+      std-ref: std-v1.4
     permissions:
       contents: read
       security-events: write
@@ -1024,3 +1024,24 @@ jobs:
           fi
           echo "All required Build jobs succeeded."
 
+
+  # Release (pipeline standard step 12; replaces release.yml): after a green Build of master (a push, or a Build of
+  # master started by hand after a change to the Octopus process), std-release turns this run's packages into the
+  # Default channel release of cmdemo1-ui: R4 release-order guard (never a commit older than the newest release; PR
+  # versions excluded), R6 no red build of the commit, the image built from build-linux's binaries and write- and
+  # delete-locked, the database and acceptance-test packages, release notes with the build, commit and commit time.
+  # GitHub OIDC only (environment "release"). A docs-only change builds no packages, so it releases nothing.
+  release:
+    needs: [ci, changes, build-linux, build-result]
+    if: >-
+      github.ref == 'refs/heads/master' &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
+      needs.build-result.result == 'success' && needs.changes.outputs.code == 'true'
+    uses: clearmeasure-aisf-sample-apps/cmdemo1-system/.github/workflows/std-release.yml@std-v1.4
+    with:
+      std-ref: std-v1.4
+      version: ${{ needs.ci.outputs.version }}
+    permissions:
+      contents: read
+      actions: read
+      id-token: write

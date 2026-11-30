@@ -29,9 +29,29 @@
   },
   "artifact": {
     "kind": "n/a",
-    "$comment": "release.yml still builds and releases the ui image until rollout step 12 (std-release)."
+    "$comment": "std-ci packages nothing here: the Build's build-linux job makes the packages once, and std-release (pipeline.json release, std-v1.4) builds the image from them."
   },
   "octopus": {
     "project": "cmdemo1-ui"
+  },
+  "release": {
+    "$comment": "std-v1.4 (rollout step 12): std-release downloads the Build's packages, runs the prepare hook (UI files, build facts, the private build's word, the acceptance tests trimmed to Linux x64), builds and pushes the image (tag write- and delete-locked), pushes the database and acceptance-test packages, and creates the Default channel release. R4 (release-order guard, PR versions excluded) is the skip-release check.",
+    "artifacts": [
+      {
+        "name": "churchbulletin-nuget-packages",
+        "path": "packages"
+      }
+    ],
+    "prepare": "pwsh -NoProfile -File scripts/ci/release-prepare.ps1",
+    "image": {
+      "dockerfile": "Dockerfile",
+      "context": ".",
+      "repository": "cmdemo1/ui"
+    },
+    "packages": [
+      "packages/ChurchBulletin.Database.{version}.nupkg",
+      "octopus-packages/ChurchBulletin.AcceptanceTests.{version}.zip"
+    ],
+    "channel": "Default"
   }
 }
