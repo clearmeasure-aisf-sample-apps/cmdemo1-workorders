@@ -70,7 +70,7 @@
     <PackageVersion Include="NServiceBus.Persistence.Sql.TransactionalSession" Version="8.3.0" />
     <PackageVersion Include="NUnit" Version="5.0.0" />
     <PackageVersion Include="NUnit.Analyzers" Version="4.9.2" />
-    <PackageVersion Include="NUnit3TestAdapter" Version="5.0.0" />
+    <PackageVersion Include="NUnit3TestAdapter" Version="6.3.1" />
     <PackageVersion Include="Octopus.OpenFeature" Version="4.0.0" />
     <PackageVersion Include="OpenFeature" Version="2.14.1" />
     <PackageVersion Include="OpenTelemetry.Api" Version="1.15.3" />
