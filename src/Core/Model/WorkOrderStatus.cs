@@ -10,7 +10,7 @@ namespace ClearMeasure.Bootcamp.Core.Model;
 /// <see cref="SortBy"/> is the presentation order, and <see cref="None"/> is the explicit empty state.
 /// </summary>
 [JsonConverter(typeof(WorkOrderStatusJsonConverter))]
-public class WorkOrderStatus : IEquatable<WorkOrderStatus>
+public sealed class WorkOrderStatus : IEquatable<WorkOrderStatus>
 {
 
     /// <summary>Empty string used for <see cref="None"/>'s <see cref="Code"/> and <see cref="Key"/> (explicit empty state).</summary>
@@ -129,7 +129,6 @@ public class WorkOrderStatus : IEquatable<WorkOrderStatus>
 
     private bool HasSameCode(WorkOrderStatus? other) =>
         other is not null
-        && GetType() == other.GetType()
         && CodesEqual(other.Code);
 
     private bool CodesEqual(string otherCode) =>
