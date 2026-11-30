@@ -22,7 +22,7 @@ public class WorkOrderBuildingRuleTests
     [Test]
     public void ValidateCsv_UsesCsvWording_WhenOverMaxLength() =>
         WorkOrderBuildingRule.ValidateCsv(new string('B', WorkOrder.BuildingMaxLength + 1))
-            .ShouldBe(WorkOrderFieldRules.BuildingMustBeAtMost);
+            .ShouldBe(WorkOrderBuildingRule.CsvMessage);
 
     [Test]
     public void ValidateCsv_ReturnsNull_WhenAtMaxLength() =>

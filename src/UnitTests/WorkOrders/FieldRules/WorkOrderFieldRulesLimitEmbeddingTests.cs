@@ -33,9 +33,9 @@ public class WorkOrderFieldRulesLimitEmbeddingTests
     }
 
     [Test]
-    public void BuildingMustBeAtMost_EmbedsBuildingMaxLength()
+    public void CsvMessage_EmbedsBuildingMaxLength()
     {
-        WorkOrderFieldRules.BuildingMustBeAtMost.ShouldBe(
+        WorkOrderBuildingRule.CsvMessage.ShouldBe(
             $"Building must be at most {WorkOrder.BuildingMaxLength} characters.");
     }
 

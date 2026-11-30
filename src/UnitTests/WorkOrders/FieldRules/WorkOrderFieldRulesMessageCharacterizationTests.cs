@@ -36,9 +36,9 @@ public class WorkOrderFieldRulesMessageCharacterizationTests
     }
 
     [Test]
-    public void BuildingMustBeAtMost_MatchesCsvImportWording()
+    public void CsvMessage_MatchesCsvImportWording()
     {
-        WorkOrderFieldRules.BuildingMustBeAtMost.ShouldBe("Building must be at most 100 characters.");
+        WorkOrderBuildingRule.CsvMessage.ShouldBe("Building must be at most 100 characters.");
     }
 
     [Test]

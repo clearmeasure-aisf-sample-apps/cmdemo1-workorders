@@ -186,7 +186,7 @@ public class WorkOrderBulkImportCsvParserTests
 
         result.Rows[0].Error.ShouldBeNull();
         result.Rows[1].LineNumber.ShouldBe(3);
-        result.Rows[1].Error.ShouldBe(WorkOrderFieldRules.BuildingMustBeAtMost);
+        result.Rows[1].Error.ShouldBe(WorkOrderBuildingRule.CsvMessage);
     }
 
     [Test]

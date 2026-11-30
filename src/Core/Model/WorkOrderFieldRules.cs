@@ -3,19 +3,16 @@ using ClearMeasure.Bootcamp.Core.Model.FieldRules;
 namespace ClearMeasure.Bootcamp.Core.Model;
 
 /// <summary>
-/// The length-adjacent work-order rules only: the MCP tool-description and parameter-description
-/// consts, plus the building CSV wording that embeds a length limit. Required-field messages live in
-/// <see cref="FieldRules.WorkOrderFieldMessages"/>; all other limit and over-length messages are read by
+/// The MCP tool-description and parameter-description consts for work-order fields. Required-field
+/// messages live in <see cref="FieldRules.WorkOrderFieldMessages"/>; the building CSV wording lives on
+/// <see cref="FieldRules.WorkOrderBuildingRule"/>; all other limit and over-length messages are read by
 /// validators, the manage form, MCP tools and CSV import from the per-field rule value objects, so a
 /// limit change stays in Core; characterization tests fail when a limit changes without updating the
 /// matching message.
 /// </summary>
 public static class WorkOrderFieldRules
 {
-    /// <summary>
-    /// CSV import wording for an over-long building (kept distinct from <see cref="WorkOrderBuildingRule.Message"/>).
-    /// </summary>
-    public const string BuildingMustBeAtMost = "Building must be at most 100 characters.";
+
 
     /// <summary>
     /// MCP create-work-order tool description. Used in an attribute, so it must stay a literal <c>const</c>;
