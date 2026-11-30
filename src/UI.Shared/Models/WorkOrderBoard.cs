@@ -1,4 +1,3 @@
-using System.Globalization;
 using ClearMeasure.Bootcamp.Core.Model;
 
 namespace ClearMeasure.Bootcamp.UI.Shared.Models;
@@ -21,7 +20,4 @@ public static class WorkOrderBoard
             .Select(status => new BoardColumn(status, StatusPillPresenter.ForStatus(status),
                 rows.Where(row => row.Status == status).ToArray()))
             .ToArray();
-
-    /// <summary>The results count shown in board view, where every result is on screen: "M of M".</summary>
-    public static string CountText(int total) => string.Create(CultureInfo.InvariantCulture, $"{total} of {total}");
 }

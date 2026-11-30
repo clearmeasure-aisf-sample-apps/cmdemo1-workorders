@@ -1,5 +1,3 @@
-using System.Globalization;
-
 namespace ClearMeasure.Bootcamp.UI.Shared.Models;
 
 /// <summary>One page of results and the numbers needed to describe it.</summary>
@@ -15,12 +13,13 @@ public sealed record SearchResultPage(WorkOrderSearchResultRow[] Rows, int Page,
     private int Last => First + Rows.Length - Math.Sign(Rows.Length);
 
     /// <summary>"Showing a–b of M work orders".</summary>
-    public string RangeText => Total == 0
-        ? "Showing 0 of 0 work orders"
-        : string.Create(CultureInfo.InvariantCulture, $"Showing {First}–{Last} of {Pluralizer.Count(Total, "work order")}");
+    public string RangeText => Counts.RangeText(First, Last);
 
     /// <summary>"N of M": rows on this page of the filtered total.</summary>
-    public string CountText => string.Create(CultureInfo.InvariantCulture, $"{Rows.Length} of {Total}");
+    public string CountText => Counts.CountText;
+
+    /// <summary>The header count text for this page, shared by the range line and the count pill.</summary>
+    private ResultCountText Counts => new(Rows.Length, Total);
 
     /// <summary>Page numbers 1..PageCount.</summary>
     public IEnumerable<int> PageNumbers => Enumerable.Range(1, PageCount);
