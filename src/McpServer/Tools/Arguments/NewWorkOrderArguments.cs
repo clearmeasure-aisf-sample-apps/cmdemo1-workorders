@@ -24,12 +24,12 @@ internal sealed record NewWorkOrderArguments
 
     public string? Building { get; init; }
 
-    private PriorityArgument? priority;
-    private BuildingArgument? building;
+    private PriorityArgument? _priority;
+    private BuildingArgument? _building;
 
-    private PriorityArgument ParsedPriority => priority ??= PriorityArgument.Parse(Priority);
+    private PriorityArgument ParsedPriority => _priority ??= PriorityArgument.Parse(Priority);
 
-    private BuildingArgument ParsedBuilding => building ??= BuildingArgument.Parse(Building);
+    private BuildingArgument ParsedBuilding => _building ??= BuildingArgument.Parse(Building);
 
     /// <summary>
     /// The first validation error for these arguments, if any. Combines the required description rule with the
