@@ -13,7 +13,17 @@ namespace ClearMeasure.Bootcamp.Core.Model;
 public class WorkOrderStatus : IEquatable<WorkOrderStatus>
 {
 
-    public static readonly WorkOrderStatus None = new("", "", "", 0);
+    /// <summary>Empty string used for <see cref="None"/>'s <see cref="Code"/> and <see cref="Key"/> (explicit empty state).</summary>
+    private const string NoIdentity = "";
+
+    /// <summary>Presentation-order value used for <see cref="None"/> (the explicit empty state).</summary>
+    private const byte NoSortBy = 0;
+
+    /// <summary>
+    /// The explicit empty state: built from the named empty-identity constants (<see cref="NoIdentity"/>)
+    /// rather than magic values, so the empty-state contract lives with the instance that owns it.
+    /// </summary>
+    public static readonly WorkOrderStatus None = new();
     public static readonly WorkOrderStatus Draft = new("DRT", "Draft", "Draft", 1);
     public static readonly WorkOrderStatus Assigned = new("ASD", "Assigned", "Assigned", 2);
     public static readonly WorkOrderStatus InProgress = new("IPG", "InProgress", "In Progress", 3);
@@ -27,53 +37,17 @@ public class WorkOrderStatus : IEquatable<WorkOrderStatus>
     public static readonly WorkOrderStatus Cancelled = new("CNL", "Cancelled", "Cancelled", 5);
 
     /// <summary>
-    /// Internal identity for the canonical statuses; each member maps to the three-letter
-    /// <see cref="Code"/> string stored on the matching <see cref="WorkOrderStatus"/> instance.
-    /// </summary>
-    internal enum WorkOrderStatusCode
-    {
-        None = 0,
-        Draft,
-        Assigned,
-        InProgress,
-        Complete,
-        Cancelled
-    }
-
-    /// <summary>
     /// Intentionally excludes <see cref="None"/> (the single explicit empty state); it is resolved
     /// directly from the empty string by <see cref="FromCode"/> and <see cref="FromKey"/>, not via lookup.
     /// </summary>
     private static readonly WorkOrderStatus[] AllStatuses = [Draft, Assigned, InProgress, Complete, Cancelled];
 
     /// <summary>
-    /// Maps every <see cref="WorkOrderStatusCode"/> member to its canonical <see cref="WorkOrderStatus"/>
-    /// (a table rather than a switch keeps the mapping branch-free).
-    /// </summary>
-    private static readonly ImmutableDictionary<WorkOrderStatusCode, WorkOrderStatus> StatusByCode =
-        new Dictionary<WorkOrderStatusCode, WorkOrderStatus>
-        {
-            [WorkOrderStatusCode.None] = None,
-            [WorkOrderStatusCode.Draft] = Draft,
-            [WorkOrderStatusCode.Assigned] = Assigned,
-            [WorkOrderStatusCode.InProgress] = InProgress,
-            [WorkOrderStatusCode.Complete] = Complete,
-            [WorkOrderStatusCode.Cancelled] = Cancelled
-        }.ToImmutableDictionary();
-
-    private static WorkOrderStatus GetStatus(WorkOrderStatusCode code) => StatusByCode[code];
-
-    private static string GetCode(WorkOrderStatusCode code) =>
-        GetStatus(code).Code;
-
-    /// <summary>
-    /// Backed by <see cref="WorkOrderStatusCode"/>: every non-<see cref="WorkOrderStatusCode.None"/>
-    /// member contributes its mapped three-letter code as a lookup key.
+    /// Every populated status contributes its three-letter <see cref="Code"/> as a lookup key
+    /// (mirrors <see cref="KeyLookup"/>; <see cref="None"/> is resolved directly from the empty string).
     /// </summary>
     private static readonly ImmutableDictionary<string, WorkOrderStatus> CodeLookup =
-        Enum.GetValues<WorkOrderStatusCode>()
-            .Where(instance => instance != WorkOrderStatusCode.None)
-            .ToImmutableDictionary(GetCode, GetStatus, StringComparer.Ordinal);
+        AllStatuses.ToImmutableDictionary(instance => instance.Code, StringComparer.Ordinal);
 
     // SQL Server nchar(3) columns surface trailing-pad spaces; trimming keeps lookups stable.
     private static string NormalizeCode(string code) => code.Trim();
@@ -87,6 +61,20 @@ public class WorkOrderStatus : IEquatable<WorkOrderStatus>
         Key = key;
         FriendlyName = friendlyName;
         SortBy = sortBy;
+    }
+
+    /// <summary>
+    /// Builds the single explicit empty state (<see cref="None"/>): the named empty-identity
+    /// constants plus the explicit <see cref="IsEmpty"/> flag, which distinguishes the empty state
+    /// from any populated instance that happens to carry an empty <see cref="Code"/>.
+    /// </summary>
+    private WorkOrderStatus()
+    {
+        Code = NoIdentity;
+        Key = NoIdentity;
+        FriendlyName = NoIdentity;
+        SortBy = NoSortBy;
+        IsEmpty = true;
     }
 
     /// <summary>
@@ -121,6 +109,14 @@ public class WorkOrderStatus : IEquatable<WorkOrderStatus>
     /// Stable presentation ordering; higher values sort later.
     /// </summary>
     public byte SortBy { get; }
+
+    /// <summary>
+    /// Explicit empty-state flag: true only for <see cref="None"/> (built by the parameterless
+    /// empty-state constructor); false for every populated status, including any instance built
+    /// through the <see cref="WorkOrderStatus(string, string, string, byte)"/> constructor with an
+    /// empty <see cref="Code"/>.
+    /// </summary>
+    public bool IsEmpty { get; }
 
     /// <summary>
     /// The single display entry point for user-facing text (delegates to <see cref="FriendlyName"/>).
@@ -161,13 +157,6 @@ public class WorkOrderStatus : IEquatable<WorkOrderStatus>
 
     public static bool operator !=(WorkOrderStatus? left, WorkOrderStatus? right) =>
         !(left == right);
-
-    /// <summary>
-    /// True when this is the explicit empty state (<see cref="None"/>), the only status reachable
-    /// with <c>Code == ""</c> (via <see cref="None"/> directly, or <see cref="FromCode"/> /
-    /// <see cref="FromKey"/> resolving an empty string); false for any populated status.
-    /// </summary>
-    public bool IsEmpty => Code == "";
 
     /// <summary>
     /// True when this status is one of the open statuses (<see cref="Draft"/>, <see cref="Assigned"/>,

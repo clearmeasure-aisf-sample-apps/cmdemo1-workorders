@@ -122,11 +122,11 @@ public class WorkOrderStatusTests
         WorkOrderStatus? right = null;
 
         (left == right).ShouldBeTrue();
-        (AsNullable(WorkOrderStatus.Draft) == null).ShouldBeFalse();
-        (null == AsNullable(WorkOrderStatus.Draft)).ShouldBeFalse();
-    }
+        WorkOrderStatus? none = null;
 
-    private static WorkOrderStatus? AsNullable(WorkOrderStatus? status) => status;
+        (WorkOrderStatus.Draft == none).ShouldBeFalse();
+        (none == WorkOrderStatus.Draft).ShouldBeFalse();
+    }
 
     private static WorkOrderStatus SeparateDraft() =>
         new(WorkOrderStatus.Draft.Code, WorkOrderStatus.Draft.Key,
@@ -175,15 +175,33 @@ public class WorkOrderStatusTests
             .ToList();
 
         instanceProperties.Count(property => property.SetMethod is not null).ShouldBe(0);
-        instanceConstructors.Count.ShouldBe(1);
-        instanceConstructors[0].IsPublic.ShouldBeFalse();
-        var parameters = instanceConstructors[0].GetParameters();
-        parameters.Length.ShouldBe(4);
+        instanceConstructors.Count.ShouldBe(2);
+
+        var ctor = instanceConstructors.Single(c => c.GetParameters().Length == 4);
+        ctor.IsPublic.ShouldBeFalse();
+        var parameters = ctor.GetParameters();
         parameters[0].ParameterType.ShouldBe(typeof(string));
         parameters[1].ParameterType.ShouldBe(typeof(string));
         parameters[2].ParameterType.ShouldBe(typeof(string));
         parameters[3].ParameterType.ShouldBe(typeof(byte));
+
+        var emptyStateCtor = instanceConstructors.Single(c => c.GetParameters().Length == 0);
+        emptyStateCtor.IsPublic.ShouldBeFalse();
     }
+
+    [Test]
+    public void WhenConstructedWithEmptyStateCtorIsEmptyShouldBeTrue()
+    {
+        WorkOrderStatus.None.IsEmpty.ShouldBeTrue();
+        WorkOrderStatus.None.Code.ShouldBe("");
+
+        var codeOnlyEmpty = SeparateEmptyCode();
+        codeOnlyEmpty.Code.ShouldBe("");
+        codeOnlyEmpty.IsEmpty.ShouldBeFalse();
+    }
+
+    private static WorkOrderStatus SeparateEmptyCode() =>
+        new("", "", "", 0);
 
     [Test]
     public void WhenComparingTransientInstancesEqualsAndOperatorShouldAgree()
