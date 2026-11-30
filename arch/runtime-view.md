@@ -6,7 +6,7 @@ separately deployed container.
 
 ## Deployment boundary
 
-[Release](../.github/workflows/release.yml) extracts the `ChurchBulletin.UI` package, builds the root
+The release job of the [Build](../.github/workflows/build.yml) ([release-prepare.ps1](../scripts/ci/release-prepare.ps1)) extracts the `ChurchBulletin.UI` package, builds the root
 [Dockerfile](../Dockerfile), pushes its versioned image to Azure Container Registry, and creates an Octopus
 release. The container starts `dotnet ClearMeasure.Bootcamp.UI.Server.dll`; it is not an AppHost or Worker
 container. The Dockerfile exposes ports 8080 and 80; deployed ingress, resource names, replica counts and

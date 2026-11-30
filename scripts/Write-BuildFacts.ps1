@@ -5,8 +5,8 @@
   Writes build-facts.json: what GET /_build answers about the build an environment runs.
 
 .DESCRIPTION
-  The Release workflow calls this after it has zipped the published app, and the file lands in the root of that
-  zip (the content root of the running app), where src/UI/Server/BuildFacts serves it.
+  The release job (scripts/ci/release-prepare.ps1) calls this after it has extracted the UI into built/, and the file lands in the
+  root of the image's files (the content root of the running app), where src/UI/Server/BuildFacts serves it.
 
   Facts and where they come from:
     version, commit, commitUrl, builtAt, buildUrl   the parameters (the Build run that produced the packages)
@@ -59,7 +59,7 @@
 
 .EXAMPLE
   pwsh -NoProfile -File scripts/Write-BuildFacts.ps1 -Version 2.4.15 -RunId 123 -DownloadArtifacts -Package app.2.4.15.zip
-  What the Release workflow runs.
+  What the release job runs.
 #>
 [CmdletBinding()]
 param(

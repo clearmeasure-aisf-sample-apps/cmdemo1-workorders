@@ -21,7 +21,7 @@ version of the assembly and nulls.
 **Script:** `scripts/Write-BuildFacts.ps1` writes the file: the code from the checkout (`git ls-files`, non-blank
 lines), the rest from the Build run's artifacts (`test-results-linux`, `test-results-acceptance`,
 `code-coverage-linux`, `crap-metrics-linux`, `qodana-report`); a missing artifact is a null section, never a failed
-release. The Release workflow (the kit's `release.yml`, step "Stamp the build facts into the image's files") runs it
+release. The release job of the Build (`scripts/ci/release-prepare.ps1`, std-release's prepare hook) runs it
 with `-OutputPath built/build-facts.json` before `docker build`, so the image carries the file at its content root
 (`/app/build-facts.json`; the Dockerfile copies `built/` to `/app`). Locally:
 `pwsh -NoProfile -File scripts/Write-BuildFacts.ps1`.
