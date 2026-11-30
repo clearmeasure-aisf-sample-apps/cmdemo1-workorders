@@ -148,4 +148,16 @@ public class RemoveAttachmentCommandTests
 
         RemoveAttachmentCommand.Validate(workOrder, _creator, AttachmentOf(workOrder)).ShouldBe(ClosedMessage);
     }
+
+    [TestCase("Draft", true)]
+    [TestCase("Assigned", true)]
+    [TestCase("InProgress", true)]
+    [TestCase("Complete", false)]
+    [TestCase("Cancelled", false)]
+    public void CanRemove_ShouldFollowCanonicalOpenStatuses(string statusKey, bool expected)
+    {
+        var workOrder = NewWorkOrder(WorkOrderStatus.FromKey(statusKey));
+
+        RemoveAttachmentCommand.CanRemove(workOrder, _creator).ShouldBe(expected);
+    }
 }
