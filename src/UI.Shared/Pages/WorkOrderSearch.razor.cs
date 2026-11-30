@@ -215,7 +215,7 @@ public partial class WorkOrderSearch : AppComponentBase
 
     /// <summary>The results count pill: the page slice in table view, every result in board view.</summary>
     private string CountPillText =>
-        _state.View == SearchView.Board ? WorkOrderBoard.CountText(Model.Results.Length) : CurrentPage.CountText;
+        _state.View == SearchView.Board ? ResultCountText.All(Model.Results.Length).CountText : CurrentPage.CountText;
 
     private IReadOnlyList<string> BulkStatusOptions => _currentUser == null
         ? []
