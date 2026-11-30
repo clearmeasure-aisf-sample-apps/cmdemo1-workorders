@@ -35,7 +35,7 @@ public class AutoReformatAgentTests : AiAgentsAcceptanceTestBase
         for (var attempt = 0; attempt < 120 && rehydrated?.Description == order.Description; attempt++)
         {
             await Task.Delay(250);
-// Bounded poll of one work order until the reformat agent writes. Same key each attempt, not a per-row fan-out.
+            // Bounded poll of one work order until the reformat agent writes. Same key each attempt, not a per-row fan-out.
 #pragma warning disable CM0001 // Bounded poll of one work order until the reformat agent writes
             rehydrated = await Bus.Send(new WorkOrderByNumberQuery(order.Number!));
 #pragma warning restore CM0001

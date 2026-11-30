@@ -35,13 +35,16 @@ build.ps1
 build.sh
 codebase-audit-report # owner decision pending
 codecov.yml
+coverage-baseline.json # cmdemo1 pipeline standard (std-ci G5 coverage ratchet)
 coverlet.runsettings
+crap-baseline.json # cmdemo1 pipeline standard (std-ci G5b CRAP baseline)
 docs
 feature-proposals
 global.json
 images
 labs
 openspec
+pipeline.json # cmdemo1 pipeline standard (std-ci settings)
 plan.md # owner decision pending
 qodana.sarif.json
 qodana.yaml

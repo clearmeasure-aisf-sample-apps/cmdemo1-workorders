@@ -24,9 +24,14 @@ public class WorkOrderPrintTests
         ctx.JSInterop.Mode = JSRuntimeMode.Loose;
         var wo = new WorkOrder
         {
-            Number = "WO-1", Title = "Leaky roof", Status = WorkOrderStatus.Assigned,
-            Priority = WorkOrderPriority.High, Building = "Sanctuary", RoomNumber = "12",
-            Description = "Drips", Instructions = "Bucket",
+            Number = "WO-1",
+            Title = "Leaky roof",
+            Status = WorkOrderStatus.Assigned,
+            Priority = WorkOrderPriority.High,
+            Building = "Sanctuary",
+            RoomNumber = "12",
+            Description = "Drips",
+            Instructions = "Bucket",
             Creator = new Employee("a", "Ann", "Lee", "a@x.com"),
             Assignee = new Employee("b", "Bob", "Ray", "b@x.com"),
             CreatedDate = new DateTime(2025, 1, 15, 18, 30, 0, DateTimeKind.Utc),

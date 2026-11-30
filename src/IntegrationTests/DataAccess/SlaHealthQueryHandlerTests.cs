@@ -193,7 +193,7 @@ public class SlaHealthQueryHandlerTests
         var outsideWindow = WorkOrderBuilder.CompletedJustOutsideWindow(creator, window.Start, count: 12);
 
         await using var context = GivenCountedContext();
-        await GivenPersistedAsync(context, creator, [inWindow, ..outsideWindow]);
+        await GivenPersistedAsync(context, creator, [inWindow, .. outsideWindow]);
         context.Commands.Reset();
 
         var result = await WhenSlaQueriedThrough(context, clock);

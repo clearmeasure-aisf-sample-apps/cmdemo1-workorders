@@ -35,7 +35,10 @@ $script:GeneratedRootNames = [System.Collections.Generic.HashSet[string]]::new(
         'crap-metrics',
         'ChurchBulletin.db',
         'ChurchBulletin.db-shm',
-        'ChurchBulletin.db-wal'),
+        'ChurchBulletin.db-wal',
+        # cmdemo1 pipeline standard (std-ci): its checkout of the standard and its test results folder.
+        '.std',
+        'TestResults'),
     [StringComparer]::OrdinalIgnoreCase)
 $script:SkippedDirectoryNames = [System.Collections.Generic.HashSet[string]]::new(
     [string[]]@('.git', 'bin', 'obj', 'node_modules', 'TestResults', '.vs', 'artifacts', 'crap-metrics'),

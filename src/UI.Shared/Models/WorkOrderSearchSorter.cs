@@ -37,8 +37,12 @@ public static class WorkOrderSearchSorter
 
     private static readonly Dictionary<string, string> Labels = new()
     {
-        [SortColumns.Number] = "Work order", [SortColumns.Title] = "Title", [SortColumns.Status] = "Status",
-        [SortColumns.Priority] = "Priority", [SortColumns.Assignee] = "Assignee", [SortColumns.Room] = "Room",
+        [SortColumns.Number] = "Work order",
+        [SortColumns.Title] = "Title",
+        [SortColumns.Status] = "Status",
+        [SortColumns.Priority] = "Priority",
+        [SortColumns.Assignee] = "Assignee",
+        [SortColumns.Room] = "Room",
         [SortColumns.DueDate] = "Due date"
     };
 

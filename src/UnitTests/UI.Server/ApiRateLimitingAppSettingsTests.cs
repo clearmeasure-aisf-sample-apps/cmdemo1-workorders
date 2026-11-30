@@ -53,7 +53,11 @@ public class ApiRateLimitingAppSettingsTests
         // Bind onto deliberately non-default values so a key missing from the JSON cannot pass by inheriting the default.
         var bound = new ApiRateLimitingOptions
         {
-            Enabled = false, PermitLimit = -1, WindowSeconds = -1, SegmentsPerWindow = -1, QueueLimit = -1,
+            Enabled = false,
+            PermitLimit = -1,
+            WindowSeconds = -1,
+            SegmentsPerWindow = -1,
+            QueueLimit = -1,
             ApiKeyHeaderName = string.Empty,
         };
         section.Bind(bound);

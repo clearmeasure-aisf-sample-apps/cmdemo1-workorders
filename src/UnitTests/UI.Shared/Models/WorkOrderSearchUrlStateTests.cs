@@ -40,12 +40,7 @@ public class WorkOrderSearchUrlStateTests
     [Test]
     public void RoundTrip_AllValues_Preserved()
     {
-        var state = new WorkOrderSearchUrlState
-        {
-            Creator = "tlovejoy", Assignee = "gwillie", Status = WorkOrderStatus.InProgress.Key, OverdueOnly = true, DueThisWeekOnly = true, WaitingOnVendorOnly = true,
-            Priority = WorkOrderPriority.High, Building = "Fellowship Hall", Room = "101", OpenOnly = true, CompletedWithinDays = 30,
-            Q = "organ & pipes", Sort = "Priority", Descending = true, Page = 3, View = SearchView.Board
-        };
+        var state = EveryValue();
 
         var uri = state.ToRelativeUri();
         var parsed = WorkOrderSearchUrlState.FromQuery(ParseQuery(uri));
@@ -116,8 +111,12 @@ public class WorkOrderSearchUrlStateTests
     {
         var state = WorkOrderSearchUrlState.FromQuery(new Dictionary<string, string?>
         {
-            ["Priority"] = "Urgent", ["CompletedWithinDays"] = "-4", ["Page"] = "zero", ["Status"] = "Bogus",
-            ["OverdueOnly"] = "yes", ["Dir"] = "sideways"
+            ["Priority"] = "Urgent",
+            ["CompletedWithinDays"] = "-4",
+            ["Page"] = "zero",
+            ["Status"] = "Bogus",
+            ["OverdueOnly"] = "yes",
+            ["Dir"] = "sideways"
         });
 
         state.ShouldBe(WorkOrderSearchUrlState.Default);
@@ -131,7 +130,10 @@ public class WorkOrderSearchUrlStateTests
     {
         var state = WorkOrderSearchUrlState.FromQuery(new Dictionary<string, string?>
         {
-            ["priority"] = "high", ["status"] = "inprogress", ["overdueonly"] = "TRUE", ["q"] = "  lights  "
+            ["priority"] = "high",
+            ["status"] = "inprogress",
+            ["overdueonly"] = "TRUE",
+            ["q"] = "  lights  "
         });
 
         state.Priority.ShouldBe(WorkOrderPriority.High);
@@ -297,4 +299,24 @@ public class WorkOrderSearchUrlStateTests
     {
         WorkOrderSearchUrlState.RelativeUriForQuery(string.Empty).ShouldBe("workorder/search");
     }
+
+    private static WorkOrderSearchUrlState EveryValue() => new()
+    {
+        Creator = "tlovejoy",
+        Assignee = "gwillie",
+        Status = WorkOrderStatus.InProgress.Key,
+        OverdueOnly = true,
+        DueThisWeekOnly = true,
+        WaitingOnVendorOnly = true,
+        Priority = WorkOrderPriority.High,
+        Building = "Fellowship Hall",
+        Room = "101",
+        OpenOnly = true,
+        CompletedWithinDays = 30,
+        Q = "organ & pipes",
+        Sort = "Priority",
+        Descending = true,
+        Page = 3,
+        View = SearchView.Board
+    };
 }

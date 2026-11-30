@@ -1,0 +1,37 @@
+{
+  "$comment": "cmdemo1 pipeline standard: this repository's settings for std-ci (cmdemo1-system docs/pipeline-standard.md). Thresholds come from the standard, not from here. build.yml keeps its own extra jobs (SQL Server, Windows LocalDB, ARM, acceptance shards, dead-code gates, Qodana and CodeQL metrics for the twin) next to std-ci.",
+  "deployable": "ui",
+  "version": {
+    "major": 2,
+    "minor": 4
+  },
+  "language": "dotnet",
+  "solution": "src/ChurchBulletin.sln",
+  "test": {
+    "command": "bash scripts/ci/std-tests.sh",
+    "acceptance": "n/a",
+    "$comment": "Acceptance (Playwright, 6 shards plus ARM) stays in build.yml's Acceptance Tests jobs, which are required through Build result; std-ci runs unit and SQLite integration tests."
+  },
+  "coverage": {
+    "baselineFile": "coverage-baseline.json"
+  },
+  "crap": {
+    "baselineFile": "crap-baseline.json"
+  },
+  "qodana": {
+    "baseline": "qodana.sarif.json"
+  },
+  "codeql": {
+    "languages": [
+      "csharp",
+      "actions"
+    ]
+  },
+  "artifact": {
+    "kind": "n/a",
+    "$comment": "release.yml still builds and releases the ui image until rollout step 12 (std-release)."
+  },
+  "octopus": {
+    "project": "cmdemo1-ui"
+  }
+}
