@@ -23,7 +23,7 @@ The live tdd component is not named by the legacy ARM defaults in `src/Core/Cont
 | Type | `Microsoft.Insights/components` |
 | Source | `https://blue-bush-041023510.1.azurestaticapps.net/topology.json` |
 
-The subscription id is not stored here. Use the repository variable `AZURE_SUBSCRIPTION_ID` already used by `.github/workflows/release.yml`. Pass `-ResourceGroup` and `-AppInsightsName` to query a different component. The Bicep template has no environment name of its own.
+The subscription id is not stored here. Use the repository variable `AZURE_SUBSCRIPTION_ID` already used by the release job of `.github/workflows/build.yml`. Pass `-ResourceGroup` and `-AppInsightsName` to query a different component. The Bicep template has no environment name of its own.
 
 ## Run the query
 

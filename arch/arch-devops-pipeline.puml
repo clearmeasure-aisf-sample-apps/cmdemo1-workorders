@@ -72,7 +72,7 @@ System_Boundary(github, "GitHub") {
     Rel_R(merge, master_build, "on: push (master)")
 }
 
-System_Boundary(release_wf, "Release Workflow (.github/workflows/release.yml)") {
+System_Boundary(release_wf, "Release job (build.yml job release, std-release)") {
     Component(rel_image, "Build and push the UI image", "docker, az acr", "UI package contents plus build-facts.json; image tag write-locked")
     Component(rel_octopus, "Push packages, create the release", "Octopus actions", "database and acceptance-test packages to the built-in feed")
 
@@ -92,12 +92,12 @@ Rel(dev, feature_push, "git push")
 Rel_D(feature_push, build_wf, "on: push (all branches)")
 Rel_D(build_result, branch_checks, "required check")
 
-Rel_D(master_build, release_wf, "workflow_run (Build completed, success, master)")
+Rel_D(master_build, release_wf, "needs: Build result (master, code changed)")
 Rel_R(release_wf, octopus, "release MAJOR.MINOR.run_number")
 
 legend
 |= Topic |= Note |
-| Packages | build.yml publishes the NuGet packages to GitHub Packages. release.yml pushes the UI image to the system's container registry and the database and acceptance-test packages to the Octopus built-in feed |
+| Packages | build.yml publishes the NuGet packages to GitHub Packages. The release job (std-release) pushes the UI image to the system's container registry and the database and acceptance-test packages to the Octopus built-in feed |
 | security-scan | the job in build.yml is disabled (if: false); secrets are scanned by secret-scan.yml |
 | Deployment | Octopus Deploy deploys the release (approvals and the GitOps pin are Octopus's). The deployed runtime is drawn by the platform's health dashboard: https:~//blue-bush-041023510.1.azurestaticapps.net/#runtime/prod |
 endlegend
