@@ -57,6 +57,69 @@ public class NewWorkOrderArgumentsTests
     }
 
     [Test]
+    public void ShouldAgreeOnValidity_WhenErrorAndToDraftAreBothUsed()
+    {
+        var arguments = new NewWorkOrderArguments
+        {
+            Title = "Fix the boiler", Description = "It is cold.", DueDate = "2027-03-01",
+            Priority = "high", Building = "Annex"
+        };
+
+        var draft = arguments.ToDraft(WorkOrderToolMother.Creator(), "WO-44");
+        var error = arguments.Error;
+
+        error.ShouldBeNull();
+        draft.DueDate.ShouldBe(new DateOnly(2027, 3, 1));
+        draft.Priority.ShouldBe(WorkOrderPriority.High);
+        draft.Building.ShouldBe("Annex");
+    }
+
+    [Test]
+    public void ShouldKeepTheHighPriorityAndBuilding_WhenBothAreValid()
+    {
+        var arguments = new NewWorkOrderArguments
+        {
+            Title = "Fix the boiler", Description = "It is cold.", Priority = "High", Building = "Annex"
+        };
+
+        var draft = arguments.ToDraft(WorkOrderToolMother.Creator(), "WO-45");
+
+        arguments.Error.ShouldBeNull();
+        draft.Priority.ShouldBe(WorkOrderPriority.High);
+        draft.Building.ShouldBe("Annex");
+    }
+
+    [Test]
+    public void ShouldReportTheBuildingError_WhenTheBuildingExceedsTheMaximum()
+    {
+        var arguments = new NewWorkOrderArguments
+        {
+            Title = "Fix the boiler", Description = "It is cold.", Building = new string('b', WorkOrderBuildingRule.MaxLength + 1)
+        };
+
+        var draft = arguments.ToDraft(WorkOrderToolMother.Creator(), "WO-46");
+
+        arguments.Error.ShouldBe(WorkOrderBuildingRule.Message);
+        draft.Building.ShouldBeNull();
+        draft.Priority.ShouldBe(WorkOrderPriority.Medium);
+    }
+
+    [Test]
+    public void ShouldReportThePriorityError_WhenThePriorityIsInvalid()
+    {
+        var arguments = new NewWorkOrderArguments
+        {
+            Title = "Fix the boiler", Description = "It is cold.", Priority = "Urgent", Building = " Annex "
+        };
+
+        var draft = arguments.ToDraft(WorkOrderToolMother.Creator(), "WO-47");
+
+        arguments.Error.ShouldBe("Invalid priority 'Urgent'. Valid values are: Low, Medium, High.");
+        draft.Priority.ShouldBe(WorkOrderPriority.Medium);
+        draft.Building.ShouldBe("Annex");
+    }
+
+    [Test]
     public void ShouldRejectTheDescription_WhenItIsLongerThanTheMaximum()
     {
         var description = new string('d', WorkOrder.DescriptionMaxLength + 1);
