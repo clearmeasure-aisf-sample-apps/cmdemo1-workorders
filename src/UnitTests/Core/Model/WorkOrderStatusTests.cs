@@ -226,6 +226,31 @@ public class WorkOrderStatusTests
     }
 
     [Test]
+    public void PaddedCodeInstancesShouldBeEqualAndHashEqualToCanonicalForm()
+    {
+        var paddedDraft = new WorkOrderStatus("DRT ", "draft", "Draft", 1);
+
+        paddedDraft.Equals(WorkOrderStatus.Draft).ShouldBeTrue();
+        WorkOrderStatus.Draft.Equals(paddedDraft).ShouldBeTrue();
+        (paddedDraft == WorkOrderStatus.Draft).ShouldBeTrue();
+        (paddedDraft != WorkOrderStatus.Draft).ShouldBeFalse();
+        paddedDraft.GetHashCode().ShouldBe(WorkOrderStatus.Draft.GetHashCode());
+
+        var frontPadded = new WorkOrderStatus(" CNL", "cancelled", "Cancelled", 5);
+        frontPadded.Equals(WorkOrderStatus.Cancelled).ShouldBeTrue();
+        frontPadded.GetHashCode().ShouldBe(WorkOrderStatus.Cancelled.GetHashCode());
+    }
+
+    [Test]
+    public void CanonicalCodeEqualityAndHashShouldBeUnchangedByRefactor()
+    {
+        var canonicalCopy = SeparateDraft();
+
+        canonicalCopy.Equals(WorkOrderStatus.Draft).ShouldBeTrue();
+        canonicalCopy.GetHashCode().ShouldBe(WorkOrderStatus.Draft.GetHashCode());
+    }
+
+    [Test]
     public void Equals_ShouldReturnFalse_WhenOtherIsNull()
     {
         WorkOrderStatus.Draft.Equals(null).ShouldBeFalse();
