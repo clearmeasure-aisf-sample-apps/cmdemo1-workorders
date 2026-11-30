@@ -1,5 +1,3 @@
-// ReSharper disable PropertyCanBeMadeInitOnly.Global -- Qodana P5 (#9440): System.Text.Json set-by-convention requires a mutable setter on FriendlyName
-
 using System.Collections.Immutable;
 using System.Text.Json.Serialization;
 
@@ -111,7 +109,7 @@ public class WorkOrderStatus : IEquatable<WorkOrderStatus>
     /// Display-only text. Never used for identity, lookup, or the wire format;
     /// use <see cref="Display"/> for presentation.
     /// </summary>
-    public string FriendlyName { get; set; }
+    public string FriendlyName { get; }
 
     /// <summary>
     /// Stable presentation ordering; higher values sort later.
@@ -132,7 +130,7 @@ public class WorkOrderStatus : IEquatable<WorkOrderStatus>
         && GetType() == other.GetType()
         && CodesEqual(other.Code);
 
-    private bool CodesEqual(string? otherCode) =>
+    private bool CodesEqual(string otherCode) =>
         string.Equals(Code, otherCode, StringComparison.Ordinal);
 
     public override bool Equals(object? obj) => Equals(obj as WorkOrderStatus);

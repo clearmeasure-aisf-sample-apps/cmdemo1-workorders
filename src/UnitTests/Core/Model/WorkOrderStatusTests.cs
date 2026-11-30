@@ -1,3 +1,4 @@
+using System.Reflection;
 using System.Text.Json;
 using ClearMeasure.Bootcamp.Core.Model;
 using ClearMeasure.Bootcamp.UnitTests.Core.Queries;
@@ -162,6 +163,26 @@ public class WorkOrderStatusTests
         (none == WorkOrderStatus.None).ShouldBeTrue();
         none.Equals(WorkOrderStatus.None).ShouldBeTrue();
         Should.NotThrow(none.GetHashCode);
+    }
+
+    [Test]
+    public void WorkOrderStatusShouldBeFullyImmutable()
+    {
+        var type = typeof(WorkOrderStatus);
+        var instanceProperties = type.GetProperties(BindingFlags.Public | BindingFlags.Instance);
+        var instanceConstructors = type.GetMembers(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly)
+            .OfType<ConstructorInfo>()
+            .ToList();
+
+        instanceProperties.Count(property => property.SetMethod is not null).ShouldBe(0);
+        instanceConstructors.Count.ShouldBe(1);
+        instanceConstructors[0].IsPublic.ShouldBeFalse();
+        var parameters = instanceConstructors[0].GetParameters();
+        parameters.Length.ShouldBe(4);
+        parameters[0].ParameterType.ShouldBe(typeof(string));
+        parameters[1].ParameterType.ShouldBe(typeof(string));
+        parameters[2].ParameterType.ShouldBe(typeof(string));
+        parameters[3].ParameterType.ShouldBe(typeof(byte));
     }
 
     [Test]
