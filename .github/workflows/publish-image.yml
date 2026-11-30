@@ -141,7 +141,7 @@ jobs:
       # Packages first so the artifact is available before the image push finishes.
       - name: Upload NuGet Package artifacts
         if: steps.gate.outputs.should_publish == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         timeout-minutes: 3
         with:
           name: churchbulletin-nuget-packages-pr
