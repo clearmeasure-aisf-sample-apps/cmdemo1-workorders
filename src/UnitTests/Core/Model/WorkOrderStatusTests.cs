@@ -135,6 +135,33 @@ public class WorkOrderStatusTests
         new(WorkOrderStatus.Draft.Code, WorkOrderStatus.Draft.Key,
             WorkOrderStatus.Draft.FriendlyName, WorkOrderStatus.Draft.SortBy);
 
+    private static WorkOrderStatus SeparatePadded(WorkOrderStatus canonical, string paddedCode) =>
+        new(paddedCode, canonical.Key, canonical.FriendlyName, canonical.SortBy);
+
+    [Test]
+    public void WhenSeparatelyConstructedStatusHasPaddedCodeItShouldCompareAndHashLikeTheCanonicalInstance()
+    {
+        var paddedDraft = SeparatePadded(WorkOrderStatus.Draft, "DRT ");
+
+        (paddedDraft == WorkOrderStatus.Draft).ShouldBeTrue();
+        (paddedDraft != WorkOrderStatus.Draft).ShouldBeFalse();
+        paddedDraft.Equals(WorkOrderStatus.Draft).ShouldBeTrue();
+        paddedDraft.GetHashCode().ShouldBe(WorkOrderStatus.Draft.GetHashCode());
+
+        var leadingPaddedDraft = SeparatePadded(WorkOrderStatus.Draft, " DRT");
+
+        (leadingPaddedDraft == WorkOrderStatus.Draft).ShouldBeTrue();
+        leadingPaddedDraft.Equals(WorkOrderStatus.Draft).ShouldBeTrue();
+        leadingPaddedDraft.GetHashCode().ShouldBe(WorkOrderStatus.Draft.GetHashCode());
+
+        var paddedAssigned = SeparatePadded(WorkOrderStatus.Assigned, "ASD ");
+
+        (paddedAssigned == WorkOrderStatus.Assigned).ShouldBeTrue();
+        (paddedAssigned != WorkOrderStatus.Assigned).ShouldBeFalse();
+        paddedAssigned.Equals(WorkOrderStatus.Assigned).ShouldBeTrue();
+        paddedAssigned.GetHashCode().ShouldBe(WorkOrderStatus.Assigned.GetHashCode());
+    }
+
     [Test]
     public void WhenComparingRoundTrippedJsonStatusShouldReturnCanonicalInstanceEqualByValue()
     {
@@ -206,6 +233,7 @@ public class WorkOrderStatusTests
     private static WorkOrderStatus SeparateEmptyCode() =>
         new("", "", "", 0);
 
+
     [Test]
     public void WhenComparingTransientInstancesEqualsAndOperatorShouldAgree()
     {
@@ -214,6 +242,17 @@ public class WorkOrderStatusTests
 
         (none == fromEmptyCode).ShouldBe(none.Equals(fromEmptyCode));
         (fromEmptyCode == none).ShouldBe(fromEmptyCode.Equals(none));
+    }
+
+    [Test]
+    public void WhenTransientInstanceHasPaddedCodeItShouldCompareAndHashLikeTheCanonicalInstance()
+    {
+        var paddedCodeInstance = new WorkOrderStatus("DRT ", "Draft", "Draft", 1);
+
+        (paddedCodeInstance == WorkOrderStatus.Draft).ShouldBeTrue();
+        paddedCodeInstance.Equals(WorkOrderStatus.Draft).ShouldBeTrue();
+        (paddedCodeInstance != WorkOrderStatus.Assigned).ShouldBeTrue();
+        paddedCodeInstance.GetHashCode().ShouldBe(WorkOrderStatus.Draft.GetHashCode());
     }
 
     [Test]

@@ -89,7 +89,8 @@ public class WorkOrderStatus : IEquatable<WorkOrderStatus>
 
     /// <summary>
     /// Database/ORM identity (SQL Server <c>nchar(3)</c>). Trailing pad spaces from the column
-    /// are trimmed on lookup by <see cref="FromCode"/>; never used as the JSON wire identity.
+    /// are trimmed on lookup by <see cref="FromCode"/> and for value equality and hashing
+    /// (padded codes compare equal to their un-padded form); never used as the JSON wire identity.
     /// </summary>
     public string Code { get; }
 
@@ -123,7 +124,11 @@ public class WorkOrderStatus : IEquatable<WorkOrderStatus>
     /// </summary>
     public string Display => FriendlyName;
 
-    /// <inheritdoc />
+    /// <summary>
+    /// Value equality by <see cref="Code"/> (not reference): the trimmed codes are compared with
+    /// <see cref="StringComparison.Ordinal"/>, so instances whose codes differ only in padding
+    /// (e.g. SQL Server <c>nchar(3)</c> trailing spaces) are equal and share <see cref="GetHashCode"/>.
+    /// </summary>
     public bool Equals(WorkOrderStatus? other) =>
         ReferenceEquals(this, other) || HasSameCode(other);
 
@@ -133,7 +138,7 @@ public class WorkOrderStatus : IEquatable<WorkOrderStatus>
         && CodesEqual(other.Code);
 
     private bool CodesEqual(string otherCode) =>
-        string.Equals(Code, otherCode, StringComparison.Ordinal);
+        string.Equals(NormalizeCode(Code), NormalizeCode(otherCode), StringComparison.Ordinal);
 
     public override bool Equals(object? obj) => Equals(obj as WorkOrderStatus);
 
@@ -144,7 +149,7 @@ public class WorkOrderStatus : IEquatable<WorkOrderStatus>
 
     public override int GetHashCode()
     {
-        return Code.GetHashCode();
+        return NormalizeCode(Code).GetHashCode();
     }
 
     /// <summary>
