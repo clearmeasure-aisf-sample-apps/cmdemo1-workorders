@@ -251,6 +251,12 @@ public class WorkOrderStatusTests
     }
 
     [Test]
+    public void TypeShouldBeSealedToPreventSubclassEqualityDrift()
+    {
+        typeof(WorkOrderStatus).IsSealed.ShouldBeTrue();
+    }
+
+    [Test]
     public void Equals_ShouldReturnTrue_WhenCodesMatch()
     {
         WorkOrderStatus.Draft.Equals(WorkOrderStatus.Draft).ShouldBeTrue();
