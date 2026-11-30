@@ -19,15 +19,11 @@ public static class WorkOrderRoomNumberRule
     /// Room entry length error when the value changed; an unchanged legacy room is allowed.
     /// </summary>
     public static string? ValidateChanged(string? roomNumber, string? previousRoomNumber) =>
-        roomNumber != previousRoomNumber && Exceeds(roomNumber, EntryMaxLength)
+        roomNumber != previousRoomNumber && WorkOrderLengths.Exceeds(roomNumber, EntryMaxLength)
             ? Message
             : null;
 
     /// <summary>Cuts a room number to <see cref="MaxLength"/> characters for storage.</summary>
     public static string TruncateForStorage(string roomNumber) =>
         roomNumber.Length <= MaxLength ? roomNumber : roomNumber[..MaxLength];
-
-    /// <summary>True when <paramref name="value"/> is longer than <paramref name="maxLength"/>.</summary>
-    private static bool Exceeds(string? value, int maxLength) =>
-        value is { Length: var length } && length > maxLength;
 }

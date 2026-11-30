@@ -15,15 +15,15 @@ public class WorkOrderFloorRuleTests
         WorkOrderFloorRule.MaxLength.ShouldBe(WorkOrder.FloorMaxLength);
 
     [Test]
-    public void CannotExceed_MatchesPreRefactorWording() =>
-        WorkOrderFloorRule.CannotExceed.ShouldBe("Floor cannot exceed 20 characters.");
+    public void Message_MatchesPreRefactorWording() =>
+        WorkOrderFloorRule.Message.ShouldBe("Floor cannot exceed 20 characters.");
 
     [Test]
     public void Error_ReturnsNull_WhenAtMaxLength() =>
         WorkOrderFloorRule.Error(new string('F', WorkOrder.FloorMaxLength)).ShouldBeNull();
 
     [Test]
-    public void Error_ReturnsCannotExceed_WhenOverMaxLength() =>
+    public void Error_ReturnsMessage_WhenOverMaxLength() =>
         WorkOrderFloorRule.Error(new string('F', WorkOrder.FloorMaxLength + 1))
-            .ShouldBe(WorkOrderFloorRule.CannotExceed);
+            .ShouldBe(WorkOrderFloorRule.Message);
 }

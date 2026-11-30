@@ -66,7 +66,7 @@ public class WorkOrderManageModel : IValidatableObject
     [Required, StringLength(WorkOrderDescriptionRule.MaxLength, ErrorMessage = WorkOrderDescriptionRule.Message)]
     public string? Description { get; set; }
 
-    [StringLength(WorkOrderInstructionsRule.MaxLength, ErrorMessage = WorkOrderInstructionsRule.CannotExceed)]
+    [StringLength(WorkOrderInstructionsRule.MaxLength, ErrorMessage = WorkOrderInstructionsRule.Message)]
     public string? Instructions { get; set; }
 
     public bool IsReadOnly { get; set; }
@@ -124,7 +124,7 @@ public class WorkOrderManageModel : IValidatableObject
     /// <summary>
     /// Optional floor the work happens on.
     /// </summary>
-    [StringLength(WorkOrderFloorRule.MaxLength, ErrorMessage = WorkOrderFloorRule.CannotExceed)]
+    [StringLength(WorkOrderFloorRule.MaxLength, ErrorMessage = WorkOrderFloorRule.Message)]
     public string? Floor { get; set; }
 
     /// <summary>Reason typed when shelving an in-progress work order.</summary>

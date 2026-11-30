@@ -62,7 +62,7 @@ public class WorkOrderManageModelInstructionsTests
         var results = Validate(model);
 
         results.Single(r => r.MemberNames.Contains(nameof(WorkOrderManageModel.Instructions)))
-            .ErrorMessage.ShouldBe(WorkOrderInstructionsRule.CannotExceed);
+            .ErrorMessage.ShouldBe(WorkOrderInstructionsRule.Message);
     }
 
     private static WorkOrderManageModel ValidModel()
