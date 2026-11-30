@@ -23,7 +23,7 @@
     <PackageVersion Include="BlazorMvc" Version="2.1.1" />
     <PackageVersion Include="bunit" Version="2.9.0" />
     <PackageVersion Include="ClearMeasureLabs.HostedEndpoint.SqlServerTransport" Version="1.0.30" />
-    <PackageVersion Include="coverlet.collector" Version="6.0.4" />
+    <PackageVersion Include="coverlet.collector" Version="10.1.1" />
     <PackageVersion Include="coverlet.msbuild" Version="6.0.4" />
     <PackageVersion Include="DbUp" Version="5.0.41" />
     <PackageVersion Include="dbup-sqlserver" Version="6.0.16" />
