@@ -72,7 +72,7 @@ public partial class WorkOrderSearch : AppComponentBase
     {
         _showPriorityBadges = await FeatureFlags.IsEnabledAsync(FeatureFlagNames.ShowPriorityBadges);
         _earlyAccessBanner = await FeatureFlags.IsEnabledAsync(FeatureFlagNames.EarlyAccessBanner);
-        StatusOptions = WorkOrderStatus.GetAllItems().Select(s => new SelectListItem(s.Key, s.FriendlyName)).ToList();
+        StatusOptions = WorkOrderStatus.GetAllItems().Select(s => new SelectListItem(s.Key, s.Display)).ToList();
         var employees = await Bus.Send(new EmployeeGetAllQuery());
         UserOptions = employees.Select(e => new SelectListItem(e.UserName, e.DisplayName)).ToList();
         if (await FeatureFlags.IsEnabledAsync(FeatureFlagNames.BuildingManagement))

@@ -38,7 +38,7 @@
                         {
                             <KpiCard TestId="@(nameof(Elements.StatusCard) + card.Status.Key)"
                                      ValueTestId="@(nameof(Elements.StatusCardCount) + card.Status.Key)"
-                                     Label="@card.Status.FriendlyName" Count="card.Count" Tone="@card.Tone" Icon="@card.Icon"
+                                     Label="@card.Status.Display" Count="card.Count" Tone="@card.Tone" Icon="@card.Icon"
                                      Href="@StatusHref(card.Status)"/>
                         }
                     </section>

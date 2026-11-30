@@ -28,7 +28,7 @@ public static class WorkOrderSearchSorter
         {
             [SortColumns.Number] = (rows, desc) => By(rows, r => r.Number, desc, Text),
             [SortColumns.Title] = (rows, desc) => By(rows, r => r.Title, desc, Text),
-            [SortColumns.Status] = (rows, desc) => By(rows, r => r.Status.FriendlyName, desc, Text),
+            [SortColumns.Status] = (rows, desc) => By(rows, r => r.Status.Display, desc, Text),
             [SortColumns.Priority] = (rows, desc) => By(rows, r => (int)r.WorkOrder.Priority, desc, Comparer<int>.Default),
             [SortColumns.Assignee] = (rows, desc) => By(rows, r => r.Assignee?.DisplayName, desc, Text),
             [SortColumns.Room] = (rows, desc) => By(rows, r => r.WorkOrder.RoomNumber, desc, Text),

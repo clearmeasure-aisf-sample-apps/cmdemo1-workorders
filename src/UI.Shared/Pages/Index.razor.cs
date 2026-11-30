@@ -66,7 +66,7 @@ public partial class Index : AppComponentBase, IListener<WorkOrderChangedEvent>
         var when = activity == null
             ? ""
             : $"{WorkOrderActivityKindText.DisplayName(activity.Kind)} {activity.ChurchDate.ToString("MMM d, yyyy", CultureInfo.InvariantCulture)} · ";
-        return when + order.Status.FriendlyName;
+        return when + order.Status.Display;
     }
 
     private static string RecentActivityLinkLabel(WorkOrder order)

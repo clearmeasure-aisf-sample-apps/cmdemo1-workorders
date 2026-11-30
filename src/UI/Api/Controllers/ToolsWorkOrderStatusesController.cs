@@ -27,7 +27,7 @@ public class ToolsWorkOrderStatusesController : ControllerBase
     public IActionResult Get()
     {
         var statuses = WorkOrderStatus.GetAllItems()
-            .Select(s => new WorkOrderStatusDto(s.Code, s.Key, s.FriendlyName, s.SortBy))
+            .Select(s => new WorkOrderStatusDto(s.Code, s.Key, s.Display, s.SortBy))
             .ToArray();
 
         return Ok(statuses);
