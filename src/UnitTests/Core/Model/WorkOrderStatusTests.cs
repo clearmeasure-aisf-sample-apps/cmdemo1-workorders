@@ -124,7 +124,7 @@ public class WorkOrderStatusTests
     {
         var original = WorkOrderStatus.Complete;
         var json = JsonSerializer.Serialize(original);
-        var deserialized = JsonSerializer.Deserialize<WorkOrderStatus>(json);
+        var deserialized = RoundTrip<WorkOrderStatus>(json);
 
         ReferenceEquals(deserialized, original).ShouldBeTrue();
         (deserialized == original).ShouldBeTrue();
@@ -332,7 +332,7 @@ public class WorkOrderStatusTests
         var json = JsonSerializer.Serialize(original);
 
         json.ShouldBe("\"\"");
-        var deserialized = JsonSerializer.Deserialize<WorkOrderStatus>(json);
+        var deserialized = RoundTrip<WorkOrderStatus>(json);
 
         deserialized.ShouldBe(original);
         ReferenceEquals(deserialized, original).ShouldBeTrue();
@@ -346,7 +346,7 @@ public class WorkOrderStatusTests
 
         statusJson.ShouldBe(keyJson);
 
-        var deserialized = JsonSerializer.Deserialize<WorkOrderStatus>(statusJson);
+        var deserialized = RoundTrip<WorkOrderStatus>(statusJson);
 
         ReferenceEquals(deserialized, status).ShouldBeTrue();
     }
@@ -363,7 +363,7 @@ public class WorkOrderStatusTests
 
         json.ShouldBe("\"\"");
 
-        var deserialized = JsonSerializer.Deserialize<WorkOrderStatus>(json);
+        var deserialized = RoundTrip<WorkOrderStatus>(json);
 
         ReferenceEquals(deserialized, WorkOrderStatus.None).ShouldBeTrue();
     }
