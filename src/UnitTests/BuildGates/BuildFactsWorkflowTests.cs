@@ -3,45 +3,61 @@ using Shouldly;
 namespace ClearMeasure.Bootcamp.UnitTests.BuildGates;
 
 /// <summary>
-/// The Release workflow, the script it calls and the Build workflow's artifacts have to agree, or
+/// The release's prepare hook, the script it calls and the Build workflow's artifacts have to agree, or
 /// <c>GET /_build</c> answers nulls without anything failing.
 /// </summary>
 [TestFixture]
 public class BuildFactsWorkflowTests
 {
-    private const string StampStep = "Stamp the build facts into the image's files";
+    private const string PreparePath = "scripts/ci/release-prepare.ps1";
 
     private const string ScriptPath = "scripts/Write-BuildFacts.ps1";
 
+    // The release is std-release (pipeline standard std-v1.4, rollout step 12): pipeline.json release.prepare runs
+    // scripts/ci/release-prepare.ps1 after the Build's packages are downloaded and before the image is built.
     [Test]
-    public void ReleaseWorkflow_WhenRead_StampsTheFactsBetweenExtractingTheUiAndBuildingTheImage()
+    public void PipelineConfig_WhenRead_RunsThePrepareHookBeforeTheImageBuild()
     {
-        var steps = ReleaseWorkflowWithTheStampStep().StepNames().ToList();
+        var config = RepositoryCheckout.Current.ReadText("pipeline.json");
 
-        steps.IndexOf("Extract the UI for the image").ShouldBeGreaterThan(-1);
-        steps.IndexOf(StampStep).ShouldBeGreaterThan(steps.IndexOf("Extract the UI for the image"));
-        steps.IndexOf("Build and push the image").ShouldBeGreaterThan(steps.IndexOf(StampStep));
+        config.ShouldContain("\"prepare\": \"pwsh -NoProfile -File scripts/ci/release-prepare.ps1\"");
+        config.ShouldContain("\"dockerfile\": \"Dockerfile\"");
+        config.ShouldContain("\"name\": \"churchbulletin-nuget-packages\"");
     }
 
     [Test]
-    public void ReleaseWorkflow_WhenRead_CallsTheScriptWithParametersItHas()
+    public void PrepareHook_WhenRead_StampsTheFactsAfterExtractingTheUi()
     {
-        var step = ReleaseWorkflowWithTheStampStep().Step(StampStep);
+        var prepare = RepositoryCheckout.Current.ReadText(PreparePath);
+
+        var extract = prepare.IndexOf("Copy-Item -Path (Join-Path $dll.DirectoryName '*') -Destination ./built", StringComparison.Ordinal);
+        var stamp = prepare.IndexOf("& ./scripts/Write-BuildFacts.ps1", StringComparison.Ordinal);
+        extract.ShouldBeGreaterThan(-1);
+        stamp.ShouldBeGreaterThan(extract);
+    }
+
+    [Test]
+    public void PrepareHook_WhenRead_WritesTheFactsIntoTheImageFolder()
+    {
+        var call = WriteBuildFactsCall();
+
+        call.ShouldContain("-RunId $env:RUN_ID");
+        // The image is built from ./built (Dockerfile: COPY /built/ /app): the file is written there, not into a zip.
+        call.ShouldContain("-OutputPath 'built/build-facts.json'");
+        call.ShouldNotContain("-Package");
+    }
+
+    [TestCase("DownloadArtifacts")]
+    [TestCase("Version")]
+    [TestCase("RunId")]
+    [TestCase("BuiltAt")]
+    [TestCase("OutputPath")]
+    public void PrepareHook_WhenRead_CallsTheScriptWithAParameterItHas(string parameter)
+    {
         var script = RepositoryCheckout.Current.ReadText(ScriptPath);
 
-        step.ShouldContain("if: hashFiles('scripts/Write-BuildFacts.ps1') != ''");
-        step.ShouldContain("GH_TOKEN: ${{ github.token }}");
-        step.ShouldContain("./scripts/Write-BuildFacts.ps1 -DownloadArtifacts");
-        step.ShouldContain("-RunId '${{ github.event.workflow_run.id }}'");
-
-        // The image is built from ./built (Dockerfile: COPY /built/ /app): the file is written there, not into a zip.
-        step.ShouldContain("-OutputPath 'built/build-facts.json'");
-        step.ShouldNotContain("-Package");
-        foreach (var parameter in new[] { "DownloadArtifacts", "Version", "RunId", "BuiltAt", "OutputPath" })
-        {
-            step.ShouldContain($"-{parameter}");
-            script.ShouldMatch($@"\[(string|switch)\]\${parameter}\b");
-        }
+        WriteBuildFactsCall().ShouldContain($"-{parameter}");
+        script.ShouldMatch($@"\[(string|switch)\]\${parameter}\b");
     }
 
     [TestCase("test-results-linux")]
@@ -58,17 +74,8 @@ public class BuildFactsWorkflowTests
         script.ShouldContain($"'{artifact}'");
     }
 
-    // release.yml is the demo-environment kit's file (its sync-app-workflows.ps1 writes it; it is not edited here).
-    // A copy older than the kit's build-facts step has nothing to check yet, and the release then stamps no facts.
-    private static WorkflowFile ReleaseWorkflowWithTheStampStep()
-    {
-        var workflow = WorkflowFile.Read(RepositoryCheckout.Current, "release.yml");
-        if (!workflow.StepNames().Contains(StampStep))
-        {
-            Assert.Ignore(
-                "release.yml has no build-facts step: it is older than the kit's template. Run the kit's sync-app-workflows.ps1.");
-        }
-
-        return workflow;
-    }
+    private static string WriteBuildFactsCall() =>
+        RepositoryCheckout.Current.ReadText(PreparePath)
+            .Split('\n')
+            .Single(line => line.StartsWith("& ./scripts/Write-BuildFacts.ps1", StringComparison.Ordinal));
 }

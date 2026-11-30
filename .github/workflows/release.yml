@@ -10,11 +10,11 @@
 # Credentials: GitHub OIDC only (environment "release"). Deployments, approvals and the GitOps pin are Octopus's.
 name: Release
 
+# Retired by the pipeline standard (rollout step 12): build.yml's release job (std-release@std-v1.4) releases now. No
+# trigger remains (a manual run has no workflow_run, so job packages is skipped and nothing is released); rollout step
+# 15 deletes this file once the new release has been green twice.
 on:
-  workflow_run:
-    workflows: ["Build"]
-    types: [completed]
-    branches: [master]
+  workflow_dispatch:
 
 permissions:
   contents: read
