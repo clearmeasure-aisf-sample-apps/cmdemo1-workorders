@@ -147,4 +147,28 @@ public class NewWorkOrderArgumentsTests
 
         error.ShouldBe(WorkOrderDescriptionRule.Message);
     }
+
+    [Test]
+    public void ShouldReportTheTitleError_WhenTheTitleExceedsTheMaximum()
+    {
+        var arguments = new NewWorkOrderArguments
+        {
+            Title = new string('t', WorkOrderTitleRule.MaxLength + 1),
+            Description = "It is cold."
+        };
+
+        arguments.Error.ShouldBe(WorkOrderTitleRule.Message);
+    }
+
+    [Test]
+    public void ShouldReportNoTitleError_WhenTheTitleIsWithinTheMaximum()
+    {
+        var arguments = new NewWorkOrderArguments
+        {
+            Title = new string('t', WorkOrderTitleRule.MaxLength),
+            Description = "It is cold."
+        };
+
+        arguments.Error.ShouldBeNull();
+    }
 }

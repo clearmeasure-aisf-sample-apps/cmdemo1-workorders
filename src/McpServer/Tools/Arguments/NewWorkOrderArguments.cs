@@ -38,11 +38,12 @@ internal sealed record NewWorkOrderArguments
             : (null, error);
 
     /// <summary>
-    /// The first validation error for these arguments, if any. Combines the required description rule with the
+    /// The first validation error for these arguments, if any. Combines the title length, required description, and
     /// due-date, priority, and building parse results.
     /// </summary>
     public string? Error =>
-        DescriptionError(Description)
+        WorkOrderTitleRule.Validate(Title)
+        ?? DescriptionError(Description)
         ?? DueDateError()
         ?? ParsedPriority.Error
         ?? ParsedBuilding.Error;
