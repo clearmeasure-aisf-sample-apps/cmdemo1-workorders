@@ -319,21 +319,21 @@ public class WorkOrderStatusTests
         ReferenceEquals(deserialized, original).ShouldBeTrue();
     }
 
-    [Test]
-    public void ShouldSerializeNonNoneStatusesWithUnchangedKeyWireFormat()
+    [TestCaseSource(nameof(AllNonNoneStatuses))]
+    public void ShouldSerializeNonNoneStatusesWithUnchangedKeyWireFormat(WorkOrderStatus status)
     {
-        foreach (var status in WorkOrderStatus.GetAllItems())
-        {
-            var statusJson = JsonSerializer.Serialize(status);
-            var keyJson = JsonSerializer.Serialize(status.Key);
+        var statusJson = JsonSerializer.Serialize(status);
+        var keyJson = JsonSerializer.Serialize(status.Key);
 
-            statusJson.ShouldBe(keyJson);
+        statusJson.ShouldBe(keyJson);
 
-            var deserialized = JsonSerializer.Deserialize<WorkOrderStatus>(statusJson);
+        var deserialized = JsonSerializer.Deserialize<WorkOrderStatus>(statusJson);
 
-            ReferenceEquals(deserialized, status).ShouldBeTrue();
-        }
+        ReferenceEquals(deserialized, status).ShouldBeTrue();
     }
+
+    private static IEnumerable<WorkOrderStatus> AllNonNoneStatuses() =>
+        WorkOrderStatus.GetAllItems();
 
     [Test]
     public void ShouldSerializeNoneAsEmptyJsonStringAndRoundTripToNone()
