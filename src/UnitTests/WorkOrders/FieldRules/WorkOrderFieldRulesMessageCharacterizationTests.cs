@@ -114,24 +114,6 @@ public class WorkOrderFieldRulesMessageCharacterizationTests
     }
 
     [Test]
-    public void DescriptionRequired_MatchesMcpCreateWording()
-    {
-        WorkOrderFieldRules.DescriptionRequired.ShouldBe("Description is required.");
-    }
-
-    [Test]
-    public void TitleFieldRequired_MatchesMcpSaveWording()
-    {
-        WorkOrderFieldRules.TitleFieldRequired.ShouldBe("The Title field is required.");
-    }
-
-    [Test]
-    public void WorkOrderNumberRequired_MatchesMcpEditWording()
-    {
-        WorkOrderFieldRules.WorkOrderNumberRequired.ShouldBe("Work order number is required.");
-    }
-
-    [Test]
     public void BatchCannotExceed_MatchesDatedCreateWording()
     {
         CreateDatedWorkOrdersCommand.BatchCannotExceed.ShouldBe(

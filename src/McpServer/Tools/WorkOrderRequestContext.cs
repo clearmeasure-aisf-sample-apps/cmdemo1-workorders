@@ -1,5 +1,6 @@
 using ClearMeasure.Bootcamp.Core;
 using ClearMeasure.Bootcamp.Core.Model;
+using ClearMeasure.Bootcamp.Core.Model.FieldRules;
 using ClearMeasure.Bootcamp.Core.Queries;
 
 namespace ClearMeasure.Bootcamp.McpServer.Tools;
@@ -16,13 +17,13 @@ internal sealed record WorkOrderRequestContext(WorkOrder WorkOrder, Employee Exe
     {
         if (string.IsNullOrWhiteSpace(workOrderNumber))
         {
-            return (null, $"No work order found with number '{workOrderNumber}'.");
+            return (null, NotFound(workOrderNumber));
         }
 
         var workOrder = await bus.Send(new WorkOrderByNumberQuery(workOrderNumber));
         if (workOrder == null)
         {
-            return (null, $"No work order found with number '{workOrderNumber}'.");
+            return (null, NotFound(workOrderNumber));
         }
 
         var executingUser = await EmployeeLookup.FindAsync(bus, executingUsername);
@@ -37,6 +38,9 @@ internal sealed record WorkOrderRequestContext(WorkOrder WorkOrder, Employee Exe
         string workOrderNumber,
         string executingUsername) =>
         string.IsNullOrWhiteSpace(workOrderNumber)
-            ? Task.FromResult<(WorkOrderRequestContext?, string?)>((null, WorkOrderFieldRules.WorkOrderNumberRequired))
+            ? Task.FromResult<(WorkOrderRequestContext?, string?)>((null, WorkOrderFieldMessages.WorkOrderNumberRequired))
             : LoadAsync(bus, workOrderNumber, executingUsername);
+
+    private static string NotFound(string workOrderNumber) =>
+        $"No work order found with number '{workOrderNumber}'.";
 }

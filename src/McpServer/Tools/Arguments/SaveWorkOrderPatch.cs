@@ -50,7 +50,7 @@ internal sealed record SaveWorkOrderPatch
 
     private string? TitleError() =>
         Title is not null && string.IsNullOrWhiteSpace(Title)
-            ? WorkOrderFieldRules.TitleFieldRequired
+            ? WorkOrderFieldMessages.TitleFieldRequired
             : WorkOrderTitleRule.Validate(Title);
 
     private string? DescriptionError() => WorkOrderDescriptionRule.Validate(Description);

@@ -1,6 +1,6 @@
 using System.Globalization;
 using ClearMeasure.Bootcamp.Core;
-using ClearMeasure.Bootcamp.Core.Model;
+using ClearMeasure.Bootcamp.Core.Model.FieldRules;
 using ClearMeasure.Bootcamp.Core.Queries;
 using Grpc.Core;
 using Google.Protobuf.WellKnownTypes;
@@ -23,7 +23,7 @@ public class WorkOrdersGrpcService(IBus bus) : WorkOrders.WorkOrdersBase
     {
         if (string.IsNullOrWhiteSpace(request.Number))
         {
-            throw new RpcException(new Status(StatusCode.InvalidArgument, WorkOrderFieldRules.WorkOrderNumberRequired));
+            throw new RpcException(new Status(StatusCode.InvalidArgument, WorkOrderFieldMessages.WorkOrderNumberRequired));
         }
 
         var workOrder = await bus.Send(new WorkOrderByNumberQuery(request.Number.Trim()));
