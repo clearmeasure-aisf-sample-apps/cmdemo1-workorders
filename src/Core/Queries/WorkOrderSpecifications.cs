@@ -48,7 +48,7 @@ public static class WorkOrderSpecifications
                     Expression.Property(parameter, nameof(WorkOrder.Status)),
                     Expression.Constant(captured));
             })
-            .Aggregate((left, right) => Expression.OrElse(left, right));
+            .Aggregate(Expression.OrElse);
         return Expression.Lambda<Func<WorkOrder, bool>>(body, parameter);
     }
 }
