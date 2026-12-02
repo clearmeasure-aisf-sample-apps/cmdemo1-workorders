@@ -70,8 +70,8 @@ namespace. Its own section at the end of `src/.editorconfig` turns IDE0130 off f
 older `namespace-folder-mismatches.txt` baseline.
 
 Known exception: `src/IntegrationTests/DemoData/DemoEmployeeSeeder.cs` keeps the `ClearMeasure.Bootcamp.DemoData`
-namespace, again with its own `src/.editorconfig` section and one line in each of `namespace-folder-mismatches.txt` and
-`test-namespaces.txt` (the state before #1673 removed them along with the namespace). The deployment step "Seed demo employees" runs
+namespace, again with its own `src/.editorconfig` section and its line in `namespace-folder-mismatches.txt` (the state before #1673
+removed it with the namespace), and a one-file exemption in `TestNamespaceRule`. The deployment step "Seed demo employees" runs
 `dotnet test` with the filter `FullyQualifiedName=ClearMeasure.Bootcamp.DemoData.DemoEmployeeSeeder.SeedDemoEmployees`,
 and a filter that matches nothing makes the step succeed without seeding. The namespace must also stay outside
 `ClearMeasure.Bootcamp.IntegrationTests`, whose `SetUpFixture` would start the test host against the deployed database.
