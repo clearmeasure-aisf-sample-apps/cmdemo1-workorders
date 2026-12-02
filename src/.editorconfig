@@ -126,3 +126,9 @@ dotnet_diagnostic.IDE0130.severity = none
 # Blazor component/route links (e.g. href="workorder/search", href="/_build") are SPA/server routes, not static files under project wwwroot.
 [*.razor]
 resharper_html_path_error_highlighting = none
+
+# IDE0130 exception: the Octopus step "Seed demo employees" runs this test by the exact name
+# ClearMeasure.Bootcamp.DemoData.DemoEmployeeSeeder.SeedDemoEmployees, and the namespace must stay outside
+# ClearMeasure.Bootcamp.IntegrationTests, whose SetUpFixture starts the test host. DemoEmployeeSeederNameTests guards the name.
+[IntegrationTests/DemoData/DemoEmployeeSeeder.cs]
+dotnet_diagnostic.IDE0130.severity = none
