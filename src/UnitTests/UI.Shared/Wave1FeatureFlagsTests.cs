@@ -60,6 +60,20 @@ public class Wave1FeatureFlagsTests
     }
 
     [Test]
+    public async Task MainLayout_Should_ShowDarkModeNotificationsAndGlobalSearch_When_FlagsAreOn()
+    {
+        var bus = new CountingBus();
+        await using var ctx = ShellLayoutContext.Create(bus: bus, authenticateAsUser: "hsimpson", featureFlags: new StubFeatureFlags());
+
+        var layout = ctx.Render<CascadingAuthenticationState>(p => p.AddChildContent<MainLayout>());
+
+        layout.Find($"[data-testid='{nameof(MainLayout.Elements.DarkModeToggle)}']").ShouldNotBeNull();
+        layout.Find($"[data-testid='{nameof(MainLayout.Elements.NotificationsButton)}']").ShouldNotBeNull();
+        layout.Find("[role='search']").ShouldNotBeNull();
+        bus.SentTypes.ShouldContain(typeof(NotificationsPanelQuery));
+    }
+
+    [Test]
     public async Task NavMenu_Should_HideReportsAndSlaCard_When_FlagsAreOff()
     {
         var flags = new StubFeatureFlags()
@@ -71,6 +85,17 @@ public class Wave1FeatureFlagsTests
 
         menu.FindAll($"[data-testid='{NavMenu.Elements.Reports}']").ShouldBeEmpty();
         menu.FindAll($"[data-testid='{SlaHealthCard.Elements.SlaHealthCard}']").ShouldBeEmpty();
+    }
+
+    [Test]
+    public async Task NavMenu_Should_ShowReportsAndSlaCard_When_FlagsAreOn()
+    {
+        await using var ctx = CreateNavContext(new StubFeatureFlags());
+
+        var menu = ctx.Render<NavMenu>();
+
+        menu.Find($"[data-testid='{NavMenu.Elements.Reports}']").ShouldNotBeNull();
+        menu.Find($"[data-testid='{SlaHealthCard.Elements.SlaHealthCard}']").ShouldNotBeNull();
     }
 
     [Test]
@@ -113,6 +138,20 @@ public class Wave1FeatureFlagsTests
     }
 
     [Test]
+    public async Task WorkOrderSearch_Should_ShowBoardSwitchAndRenderBoard_When_BoardViewFlagIsOn()
+    {
+        await using var ctx = WorkOrderSearchPageBuilder.Create()
+            .WithFeatureFlags(new StubFeatureFlags())
+            .Build();
+        ctx.Services.GetRequiredService<NavigationManager>().NavigateTo("workorder/search?View=Board");
+
+        var component = ctx.Render<WorkOrderSearch>();
+
+        component.Find($"[data-testid='{WorkOrderSearch.Elements.BoardViewButton}']").ShouldNotBeNull();
+        component.Find($"[data-testid='{WorkOrderSearch.Elements.BoardView}']").ShouldNotBeNull();
+    }
+
+    [Test]
     public async Task WorkOrderManage_Should_HidePrintAndStatusHistory_When_FlagsAreOff()
     {
         var user = EmployeeBuilder.Create("jpalermo").WithRole("Creator", true, false).Build();
@@ -129,6 +168,23 @@ public class Wave1FeatureFlagsTests
 
         component.FindAll($"[data-testid='{WorkOrderManage.Elements.PrintLink}']").ShouldBeEmpty();
         component.FindAll($"[data-testid='{WorkOrderManage.Elements.StatusHistory}']").ShouldBeEmpty();
+    }
+
+    [Test]
+    public async Task WorkOrderManage_Should_ShowPrintAndStatusHistory_When_FlagsAreOn()
+    {
+        var user = EmployeeBuilder.Create("jpalermo").WithRole("Creator", true, false).Build();
+        var order = WorkOrderBuilder.Create().WithId(Guid.NewGuid()).WithNumber("WO-902").WithTitle("Window").CreatedBy(user).Build();
+        var page = WorkOrderManagePageContext.Create()
+            .SignedInAs(user)
+            .Editing(order)
+            .WithFeatureFlags(new StubFeatureFlags());
+        await using var ctx = page.Build();
+
+        var component = page.Render(ctx);
+
+        component.Find($"[data-testid='{WorkOrderManage.Elements.PrintLink}']").ShouldNotBeNull();
+        component.Find($"[data-testid='{WorkOrderManage.Elements.StatusHistory}']").ShouldNotBeNull();
     }
 
     [Test]
@@ -159,11 +215,28 @@ public class Wave1FeatureFlagsTests
         bus.SentTypes.ShouldBeEmpty();
     }
 
-    private static BunitContext CreateDirectComponentContext(IBus bus, IFeatureFlags flags)
+    [Test]
+    public async Task SlaHealthCard_And_GlobalSearchBox_Should_RenderContent_When_FlagsAreOn()
+    {
+        var bus = new CountingBus();
+        await using var ctx = CreateDirectComponentContext(bus, new StubFeatureFlags(), JSRuntimeMode.Loose);
+
+        var sla = ctx.Render<SlaHealthCard>();
+        var search = ctx.Render<GlobalSearchBox>();
+
+        sla.Find($"[data-testid='{SlaHealthCard.Elements.SlaHealthCard}']").ShouldNotBeNull();
+        search.Find("[role='search']").ShouldNotBeNull();
+        bus.SentTypes.ShouldContain(typeof(SlaHealthQuery));
+    }
+
+    private static BunitContext CreateDirectComponentContext(
+        IBus bus,
+        IFeatureFlags flags,
+        JSRuntimeMode jsMode = JSRuntimeMode.Strict)
     {
         var ctx = new BunitContext();
         ctx.Services.AddLogging();
-        ctx.JSInterop.Mode = JSRuntimeMode.Strict;
+        ctx.JSInterop.Mode = jsMode;
         ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
         ctx.Services.AddSingleton(bus);
         ctx.Services.AddSingleton(flags);
