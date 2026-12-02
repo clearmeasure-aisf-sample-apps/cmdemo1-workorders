@@ -122,3 +122,7 @@ generated_code = true
 # size-baseline rationale check; renaming the namespace touches its consumers. Delete this section when it moves.
 [UI.Shared/App_Code/WorkOrderSelectedEvent.cs]
 dotnet_diagnostic.IDE0130.severity = none
+
+# Blazor component/route links (e.g. href="workorder/search", href="/_build") are SPA/server routes, not static files under project wwwroot.
+[*.razor]
+resharper_html_path_error_highlighting = none
