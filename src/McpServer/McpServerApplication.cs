@@ -1,7 +1,10 @@
+using System.Text.Json;
+using ClearMeasure.Bootcamp.Core.FeatureFlags;
 using ClearMeasure.Bootcamp.McpServer.Resources;
 using ClearMeasure.Bootcamp.McpServer.Tools;
 using Lamar.Microsoft.DependencyInjection;
 using ChurchBulletin.ServiceDefaults;
+using Microsoft.AspNetCore.Mvc;
 
 namespace ClearMeasure.Bootcamp.McpServer;
 
@@ -10,6 +13,7 @@ namespace ClearMeasure.Bootcamp.McpServer;
 /// </summary>
 public static class McpServerApplication
 {
+    private static readonly JsonSerializerOptions ProblemJsonOptions = new(JsonSerializerDefaults.Web);
     /// <summary>
     /// Determines whether the MCP server should use HTTP transport.
     /// </summary>
@@ -83,7 +87,58 @@ public static class McpServerApplication
         if (useHttp)
         {
             app.UseCorrelationId();
+            app.UseMcpFeatureGate();
             app.MapMcp("/mcp");
         }
+    }
+
+    /// <summary>Gates <c>/mcp</c> HTTP endpoints behind <see cref="FeatureFlagNames.McpServer"/>.</summary>
+    public static void UseMcpFeatureGate(this IApplicationBuilder app) =>
+        app.Use((context, next) => IsMcpRequest(context.Request.Path) ? GateMcpRequestAsync(context, next) : next());
+
+    private static bool IsMcpRequest(PathString path) =>
+        path.StartsWithSegments("/mcp", StringComparison.OrdinalIgnoreCase);
+
+    private static async Task GateMcpRequestAsync(HttpContext context, Func<Task> next)
+    {
+        if (!await IsMcpEnabledAsync(context))
+        {
+            await WriteFeatureDisabledProblemAsync(context, FeatureFlagNames.McpServer);
+            return;
+        }
+
+        await next();
+    }
+
+    private static Task<bool> IsMcpEnabledAsync(HttpContext context) =>
+        IsMcpEvaluatorEnabledAsync(
+            context.RequestServices.GetService<IFeatureFlagEvaluator>(),
+            context.RequestAborted);
+
+    private static Task<bool> IsMcpEvaluatorEnabledAsync(
+        IFeatureFlagEvaluator? evaluator,
+        CancellationToken cancellationToken) =>
+        evaluator is null
+            ? Task.FromResult(true)
+            : evaluator.IsEnabledAsync(FeatureFlagNames.McpServer, cancellationToken);
+
+    /// <summary>Writes HTTP 403 <c>application/problem+json</c> naming the disabled feature.</summary>
+    public static Task WriteFeatureDisabledProblemAsync(HttpContext context, string featureName)
+    {
+        var problem = new ProblemDetails
+        {
+            Type = "https://tools.ietf.org/html/rfc9110#section-15.5.4",
+            Title = "Feature disabled",
+            Status = StatusCodes.Status403Forbidden,
+            Detail = $"The {featureName} feature is disabled, so this endpoint cannot run.",
+            Instance = context.Request.Path,
+            Extensions = { ["feature"] = featureName }
+        };
+
+        context.Response.StatusCode = StatusCodes.Status403Forbidden;
+        context.Response.ContentType = "application/problem+json";
+        return context.Response.WriteAsync(
+            JsonSerializer.Serialize(problem, ProblemJsonOptions),
+            context.RequestAborted);
     }
 }

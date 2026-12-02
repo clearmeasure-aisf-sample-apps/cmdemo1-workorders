@@ -92,6 +92,22 @@ public static class FeatureFlagNames
     /// <summary>Child of <see cref="AiAssistant"/>. When enabled, read-aloud translation uses the AI gateway.</summary>
     public const string AiTranslation = "ai-translation";
 
+    // Wave 4: Integrations
+    /// <summary>When enabled, the MCP HTTP endpoint (<c>/mcp</c>), MCP tool filter, and AI tool discovery are available.</summary>
+    public const string McpServer = "mcp-server";
+
+    /// <summary>When enabled, the gRPC WorkOrders API (<c>Ping</c> and <c>GetWorkOrderByNumber</c>) is available.</summary>
+    public const string GrpcApi = "grpc-api";
+
+    /// <summary>When enabled, the <c>/ws/notifications</c> WebSocket endpoint and server realtime broadcasts are active.</summary>
+    public const string RealtimeNotifications = "realtime-notifications";
+
+    /// <summary>When enabled, the <c>/api/tools/*</c> utility endpoints are available.</summary>
+    public const string ApiTools = "api-tools";
+
+    /// <summary>When enabled, the <c>/api/work-orders/status-counts</c> read API endpoint is available.</summary>
+    public const string StatusCountsApi = "status-counts-api";
+
     /// <summary>Every catalog key, in the order the flags endpoint reports them.</summary>
     public static IReadOnlyList<string> All => FeatureFlagCatalog.All;
 }

@@ -1,4 +1,5 @@
 using System.Reflection;
+using ClearMeasure.Bootcamp.McpServer;
 using ClearMeasure.Bootcamp.UI.Api;
 using ClearMeasure.Bootcamp.UI.Server.BuildFacts;
 using ClearMeasure.Bootcamp.UI.Server.Grpc;
@@ -92,6 +93,7 @@ public static class ServerPipeline
     {
         app.UseWebSockets();
         app.UseMiddleware<RealtimeNotificationWebSocketMiddleware>();
+        app.UseMcpFeatureGate();
         app.MapTestingEndpoints();
         app.UseRequestBodyBuffering();
         app.UseMiddleware<IdempotencyMiddleware>();
