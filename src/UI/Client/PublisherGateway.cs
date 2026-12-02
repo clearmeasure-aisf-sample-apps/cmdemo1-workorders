@@ -3,15 +3,16 @@ using System.Text.Json;
 using ClearMeasure.Bootcamp.Core;
 using ClearMeasure.Bootcamp.Core.Messaging;
 using ClearMeasure.Bootcamp.UI.Shared;
+using ClearMeasure.Bootcamp.UI.Shared.Authentication;
 
 namespace ClearMeasure.Bootcamp.UI.Client;
 
 public class PublisherGateway(
     HttpClient httpClient,
     IConfiguration? configuration = null,
-    Func<string?>? signedInUserName = null) : IPublisherGateway
+    CustomAuthenticationStateProvider? signedInUser = null) : IPublisherGateway
 {
-    private readonly Func<string?> _signedInUserName = signedInUserName ?? NobodyIsSignedIn;
+    private readonly Func<string?> _signedInUserName = signedInUser is null ? NobodyIsSignedIn : signedInUser.GetUsername;
 
     /// <summary>
     /// Legacy unversioned URL for the Blazor WASM single-API endpoint.

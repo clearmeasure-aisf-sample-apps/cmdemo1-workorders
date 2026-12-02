@@ -53,7 +53,7 @@ public class UIClientServiceRegistry : ServiceRegistry
             new PublisherGateway(
                 sp.GetRequiredService<HttpClient>(),
                 sp.GetRequiredService<IConfiguration>(),
-                sp.GetRequiredService<CustomAuthenticationStateProvider>().GetUsername));
+                sp.GetRequiredService<CustomAuthenticationStateProvider>()));
         this.AddTransient<IBus, RemotableBus>();
         this.AddMediatR(cfg => cfg.RegisterServicesFromAssemblyContaining<UIClientServiceRegistry>());
         this.AddMediatR(cfg => cfg.RegisterServicesFromAssemblyContaining<CanConnectToLlmServerHealthCheck>());

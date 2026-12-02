@@ -4,6 +4,8 @@ using ClearMeasure.Bootcamp.Core;
 using ClearMeasure.Bootcamp.Core.Messaging;
 using ClearMeasure.Bootcamp.UI.Shared;
 using ClearMeasure.Bootcamp.UI.Client;
+using ClearMeasure.Bootcamp.UI.Shared.Authentication;
+using ClearMeasure.Bootcamp.UnitTests.UI.Client.Authentication;
 using Microsoft.Extensions.Configuration;
 using Shouldly;
 
@@ -118,7 +120,9 @@ public class PublisherGatewayTests
         var stubHandler = new StubHttpMessageHandler();
         stubHandler.SetResponse(JsonSerializer.Serialize(new WebServiceMessage()));
         var httpClient = new HttpClient(stubHandler) { BaseAddress = new Uri("http://localhost/") };
-        var gateway = new PublisherGateway(httpClient, null, () => "board-view");
+        var signedIn = new CustomAuthenticationStateProvider(new StubUserSessionStore());
+        await signedIn.Login("board-view");
+        var gateway = new PublisherGateway(httpClient, null, signedIn);
 
         await gateway.SendToTopic(new WebServiceMessage(new TestRemotableRequest { Data = "req" }));
 
@@ -145,7 +149,8 @@ public class PublisherGatewayTests
         var stubHandler = new StubHttpMessageHandler();
         stubHandler.SetResponse(JsonSerializer.Serialize(new WebServiceMessage()));
         var httpClient = new HttpClient(stubHandler) { BaseAddress = new Uri("http://localhost/") };
-        var gateway = new PublisherGateway(httpClient, null, () => null);
+        var anonymous = new CustomAuthenticationStateProvider(new StubUserSessionStore());
+        var gateway = new PublisherGateway(httpClient, null, anonymous);
 
         await gateway.SendToTopic(new WebServiceMessage(new TestRemotableRequest { Data = "req" }));
 
