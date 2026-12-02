@@ -3,15 +3,16 @@ using System.Text.Json;
 using ClearMeasure.Bootcamp.Core;
 using ClearMeasure.Bootcamp.Core.Messaging;
 using ClearMeasure.Bootcamp.UI.Shared;
-using Microsoft.AspNetCore.Components.Authorization;
 
 namespace ClearMeasure.Bootcamp.UI.Client;
 
 public class PublisherGateway(
     HttpClient httpClient,
     IConfiguration? configuration = null,
-    AuthenticationStateProvider? authenticationState = null) : IPublisherGateway
+    Func<string?>? signedInUserName = null) : IPublisherGateway
 {
+    private readonly Func<string?> _signedInUserName = signedInUserName ?? NobodyIsSignedIn;
+
     /// <summary>
     /// Legacy unversioned URL for the Blazor WASM single-API endpoint.
     /// </summary>
@@ -46,7 +47,7 @@ public class PublisherGateway(
             request.Headers.TryAddWithoutValidation(ApiKeyConstants.HeaderName, key.Trim());
         }
 
-        await AddSignedInUserAsync(request);
+        FeatureFlagUserHeader.AddTo(request.Headers, _signedInUserName());
 
         using var result = await httpClient.SendAsync(request);
         var json = await result.Content.ReadAsStringAsync();
@@ -60,14 +61,5 @@ public class PublisherGateway(
         return JsonSerializer.Deserialize<WebServiceMessage>(json);
     }
 
-    /// <summary>Tells the server who is signed in so it evaluates feature flags for that user.</summary>
-    private async Task AddSignedInUserAsync(HttpRequestMessage request)
-    {
-        var state = authenticationState is null ? null : await authenticationState.GetAuthenticationStateAsync();
-        var userName = state?.User.Identity?.Name;
-        if (!string.IsNullOrWhiteSpace(userName))
-        {
-            request.Headers.TryAddWithoutValidation(FeatureFlagUserHeader.Name, FeatureFlagUserHeader.Encode(userName));
-        }
-    }
+    private static string? NobodyIsSignedIn() => null;
 }

@@ -4,8 +4,6 @@ using ClearMeasure.Bootcamp.Core;
 using ClearMeasure.Bootcamp.Core.Messaging;
 using ClearMeasure.Bootcamp.UI.Shared;
 using ClearMeasure.Bootcamp.UI.Client;
-using ClearMeasure.Bootcamp.UI.Shared.Authentication;
-using ClearMeasure.Bootcamp.UnitTests.UI.Client.Authentication;
 using Microsoft.Extensions.Configuration;
 using Shouldly;
 
@@ -120,8 +118,7 @@ public class PublisherGatewayTests
         var stubHandler = new StubHttpMessageHandler();
         stubHandler.SetResponse(JsonSerializer.Serialize(new WebServiceMessage()));
         var httpClient = new HttpClient(stubHandler) { BaseAddress = new Uri("http://localhost/") };
-        var signedIn = new CustomAuthenticationStateProvider(new StubUserSessionStore { Username = "board-view" });
-        var gateway = new PublisherGateway(httpClient, null, signedIn);
+        var gateway = new PublisherGateway(httpClient, null, () => "board-view");
 
         await gateway.SendToTopic(new WebServiceMessage(new TestRemotableRequest { Data = "req" }));
 
@@ -130,13 +127,25 @@ public class PublisherGatewayTests
     }
 
     [Test]
+    public async Task SendToTopic_When_NoUserSourceIsGiven_OmitsFeatureFlagUserHeader()
+    {
+        var stubHandler = new StubHttpMessageHandler();
+        stubHandler.SetResponse(JsonSerializer.Serialize(new WebServiceMessage()));
+        var httpClient = new HttpClient(stubHandler) { BaseAddress = new Uri("http://localhost/") };
+        var gateway = new PublisherGateway(httpClient);
+
+        await gateway.SendToTopic(new WebServiceMessage(new TestRemotableRequest { Data = "req" }));
+
+        stubHandler.LastRequest!.Headers.Contains(FeatureFlagUserHeader.Name).ShouldBeFalse();
+    }
+
+    [Test]
     public async Task SendToTopic_When_NobodyIsSignedIn_OmitsFeatureFlagUserHeader()
     {
         var stubHandler = new StubHttpMessageHandler();
         stubHandler.SetResponse(JsonSerializer.Serialize(new WebServiceMessage()));
         var httpClient = new HttpClient(stubHandler) { BaseAddress = new Uri("http://localhost/") };
-        var anonymous = new CustomAuthenticationStateProvider(new StubUserSessionStore());
-        var gateway = new PublisherGateway(httpClient, null, anonymous);
+        var gateway = new PublisherGateway(httpClient, null, () => null);
 
         await gateway.SendToTopic(new WebServiceMessage(new TestRemotableRequest { Data = "req" }));
 

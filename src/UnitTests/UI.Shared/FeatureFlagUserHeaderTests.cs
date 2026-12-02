@@ -31,6 +31,7 @@ public class FeatureFlagUserHeaderTests
     [TestCase(null)]
     [TestCase("")]
     [TestCase("   ")]
+    [TestCase("%20")]
     public void Decode_Should_ReturnNull_When_HeaderValueIsBlank(string? headerValue)
     {
         FeatureFlagUserHeader.Decode(headerValue).ShouldBeNull();
@@ -40,5 +41,32 @@ public class FeatureFlagUserHeaderTests
     public void Decode_Should_ReturnNull_When_UserNameIsLongerThanAStoredUserName()
     {
         FeatureFlagUserHeader.Decode(new string('a', 101)).ShouldBeNull();
+    }
+
+    [Test]
+    public void Decode_Should_ReturnTheUserName_When_UserNameIsExactlyAStoredUserNameLong()
+    {
+        FeatureFlagUserHeader.Decode(new string('a', 100)).ShouldBe(new string('a', 100));
+    }
+
+    [Test]
+    public void AddTo_Should_AddTheEncodedUserName_When_UserNameIsGiven()
+    {
+        using var request = new HttpRequestMessage();
+
+        FeatureFlagUserHeader.AddTo(request.Headers, "board view");
+
+        request.Headers.GetValues(FeatureFlagUserHeader.Name).Single().ShouldBe("board%20view");
+    }
+
+    [TestCase(null)]
+    [TestCase("  ")]
+    public void AddTo_Should_AddNothing_When_UserNameIsBlank(string? userName)
+    {
+        using var request = new HttpRequestMessage();
+
+        FeatureFlagUserHeader.AddTo(request.Headers, userName);
+
+        request.Headers.Contains(FeatureFlagUserHeader.Name).ShouldBeFalse();
     }
 }
