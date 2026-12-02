@@ -16,3 +16,10 @@
 {"ts": 1796184971.672, "n": 16, "status": 200, "messages": 33, "prompt_tokens": 42438, "cached_tokens": 38400, "completion_tokens": 191, "ttft_s": 0.602, "wall_s": 1.14, "decode_tps": 355.7, "context_tokens": 42629}
 {"ts": 1796184972.845, "n": 17, "status": 200, "messages": 35, "prompt_tokens": 43971, "cached_tokens": 41600, "completion_tokens": 234, "ttft_s": 0.872, "wall_s": 1.47, "decode_tps": 390.2, "context_tokens": 44205}
 {"ts": 1796184974.365, "n": 18, "status": 200, "messages": 37, "prompt_tokens": 45431, "cached_tokens": 41600, "completion_tokens": 3988, "ttft_s": 0.541, "wall_s": 11.55, "decode_tps": 362.1, "context_tokens": 49419}
+{"ts": 1796184988.945, "n": 19, "status": 200, "messages": 39, "prompt_tokens": 49510, "cached_tokens": 44800, "completion_tokens": 99, "ttft_s": 1.123, "wall_s": 1.41, "decode_tps": 340.8, "context_tokens": 49609}
+{"ts": 1796184990.43, "n": 20, "status": 200, "messages": 41, "prompt_tokens": 50070, "cached_tokens": 48000, "completion_tokens": 101, "ttft_s": 0.74, "wall_s": 0.85, "decode_tps": 915.4, "context_tokens": 50171}
+{"ts": 1796184991.309, "n": 21, "status": 200, "messages": 43, "prompt_tokens": 52214, "cached_tokens": 48000, "completion_tokens": 184, "ttft_s": 0.672, "wall_s": 1.25, "decode_tps": 318.1, "context_tokens": 52398}
+{"ts": 1796184992.585, "n": 22, "status": 200, "messages": 45, "prompt_tokens": 54134, "cached_tokens": 51200, "completion_tokens": 149, "ttft_s": 0.604, "wall_s": 0.96, "decode_tps": 414.9, "context_tokens": 54283}
+{"ts": 1796184993.582, "n": 23, "status": 200, "messages": 47, "prompt_tokens": 55237, "cached_tokens": 51200, "completion_tokens": 132, "ttft_s": 0.558, "wall_s": 0.94, "decode_tps": 343.0, "context_tokens": 55369}
+{"ts": 1796184994.55, "n": 24, "status": 200, "messages": 49, "prompt_tokens": 55605, "cached_tokens": 54400, "completion_tokens": 304, "ttft_s": 1.131, "wall_s": 2.2, "decode_tps": 283.3, "context_tokens": 55909}
+{"ts": 1796184996.785, "n": 25, "status": 200, "messages": 51, "prompt_tokens": 56187, "cached_tokens": 54400, "completion_tokens": 2117, "ttft_s": 0.501, "wall_s": 6.25, "decode_tps": 368.0, "context_tokens": 58304}
