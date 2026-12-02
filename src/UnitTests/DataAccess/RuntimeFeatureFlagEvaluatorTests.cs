@@ -24,11 +24,69 @@ public class RuntimeFeatureFlagEvaluatorTests
     public async Task IsEnabledAsync_Should_UseConfiguration_When_ClientIdentifierIsMissing()
     {
         var evaluator = new RuntimeFeatureFlagEvaluator(
+            Configuration(("FeatureFlags:vendor-management", "true"), ("FeatureFlags:building-management", "false")),
+            NullLoggerFactory.Instance);
+
+        (await evaluator.IsEnabledAsync(FeatureFlagNames.VendorManagement)).ShouldBeTrue();
+        (await evaluator.IsEnabledAsync(FeatureFlagNames.BuildingManagement)).ShouldBeFalse();
+    }
+
+    [Test]
+    public async Task IsEnabledAsync_Should_SupportLegacyPascalCaseConfiguration_When_KebabIsAbsent()
+    {
+        var evaluator = new RuntimeFeatureFlagEvaluator(
             Configuration(("FeatureFlags:VendorManagement", "true"), ("FeatureFlags:BuildingManagement", "false")),
             NullLoggerFactory.Instance);
 
         (await evaluator.IsEnabledAsync(FeatureFlagNames.VendorManagement)).ShouldBeTrue();
         (await evaluator.IsEnabledAsync(FeatureFlagNames.BuildingManagement)).ShouldBeFalse();
+    }
+
+    [Test]
+    public async Task IsEnabledAsync_Should_PreferKebabCaseConfiguration_Over_LegacyPascalCase()
+    {
+        var evaluator = new RuntimeFeatureFlagEvaluator(
+            Configuration(
+                ("FeatureFlags:vendor-management", "false"),
+                ("FeatureFlags:VendorManagement", "true")),
+            NullLoggerFactory.Instance);
+
+        (await evaluator.IsEnabledAsync(FeatureFlagNames.VendorManagement)).ShouldBeFalse();
+    }
+
+    [Test]
+    public async Task IsEnabledAsync_Should_PreferHigherPrecedenceProvider_When_PascalCaseOverridesKebabDefault()
+    {
+        var config = new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?> { ["FeatureFlags:vendor-management"] = "false" })
+            .AddInMemoryCollection(new Dictionary<string, string?> { ["FeatureFlags:VendorManagement"] = "true" })
+            .Build();
+        var evaluator = new RuntimeFeatureFlagEvaluator(config, NullLoggerFactory.Instance);
+
+        (await evaluator.IsEnabledAsync(FeatureFlagNames.VendorManagement)).ShouldBeTrue();
+    }
+
+    [Test]
+    public async Task IsEnabledAsync_Should_ReadFromConfigurationSection_When_NotAnIConfigurationRoot()
+    {
+        var section = new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?> { ["Nested:FeatureFlags:vendor-management"] = "true" })
+            .Build()
+            .GetSection("Nested");
+        var evaluator = new RuntimeFeatureFlagEvaluator(section, NullLoggerFactory.Instance);
+
+        (await evaluator.IsEnabledAsync(FeatureFlagNames.VendorManagement)).ShouldBeTrue();
+    }
+
+    [Test]
+    public async Task IsEnabledAsync_Should_UseCatalogDefault_When_NoProviderOrConfigurationExists()
+    {
+        var evaluator = new RuntimeFeatureFlagEvaluator(Configuration(), NullLoggerFactory.Instance);
+
+        (await evaluator.IsEnabledAsync(FeatureFlagNames.ShowPriorityBadges)).ShouldBeTrue();
+        (await evaluator.IsEnabledAsync(FeatureFlagNames.BuildingManagement)).ShouldBeFalse();
+        (await evaluator.IsEnabledAsync(FeatureFlagNames.VendorManagement)).ShouldBeFalse();
+        (await evaluator.IsEnabledAsync(FeatureFlagNames.EarlyAccessBanner)).ShouldBeFalse();
     }
 
     [Test]
@@ -129,6 +187,7 @@ public class RuntimeFeatureFlagEvaluatorTests
         (await evaluator.IsEnabledAsync(FeatureFlagNames.VendorManagement)).ShouldBeFalse();
     }
 
+    [TestCase("building-management", new[] { "building-management", "buildingmanagement", "BuildingManagement" })]
     [TestCase("BuildingManagement", new[] { "building-management", "buildingmanagement", "BuildingManagement" })]
     [TestCase("VendorManagement", new[] { "vendor-management", "vendormanagement", "VendorManagement" })]
     [TestCase("ShowPriorityBadges", new[] { "show-priority-badges", "showprioritybadges", "ShowPriorityBadges" })]

@@ -6,6 +6,7 @@ using ClearMeasure.Bootcamp.LlmGateway;
 using ClearMeasure.Bootcamp.McpServer;
 using ClearMeasure.Bootcamp.McpServer.Resources;
 using ClearMeasure.Bootcamp.McpServer.Tools;
+using ClearMeasure.Bootcamp.UI.Api;
 using ClearMeasure.Bootcamp.UI.Api.Controllers;
 using ClearMeasure.Bootcamp.UI.Server.BuildFacts;
 using ClearMeasure.Bootcamp.UI.Server.LiveTelemetry;
@@ -36,7 +37,7 @@ public static class ServerServices
     private static void AddWebFramework(WebApplicationBuilder builder)
     {
         builder.Services.AddProblemDetails();
-        builder.Services.AddControllersWithViews()
+        builder.Services.AddControllersWithViews(options => options.Filters.Add<FeatureFlagActionFilter>())
             .AddApplicationPart(typeof(DetailedHealthController).Assembly);
         builder.Services.AddApiVersioning(options =>
         {

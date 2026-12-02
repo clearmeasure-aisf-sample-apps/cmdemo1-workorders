@@ -9,18 +9,31 @@ using Microsoft.Extensions.Logging.Abstractions;
 namespace ClearMeasure.Bootcamp.UI.Shared.Services;
 
 /// <summary>
-/// Sends <see cref="FeatureFlagsQuery"/> once per scope and answers flag lookups from the result. The signed-in
-/// username from <see cref="IUserSession"/> travels with the query as the OpenFeature targeting key.
-/// A failed query uses the catalog default for <see cref="FeatureFlagNames.ShowPriorityBadges"/> and false for
-/// every other name. A result that omits a key answers false for that key.
+/// Sends <see cref="FeatureFlagsQuery"/> once per scope (and refreshes when the signed-in user changes)
+/// and answers flag lookups from the result, enforcing parent dependencies. When the query fails, falls
+/// back to <see cref="FeatureFlagCatalog.IsDefaultEnabledWithDependencies"/>.
 /// </summary>
-public sealed class BusFeatureFlags(
-    IBus bus,
-    ILogger<BusFeatureFlags>? logger = null,
-    IUserSession? userSession = null) : IFeatureFlags
+public sealed class BusFeatureFlags : IFeatureFlags, IDisposable
 {
-    private readonly ILogger<BusFeatureFlags> _logger = logger ?? NullLogger<BusFeatureFlags>.Instance;
+    private readonly IBus _bus;
+    private readonly ILogger<BusFeatureFlags> _logger;
+    private readonly IUserSession? _userSession;
     private Task<IReadOnlyDictionary<string, bool>?>? _flags;
+
+    // ReSharper disable once ConvertToPrimaryConstructor -- subscribes to auth state changes when session is present
+    public BusFeatureFlags(
+        IBus bus,
+        ILogger<BusFeatureFlags>? logger = null,
+        IUserSession? userSession = null)
+    {
+        _bus = bus;
+        _logger = logger ?? NullLogger<BusFeatureFlags>.Instance;
+        _userSession = userSession;
+        if (_userSession is not null)
+        {
+            _userSession.AuthenticationStateChanged += OnAuthenticationStateChanged;
+        }
+    }
 
     /// <inheritdoc />
     public async Task<bool> IsEnabledAsync(string name)
@@ -28,18 +41,33 @@ public sealed class BusFeatureFlags(
         var flags = await (_flags ??= LoadAsync());
         if (flags is null)
         {
-            return name == FeatureFlagNames.ShowPriorityBadges;
+            return FeatureFlagCatalog.IsDefaultEnabledWithDependencies(name);
         }
 
-        return flags.TryGetValue(name, out var enabled) && enabled;
+        return AreAllRequiredFlagsEnabled(flags, name);
     }
+
+    /// <inheritdoc />
+    public void Dispose()
+    {
+        if (_userSession is not null)
+        {
+            _userSession.AuthenticationStateChanged -= OnAuthenticationStateChanged;
+        }
+    }
+
+    private void OnAuthenticationStateChanged() => _flags = null;
+
+    private static bool AreAllRequiredFlagsEnabled(IReadOnlyDictionary<string, bool> flags, string name) =>
+        FeatureFlagCatalog.GetAllRequiredFlags(name)
+            .All(required => flags.TryGetValue(required, out var enabled) && enabled);
 
     private async Task<IReadOnlyDictionary<string, bool>?> LoadAsync()
     {
         try
         {
-            var userName = userSession is null ? null : await userSession.GetCurrentUserNameAsync();
-            var result = await bus.Send(new FeatureFlagsQuery(userName));
+            var userName = _userSession is null ? null : await _userSession.GetCurrentUserNameAsync();
+            var result = await _bus.Send(new FeatureFlagsQuery(userName));
             return result.Flags;
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException

@@ -1,4 +1,3 @@
-using System.Text;
 using ClearMeasure.Bootcamp.Core.FeatureFlags;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
@@ -10,14 +9,16 @@ using OpenFeature.Model;
 namespace ClearMeasure.Bootcamp.DataAccess.FeatureFlags;
 
 /// <summary>
-/// Evaluates feature flags at runtime, first match wins:
+/// Evaluates feature flags at runtime, checking parent dependencies first and then resolving each flag
+/// (first match wins):
 /// <list type="number">
 /// <item>Octopus Feature Toggles through OpenFeature, when <see cref="ClientIdentifierKey"/> is configured
 /// (environment variable <c>Octopus__FeatureFlags__ClientIdentifier</c>). The toggle slug is tried as the
-/// kebab-case flag name (<c>building-management</c>), then the compact lowercase Octopus slug
-/// (<c>buildingmanagement</c>), then the flag name itself (<c>BuildingManagement</c>).</item>
-/// <item>The <c>FeatureFlags</c> configuration section (<c>FeatureFlags:BuildingManagement</c>).</item>
-/// <item>false.</item>
+/// kebab-case flag key (<c>building-management</c>), then the compact lowercase Octopus slug
+/// (<c>buildingmanagement</c>), then the PascalCase name (<c>BuildingManagement</c>).</item>
+/// <item>The <c>FeatureFlags</c> configuration section (<c>FeatureFlags:building-management</c> or legacy
+/// <c>FeatureFlags:BuildingManagement</c>).</item>
+/// <item>The catalog code default (<see cref="FeatureFlagCatalog.GetDefault"/>).</item>
 /// </list>
 /// </summary>
 public sealed class RuntimeFeatureFlagEvaluator : IFeatureFlagEvaluator
@@ -67,23 +68,123 @@ public sealed class RuntimeFeatureFlagEvaluator : IFeatureFlagEvaluator
         string? userName,
         CancellationToken cancellationToken = default)
     {
-        var client = await _client.Value.ConfigureAwait(false);
-        if (client is not null)
+        foreach (var required in FeatureFlagCatalog.GetAllRequiredFlags(featureName))
         {
-            var context = TargetingContext(userName);
-            foreach (var key in OpenFeatureKeys(featureName))
+            if (!await EvaluateSingleAsync(required, userName, cancellationToken).ConfigureAwait(false))
             {
-                var details = await client
-                    .GetBooleanDetailsAsync(key, false, context: context, cancellationToken: cancellationToken)
-                    .ConfigureAwait(false);
-                if (details.ErrorType == ErrorType.None)
-                {
-                    return details.Value;
-                }
+                return false;
             }
         }
 
-        return bool.TryParse(_configuration[$"{ConfigurationSectionName}:{featureName}"], out var enabled) && enabled;
+        return true;
+    }
+
+    private async Task<bool> EvaluateSingleAsync(
+        string featureName,
+        string? userName,
+        CancellationToken cancellationToken)
+    {
+        var client = await _client.Value.ConfigureAwait(false);
+        if (client is not null && await TryEvaluateOpenFeatureAsync(
+                client, featureName, userName, cancellationToken).ConfigureAwait(false) is { } resolved)
+        {
+            return resolved;
+        }
+
+        return TryReadConfiguredValue(featureName) ?? FeatureFlagCatalog.GetDefault(featureName);
+    }
+
+    private static async Task<bool?> TryEvaluateOpenFeatureAsync(
+        IFeatureClient client,
+        string featureName,
+        string? userName,
+        CancellationToken cancellationToken)
+    {
+        var defaultValue = FeatureFlagCatalog.GetDefault(featureName);
+        var context = TargetingContext(userName);
+        foreach (var key in OpenFeatureKeys(featureName))
+        {
+            var details = await client
+                .GetBooleanDetailsAsync(key, defaultValue, context: context, cancellationToken: cancellationToken)
+                .ConfigureAwait(false);
+            if (details.ErrorType == ErrorType.None)
+            {
+                return details.Value;
+            }
+        }
+
+        return null;
+    }
+
+    private bool? TryReadConfiguredValue(string featureName)
+    {
+        if (_configuration is IConfigurationRoot root)
+        {
+            return TryReadFromProviders(root, featureName);
+        }
+
+        return TryReadFromSection(_configuration, featureName);
+    }
+
+    private static bool? TryReadFromProviders(IConfigurationRoot root, string featureName)
+    {
+        var keys = ConfigurationKeys(featureName).ToArray();
+        foreach (var provider in root.Providers.Reverse())
+        {
+            if (TryReadFromProvider(provider, keys) is { } resolved)
+            {
+                return resolved;
+            }
+        }
+
+        return null;
+    }
+
+    private static bool? TryReadFromProvider(IConfigurationProvider provider, string[] keys)
+    {
+        foreach (var key in keys)
+        {
+            if (provider.TryGet($"{ConfigurationSectionName}:{key}", out var raw) && raw is not null)
+            {
+                return bool.TryParse(raw, out var enabled) && enabled;
+            }
+        }
+
+        return null;
+    }
+
+    private static bool? TryReadFromSection(IConfiguration configuration, string featureName)
+    {
+        foreach (var key in ConfigurationKeys(featureName))
+        {
+            var raw = configuration[$"{ConfigurationSectionName}:{key}"];
+            if (raw is not null)
+            {
+                return bool.TryParse(raw, out var enabled) && enabled;
+            }
+        }
+
+        return null;
+    }
+
+    private static IEnumerable<string> ConfigurationKeys(string featureName)
+    {
+        yield return featureName;
+
+        var kebab = FeatureFlagCatalog.ToKebabCase(featureName);
+        if (!string.Equals(kebab, featureName, StringComparison.Ordinal))
+        {
+            yield return kebab;
+        }
+
+        if (kebab.Contains('-'))
+        {
+            var pascal = FeatureFlagCatalog.ToPascalCase(kebab);
+            if (!string.Equals(pascal, featureName, StringComparison.Ordinal))
+            {
+                yield return pascal;
+            }
+        }
     }
 
     /// <summary>
@@ -104,7 +205,7 @@ public sealed class RuntimeFeatureFlagEvaluator : IFeatureFlagEvaluator
     /// <summary>The OpenFeature keys tried for <paramref name="featureName"/>, in order.</summary>
     internal static IEnumerable<string> OpenFeatureKeys(string featureName)
     {
-        var kebab = ToKebabCase(featureName);
+        var kebab = FeatureFlagCatalog.ToKebabCase(featureName);
         yield return kebab;
 
         var compact = kebab.Replace("-", string.Empty, StringComparison.Ordinal);
@@ -113,28 +214,19 @@ public sealed class RuntimeFeatureFlagEvaluator : IFeatureFlagEvaluator
             yield return compact;
         }
 
+        var pascal = kebab.Contains('-') ? FeatureFlagCatalog.ToPascalCase(kebab) : featureName;
+        if (!string.Equals(pascal, kebab, StringComparison.Ordinal)
+            && !string.Equals(pascal, compact, StringComparison.Ordinal))
+        {
+            yield return pascal;
+        }
+
         if (!string.Equals(featureName, kebab, StringComparison.Ordinal)
-            && !string.Equals(featureName, compact, StringComparison.Ordinal))
+            && !string.Equals(featureName, compact, StringComparison.Ordinal)
+            && !string.Equals(featureName, pascal, StringComparison.Ordinal))
         {
             yield return featureName;
         }
-    }
-
-    private static string ToKebabCase(string name)
-    {
-        var builder = new StringBuilder(name.Length + 4);
-        for (var i = 0; i < name.Length; i++)
-        {
-            var c = name[i];
-            if (char.IsUpper(c) && i > 0 && !char.IsUpper(name[i - 1]))
-            {
-                builder.Append('-');
-            }
-
-            builder.Append(char.ToLowerInvariant(c));
-        }
-
-        return builder.ToString();
     }
 
     private static async Task<IFeatureClient?> CreateClientAsync(

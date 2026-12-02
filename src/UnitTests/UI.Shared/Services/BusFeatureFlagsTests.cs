@@ -80,6 +80,22 @@ public class BusFeatureFlagsTests
         bus.Requests.Single().ShouldBeOfType<FeatureFlagsQuery>().UserName.ShouldBe("tlovejoy");
     }
 
+    [Test]
+    public async Task IsEnabledAsync_Should_ReloadForNewUser_When_AuthenticationStateChanges()
+    {
+        var session = new StubUserSession(userName: null);
+        var bus = new StubBus(() => Flags((FeatureFlagNames.EarlyAccessBanner, session.UserName == "tlovejoy")));
+        using var flags = new BusFeatureFlags(bus, userSession: session);
+
+        (await flags.IsEnabledAsync(FeatureFlagNames.EarlyAccessBanner)).ShouldBeFalse();
+
+        await session.SignInAsync("tlovejoy");
+
+        (await flags.IsEnabledAsync(FeatureFlagNames.EarlyAccessBanner)).ShouldBeTrue();
+        bus.Requests.Count.ShouldBe(2);
+        bus.Requests.Cast<FeatureFlagsQuery>().Select(q => q.UserName).ShouldBe([null, "tlovejoy"]);
+    }
+
     private static FeatureFlagsResult Flags(params (string Name, bool Enabled)[] flags) =>
         new(flags.ToDictionary(flag => flag.Name, flag => flag.Enabled));
 
