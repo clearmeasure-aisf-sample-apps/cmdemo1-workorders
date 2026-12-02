@@ -20,6 +20,15 @@ public sealed class SaveDraftCommandValidator : AbstractValidator<SaveDraftComma
 {
     public SaveDraftCommandValidator(TimeProvider timeProvider)
     {
+        AddTitleAndDescriptionRules();
+        AddChangedRoomNumberRule();
+        AddBuildingAndFloorRules();
+        AddDueDateRule(timeProvider);
+    }
+
+    /// <summary>The length rules for the two free-text fields of a draft.</summary>
+    private void AddTitleAndDescriptionRules()
+    {
         RuleFor(x => x.WorkOrder.Title)
             .MaximumLength(WorkOrderTitleRule.MaxLength)
             .WithMessage(WorkOrderTitleRule.Message);
@@ -27,12 +36,23 @@ public sealed class SaveDraftCommandValidator : AbstractValidator<SaveDraftComma
         RuleFor(x => x.WorkOrder.Description)
             .MaximumLength(WorkOrderDescriptionRule.MaxLength)
             .WithMessage(WorkOrderDescriptionRule.Message);
+    }
 
+    /// <summary>
+    /// The entry-length rule for a changed <see cref="WorkOrder.RoomNumber"/>: a stored legacy room number
+    /// longer than the entry limit stays valid while it is untouched.
+    /// </summary>
+    private void AddChangedRoomNumberRule()
+    {
         RuleFor(x => x.WorkOrder.RoomNumber)
             .MaximumLength(WorkOrderRoomNumberRule.EntryMaxLength)
             .WithMessage(WorkOrderRoomNumberRule.Message)
             .When(x => x.WorkOrder.RoomNumber != x.PreviousRoomNumber);
+    }
 
+    /// <summary>The length rules for where the work happens.</summary>
+    private void AddBuildingAndFloorRules()
+    {
         RuleFor(x => x.WorkOrder.Building)
             .MaximumLength(WorkOrderBuildingRule.MaxLength)
             .WithMessage(WorkOrderBuildingRule.Message);
@@ -40,7 +60,11 @@ public sealed class SaveDraftCommandValidator : AbstractValidator<SaveDraftComma
         RuleFor(x => x.WorkOrder.Floor)
             .MaximumLength(WorkOrderFloorRule.MaxLength)
             .WithMessage(WorkOrderFloorRule.Message);
+    }
 
+    /// <summary>The rule refusing a due date newly set earlier than the church's today.</summary>
+    private void AddDueDateRule(TimeProvider timeProvider)
+    {
         RuleFor(x => x.WorkOrder.DueDate)
             .Must((command, dueDate) => !WorkOrder.IsNewlySetPastDueDate(
                 dueDate,
