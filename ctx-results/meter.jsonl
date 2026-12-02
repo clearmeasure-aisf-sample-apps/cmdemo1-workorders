@@ -1,0 +1,6 @@
+{"ts": 1796184951.607, "n": 1, "status": 200, "messages": 2, "prompt_tokens": 9462, "cached_tokens": 6400, "completion_tokens": 87, "ttft_s": 0.45, "wall_s": 0.66, "decode_tps": 412.2, "context_tokens": 9549}
+{"ts": 1796184952.329, "n": 2, "status": 200, "messages": 5, "prompt_tokens": 17772, "cached_tokens": 6400, "completion_tokens": 166, "ttft_s": 0.666, "wall_s": 1.07, "decode_tps": 404.0, "context_tokens": 17938}
+{"ts": 1796184953.808, "n": 3, "status": 200, "messages": 7, "prompt_tokens": 18512, "cached_tokens": 16000, "completion_tokens": 155, "ttft_s": 0.501, "wall_s": 0.92, "decode_tps": 364.5, "context_tokens": 18667}
+{"ts": 1796184954.782, "n": 4, "status": 200, "messages": 9, "prompt_tokens": 18763, "cached_tokens": 16000, "completion_tokens": 116, "ttft_s": 0.504, "wall_s": 0.81, "decode_tps": 374.9, "context_tokens": 18879}
+{"ts": 1796184955.643, "n": 5, "status": 200, "messages": 11, "prompt_tokens": 19118, "cached_tokens": 16000, "completion_tokens": 152, "ttft_s": 0.519, "wall_s": 0.91, "decode_tps": 382.2, "context_tokens": 19270}
+{"ts": 1796184956.587, "n": 6, "status": 200, "messages": 13, "prompt_tokens": 19612, "cached_tokens": 16000, "completion_tokens": 758, "ttft_s": 0.559, "wall_s": 2.77, "decode_tps": 342.1, "context_tokens": 20370}
