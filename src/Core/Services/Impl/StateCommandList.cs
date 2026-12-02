@@ -6,7 +6,7 @@ namespace ClearMeasure.Bootcamp.Core.Services.Impl;
 /// <summary>
 /// The work-order state machine's command factory: builds the candidate <see cref="IStateCommand"/>s for one
 /// work order and one user, and keeps the ones the guard allows. A command is valid when its begin status
-/// matches <see cref="WorkOrder.Status"/>, <paramref name="currentUser"/> is the actor that command permits
+/// matches <see cref="WorkOrder.Status"/>, the current user is the actor that command permits
 /// (creator or assignee), and its extra precondition holds (for example the In Progress sub-state); see
 /// <see cref="StateCommandBase.IsValid"/>.
 /// </summary>
