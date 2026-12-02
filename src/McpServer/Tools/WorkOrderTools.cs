@@ -1,5 +1,7 @@
 using System.ComponentModel;
+using System.Runtime.ExceptionServices;
 using ClearMeasure.Bootcamp.Core;
+using ClearMeasure.Bootcamp.Core.FeatureFlags;
 using ClearMeasure.Bootcamp.Core.Model;
 using ClearMeasure.Bootcamp.Core.Model.StateCommands;
 using ClearMeasure.Bootcamp.Core.Queries;
@@ -106,8 +108,18 @@ public class WorkOrderTools
         }
         catch (Exception ex)
         {
-            return $"Error creating dated work orders: {ex.Message}";
+            return FormatBatchError(ex);
         }
+    }
+
+    private static string FormatBatchError(Exception ex)
+    {
+        if (ex is FeatureDisabledException)
+        {
+            ExceptionDispatchInfo.Throw(ex);
+        }
+
+        return $"Error creating dated work orders: {ex.Message}";
     }
 
     [McpServerTool(Name = "save-work-order"), Description(

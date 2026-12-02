@@ -48,7 +48,7 @@ public class Wave1FeatureFlagsTests
             .With(FeatureFlagNames.DarkMode, false)
             .With(FeatureFlagNames.NotificationsPanel, false)
             .With(FeatureFlagNames.GlobalSearch, false);
-        var bus = new CountingBus();
+        var bus = FeatureFlagTestContext.CreateCountingBus();
         await using var ctx = ShellLayoutContext.Create(bus: bus, authenticateAsUser: "hsimpson", featureFlags: flags);
 
         var layout = ctx.Render<CascadingAuthenticationState>(p => p.AddChildContent<MainLayout>());
@@ -62,7 +62,7 @@ public class Wave1FeatureFlagsTests
     [Test]
     public async Task MainLayout_Should_ShowDarkModeNotificationsAndGlobalSearch_When_FlagsAreOn()
     {
-        var bus = new CountingBus();
+        var bus = FeatureFlagTestContext.CreateCountingBus();
         await using var ctx = ShellLayoutContext.Create(bus: bus, authenticateAsUser: "hsimpson", featureFlags: new StubFeatureFlags());
 
         var layout = ctx.Render<CascadingAuthenticationState>(p => p.AddChildContent<MainLayout>());
@@ -79,7 +79,7 @@ public class Wave1FeatureFlagsTests
         var flags = new StubFeatureFlags()
             .With(FeatureFlagNames.Reports, false)
             .With(FeatureFlagNames.SlaHealthCard, false);
-        await using var ctx = CreateNavContext(flags);
+        await using var ctx = FeatureFlagTestContext.CreateNavContext(flags);
 
         var menu = ctx.Render<NavMenu>();
 
@@ -90,7 +90,7 @@ public class Wave1FeatureFlagsTests
     [Test]
     public async Task NavMenu_Should_ShowReportsAndSlaCard_When_FlagsAreOn()
     {
-        await using var ctx = CreateNavContext(new StubFeatureFlags());
+        await using var ctx = FeatureFlagTestContext.CreateNavContext(new StubFeatureFlags());
 
         var menu = ctx.Render<NavMenu>();
 
@@ -101,8 +101,8 @@ public class Wave1FeatureFlagsTests
     [Test]
     public async Task Reports_Should_ShowUnavailableAndSkipQuery_When_ReportsFlagIsOff()
     {
-        var bus = new CountingBus();
-        await using var ctx = CreateAuthContext(bus, new StubFeatureFlags().With(FeatureFlagNames.Reports, false));
+        var bus = FeatureFlagTestContext.CreateCountingBus();
+        await using var ctx = FeatureFlagTestContext.CreateAuthContext(bus, new StubFeatureFlags().With(FeatureFlagNames.Reports, false));
 
         var component = ctx.Render<CascadingAuthenticationState>(p => p.AddChildContent<Reports>());
 
@@ -190,8 +190,8 @@ public class Wave1FeatureFlagsTests
     [Test]
     public async Task WorkOrderPrint_Should_ShowUnavailableAndSkipQueries_When_PrintFlagIsOff()
     {
-        var bus = new CountingBus();
-        await using var ctx = CreatePrintContext(bus, new StubFeatureFlags().With(FeatureFlagNames.WorkOrderPrint, false));
+        var bus = FeatureFlagTestContext.CreateCountingBus();
+        await using var ctx = FeatureFlagTestContext.CreatePrintContext(bus, new StubFeatureFlags().With(FeatureFlagNames.WorkOrderPrint, false));
 
         var component = ctx.Render<WorkOrderPrint>(p => p.Add(x => x.Number, "WO-1"));
 
@@ -202,7 +202,7 @@ public class Wave1FeatureFlagsTests
     [Test]
     public async Task SlaHealthCard_And_GlobalSearchBox_Should_RenderNothing_When_FlagsAreOff()
     {
-        var bus = new CountingBus();
+        var bus = FeatureFlagTestContext.CreateCountingBus();
         await using var ctx = CreateDirectComponentContext(bus, new StubFeatureFlags()
             .With(FeatureFlagNames.SlaHealthCard, false)
             .With(FeatureFlagNames.GlobalSearch, false));
@@ -218,7 +218,7 @@ public class Wave1FeatureFlagsTests
     [Test]
     public async Task SlaHealthCard_And_GlobalSearchBox_Should_RenderContent_When_FlagsAreOn()
     {
-        var bus = new CountingBus();
+        var bus = FeatureFlagTestContext.CreateCountingBus();
         await using var ctx = CreateDirectComponentContext(bus, new StubFeatureFlags(), JSRuntimeMode.Loose);
 
         var sla = ctx.Render<SlaHealthCard>();
@@ -243,32 +243,6 @@ public class Wave1FeatureFlagsTests
         return ctx;
     }
 
-    private static BunitContext CreateNavContext(IFeatureFlags flags)
-    {
-        var ctx = new BunitContext();
-        ctx.JSInterop.Mode = JSRuntimeMode.Loose;
-        var user = EmployeeBuilder.Create("tlovejoy").WithRole("Pastor", true, false).Build();
-        ctx.Services.AddSingleton<IBus>(new StubBus());
-        ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
-        ctx.Services.AddSingleton<IUserSession>(new StubUserSession(user));
-        ctx.Services.AddSingleton(flags);
-        return ctx;
-    }
-
-    private static BunitContext CreateAuthContext(IBus bus, IFeatureFlags flags)
-    {
-        var ctx = new BunitContext();
-        ctx.Services.AddLogging();
-        ctx.Services.AddSingleton(bus);
-        ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
-        ctx.Services.AddSingleton(flags);
-        ctx.Services.AddSingleton(TimeProvider.System);
-        var authProvider = new CustomAuthenticationStateProvider(new StubUserSessionStore { Username = "testuser" });
-        authProvider.Login("testuser").GetAwaiter().GetResult();
-        ctx.Services.AddSingleton<AuthenticationStateProvider>(authProvider);
-        return ctx;
-    }
-
     private static BunitContext CreateSettingsContext(IFeatureFlags flags)
     {
         var ctx = new BunitContext();
@@ -285,27 +259,5 @@ public class Wave1FeatureFlagsTests
         ctx.Services.AddSingleton<AuthenticationStateProvider>(customAuth);
         ctx.Services.AddSingleton(customAuth);
         return ctx;
-    }
-
-    private static BunitContext CreatePrintContext(IBus bus, IFeatureFlags flags)
-    {
-        var ctx = new BunitContext();
-        ctx.JSInterop.Mode = JSRuntimeMode.Loose;
-        ctx.Services.AddSingleton(bus);
-        ctx.Services.AddSingleton(new ChurchCalendar(TimeProvider.System));
-        ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
-        ctx.Services.AddSingleton(flags);
-        return ctx;
-    }
-
-    private sealed class CountingBus : StubBus
-    {
-        public List<Type> SentTypes { get; } = [];
-
-        public override Task<TResponse> Send<TResponse>(IRequest<TResponse> request)
-        {
-            SentTypes.Add(request.GetType());
-            return base.Send(request);
-        }
     }
 }

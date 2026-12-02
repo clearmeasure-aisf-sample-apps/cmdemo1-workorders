@@ -1,4 +1,3 @@
-using ClearMeasure.Bootcamp.Core.FeatureFlags;
 using ClearMeasure.Bootcamp.Core.Model;
 using ClearMeasure.Bootcamp.Core.Queries;
 using ClearMeasure.Bootcamp.Core.Services;
@@ -28,9 +27,7 @@ public partial class WorkOrderSearch : AppComponentBase
     private WorkOrderSearchUrlState _state = WorkOrderSearchUrlState.Default;
     private WorkOrderSearchUrlState? _lastUrlState;
     private int _searchVersion;
-    private bool _showPriorityBadges;
-    private bool _earlyAccessBanner;
-    private bool _boardViewEnabled;
+    private WorkOrderSearchFlags _flags = WorkOrderSearchFlags.Default;
 
     [Inject] public ChurchCalendar Calendar { get; set; } = null!;
     [Inject] private IFeatureFlags FeatureFlags { get; set; } = null!;
@@ -71,13 +68,11 @@ public partial class WorkOrderSearch : AppComponentBase
 
     protected override async Task OnInitializedAsync()
     {
-        _showPriorityBadges = await FeatureFlags.IsEnabledAsync(FeatureFlagNames.ShowPriorityBadges);
-        _earlyAccessBanner = await FeatureFlags.IsEnabledAsync(FeatureFlagNames.EarlyAccessBanner);
-        _boardViewEnabled = await FeatureFlags.IsEnabledAsync(FeatureFlagNames.BoardView);
+        _flags = await WorkOrderSearchFlags.LoadAsync(FeatureFlags);
         StatusOptions = WorkOrderStatus.GetAllItems().Select(s => new SelectListItem(s.Key, s.Display)).ToList();
         var employees = await Bus.Send(new EmployeeGetAllQuery());
         UserOptions = employees.Select(e => new SelectListItem(e.UserName, e.DisplayName)).ToList();
-        if (await FeatureFlags.IsEnabledAsync(FeatureFlagNames.BuildingManagement))
+        if (_flags.BuildingManagement)
         {
             BuildingOptions = (await Bus.Send(new WorkOrderBuildingsQuery())).ToList();
         }
@@ -131,6 +126,7 @@ public partial class WorkOrderSearch : AppComponentBase
 
     private async Task ApplyStateAsync(WorkOrderSearchUrlState state)
     {
+        state = _flags.NormalizeState(state);
         _state = state;
         _selection.Clear();
         _table?.CloseRowMenu();
@@ -155,6 +151,7 @@ public partial class WorkOrderSearch : AppComponentBase
     /// <summary>Applies a state the user chose, searches, and records it in the URL (replace, no history entry).</summary>
     private async Task CommitAsync(WorkOrderSearchUrlState state)
     {
+        state = _flags.NormalizeState(state);
         SearchState.AssignedToMe = state.AssignedToMe;
         await ApplyStateAsync(state);
         if (_state != state)
@@ -215,7 +212,9 @@ public partial class WorkOrderSearch : AppComponentBase
 
     private SearchResultPage CurrentPage => WorkOrderSearchPager.GetPage(Model.Results, _state.Page);
 
-    private bool IsBoardView => _boardViewEnabled && _state.View == SearchView.Board;
+    private bool IsBoardView => _flags.IsBoardView(_state);
+
+    private bool ShowBulkBar => _flags.BulkActions && _selection.Count > 0;
 
     /// <summary>The results count pill: the page slice in table view, every result in board view.</summary>
     private string CountPillText =>
@@ -223,7 +222,10 @@ public partial class WorkOrderSearch : AppComponentBase
 
     private IReadOnlyList<string> BulkStatusOptions => _currentUser == null
         ? []
-        : WorkOrderBulkActionService.ChangeStatusOptions(SelectedRows.Select(r => r.WorkOrder), _currentUser);
+        : WorkOrderBulkActionService.ChangeStatusOptions(
+            SelectedRows.Select(r => r.WorkOrder),
+            _currentUser,
+            _flags.WaitingOnVendor);
 
     private IEnumerable<WorkOrderSearchResultRow> SelectedRows => Model.Results.Where(r => _selection.IsSelected(r.Number));
 

@@ -1,3 +1,4 @@
+using ClearMeasure.Bootcamp.Core.FeatureFlags;
 using ClearMeasure.Bootcamp.Core.Model;
 using MediatR;
 
@@ -6,8 +7,9 @@ namespace ClearMeasure.Bootcamp.Core.Queries;
 /// <summary>
 /// Returns every employee who can fulfill work orders, each with that employee's work-order load.
 /// One handler runs one grouped SQL query. Vendors stay on <see cref="VendorsQuery"/> and buildings
-/// stay on <see cref="BuildingRoomSummaryQuery"/>; this query is not feature-gated.
+/// stay on <see cref="BuildingRoomSummaryQuery"/>.
 /// </summary>
+[RequiresFeature(FeatureFlagNames.TeamManagement)]
 public record EmployeeWorkLoadSummaryQuery : IRequest<EmployeeWorkLoadSummary[]>, IRemotableRequest;
 
 /// <summary>

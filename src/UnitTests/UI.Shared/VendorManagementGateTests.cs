@@ -17,13 +17,9 @@ public class VendorManagementGateTests
     [Test]
     public async Task Send_Should_DenyVendorDirectoryAndStillRunTeams_When_VendorManagementIsOff()
     {
-        var vendors = new CountingHandler<VendorsQuery, Vendor[]>(_ => []);
-        var createVendor = new CountingHandler<CreateVendorCommand, CreateVendorResult>(_ =>
-            new CreateVendorResult(true, "created", Guid.NewGuid()));
-        var teams = new CountingHandler<TeamsQuery, Team[]>(_ => []);
-        var createTeam = new CountingHandler<CreateTeamCommand, CreateTeamResult>(_ =>
-            new CreateTeamResult(true, "created", Guid.NewGuid()));
-        await using var provider = BuildPipeline(vendorManagement: false, vendors, createVendor, teams, createTeam);
+        var handlers = PipelineHandlers.Create();
+        var flags = new StubFeatureFlagEvaluator(vendorManagement: false, teamManagement: true);
+        await using var provider = BuildPipeline(flags, handlers);
         var bus = new Bus(provider.GetRequiredService<IMediator>());
 
         var list = await Should.ThrowAsync<FeatureDisabledException>(() => bus.Send(new VendorsQuery()));
@@ -37,28 +33,24 @@ public class VendorManagementGateTests
         (await bus.Send(new TeamsQuery())).ShouldBeEmpty();
         (await bus.Send(new CreateTeamCommand("Crew", null, []))).Succeeded.ShouldBeTrue();
 
-        vendors.Calls.ShouldBe(0);
-        createVendor.Calls.ShouldBe(0);
-        teams.Calls.ShouldBe(1);
-        createTeam.Calls.ShouldBe(1);
+        handlers.Vendors.Calls.ShouldBe(0);
+        handlers.CreateVendor.Calls.ShouldBe(0);
+        handlers.Teams.Calls.ShouldBe(1);
+        handlers.CreateTeam.Calls.ShouldBe(1);
     }
 
     [Test]
     public async Task Send_Should_RunVendorDirectory_When_VendorManagementIsOn()
     {
-        var vendors = new CountingHandler<VendorsQuery, Vendor[]>(_ => []);
-        var createVendor = new CountingHandler<CreateVendorCommand, CreateVendorResult>(_ =>
-            new CreateVendorResult(true, "created", Guid.NewGuid()));
-        await using var provider = BuildPipeline(vendorManagement: true, vendors, createVendor,
-            new CountingHandler<TeamsQuery, Team[]>(_ => []),
-            new CountingHandler<CreateTeamCommand, CreateTeamResult>(_ =>
-                new CreateTeamResult(true, "created", Guid.NewGuid())));
+        var handlers = PipelineHandlers.Create();
+        var flags = new StubFeatureFlagEvaluator(vendorManagement: true, teamManagement: false);
+        await using var provider = BuildPipeline(flags, handlers);
         var bus = new Bus(provider.GetRequiredService<IMediator>());
 
         (await bus.Send(new VendorsQuery())).ShouldBeEmpty();
         (await bus.Send(new CreateVendorCommand("Acme", "HVAC", null, null, null))).Succeeded.ShouldBeTrue();
-        vendors.Calls.ShouldBe(1);
-        createVendor.Calls.ShouldBe(1);
+        handlers.Vendors.Calls.ShouldBe(1);
+        handlers.CreateVendor.Calls.ShouldBe(1);
     }
 
     [TestCase(typeof(TeamsQuery))]
@@ -69,15 +61,14 @@ public class VendorManagementGateTests
     [TestCase(typeof(WaitingOnVendorToCancelledCommand))]
     public void Request_Should_NotRequireVendorManagement(Type requestType)
     {
-        requestType.GetCustomAttributes<RequiresFeatureAttribute>(inherit: true).ShouldBeEmpty();
+        requestType.GetCustomAttributes<RequiresFeatureAttribute>(inherit: true)
+            .Select(attribute => attribute.FeatureName)
+            .ShouldNotContain(FeatureFlagNames.VendorManagement);
     }
 
     private static ServiceProvider BuildPipeline(
-        bool vendorManagement,
-        CountingHandler<VendorsQuery, Vendor[]> vendors,
-        CountingHandler<CreateVendorCommand, CreateVendorResult> createVendor,
-        CountingHandler<TeamsQuery, Team[]> teams,
-        CountingHandler<CreateTeamCommand, CreateTeamResult> createTeam)
+        StubFeatureFlagEvaluator flags,
+        PipelineHandlers handlers)
     {
         var services = new ServiceCollection();
         services.AddSingleton(TimeProvider.System);
@@ -86,16 +77,27 @@ public class VendorManagementGateTests
             cfg.RegisterServicesFromAssemblyContaining<IBus>();
             cfg.AddOpenBehavior(typeof(FeatureFlagBehavior<,>));
         });
-        services.AddSingleton<IFeatureFlagEvaluator>(new StubFeatureFlagEvaluator(vendorManagement));
-        services.AddSingleton(vendors);
-        services.AddSingleton(createVendor);
-        services.AddSingleton(teams);
-        services.AddSingleton(createTeam);
-        services.AddTransient<IRequestHandler<VendorsQuery, Vendor[]>>(_ => vendors);
-        services.AddTransient<IRequestHandler<CreateVendorCommand, CreateVendorResult>>(_ => createVendor);
-        services.AddTransient<IRequestHandler<TeamsQuery, Team[]>>(_ => teams);
-        services.AddTransient<IRequestHandler<CreateTeamCommand, CreateTeamResult>>(_ => createTeam);
+        services.AddSingleton<IFeatureFlagEvaluator>(flags);
+        services.AddTransient<IRequestHandler<VendorsQuery, Vendor[]>>(_ => handlers.Vendors);
+        services.AddTransient<IRequestHandler<CreateVendorCommand, CreateVendorResult>>(_ => handlers.CreateVendor);
+        services.AddTransient<IRequestHandler<TeamsQuery, Team[]>>(_ => handlers.Teams);
+        services.AddTransient<IRequestHandler<CreateTeamCommand, CreateTeamResult>>(_ => handlers.CreateTeam);
         return services.BuildServiceProvider();
+    }
+
+    private sealed record PipelineHandlers(
+        CountingHandler<VendorsQuery, Vendor[]> Vendors,
+        CountingHandler<CreateVendorCommand, CreateVendorResult> CreateVendor,
+        CountingHandler<TeamsQuery, Team[]> Teams,
+        CountingHandler<CreateTeamCommand, CreateTeamResult> CreateTeam)
+    {
+        public static PipelineHandlers Create() => new(
+            new CountingHandler<VendorsQuery, Vendor[]>(_ => []),
+            new CountingHandler<CreateVendorCommand, CreateVendorResult>(_ =>
+                new CreateVendorResult(true, "created", Guid.NewGuid())),
+            new CountingHandler<TeamsQuery, Team[]>(_ => []),
+            new CountingHandler<CreateTeamCommand, CreateTeamResult>(_ =>
+                new CreateTeamResult(true, "created", Guid.NewGuid())));
     }
 
     private sealed class CountingHandler<TRequest, TResponse>(Func<TRequest, TResponse> respond)
@@ -111,7 +113,7 @@ public class VendorManagementGateTests
         }
     }
 
-    private sealed class StubFeatureFlagEvaluator(bool vendorManagement) : IFeatureFlagEvaluator
+    private sealed class StubFeatureFlagEvaluator(bool vendorManagement, bool teamManagement) : IFeatureFlagEvaluator
     {
         public Task<bool> IsEnabledAsync(string featureName, CancellationToken cancellationToken = default) =>
             IsEnabledAsync(featureName, null, cancellationToken);
@@ -120,6 +122,11 @@ public class VendorManagementGateTests
             string featureName,
             string? userName,
             CancellationToken cancellationToken = default) =>
-            Task.FromResult(featureName == FeatureFlagNames.VendorManagement && vendorManagement);
+            Task.FromResult(featureName switch
+            {
+                FeatureFlagNames.VendorManagement => vendorManagement,
+                FeatureFlagNames.TeamManagement => teamManagement,
+                _ => false
+            });
     }
 }

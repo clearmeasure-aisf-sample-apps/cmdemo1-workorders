@@ -1,5 +1,6 @@
 using System.Reflection;
 using System.Security.Claims;
+using System.Text.Json;
 using ClearMeasure.Bootcamp.Core.FeatureFlags;
 using ClearMeasure.Bootcamp.UI.Api;
 using Microsoft.AspNetCore.Http;
@@ -30,15 +31,14 @@ public class FeatureFlagActionFilterTests
         });
 
         nextCalled.ShouldBeFalse();
-        var result = context.Result.ShouldBeOfType<ObjectResult>();
+        var result = context.Result.ShouldBeOfType<ContentResult>();
         result.StatusCode.ShouldBe(StatusCodes.Status403Forbidden);
-        result.ContentTypes.ShouldContain("application/problem+json");
-        var problem = result.Value.ShouldBeOfType<ProblemDetails>();
-        problem.Status.ShouldBe(StatusCodes.Status403Forbidden);
-        problem.Title.ShouldBe("Feature disabled");
-        problem.Extensions["feature"].ShouldBe(FeatureFlagNames.VendorManagement);
-        problem.Detail.ShouldNotBeNull();
-        problem.Detail.ShouldContain(FeatureFlagNames.VendorManagement);
+        result.ContentType.ShouldBe("application/problem+json");
+        using var problem = JsonDocument.Parse(result.Content!);
+        problem.RootElement.GetProperty("status").GetInt32().ShouldBe(StatusCodes.Status403Forbidden);
+        problem.RootElement.GetProperty("title").GetString().ShouldBe("Feature disabled");
+        problem.RootElement.GetProperty("feature").GetString().ShouldBe(FeatureFlagNames.VendorManagement);
+        problem.RootElement.GetProperty("detail").GetString()!.ShouldContain(FeatureFlagNames.VendorManagement);
     }
 
     [Test]
@@ -101,7 +101,7 @@ public class FeatureFlagActionFilterTests
 
         await filter.OnActionExecutionAsync(context, () => Task.FromResult(ExecutedContext(context)));
 
-        var result = context.Result.ShouldBeOfType<ObjectResult>();
+        var result = context.Result.ShouldBeOfType<ContentResult>();
         result.StatusCode.ShouldBe(StatusCodes.Status403Forbidden);
         evaluator.LastUserName.ShouldBe("tlovejoy");
         evaluator.Checked.ShouldBe([FeatureFlagNames.BuildingManagement, FeatureFlagNames.VendorManagement]);

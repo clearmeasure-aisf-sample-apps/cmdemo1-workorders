@@ -1,3 +1,4 @@
+using ClearMeasure.Bootcamp.Core.FeatureFlags;
 using MediatR;
 
 namespace ClearMeasure.Bootcamp.Core.Model.StateCommands;
@@ -5,6 +6,7 @@ namespace ClearMeasure.Bootcamp.Core.Model.StateCommands;
 /// <summary>
 /// Creates multiple dated, assigned work orders in a single transaction.
 /// </summary>
+[RequiresFeature(FeatureFlagNames.DatedWorkOrders)]
 public record CreateDatedWorkOrdersCommand(
     string CreatorUsername,
     string AssigneeUsername,

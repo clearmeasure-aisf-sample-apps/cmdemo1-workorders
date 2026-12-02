@@ -16,6 +16,7 @@ public partial class WorkOrderPrint : AppComponentBase
     private WorkOrderAttachment[] _attachments = [];
     private bool _loaded;
     private bool _unavailable;
+    private bool _attachmentsEnabled;
 
     [Parameter] public string? Number { get; set; }
 
@@ -42,6 +43,7 @@ public partial class WorkOrderPrint : AppComponentBase
 
     private async Task LoadOrderAndAttachmentsAsync()
     {
+        _attachmentsEnabled = await FeatureFlags.IsEnabledAsync(FeatureFlagNames.WorkOrderAttachments);
         _workOrder = await FindOrderIfNumberPresentAsync();
         _attachments = await LoadAttachmentsIfOrderFoundAsync(_workOrder);
         _loaded = true;
@@ -51,7 +53,38 @@ public partial class WorkOrderPrint : AppComponentBase
         string.IsNullOrWhiteSpace(Number) ? Task.FromResult<WorkOrder?>(null) : FindAsync(Number);
 
     private Task<WorkOrderAttachment[]> LoadAttachmentsIfOrderFoundAsync(WorkOrder? workOrder) =>
-        workOrder == null ? Task.FromResult<WorkOrderAttachment[]>([]) : Bus.Send(new WorkOrderAttachmentsQuery(workOrder.Id));
+        ShouldLoadAttachments(workOrder)
+            ? Bus.Send(new WorkOrderAttachmentsQuery(workOrder!.Id))
+            : Task.FromResult<WorkOrderAttachment[]>([]);
+
+    private bool ShouldLoadAttachments(WorkOrder? workOrder) => _attachmentsEnabled && workOrder != null;
+
+    private RenderFragment RenderPrintAttachments() =>
+        _attachments.Length == 0 ? BuildNoAttachmentsFragment() : BuildAttachmentsListFragment();
+
+    private static RenderFragment BuildNoAttachmentsFragment() => builder =>
+    {
+        builder.OpenElement(0, "p");
+        builder.AddAttribute(1, "data-testid", nameof(Elements.AttachmentsNone));
+        builder.AddContent(2, "None");
+        builder.CloseElement();
+    };
+
+    private RenderFragment BuildAttachmentsListFragment() => builder =>
+    {
+        builder.OpenElement(0, "ul");
+        builder.AddAttribute(1, "data-testid", nameof(Elements.Attachments));
+        builder.AddAttribute(2, "aria-labelledby", "print-attachments-heading");
+        foreach (var attachment in _attachments)
+        {
+            builder.OpenElement(3, "li");
+            builder.AddAttribute(4, "data-testid", nameof(Elements.AttachmentFileName));
+            builder.AddContent(5, attachment.FileName);
+            builder.CloseElement();
+        }
+
+        builder.CloseElement();
+    };
 
     /// <summary>
     /// The browser's remoting bus throws when the server answers an unknown number with no work order,

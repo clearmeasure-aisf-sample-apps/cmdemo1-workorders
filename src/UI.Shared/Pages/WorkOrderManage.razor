@@ -71,10 +71,10 @@
                     <label for="Title" class="form-label">Title <span class="required-indicator">*</span></label>
                     <div class="control-row">
                         <InputText data-testid="@Elements.Title" id="Title" @bind-Value="Model.Title" class="form-control input-text" maxlength="@WorkOrder.TitleMaxLength" disabled="@Model.IsReadOnly"/>
-                        <button type="button" data-testid="@Elements.SpeakTitle" class="btn-app btn-app--secondary btn-app--icon" aria-label="Speak title" title="Speak title" @onclick="SpeakTitleAsync"><i class="bi bi-volume-up" aria-hidden="true"></i></button>
+                        <FeatureGate Enabled="@_flags.SpeechReadAloud"><button type="button" data-testid="@Elements.SpeakTitle" class="btn-app btn-app--secondary btn-app--icon" aria-label="Speak title" title="Speak title" @onclick="SpeakTitleAsync"><i class="bi bi-volume-up" aria-hidden="true"></i></button></FeatureGate>
                         @if (!Model.IsReadOnly)
                         {
-                            <button type="button" data-testid="@Elements.DictateTitle" class="@DictateButtonClass(DictationTarget.Title)" aria-label="Dictate title" title="Dictate title" aria-pressed="@DictateAriaPressed(DictationTarget.Title)" @onclick="DictateTitleAsync"><i class="bi bi-mic" aria-hidden="true"></i></button>
+                            <FeatureGate Enabled="@_flags.VoiceDictation"><button type="button" data-testid="@Elements.DictateTitle" class="@DictateButtonClass(DictationTarget.Title)" aria-label="Dictate title" title="Dictate title" aria-pressed="@DictateAriaPressed(DictationTarget.Title)" @onclick="DictateTitleAsync"><i class="bi bi-mic" aria-hidden="true"></i></button></FeatureGate>
                             var titleRemaining = WorkOrder.TitleMaxLength - (Model.Title?.Length ?? 0);
                             <small data-testid="@Elements.TitleCharCount"
                                    class="@(titleRemaining == 0 ? "text-danger" : "char-count")">
@@ -88,10 +88,10 @@
                     <label for="Description" class="form-label">Description <span class="required-indicator">*</span></label>
                     <div class="control-row">
                         <InputTextArea data-testid="@Elements.Description" id="Description" @bind-Value="Model.Description" class="form-control input-textarea" maxlength="@WorkOrder.DescriptionMaxLength" disabled="@Model.IsReadOnly"/>
-                        <button type="button" data-testid="@Elements.SpeakDescription" class="btn-app btn-app--secondary btn-app--icon" aria-label="Speak description" title="Speak description" @onclick="SpeakDescriptionAsync"><i class="bi bi-volume-up" aria-hidden="true"></i></button>
+                        <FeatureGate Enabled="@_flags.SpeechReadAloud"><button type="button" data-testid="@Elements.SpeakDescription" class="btn-app btn-app--secondary btn-app--icon" aria-label="Speak description" title="Speak description" @onclick="SpeakDescriptionAsync"><i class="bi bi-volume-up" aria-hidden="true"></i></button></FeatureGate>
                         @if (!Model.IsReadOnly)
                         {
-                            <button type="button" data-testid="@Elements.DictateDescription" class="@DictateButtonClass(DictationTarget.Description)" aria-label="Dictate description" title="Dictate description" aria-pressed="@DictateAriaPressed(DictationTarget.Description)" @onclick="DictateDescriptionAsync"><i class="bi bi-mic" aria-hidden="true"></i></button>
+                            <FeatureGate Enabled="@_flags.VoiceDictation"><button type="button" data-testid="@Elements.DictateDescription" class="@DictateButtonClass(DictationTarget.Description)" aria-label="Dictate description" title="Dictate description" aria-pressed="@DictateAriaPressed(DictationTarget.Description)" @onclick="DictateDescriptionAsync"><i class="bi bi-mic" aria-hidden="true"></i></button></FeatureGate>
                             var remaining = WorkOrder.DescriptionMaxLength - (Model.Description?.Length ?? 0);
                             <small data-testid="@Elements.DescriptionCharCount"
                                    class="@(remaining == 0 ? "text-danger" : "char-count")">
@@ -193,11 +193,9 @@
                 <WorkOrderChat/>
             }
 
-            <WorkOrderAttachmentList Attachments="_attachments" CanRemove="_canRemoveAttachments"
-                                     WorkOrderId="@(_workOrder?.Id ?? Guid.Empty)" CurrentUserName="@(_currentUser?.UserName ?? "")"
-                                     AttachmentsChanged="ReloadAttachmentsAsync" />
+            <FeatureGate Enabled="@_flags.WorkOrderAttachments"><WorkOrderAttachmentList Attachments="_attachments" CanRemove="_canRemoveAttachments" WorkOrderId="@(_workOrder?.Id ?? Guid.Empty)" CurrentUserName="@(_currentUser?.UserName ?? "")" AttachmentsChanged="ReloadAttachmentsAsync" /></FeatureGate>
 
-            <FeatureGate Enabled="@_statusHistoryEnabled"><WorkOrderStatusHistory Changes="_statusHistory" /></FeatureGate>
+            <FeatureGate Enabled="@_flags.StatusHistory"><WorkOrderStatusHistory Changes="_statusHistory" /></FeatureGate>
         </div>
 
         <div class="action-section token-card">

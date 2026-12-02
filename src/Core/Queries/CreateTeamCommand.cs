@@ -1,3 +1,4 @@
+using ClearMeasure.Bootcamp.Core.FeatureFlags;
 using MediatR;
 
 // ReSharper disable NotAccessedPositionalProperty.Global -- Message and Id are read by the team UI (later item) and by tests
@@ -6,6 +7,7 @@ namespace ClearMeasure.Bootcamp.Core.Queries;
 /// <summary>
 /// Creates a team with the employees whose user names are listed as members.
 /// </summary>
+[RequiresFeature(FeatureFlagNames.TeamManagement)]
 public record CreateTeamCommand(string Name, string? Description, IReadOnlyList<string> MemberUserNames)
     : IRequest<CreateTeamResult>, IRemotableRequest
 {

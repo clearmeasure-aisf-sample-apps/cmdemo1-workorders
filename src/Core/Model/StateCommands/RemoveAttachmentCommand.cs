@@ -1,8 +1,10 @@
+using ClearMeasure.Bootcamp.Core.FeatureFlags;
 using MediatR;
 
 namespace ClearMeasure.Bootcamp.Core.Model.StateCommands;
 
 /// <summary>Removes one attachment from a work order, on behalf of the work order's creator or assignee.</summary>
+[RequiresFeature(FeatureFlagNames.WorkOrderAttachments)]
 public record RemoveAttachmentCommand(Guid WorkOrderId, Guid AttachmentId, string UserName)
     : IRequest<RemoveAttachmentResult>, IRemotableRequest
 {

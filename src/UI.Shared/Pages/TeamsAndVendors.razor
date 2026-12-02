@@ -19,12 +19,18 @@
         }
         else
         {
-            <TeamWorkLoadTable Summaries="_tableData"/>
-            <TeamCards Teams="_teamsData"/>
-            @if (_vendorManagementEnabled)
-            {
+            <FeatureGate Enabled="@_teamManagementEnabled">
+                <TeamWorkLoadTable Summaries="_tableData"/>
+                <TeamCards Teams="_teamsData"/>
+            </FeatureGate>
+            <FeatureGate Enabled="@_vendorManagementEnabled">
                 <VendorCards Vendors="_vendorsData"/>
-            }
+            </FeatureGate>
+            <FeatureGate Enabled="@IsUnavailable">
+                <div class="teams-unavailable" role="status" data-testid="teams-unavailable">
+                    <p>Teams &amp; Vendors is unavailable.</p>
+                </div>
+            </FeatureGate>
         }
     </div>
 </div>
@@ -64,21 +70,37 @@
 
     protected override async Task OnInitializedAsync()
     {
+        _teamManagementEnabled = await FeatureFlags.IsEnabledAsync(FeatureFlagNames.TeamManagement);
+        _vendorManagementEnabled = await FeatureFlags.IsEnabledAsync(FeatureFlagNames.VendorManagement);
+        await LoadTeamsSectionAsync();
+        await LoadVendorsSectionAsync();
+    }
+
+    private async Task LoadTeamsSectionAsync()
+    {
+        if (!_teamManagementEnabled)
+        {
+            _tableData = [];
+            _teamsData = [];
+            return;
+        }
+
         var summaries = await Bus.Send(new EmployeeWorkLoadSummaryQuery());
         _tableData = summaries.Where(summary => summary.Employee.CanFulfillWorkOrder()).ToList();
 
         var teams = await Bus.Send(new TeamsQuery());
         _teamsData = teams.ToList();
+    }
 
-        _vendorManagementEnabled = await FeatureFlags.IsEnabledAsync(FeatureFlagNames.VendorManagement);
-        if (_vendorManagementEnabled)
-        {
-            var vendors = await Bus.Send(new VendorsQuery());
-            _vendorsData = vendors.ToList();
-        }
-        else
+    private async Task LoadVendorsSectionAsync()
+    {
+        if (!_vendorManagementEnabled)
         {
             _vendorsData = [];
+            return;
         }
+
+        var vendors = await Bus.Send(new VendorsQuery());
+        _vendorsData = vendors.ToList();
     }
 }

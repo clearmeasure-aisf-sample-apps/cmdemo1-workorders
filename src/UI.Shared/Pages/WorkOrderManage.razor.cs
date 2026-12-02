@@ -1,4 +1,3 @@
-using ClearMeasure.Bootcamp.Core.FeatureFlags;
 using ClearMeasure.Bootcamp.Core.Model;
 using ClearMeasure.Bootcamp.Core.Model.FieldRules;
 using ClearMeasure.Bootcamp.Core.Model.StateCommands;
@@ -28,8 +27,7 @@ public partial class WorkOrderManage : AppComponentBase, IAsyncDisposable
     private string _preferredLanguage = "en-US";
     private WorkOrderDictation? _dictation;
     private bool _isSubmitting;
-    private bool _workOrderPrintEnabled;
-    private bool _statusHistoryEnabled;
+    private WorkOrderManageFlags _flags = WorkOrderManageFlags.Default;
 
     [Inject] public IWorkOrderBuilder WorkOrderBuilder { get; set; } = null!;
     [Inject] public IUserSession UserSession { get; set; } = null!;
@@ -46,7 +44,7 @@ public partial class WorkOrderManage : AppComponentBase, IAsyncDisposable
             ? DueDateUrgency.None
             : DueDateUrgencyCalculator.Calculate(Model.DueDateInput, _workOrder.Status, Clock);
 
-    private bool ShowPrintLink => _workOrderPrintEnabled && IsExistingWorkOrder;
+    private bool ShowPrintLink => _flags.WorkOrderPrint && IsExistingWorkOrder;
 
     private bool IsExistingWorkOrder => Model.Mode != EditMode.New;
 
@@ -75,13 +73,16 @@ public partial class WorkOrderManage : AppComponentBase, IAsyncDisposable
 
     protected override async Task OnInitializedAsync()
     {
-        _workOrderPrintEnabled = await FeatureFlags.IsEnabledAsync(FeatureFlagNames.WorkOrderPrint);
-        _statusHistoryEnabled = await FeatureFlags.IsEnabledAsync(FeatureFlagNames.StatusHistory);
-        _dictation = new WorkOrderDictation(SpeechRecognition, AppendDictation, () => InvokeAsync(StateHasChanged),
-            Logger);
+        _flags = await WorkOrderManageFlags.LoadAsync(FeatureFlags);
+        _dictation = CreateDictationIfEnabled();
         await LoadUserOptions();
         await LoadWorkOrder();
     }
+
+    private WorkOrderDictation? CreateDictationIfEnabled() =>
+        _flags.VoiceDictation
+            ? new WorkOrderDictation(SpeechRecognition, AppendDictation, () => InvokeAsync(StateHasChanged), Logger)
+            : null;
 
     protected override Task OnAfterRenderAsync(bool firstRender)
     {
@@ -106,7 +107,8 @@ public partial class WorkOrderManage : AppComponentBase, IAsyncDisposable
         var workOrder = await FindOrCreateWorkOrderAsync(CurrentMode, Id, _currentUser);
 
         Model = WorkOrderManageModel.For(CurrentMode, workOrder, Clock, Calendar);
-        CommandButtons = new WorkOrderCommandButtons(_stateCommands.GetValidStateCommands(workOrder, _currentUser));
+        CommandButtons = new WorkOrderCommandButtons(
+            _flags.FilterCommands(_stateCommands.GetValidStateCommands(workOrder, _currentUser)));
         Model.IsReadOnly = !CommandButtons.Any;
         _workOrder = workOrder;
         await LoadAttachmentsAndHistoryAsync(workOrder, _currentUser);
@@ -136,18 +138,26 @@ public partial class WorkOrderManage : AppComponentBase, IAsyncDisposable
             return;
         }
 
-        _attachments = await Bus.Send(new WorkOrderAttachmentsQuery(workOrder.Id));
+        _attachments = await LoadAttachmentsAsync(workOrder.Id);
         _statusHistory = await LoadStatusHistoryAsync(workOrder.Id);
-        _canRemoveAttachments = RemoveAttachmentCommand.CanRemove(workOrder, currentUser);
+        _canRemoveAttachments = CanRemoveAttachments(workOrder, currentUser);
     }
 
+    private Task<WorkOrderAttachment[]> LoadAttachmentsAsync(Guid workOrderId) =>
+        _flags.WorkOrderAttachments
+            ? Bus.Send(new WorkOrderAttachmentsQuery(workOrderId))
+            : Task.FromResult<WorkOrderAttachment[]>([]);
+
     private Task<WorkOrderStatusChange[]> LoadStatusHistoryAsync(Guid workOrderId) =>
-        _statusHistoryEnabled
+        _flags.StatusHistory
             ? Bus.Send(new WorkOrderStatusHistoryQuery(workOrderId))
             : Task.FromResult<WorkOrderStatusChange[]>([]);
 
+    private bool CanRemoveAttachments(WorkOrder workOrder, Employee currentUser) =>
+        _flags.WorkOrderAttachments && RemoveAttachmentCommand.CanRemove(workOrder, currentUser);
+
     private async Task ReloadAttachmentsAsync() =>
-        _attachments = await Bus.Send(new WorkOrderAttachmentsQuery(_workOrder!.Id));
+        _attachments = await LoadAttachmentsAsync(_workOrder!.Id);
 
     private async Task LoadUserOptions()
     {
@@ -233,9 +243,12 @@ public partial class WorkOrderManage : AppComponentBase, IAsyncDisposable
 
     private WorkOrderReadAloud ReadAloud => new(TranslationService, SpeechSynthesis, Logger);
 
-    private Task SpeakTitleAsync() => ReadAloud.SpeakAsync(Model.Title, _preferredLanguage);
+    private Task SpeakTitleAsync() => SpeakIfEnabledAsync(Model.Title);
 
-    private Task SpeakDescriptionAsync() => ReadAloud.SpeakAsync(Model.Description, _preferredLanguage);
+    private Task SpeakDescriptionAsync() => SpeakIfEnabledAsync(Model.Description);
+
+    private Task SpeakIfEnabledAsync(string? text) =>
+        _flags.SpeechReadAloud ? ReadAloud.SpeakAsync(text, _preferredLanguage) : Task.CompletedTask;
 
     private Task DictateTitleAsync() => _dictation?.ToggleAsync(DictationTarget.Title, _preferredLanguage) ?? Task.CompletedTask;
 
