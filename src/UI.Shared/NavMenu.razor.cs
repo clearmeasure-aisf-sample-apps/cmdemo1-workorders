@@ -29,13 +29,22 @@ public partial class NavMenu : AppComponentBase,
     private WorkOrderSearchSummary? Summary { get; set; }
 
     private bool _buildingManagementEnabled;
+    private bool _reportsEnabled;
+    private bool _slaHealthCardEnabled;
 
     protected override async Task OnInitializedAsync()
     {
         Navigation.LocationChanged += OnLocationChanged;
         await SetCurrentUser();
         await LoadSummaryAsync();
+        await LoadFeatureFlagsAsync();
+    }
+
+    private async Task LoadFeatureFlagsAsync()
+    {
         _buildingManagementEnabled = await FeatureFlags.IsEnabledAsync(FeatureFlagNames.BuildingManagement);
+        _reportsEnabled = await FeatureFlags.IsEnabledAsync(FeatureFlagNames.Reports);
+        _slaHealthCardEnabled = await FeatureFlags.IsEnabledAsync(FeatureFlagNames.SlaHealthCard);
     }
 
     private async Task SetCurrentUser()
@@ -65,6 +74,7 @@ public partial class NavMenu : AppComponentBase,
         {
             await SetCurrentUser();
             await LoadSummaryAsync();
+            await LoadFeatureFlagsAsync();
             StateHasChanged();
         });
     }

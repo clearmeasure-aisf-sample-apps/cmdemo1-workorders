@@ -8,6 +8,14 @@ Feature flags are evaluated at runtime on the server and enforced at every toggl
 | --- | --- | --- | --- | --- | --- |
 | `show-priority-badges` | Show Priority Badges | 1 (Cosmetic & read-only) | `true` | None | When enabled, High-priority work orders show a High badge on the search list and board. Stays on in tdd, uat and prod. |
 | `early-access-banner` | Early Access Banner | 1 (Cosmetic & read-only) | `false` | None | Shows the early-access status banner on the work order search page. |
+| `dark-mode` | Dark Mode | 1 (Cosmetic & read-only) | `true` | None | Gates the header dark-mode toggle button and Settings Appearance dark-mode switch. |
+| `board-view` | Board View | 1 (Cosmetic & read-only) | `true` | None | Gates the Table/Board view toggle and Kanban board on Work Order Search. |
+| `work-order-print` | Work Order Print | 1 (Cosmetic & read-only) | `true` | None | Gates the Print link on Work Order Manage and the `/workorder/print/{Number}` route. |
+| `status-history` | Status History | 1 (Cosmetic & read-only) | `true` | None | Gates the status change history timeline on Work Order Manage and `WorkOrderStatusHistoryQuery`. |
+| `sla-health-card` | SLA Health Card | 1 (Cosmetic & read-only) | `true` | None | Gates the sidebar SLA health card and `SlaHealthQuery`. |
+| `reports` | Reports | 1 (Cosmetic & read-only) | `true` | None | Gates the Reports nav link, `/reports` route, and `WorkOrderReportsQuery`. |
+| `notifications-panel` | Notifications Panel | 1 (Cosmetic & read-only) | `true` | None | Gates the header notifications bell/panel and `NotificationsPanelQuery`. |
+| `global-search` | Global Search | 1 (Cosmetic & read-only) | `true` | None | Gates the header global search input and keyboard shortcut. |
 | `building-management` | Building Management | 2 (Operational) | `false` (`true` in Development) | None | Gates Buildings & Rooms: nav link, `/admin/buildings`, `BuildingRoomSummaryQuery`, and `WorkOrderBuildingsQuery`. The work-order building text stays. |
 | `vendor-management` | Vendor Management | 2 (Operational) | `false` (`true` in Development) | None | Gates `VendorsQuery` and `CreateVendorCommand`: Vendors section on Teams & Vendors, and MCP `list-vendors` / `create-vendor`. Teams and waiting-on-vendor stay available. |
 

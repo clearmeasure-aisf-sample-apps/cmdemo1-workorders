@@ -6,6 +6,7 @@ using ClearMeasure.Bootcamp.Core.Model;
 using ClearMeasure.Bootcamp.Core.Queries;
 using ClearMeasure.Bootcamp.Core.Services;
 using ClearMeasure.Bootcamp.UI.Shared.Pages;
+using ClearMeasure.Bootcamp.UI.Shared.Services;
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;
 using Palermo.BlazorMvc;
@@ -40,6 +41,7 @@ public class WorkOrderPrintTests
         ctx.Services.AddSingleton<IBus>(new StubBus(wo, [new WorkOrderAttachment { FileName = "roof.jpg" }]));
         ctx.Services.AddSingleton(new ChurchCalendar(TimeProvider.System));
         ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
+        ctx.Services.AddSingleton<IFeatureFlags>(new StubFeatureFlags());
 
         var c = ctx.Render<WorkOrderPrint>(p => p.Add(x => x.Number, "WO-1"));
 
@@ -69,6 +71,7 @@ public class WorkOrderPrintTests
         ctx.Services.AddSingleton<IBus>(new StubBus(wo));
         ctx.Services.AddSingleton(new ChurchCalendar(TimeProvider.System));
         ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
+        ctx.Services.AddSingleton<IFeatureFlags>(new StubFeatureFlags());
 
         var c = ctx.Render<WorkOrderPrint>(p => p.Add(x => x.Number, "WO-2"));
 
@@ -89,6 +92,7 @@ public class WorkOrderPrintTests
         ctx.Services.AddSingleton<IBus>(new StubBus(wo));
         ctx.Services.AddSingleton(new ChurchCalendar(TimeProvider.System));
         ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
+        ctx.Services.AddSingleton<IFeatureFlags>(new StubFeatureFlags());
 
         var c = ctx.Render<WorkOrderPrint>(p => p.Add(x => x.Number, "WO-3"));
 
@@ -106,6 +110,7 @@ public class WorkOrderPrintTests
         ctx.Services.AddSingleton<IBus>(new StubBus(wo));
         ctx.Services.AddSingleton(new ChurchCalendar(TimeProvider.System));
         ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
+        ctx.Services.AddSingleton<IFeatureFlags>(new StubFeatureFlags());
 
         var c = ctx.Render<WorkOrderPrint>(p => p.Add(x => x.Number, "WO-4"));
 
@@ -120,6 +125,7 @@ public class WorkOrderPrintTests
         ctx.Services.AddSingleton<IBus>(new StubBus(null));
         ctx.Services.AddSingleton(new ChurchCalendar(TimeProvider.System));
         ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
+        ctx.Services.AddSingleton<IFeatureFlags>(new StubFeatureFlags());
 
         var c = ctx.Render<WorkOrderPrint>(p => p.Add(x => x.Number, "NOPE"));
 
@@ -137,6 +143,7 @@ public class WorkOrderPrintTests
         ctx.Services.AddSingleton<IBus>(new ThrowingBus());
         ctx.Services.AddSingleton(new ChurchCalendar(TimeProvider.System));
         ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
+        ctx.Services.AddSingleton<IFeatureFlags>(new StubFeatureFlags());
 
         var c = ctx.Render<WorkOrderPrint>(p => p.Add(x => x.Number, number));
 

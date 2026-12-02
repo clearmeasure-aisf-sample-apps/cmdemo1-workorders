@@ -69,7 +69,6 @@ src/UnitTests/UI.Server/LiveTelemetry/LiveTelemetryCountersTests.cs :: LiveTelem
 src/UnitTests/UI.Server/LiveTelemetry/LiveTelemetryCountersTests.cs :: LiveTelemetryCountersTests.Snapshot_WhenTwentyLatencies_ShouldReportNearestRankNinetyFifthPercentile
 src/UnitTests/UI.Server/RequestBodyBufferingExtensionsTests.cs :: RequestBodyBufferingExtensionsTests.ShouldBuffer_ReturnsExpected
 src/UnitTests/UI.Shared/Components/LoginLinkBlinkStyleTests.cs :: LoginLinkBlinkStyleTests.ShouldNeverFullyHideTheLoginLabel
-src/UnitTests/UI.Shared/FeatureFlagBehaviorTests.cs :: FeatureFlagBehaviorTests.SearchReportsAndDraftCommands_Should_NotRequireBuildingManagement
 src/UnitTests/UI.Shared/Models/WorkOrderBoardTests.cs :: WorkOrderBoardTests.Build_RowsOfEachStatus_PutsEachRowInItsStatusColumn
 src/UnitTests/UI.Shared/Models/WorkOrderFilterChipsTests.cs :: WorkOrderFilterChipsTests.Remove_ClearsNoFilterWithoutTextValue_AndResetsPage
 src/UnitTests/UI.Shared/Models/WorkOrderSearchUrlStateTests.cs :: WorkOrderSearchUrlStateTests.HasAnyFilter_TrueForEachFilter

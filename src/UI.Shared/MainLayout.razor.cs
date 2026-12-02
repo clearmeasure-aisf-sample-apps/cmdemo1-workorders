@@ -1,3 +1,4 @@
+using ClearMeasure.Bootcamp.Core.FeatureFlags;
 using ClearMeasure.Bootcamp.UI.Shared.Pages;
 using ClearMeasure.Bootcamp.UI.Shared.Services;
 using Microsoft.AspNetCore.Components;
@@ -37,10 +38,20 @@ public partial class MainLayout
     [Inject]
     private ThemePreferenceService Theme { get; set; } = null!;
 
+    [Inject]
+    private IFeatureFlags FeatureFlags { get; set; } = null!;
+
+    private bool _darkModeEnabled;
+    private bool _notificationsPanelEnabled;
+    private bool _globalSearchEnabled;
+
     private string DarkModeToggleTitle => Theme.IsDarkMode ? "Switch to light mode" : "Switch to dark mode";
 
     protected override async Task OnInitializedAsync()
     {
+        _darkModeEnabled = await FeatureFlags.IsEnabledAsync(FeatureFlagNames.DarkMode);
+        _notificationsPanelEnabled = await FeatureFlags.IsEnabledAsync(FeatureFlagNames.NotificationsPanel);
+        _globalSearchEnabled = await FeatureFlags.IsEnabledAsync(FeatureFlagNames.GlobalSearch);
         await ApplyBrowserCultureAsync();
     }
 
@@ -57,11 +68,14 @@ public partial class MainLayout
         }
     }
 
-    protected override async Task OnAfterRenderAsync(bool firstRender)
-    {
-        if (!firstRender)
-            return;
+    protected override Task OnAfterRenderAsync(bool firstRender) =>
+        firstRender ? InitializeThemeIfEnabledAsync() : Task.CompletedTask;
 
+    private Task InitializeThemeIfEnabledAsync() =>
+        _darkModeEnabled ? InitializeThemeAndSubscribeAsync() : Task.CompletedTask;
+
+    private async Task InitializeThemeAndSubscribeAsync()
+    {
         await Theme.InitializeAsync();
         Theme.OnChange += OnThemeChanged;
         await InvokeAsync(StateHasChanged);

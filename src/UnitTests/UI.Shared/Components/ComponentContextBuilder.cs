@@ -1,5 +1,6 @@
 using Bunit;
 using ClearMeasure.Bootcamp.Core;
+using ClearMeasure.Bootcamp.UI.Shared.Services;
 using ClearMeasure.Bootcamp.UnitTests.UI.Shared.Pages;
 using Microsoft.Extensions.DependencyInjection;
 using Palermo.BlazorMvc;
@@ -17,6 +18,7 @@ public static class ComponentContextBuilder
         ctx.Services.AddLogging();
         ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
         ctx.Services.AddSingleton(bus ?? new StubBus());
+        ctx.Services.AddSingleton<IFeatureFlags>(new StubFeatureFlags());
         return ctx;
     }
 }

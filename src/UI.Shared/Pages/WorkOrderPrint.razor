@@ -10,8 +10,15 @@
 }
 else if (_workOrder == null)
 {
-    <p role="status" data-testid="@Elements.NotFound">Work order not found</p>
-    <a href="/workorder/search">Back to work orders</a>
+    <FeatureGate Enabled="@_unavailable">
+        <ChildContent>
+            <p role="status" data-testid="print-unavailable">Print view is unavailable.</p>
+        </ChildContent>
+        <DisabledContent>
+            <p role="status" data-testid="@Elements.NotFound">Work order not found</p>
+            <a href="/workorder/search">Back to work orders</a>
+        </DisabledContent>
+    </FeatureGate>
 }
 else
 {

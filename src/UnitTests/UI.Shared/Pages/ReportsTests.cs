@@ -5,6 +5,7 @@ using ClearMeasure.Bootcamp.UI.Shared;
 using ClearMeasure.Bootcamp.UI.Shared.Authentication;
 using ClearMeasure.Bootcamp.UI.Shared.Components;
 using ClearMeasure.Bootcamp.UI.Shared.Pages;
+using ClearMeasure.Bootcamp.UI.Shared.Services;
 using MediatR;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.Extensions.DependencyInjection;
@@ -269,12 +270,13 @@ public class ReportsTests
         kpi.TextContent.ShouldContain("1");
     }
 
-    private static BunitContext CreateContext()
+    private static BunitContext CreateContext(IFeatureFlags? featureFlags = null)
     {
         var ctx = new BunitContext();
         ctx.Services.AddLogging();
         ctx.Services.AddSingleton<IBus>(new StubBus());
         ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
+        ctx.Services.AddSingleton(featureFlags ?? new StubFeatureFlags());
         ctx.Services.AddSingleton(TimeProvider.System);
 
         var store = new StubUserSessionStore { Username = "testuser" };

@@ -9,10 +9,12 @@
                 Subtitle="Facility work order figures in one place."
                 SubtitleTestId="@nameof(Elements.ReportsSubtitle)">
         <Actions>
-            <button type="button" class="btn-app btn-app--secondary" data-testid="@Elements.ExportButton"
-                    disabled="@(Data == null)" title="Download the summary figures as CSV" @onclick="ExportAsync">
-                <i class="bi bi-download" aria-hidden="true"></i> Download CSV
-            </button>
+            <FeatureGate Enabled="@(!_unavailable)">
+                <button type="button" class="btn-app btn-app--secondary" data-testid="@Elements.ExportButton"
+                        disabled="@(Data == null)" title="Download the summary figures as CSV" @onclick="ExportAsync">
+                    <i class="bi bi-download" aria-hidden="true"></i> Download CSV
+                </button>
+            </FeatureGate>
         </Actions>
     </PageHeader>
 
@@ -166,6 +168,15 @@
     }
     else
     {
-        <div class="loading-placeholder" role="status" aria-live="polite">Loading...</div>
+        <FeatureGate Enabled="@_unavailable">
+            <ChildContent>
+                <div class="reports-unavailable" role="status" data-testid="reports-unavailable">
+                    <p>Reports is unavailable.</p>
+                </div>
+            </ChildContent>
+            <DisabledContent>
+                <div class="loading-placeholder" role="status" aria-live="polite">Loading...</div>
+            </DisabledContent>
+        </FeatureGate>
     }
 </div>

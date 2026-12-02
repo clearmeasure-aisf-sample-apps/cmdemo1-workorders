@@ -129,19 +129,15 @@ public class FeatureFlagBehaviorTests
         namesCalled.ShouldBeTrue();
     }
 
-    [Test]
-    public void SearchReportsAndDraftCommands_Should_NotRequireBuildingManagement()
+    [TestCase(typeof(WorkOrderSpecificationQuery))]
+    [TestCase(typeof(WorkOrderReportsQuery))]
+    [TestCase(typeof(SaveDraftCommand))]
+    [TestCase(typeof(EmployeeWorkLoadSummaryQuery))]
+    public void SearchReportsAndDraftCommands_Should_NotRequireBuildingManagement(Type type)
     {
-        foreach (var type in new[]
-                 {
-                     typeof(WorkOrderSpecificationQuery),
-                     typeof(WorkOrderReportsQuery),
-                     typeof(SaveDraftCommand),
-                     typeof(EmployeeWorkLoadSummaryQuery)
-                 })
-        {
-            type.GetCustomAttributes<RequiresFeatureAttribute>().ShouldBeEmpty();
-        }
+        type.GetCustomAttributes<RequiresFeatureAttribute>()
+            .Select(attribute => attribute.FeatureName)
+            .ShouldNotContain(FeatureFlagNames.BuildingManagement);
     }
 
     [Test]

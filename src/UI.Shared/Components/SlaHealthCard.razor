@@ -1,44 +1,48 @@
 @implements Palermo.BlazorMvc.IListener<WorkOrderChangedEvent>
+@using ClearMeasure.Bootcamp.Core.FeatureFlags
 @using ClearMeasure.Bootcamp.Core.Queries
 @using ClearMeasure.Bootcamp.UI.Shared.Pages
+@using ClearMeasure.Bootcamp.UI.Shared.Services
 @using Microsoft.Extensions.Logging
 @inherits AppComponentBase
 
-<div class="sla-health-card @CardStateClass" data-testid="@Elements.SlaHealthCard">
-    @if (_health == null)
-    {
-        <div class="sla-health-loading" role="status">Loading...</div>
-    }
-    else if (_health.CurrentMonthPercentage is null)
-    {
-        <div class="sla-health-no-data" role="status" data-testid="@Elements.SlaHealthNoData">No data</div>
-    }
-    else
-    {
-        var trendText = SlaTrendFormatter.Format(SlaCalculator.Trend(_health.CurrentMonthPercentage, _health.LastMonthPercentage));
-        <div class="sla-health-content">
-            <div class="sla-health-header">
-                <h3 class="sla-health-title">This Month</h3>
-                @if (!string.IsNullOrEmpty(trendText))
-                {
-                    <span class="sla-health-trend" title="@trendText">@trendText</span>
-                }
-            </div>
-            <div class="sla-health-value">@_health.CurrentMonthPercentage.Value.ToString("F0")%</div>
-            <div class="sla-health-progress">
-                <div class="sla-health-bar" role="progressbar"
-                     aria-label="Work orders meeting SLA this month"
-                     aria-valuenow="@((int?)_health.CurrentMonthPercentage)" aria-valuemin="0" aria-valuemax="100"
-                     aria-valuetext="@($"{_health.CurrentMonthPercentage:F0}%")"
-                     style="width: @($"{_health.CurrentMonthPercentage:F0}%")">
+@if (_enabled)
+{
+    <div class="sla-health-card @CardStateClass" data-testid="@Elements.SlaHealthCard">
+        @if (_health == null)
+        {
+            <div class="sla-health-loading" role="status">Loading...</div>
+        }
+        else if (_health.CurrentMonthPercentage is null)
+        {
+            <div class="sla-health-no-data" role="status" data-testid="@Elements.SlaHealthNoData">No data</div>
+        }
+        else
+        {
+            <div class="sla-health-content">
+                <div class="sla-health-header">
+                    <h3 class="sla-health-title">This Month</h3>
+                    @RenderTrend(SlaTrendFormatter.Format(SlaCalculator.Trend(_health.CurrentMonthPercentage, _health.LastMonthPercentage)))
                 </div>
+                <div class="sla-health-value">@_health.CurrentMonthPercentage.Value.ToString("F0")%</div>
+                <div class="sla-health-progress">
+                    <div class="sla-health-bar" role="progressbar"
+                         aria-label="Work orders meeting SLA this month"
+                         aria-valuenow="@((int?)_health.CurrentMonthPercentage)" aria-valuemin="0" aria-valuemax="100"
+                         aria-valuetext="@($"{_health.CurrentMonthPercentage:F0}%")"
+                         style="width: @($"{_health.CurrentMonthPercentage:F0}%")">
+                    </div>
+                </div>
+                <div class="sla-health-subtitle">@Pluralizer.Count(_health.CurrentMonthOrderCount, "work order")</div>
             </div>
-            <div class="sla-health-subtitle">@Pluralizer.Count(_health.CurrentMonthOrderCount, "work order")</div>
-        </div>
-    }
-</div>
+        }
+    </div>
+}
 
 @code {
+    [Inject] private IFeatureFlags FeatureFlags { get; set; } = null!;
+
+    private bool _enabled;
     private SlaHealth? _health;
 
     private string CardStateClass => _health switch
@@ -46,6 +50,18 @@
         null => "sla-health-card--loading",
         { CurrentMonthPercentage: null } => "sla-health-card--empty",
         _ => "sla-health-card--loaded"
+    };
+
+    private static RenderFragment? RenderTrend(string? trendText) =>
+        string.IsNullOrEmpty(trendText) ? null : BuildTrendFragment(trendText);
+
+    private static RenderFragment BuildTrendFragment(string trendText) => builder =>
+    {
+        builder.OpenElement(0, "span");
+        builder.AddAttribute(1, "class", "sla-health-trend");
+        builder.AddAttribute(2, "title", trendText);
+        builder.AddContent(3, trendText);
+        builder.CloseElement();
     };
 
     public enum Elements
@@ -56,12 +72,19 @@
 
     public void Handle(WorkOrderChangedEvent theEvent)
     {
-        InvokeAsync(LoadHealthAsync);
+        if (_enabled)
+        {
+            InvokeAsync(LoadHealthAsync);
+        }
     }
 
     protected override async Task OnInitializedAsync()
     {
-        await LoadHealthAsync();
+        _enabled = await FeatureFlags.IsEnabledAsync(FeatureFlagNames.SlaHealthCard);
+        if (_enabled)
+        {
+            await LoadHealthAsync();
+        }
     }
 
     private async Task LoadHealthAsync()
