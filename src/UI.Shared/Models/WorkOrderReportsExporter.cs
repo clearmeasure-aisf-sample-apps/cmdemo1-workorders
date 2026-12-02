@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text;
+using ClearMeasure.Bootcamp.Core.Model;
 using ClearMeasure.Bootcamp.Core.Queries;
 
 namespace ClearMeasure.Bootcamp.UI.Shared.Models;
@@ -10,7 +11,13 @@ namespace ClearMeasure.Bootcamp.UI.Shared.Models;
 /// </summary>
 public static class WorkOrderReportsExporter
 {
-    private static readonly CountSection StatusSection = new("Status", "Open by Status", ["Draft", "Assigned", "InProgress"]);
+    /// <summary>
+    /// The open statuses in the order the export lists them: the keys come from
+    /// <see cref="WorkOrderStatus.OpenStatuses"/>, the same source the <c>Open</c> filters and the Reports
+    /// counts use, so a renamed status key cannot leave this section out of step with the data.
+    /// </summary>
+    private static readonly CountSection StatusSection = new("Status", "Open by Status",
+        [.. WorkOrderStatus.OpenStatuses.Select(status => status.Key)]);
     private static readonly CountSection PrioritySection = new("Priority", "Open by Priority", ["High", "Medium", "Low"]);
 
     /// <summary>The CSV text for the reports <paramref name="data"/>, lines separated by CRLF.</summary>

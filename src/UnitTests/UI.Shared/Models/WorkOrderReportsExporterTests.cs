@@ -1,3 +1,4 @@
+using ClearMeasure.Bootcamp.Core.Model;
 using ClearMeasure.Bootcamp.Core.Queries;
 using ClearMeasure.Bootcamp.UI.Shared.Models;
 using Shouldly;
@@ -29,6 +30,24 @@ public class WorkOrderReportsExporterTests
         Array.IndexOf(lines, "Open by Status,Draft,2").ShouldBeLessThan(Array.IndexOf(lines, "Open by Status,InProgress,1"));
         Array.IndexOf(lines, "Open by Priority,High,3").ShouldBeLessThan(Array.IndexOf(lines, "Open by Priority,Low,1"));
         Array.IndexOf(lines, "Open by Building,Sanctuary,4").ShouldBeLessThan(Array.IndexOf(lines, "Open by Building,Kitchen,2"));
+    }
+
+    [Test]
+    public void ShouldListEveryOpenStatusKeyInCanonicalOrder_WhenEveryCountIsPresent()
+    {
+        var data = Sample();
+        foreach (var status in WorkOrderStatus.OpenStatuses)
+        {
+            data.CountByStatus[status.Key] = 1;
+        }
+
+        var keys = WorkOrderReportsExporter.ToCsv(data)
+            .Split("\r\n")
+            .Where(line => line.StartsWith("Open by Status,"))
+            .Select(line => line.Split(',')[1])
+            .ToArray();
+
+        keys.ShouldBe(WorkOrderStatus.OpenStatuses.Select(status => status.Key).ToArray());
     }
 
     [Test]
