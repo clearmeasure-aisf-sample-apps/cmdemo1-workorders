@@ -1,58 +1,108 @@
 # Feature flags
 
-Feature flags are evaluated at runtime on the server and enforced at every toggle point: MediatR bus (`[RequiresFeature]` via `FeatureFlagBehavior`), MVC API controllers (`[RequiresFeature]` via `FeatureFlagActionFilter`), background services, integrations, and Blazor UI gates. The catalog of kebab-case flag keys, defaults, and parent dependencies lives in `FeatureFlagNames` and `FeatureFlagCatalog` (`src/Core/FeatureFlags/`).
+Feature flags are evaluated at runtime on the server through OpenFeature (`Octopus.OpenFeature` 4.0.0) and enforced at every toggle point: MediatR bus (`[RequiresFeature]` via `FeatureFlagBehavior`), MVC API controllers (`[RequiresFeature]` via `FeatureFlagActionFilter`), gRPC (`GrpcFeatureFlagInterceptor`), MCP HTTP & tool execution (`McpServerApplication.UseMcpFeatureGate`, `FeatureDisabledToolFilter`, `ToolProvider`), WebSockets and realtime broadcast (`RealtimeNotificationWebSocketMiddleware`, `ServerRealtimeBus`), background workers (`AutoReformatAgentService`, `AiBotWorkOrderSaga`), LLM services (`TranslationService`), and Blazor UI nav/routes/components.
 
-## Flags
+The centralized catalog of kebab-case flag keys, defaults, and parent dependencies lives in `FeatureFlagNames` and `FeatureFlagCatalog` (`src/Core/FeatureFlags/`).
 
-| Key (kebab-case) | Octopus Display Name | Wave | Default (code / `appsettings.json`) | Dependencies | Effect |
+## Complete flag catalog
+
+| Key (kebab-case) | Octopus Display Name | Wave | Default (code / `appsettings.json`) | Dependencies | What it gates |
 | --- | --- | --- | --- | --- | --- |
-| `show-priority-badges` | Show Priority Badges | 1 (Cosmetic & read-only) | `true` | None | When enabled, High-priority work orders show a High badge on the search list and board. Stays on in tdd, uat and prod. |
-| `early-access-banner` | Early Access Banner | 1 (Cosmetic & read-only) | `false` | None | Shows the early-access status banner on the work order search page. |
-| `dark-mode` | Dark Mode | 1 (Cosmetic & read-only) | `true` | None | Gates the header dark-mode toggle button and Settings Appearance dark-mode switch. |
-| `board-view` | Board View | 1 (Cosmetic & read-only) | `true` | None | Gates the Table/Board view toggle and Kanban board on Work Order Search. |
-| `work-order-print` | Work Order Print | 1 (Cosmetic & read-only) | `true` | None | Gates the Print link on Work Order Manage and the `/workorder/print/{Number}` route. |
-| `status-history` | Status History | 1 (Cosmetic & read-only) | `true` | None | Gates the status change history timeline on Work Order Manage and `WorkOrderStatusHistoryQuery`. |
-| `sla-health-card` | SLA Health Card | 1 (Cosmetic & read-only) | `true` | None | Gates the sidebar SLA health card and `SlaHealthQuery`. |
-| `reports` | Reports | 1 (Cosmetic & read-only) | `true` | None | Gates the Reports nav link, `/reports` route, and `WorkOrderReportsQuery`. |
-| `notifications-panel` | Notifications Panel | 1 (Cosmetic & read-only) | `true` | None | Gates the header notifications bell/panel and `NotificationsPanelQuery`. |
-| `global-search` | Global Search | 1 (Cosmetic & read-only) | `true` | None | Gates the header global search input and keyboard shortcut. |
-| `building-management` | Building Management | 2 (Operational) | `false` (`true` in Development) | None | Gates Buildings & Rooms: nav link, `/admin/buildings`, `BuildingRoomSummaryQuery`, and `WorkOrderBuildingsQuery`. The work-order building text stays. |
-| `vendor-management` | Vendor Management | 2 (Operational) | `false` (`true` in Development) | None | Gates `VendorsQuery` and `CreateVendorCommand`: Vendors section on Teams & Vendors, and MCP `list-vendors` / `create-vendor`. Teams and waiting-on-vendor stay available. |
-| `team-management` | Team Management | 2 (Operational) | `true` | None | Gates Teams & Workload management on Teams & Vendors (plus `/admin/teams` nav link when both team and vendor flags are off), `TeamsQuery`, `CreateTeamCommand`, `EmployeeWorkLoadSummaryQuery`, `EmployeeWorkLoadQuery`, and MCP `list-teams` / `create-team`. |
-| `waiting-on-vendor` | Waiting on Vendor | 2 (Operational) | `true` | None | Gates the Waiting on Vendor filter switch, bulk status option, manage state buttons, and `InProgressToWaitingOnVendorCommand`, `WaitingOnVendorToInProgressCommand`, `WaitingOnVendorToCancelledCommand`. |
-| `saved-search-views` | Saved Search Views | 2 (Operational) | `true` | None | Gates the Saved views menu on Work Order Search and `SavedSearchViewsQuery`, `SaveSearchViewCommand`, `DeleteSearchViewCommand`. |
-| `bulk-actions` | Bulk Actions | 2 (Operational) | `true` | None | Gates multi-row selection checkboxes, selection counter, bulk action bar on Work Order Search, and `WorkOrdersByNumbersQuery`. |
-| `work-order-attachments` | Work Order Attachments | 2 (Operational) | `true` | None | Gates attachment lists on Manage and Print, `WorkOrderAttachmentsQuery`, `AddAttachmentMetadataCommand`, `RemoveAttachmentCommand`, and MCP `list-work-order-attachments`. |
-| `csv-export` | CSV Export | 2 (Operational) | `true` | None | Gates CSV export buttons on Work Order Search, Bulk Actions, and Reports. |
-| `bulk-import` | Bulk Import | 2 (Operational) | `true` | None | Gates `POST /api/work-orders/bulk-import` and `/api/v1.0/work-orders/bulk-import` via `FeatureFlagActionFilter`. |
-| `dated-work-orders` | Dated Work Orders | 2 (Operational) | `true` | None | Gates `CreateDatedWorkOrdersCommand` and MCP `create-dated-work-orders`. |
-| `voice-dictation` | Voice Dictation | 2 (Operational) | `true` | None | Gates microphone voice-dictation buttons and recognition initialization on Work Order Manage. |
-| `speech-read-aloud` | Speech Read Aloud | 2 (Operational) | `true` | None | Gates speaker read-aloud buttons on Work Order Manage. |
-| `ai-assistant` | AI Assistant | 3 (AI) | `true` | None | Parent AI flag. Gates the AI Assistant nav link, header/footer Help links, `/ai-agent` route, `ApplicationChatQuery`, and all Wave 3 AI child flags. |
-| `work-order-chat` | Work Order Chat | 3 (AI) | `true` | `ai-assistant` | Gates the per-work-order AI chat panel on Work Order Manage and `WorkOrderChatQuery`. |
-| `work-order-auto-reformat` | Work Order Auto Reformat | 3 (AI) | `true` | `ai-assistant` | Gates background draft work-order reformatting in `AutoReformatAgentService` and `ReformatWorkOrderCommand`. |
-| `ai-bot-worker` | AI Bot Worker | 3 (AI) | `true` | `ai-assistant` | Gates `AiBotWorkOrderSaga` automated processing on assigned work orders in the Worker host. |
-| `ai-translation` | AI Translation | 3 (AI) | `true` | `ai-assistant` | Gates LLM translation in `TranslationService` for read-aloud speech synthesis (returns original text when disabled). |
+| `show-priority-badges` | Show Priority Badges | 1 (Cosmetic & read-only) | `true` | None | High-priority badge styling on Work Order Search table and board. |
+| `early-access-banner` | Early Access Banner | 1 (Cosmetic & read-only) | `false` | None | Early-access status banner on Work Order Search. |
+| `dark-mode` | Dark Mode | 1 (Cosmetic & read-only) | `true` | None | Header dark-mode toggle (`MainLayout`) and Appearance switch (`/settings`). |
+| `board-view` | Board View | 1 (Cosmetic & read-only) | `true` | None | Table/Board view toggle and Kanban board on Work Order Search (falls back to Table even on `?View=Board`). |
+| `work-order-print` | Work Order Print | 1 (Cosmetic & read-only) | `true` | None | Print action link (`WorkOrderManage`) and `/workorder/print/{Number}` route (`WorkOrderPrint`). |
+| `status-history` | Status History | 1 (Cosmetic & read-only) | `true` | None | Status change timeline (`WorkOrderManage`) and `WorkOrderStatusHistoryQuery`. |
+| `sla-health-card` | SLA Health Card | 1 (Cosmetic & read-only) | `true` | None | Sidebar SLA health card (`NavMenu` / `SlaHealthCard`) and `SlaHealthQuery`. |
+| `reports` | Reports | 1 (Cosmetic & read-only) | `true` | None | Reports nav link (`NavMenu`), `/reports` route (`Reports`), and `WorkOrderReportsQuery`. |
+| `notifications-panel` | Notifications Panel | 1 (Cosmetic & read-only) | `true` | None | Header notifications bell/panel (`MainLayout` / `NotificationsBell`) and `NotificationsPanelQuery`. |
+| `global-search` | Global Search | 1 (Cosmetic & read-only) | `true` | None | Header global search input and keyboard shortcut (`MainLayout` / `GlobalSearchBox`). |
+| `building-management` | Building Management | 2 (Operational) | `false` (`true` in Development) | None | Buildings & Rooms nav link, `/admin/buildings` route, `BuildingRoomSummaryQuery`, and `WorkOrderBuildingsQuery`. |
+| `vendor-management` | Vendor Management | 2 (Operational) | `false` (`true` in Development) | None | Vendors section on `/admin/teams`, `VendorsQuery`, `CreateVendorCommand`, and MCP `list-vendors` / `create-vendor`. |
+| `team-management` | Team Management | 2 (Operational) | `true` | None | Teams & Workload sections on `/admin/teams` (and `/admin/teams` nav link when both team and vendor flags are off), `TeamsQuery`, `CreateTeamCommand`, `EmployeeWorkLoadSummaryQuery`, `EmployeeWorkLoadQuery`, and MCP `list-teams` / `create-team`. |
+| `waiting-on-vendor` | Waiting on Vendor | 2 (Operational) | `true` | None | Waiting on Vendor search filter switch, Manage action buttons, bulk status options, and `InProgressToWaitingOnVendorCommand`, `WaitingOnVendorToInProgressCommand`, `WaitingOnVendorToCancelledCommand`. |
+| `saved-search-views` | Saved Search Views | 2 (Operational) | `true` | None | Saved views menu (`SearchSavedViewsMenu`) on Work Order Search and `SavedSearchViewsQuery`, `SaveSearchViewCommand`, `DeleteSearchViewCommand`. |
+| `bulk-actions` | Bulk Actions | 2 (Operational) | `true` | None | Multi-row selection checkboxes (`WorkOrderSearchTable`), selection counter, `WorkOrderBulkActionBar`, and `WorkOrdersByNumbersQuery`. |
+| `work-order-attachments` | Work Order Attachments | 2 (Operational) | `true` | None | Attachment lists (`WorkOrderManage`, `WorkOrderPrint`), `WorkOrderAttachmentsQuery`, `AddAttachmentMetadataCommand`, `RemoveAttachmentCommand`, and MCP `list-work-order-attachments`. |
+| `csv-export` | CSV Export | 2 (Operational) | `true` | None | CSV export buttons on Work Order Search, `WorkOrderBulkActionBar`, and Reports. |
+| `bulk-import` | Bulk Import | 2 (Operational) | `true` | None | `POST /api/work-orders/bulk-import` and `/api/v1.0/work-orders/bulk-import` (`WorkOrdersBulkImportController`). |
+| `dated-work-orders` | Dated Work Orders | 2 (Operational) | `true` | None | `CreateDatedWorkOrdersCommand` and MCP `create-dated-work-orders`. |
+| `voice-dictation` | Voice Dictation | 2 (Operational) | `true` | None | Browser speech-recognition dictation buttons and listener setup on `WorkOrderManage`. |
+| `speech-read-aloud` | Speech Read Aloud | 2 (Operational) | `true` | None | Speaker read-aloud buttons on `WorkOrderManage`. |
+| `ai-assistant` | AI Assistant | 3 (AI) | `true` | None | Parent AI flag. Gates AI Assistant nav link (`NavMenu`), header/footer Help links (`MainLayout`, `AppFooter`), `/ai-agent` route (`ApplicationChat`), `ApplicationChatQuery`, and all Wave 3 AI child flags. |
+| `work-order-chat` | Work Order Chat | 3 (AI) | `true` | `ai-assistant` | Per-work-order AI chat panel (`WorkOrderManage` / `WorkOrderChat`) and `WorkOrderChatQuery`. |
+| `work-order-auto-reformat` | Work Order Auto Reformat | 3 (AI) | `true` | `ai-assistant` | Background draft work-order reformatting in `AutoReformatAgentService` and `ReformatWorkOrderCommand`. |
+| `ai-bot-worker` | AI Bot Worker | 3 (AI) | `true` | `ai-assistant` | Worker NServiceBus saga `AiBotWorkOrderSaga` automated bot work-order processing. |
+| `ai-translation` | AI Translation | 3 (AI) | `true` | `ai-assistant` | LLM translation in `TranslationService` (returns original text without LLM call when disabled). |
+| `mcp-server` | MCP Server | 4 (Integrations) | `true` | None | `/mcp` HTTP endpoints (`UI.Server` and `McpServer`), `FeatureDisabledToolFilter`, and `ToolProvider` AI tool discovery. |
+| `grpc-api` | gRPC API | 4 (Integrations) | `true` | None | `WorkOrdersGrpcService` unary calls (`Ping`, `GetWorkOrderByNumber`) via `GrpcFeatureFlagInterceptor`. |
+| `realtime-notifications` | Realtime Notifications | 4 (Integrations) | `true` | None | `/ws/notifications` WebSocket upgrades (`RealtimeNotificationWebSocketMiddleware`) and `ServerRealtimeBus` event broadcasts. |
+| `api-tools` | API Tools | 4 (Integrations) | `true` | None | `/api/tools/due-date-check` and `/api/tools/work-order-statuses` (`ToolsDueDateCheckController`, `ToolsWorkOrderStatusesController`). |
+| `status-counts-api` | Status Counts API | 4 (Integrations) | `true` | None | `/api/work-orders/status-counts` (`WorkOrderStatusCountsController`), leaving Core Dashboard `WorkOrderCountByStatusQuery` enabled. |
 
-To add a flag, add a kebab-case constant to `FeatureFlagNames` and register its `FeatureFlagDefinition` (default and any parent dependencies) in `FeatureFlagCatalog`. New flags default to `true` in code so existing `tdd`, `uat`, and `prod` deployments do not change behavior until Octopus turns a flag off for a new minimal tenant or rollout cohort.
+## Core always-on surface (unflagged)
+
+Core capabilities remain always on regardless of tenant flags: authentication/login, `/_healthcheck` & diagnostics/telemetry probes, home Dashboard status counts, core work-order create/edit/assign/begin/complete/cancel/shelve lifecycle, core work-order search & filters, and employee directory lookups.
+
+## Minimal new-tenant baseline
+
+To start a new tenant deployment with minimal capabilities and progressively roll out Waves 1 -> 2 -> 3 -> 4, configure all 32 keys to `false` in Octopus Feature Flags (or via the `FeatureFlags` configuration section):
+
+```json
+{
+  "FeatureFlags": {
+    "show-priority-badges": false,
+    "early-access-banner": false,
+    "dark-mode": false,
+    "board-view": false,
+    "work-order-print": false,
+    "status-history": false,
+    "sla-health-card": false,
+    "reports": false,
+    "notifications-panel": false,
+    "global-search": false,
+    "building-management": false,
+    "vendor-management": false,
+    "team-management": false,
+    "waiting-on-vendor": false,
+    "saved-search-views": false,
+    "bulk-actions": false,
+    "work-order-attachments": false,
+    "csv-export": false,
+    "bulk-import": false,
+    "dated-work-orders": false,
+    "voice-dictation": false,
+    "speech-read-aloud": false,
+    "ai-assistant": false,
+    "work-order-chat": false,
+    "work-order-auto-reformat": false,
+    "ai-bot-worker": false,
+    "ai-translation": false,
+    "mcp-server": false,
+    "grpc-api": false,
+    "realtime-notifications": false,
+    "api-tools": false,
+    "status-counts-api": false
+  }
+}
+```
+
+Wait to enable Wave 3 child flags (`work-order-chat`, `work-order-auto-reformat`, `ai-bot-worker`, `ai-translation`) until `ai-assistant` is enabled for the tenant (all four require `ai-assistant` to evaluate to `true`).
 
 ## Where values come from
 
-`RuntimeFeatureFlagEvaluator` (`src/DataAccess/FeatureFlags/`) answers every evaluation:
+`RuntimeFeatureFlagEvaluator` (`src/DataAccess/FeatureFlags/`) answers every server-side evaluation:
 
 1. **Parent dependencies.** Every parent flag in `FeatureFlagCatalog.GetAllRequiredFlags(key)` must evaluate to `true` first; if any parent is `false`, the child flag evaluates to `false`.
-2. **Octopus Feature Flags through OpenFeature.** Used when `Octopus:FeatureFlags:ClientIdentifier` has a value (environment variable `Octopus__FeatureFlags__ClientIdentifier`, injected from `Octopus.FeatureFlags.ClientIdentifier` — never commit or print a real value). The evaluator tries the kebab-case key (`building-management`), then the compact lowercase legacy slug (`buildingmanagement`), then PascalCase (`BuildingManagement`); first match wins.
-3. **The `FeatureFlags` configuration section**, e.g. `FeatureFlags:building-management` (or legacy `FeatureFlags:BuildingManagement`). Highest-precedence configuration provider wins across alias keys. Any non-boolean string counts as `false`.
-4. **Catalog code default (`FeatureFlagCatalog.GetDefault`).** Existing flags keep their established defaults (`show-priority-badges` = `true`; `building-management`, `vendor-management`, `early-access-banner` = `false`); unknown flags fail closed (`false`).
+2. **Octopus Feature Flags through OpenFeature.** Active when `Octopus:FeatureFlags:ClientIdentifier` has a value (environment variable `Octopus__FeatureFlags__ClientIdentifier`, injected from Octopus variable `Octopus.FeatureFlags.ClientIdentifier` — never commit or print a real value). Tries kebab-case (`building-management`), compact lowercase legacy slug (`buildingmanagement`), then PascalCase (`BuildingManagement`).
+3. **`FeatureFlags` configuration section**, e.g. `FeatureFlags:building-management` or legacy `FeatureFlags:BuildingManagement`. Highest-precedence provider wins across alias keys. Any non-boolean string counts as `false`.
+4. **Catalog code default (`FeatureFlagCatalog.GetDefault`).** New Wave 1–4 flags default to `true` in code and `src/UI/Server/appsettings.json` so existing `tdd`, `uat`, and `prod` environments preserve behavior until Octopus toggles a flag off; unknown flags fail closed (`false`).
 
-## Enforcing a flag
+## Enforcing and reading flags
 
-- **MediatR requests:** put `[RequiresFeature(FeatureFlagNames.X)]` on the request record. `FeatureFlagBehavior<TRequest, TResponse>` (`src/UI.Shared/FeatureFlagBehavior.cs`) rejects disabled flags (and disabled parent dependencies) with `FeatureDisabledException` (403 `application/problem+json` on `SingleApiController`, tool error on MCP via `FeatureDisabledToolFilter`).
-- **MVC API controllers / actions:** put `[RequiresFeature(FeatureFlagNames.X)]` on the controller or action. `FeatureFlagActionFilter` (`src/UI/Api/FeatureFlagActionFilter.cs`) rejects disabled flags with 403 `application/problem+json` (`title`: `"Feature disabled"`, `feature` extension).
-
-## Reading flags
-
-`FeatureFlagsQuery` (`src/Core/Queries/FeatureFlagsQuery.cs`) returns `FeatureFlagsResult` with every catalog key and its runtime value.
-
-- **Blazor WASM / UI:** inject `IFeatureFlags` (`BusFeatureFlags`), which fetches `FeatureFlagsQuery(userName)` from the server once per scope (and reloads automatically on sign-in/sign-out) and enforces dependencies plus catalog defaults on fallback.
-- **HTTP:** `GET /api/features/flags` (and `/api/v1.0/features/flags`) returns the JSON map `{ "<flag-key>": bool, ... }`. `GET /api/diagnostics` returns the same map under `featureFlags`. Both use the `ApiSlidingWindow` rate limit and API-key middleware when enabled.
+- **MediatR requests:** `[RequiresFeature(FeatureFlagNames.X)]` on the request record (`FeatureFlagBehavior<TRequest, TResponse>`).
+- **MVC controllers / actions:** `[RequiresFeature(FeatureFlagNames.X)]` (`FeatureFlagActionFilter`, returning 403 `application/problem+json`).
+- **gRPC / MCP / WebSockets / Workers / LLM:** `GrpcFeatureFlagInterceptor`, `McpServerApplication.UseMcpFeatureGate`, `FeatureDisabledToolFilter`, `ToolProvider`, `RealtimeNotificationWebSocketMiddleware`, `ServerRealtimeBus`, `AutoReformatAgentService`, `AiBotWorkOrderSaga`, and `TranslationService` all check `IFeatureFlagEvaluator` or `FeatureFlagsQuery`.
+- **Blazor WASM / UI:** `IFeatureFlags` (`BusFeatureFlags`) fetches `FeatureFlagsQuery(userName)` from the server once per scope, refreshes automatically on sign-in/sign-out, enforces parent dependencies, and falls back to `FeatureFlagCatalog.IsDefaultEnabledWithDependencies` on remoting failure.
+- **HTTP:** `GET /api/features/flags` (and `/api/v1.0/features/flags`) and `GET /api/diagnostics` (`featureFlags` property) expose the current boolean map for every catalog key.

@@ -1,6 +1,7 @@
 using System.Net.Mime;
 using Asp.Versioning;
 using ClearMeasure.Bootcamp.Core;
+using ClearMeasure.Bootcamp.Core.FeatureFlags;
 using ClearMeasure.Bootcamp.Core.Queries;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -17,6 +18,7 @@ namespace ClearMeasure.Bootcamp.UI.Api.Controllers;
 [ApiVersion("1.0")]
 [Route("api/work-orders/status-counts")]
 [Route($"{ApiRoutes.VersionedApiPrefix}/work-orders/status-counts")]
+[RequiresFeature(FeatureFlagNames.StatusCountsApi)]
 public sealed class WorkOrderStatusCountsController(IBus bus) : ControllerBase
 {
     /// <summary>

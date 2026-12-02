@@ -9,6 +9,7 @@ using ClearMeasure.Bootcamp.McpServer.Tools;
 using ClearMeasure.Bootcamp.UI.Api;
 using ClearMeasure.Bootcamp.UI.Api.Controllers;
 using ClearMeasure.Bootcamp.UI.Server.BuildFacts;
+using ClearMeasure.Bootcamp.UI.Server.Grpc;
 using ClearMeasure.Bootcamp.UI.Server.LiveTelemetry;
 using ClearMeasure.Bootcamp.UI.Server.Middleware;
 using ClearMeasure.Bootcamp.UI.Server.Testing;
@@ -54,7 +55,8 @@ public static class ServerServices
         builder.Services.AddBuildFacts();
         builder.Services.AddScoped<IDistributedBus, DistributedBus>();
         builder.Services.AddMemoryCache();
-        builder.Services.AddGrpc();
+        builder.Services.AddSingleton<GrpcFeatureFlagInterceptor>();
+        builder.Services.AddGrpc(options => options.Interceptors.Add<GrpcFeatureFlagInterceptor>());
         builder.Services.Configure<LlmHealthCheckOptions>(builder.Configuration.GetSection("LlmHealthCheck"));
     }
 

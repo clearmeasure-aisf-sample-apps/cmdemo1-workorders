@@ -35,7 +35,12 @@ public static class FeatureFlagCatalog
         new(FeatureFlagNames.WorkOrderChat, DefaultEnabled: true, FeatureFlagNames.AiAssistant),
         new(FeatureFlagNames.WorkOrderAutoReformat, DefaultEnabled: true, FeatureFlagNames.AiAssistant),
         new(FeatureFlagNames.AiBotWorker, DefaultEnabled: true, FeatureFlagNames.AiAssistant),
-        new(FeatureFlagNames.AiTranslation, DefaultEnabled: true, FeatureFlagNames.AiAssistant)
+        new(FeatureFlagNames.AiTranslation, DefaultEnabled: true, FeatureFlagNames.AiAssistant),
+        new(FeatureFlagNames.McpServer, DefaultEnabled: true),
+        new(FeatureFlagNames.GrpcApi, DefaultEnabled: true),
+        new(FeatureFlagNames.RealtimeNotifications, DefaultEnabled: true),
+        new(FeatureFlagNames.ApiTools, DefaultEnabled: true),
+        new(FeatureFlagNames.StatusCountsApi, DefaultEnabled: true)
     ];
 
     private static readonly Dictionary<string, FeatureFlagDefinition> ByKey =
