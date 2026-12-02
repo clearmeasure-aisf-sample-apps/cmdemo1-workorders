@@ -11,13 +11,16 @@
                             <Breadcrumbs/>
                         </div>
                     </div>
-                    <AuthorizeView>
-                        <Authorized>
-                            <div class="header-search">
-                                <GlobalSearchBox/>
-                            </div>
-                        </Authorized>
-                    </AuthorizeView>
+                    @if (_globalSearchEnabled)
+                    {
+                        <AuthorizeView>
+                            <Authorized>
+                                <div class="header-search">
+                                    <GlobalSearchBox/>
+                                </div>
+                            </Authorized>
+                        </AuthorizeView>
+                    }
                     <div class="header-actions">
                         <a href="ai-agent"
                            class="icon-button"
@@ -26,22 +29,28 @@
                            aria-label="Help">
                             <i class="bi bi-question-lg" aria-hidden="true"></i>
                         </a>
-                        <button type="button"
-                                class="dark-mode-toggle icon-button"
-                                data-testid="@nameof(Elements.DarkModeToggle)"
-                                @onclick="ToggleDarkModeAsync"
-                                title="@DarkModeToggleTitle"
-                                aria-label="@DarkModeToggleTitle">
-                            @if (Theme.IsDarkMode)
-                            {
-                                <i class="bi bi-moon" aria-hidden="true"></i>
-                            }
-                            else
-                            {
-                                <i class="bi bi-sun" aria-hidden="true"></i>
-                            }
-                        </button>
-                        <NotificationsBellToggle/>
+                        @if (_darkModeEnabled)
+                        {
+                            <button type="button"
+                                    class="dark-mode-toggle icon-button"
+                                    data-testid="@nameof(Elements.DarkModeToggle)"
+                                    @onclick="ToggleDarkModeAsync"
+                                    title="@DarkModeToggleTitle"
+                                    aria-label="@DarkModeToggleTitle">
+                                @if (Theme.IsDarkMode)
+                                {
+                                    <i class="bi bi-moon" aria-hidden="true"></i>
+                                }
+                                else
+                                {
+                                    <i class="bi bi-sun" aria-hidden="true"></i>
+                                }
+                            </button>
+                        }
+                        @if (_notificationsPanelEnabled)
+                        {
+                            <NotificationsBellToggle/>
+                        }
                         <AuthorizeView>
                             <Authorized>
                                 <div class="user-section">
@@ -58,7 +67,10 @@
                 </div>
             </header>
 
-            <NotificationsBellPanel/>
+            @if (_notificationsPanelEnabled)
+            {
+                <NotificationsBellPanel/>
+            }
 
             <main class="modern-main" id="main-content" tabindex="-1">
                 <div class="content-wrapper">

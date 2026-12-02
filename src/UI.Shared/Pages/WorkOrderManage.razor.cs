@@ -1,3 +1,4 @@
+using ClearMeasure.Bootcamp.Core.FeatureFlags;
 using ClearMeasure.Bootcamp.Core.Model;
 using ClearMeasure.Bootcamp.Core.Model.FieldRules;
 using ClearMeasure.Bootcamp.Core.Model.StateCommands;
@@ -5,6 +6,7 @@ using ClearMeasure.Bootcamp.Core.Queries;
 using ClearMeasure.Bootcamp.Core.Services;
 using ClearMeasure.Bootcamp.Core.Services.Impl;
 using ClearMeasure.Bootcamp.UI.Shared.Models;
+using ClearMeasure.Bootcamp.UI.Shared.Services;
 using Microsoft.AspNetCore.Components;
 using Palermo.BlazorMvc;
 using Toolbelt.Blazor.SpeechRecognition;
@@ -26,6 +28,8 @@ public partial class WorkOrderManage : AppComponentBase, IAsyncDisposable
     private string _preferredLanguage = "en-US";
     private WorkOrderDictation? _dictation;
     private bool _isSubmitting;
+    private bool _workOrderPrintEnabled;
+    private bool _statusHistoryEnabled;
 
     [Inject] public IWorkOrderBuilder WorkOrderBuilder { get; set; } = null!;
     [Inject] public IUserSession UserSession { get; set; } = null!;
@@ -35,6 +39,7 @@ public partial class WorkOrderManage : AppComponentBase, IAsyncDisposable
     [Inject] public SpeechRecognition SpeechRecognition { get; set; } = null!;
     [Inject] public TimeProvider Clock { get; set; } = null!;
     [Inject] public ChurchCalendar Calendar { get; set; } = null!;
+    [Inject] private IFeatureFlags FeatureFlags { get; set; } = null!;
 
     private DueDateUrgency CurrentDueDateUrgency =>
         _workOrder == null
@@ -66,6 +71,8 @@ public partial class WorkOrderManage : AppComponentBase, IAsyncDisposable
 
     protected override async Task OnInitializedAsync()
     {
+        _workOrderPrintEnabled = await FeatureFlags.IsEnabledAsync(FeatureFlagNames.WorkOrderPrint);
+        _statusHistoryEnabled = await FeatureFlags.IsEnabledAsync(FeatureFlagNames.StatusHistory);
         _dictation = new WorkOrderDictation(SpeechRecognition, AppendDictation, () => InvokeAsync(StateHasChanged),
             Logger);
         await LoadUserOptions();
@@ -126,7 +133,9 @@ public partial class WorkOrderManage : AppComponentBase, IAsyncDisposable
         }
 
         _attachments = await Bus.Send(new WorkOrderAttachmentsQuery(workOrder.Id));
-        _statusHistory = await Bus.Send(new WorkOrderStatusHistoryQuery(workOrder.Id));
+        _statusHistory = _statusHistoryEnabled
+            ? await Bus.Send(new WorkOrderStatusHistoryQuery(workOrder.Id))
+            : [];
         _canRemoveAttachments = RemoveAttachmentCommand.CanRemove(workOrder, currentUser);
     }
 

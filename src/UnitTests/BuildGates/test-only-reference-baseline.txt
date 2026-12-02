@@ -74,7 +74,6 @@ src/UI.Shared/Components/NotificationsPanel.razor.cs :: NotificationsPanel.Handl
 src/UI.Shared/MainLayout.razor.cs :: MainLayout.NavRailBreakpointMediaQuery
 src/UI.Shared/Pages/Index.razor.cs :: Index
 src/UI.Shared/Pages/WorkOrderManage.razor.cs :: WorkOrderManage
-src/UI.Shared/Pages/WorkOrderPrint.razor.cs :: WorkOrderPrint
 src/UI.Shared/Services/ThemePreferenceService.cs :: ThemePreferenceService.ThemeJsModulePath
 src/UI/Api/Controllers/DetailedHealthController.cs :: DetailedHealthController.GetDetailed(CancellationToken)
 src/UI/Api/Controllers/DiagnosticsController.cs :: DiagnosticsController

@@ -9,14 +9,23 @@
                 Subtitle="Facility work order figures in one place."
                 SubtitleTestId="@nameof(Elements.ReportsSubtitle)">
         <Actions>
-            <button type="button" class="btn-app btn-app--secondary" data-testid="@Elements.ExportButton"
-                    disabled="@(Data == null)" title="Download the summary figures as CSV" @onclick="ExportAsync">
-                <i class="bi bi-download" aria-hidden="true"></i> Download CSV
-            </button>
+            @if (!_unavailable)
+            {
+                <button type="button" class="btn-app btn-app--secondary" data-testid="@Elements.ExportButton"
+                        disabled="@(Data == null)" title="Download the summary figures as CSV" @onclick="ExportAsync">
+                    <i class="bi bi-download" aria-hidden="true"></i> Download CSV
+                </button>
+            }
         </Actions>
     </PageHeader>
 
-    @if (Data != null)
+    @if (_unavailable)
+    {
+        <div class="reports-unavailable" role="status" data-testid="reports-unavailable">
+            <p>Reports is unavailable.</p>
+        </div>
+    }
+    else if (Data != null)
     {
         <section class="summary-cards" aria-label="Work order summary">
             <!-- Open by Status Card -->

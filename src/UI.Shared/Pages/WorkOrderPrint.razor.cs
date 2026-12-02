@@ -1,8 +1,10 @@
 using System.Globalization;
+using ClearMeasure.Bootcamp.Core.FeatureFlags;
 using ClearMeasure.Bootcamp.Core.Model;
 using ClearMeasure.Bootcamp.Core.Queries;
 using ClearMeasure.Bootcamp.Core.Services;
 using ClearMeasure.Bootcamp.UI.Shared.Models;
+using ClearMeasure.Bootcamp.UI.Shared.Services;
 using Microsoft.AspNetCore.Components;
 using Microsoft.JSInterop;
 
@@ -13,14 +15,23 @@ public partial class WorkOrderPrint : AppComponentBase
     private WorkOrder? _workOrder;
     private WorkOrderAttachment[] _attachments = [];
     private bool _loaded;
+    private bool _unavailable;
 
     [Parameter] public string? Number { get; set; }
 
     [Inject] private ChurchCalendar Calendar { get; set; } = null!;
     [Inject] private IJSRuntime Js { get; set; } = null!;
+    [Inject] private IFeatureFlags FeatureFlags { get; set; } = null!;
 
     protected override async Task OnParametersSetAsync()
     {
+        if (!await FeatureFlags.IsEnabledAsync(FeatureFlagNames.WorkOrderPrint))
+        {
+            _unavailable = true;
+            _loaded = true;
+            return;
+        }
+
         _workOrder = string.IsNullOrWhiteSpace(Number) ? null : await FindAsync(Number);
         _attachments = _workOrder == null
             ? []

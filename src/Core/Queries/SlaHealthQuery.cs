@@ -1,3 +1,4 @@
+using ClearMeasure.Bootcamp.Core.FeatureFlags;
 using MediatR;
 
 namespace ClearMeasure.Bootcamp.Core.Queries;
@@ -7,4 +8,5 @@ namespace ClearMeasure.Bootcamp.Core.Queries;
 /// SLA = share of work orders completed within the month whose CompletedDate &lt;= DueDate.
 /// Orders without DueDate are excluded; months use ChurchTimeZone.
 /// </summary>
+[RequiresFeature(FeatureFlagNames.SlaHealthCard)]
 public record SlaHealthQuery : IRequest<SlaHealth>, IRemotableRequest;

@@ -30,6 +30,7 @@ public partial class WorkOrderSearch : AppComponentBase
     private int _searchVersion;
     private bool _showPriorityBadges;
     private bool _earlyAccessBanner;
+    private bool _boardViewEnabled;
 
     [Inject] public ChurchCalendar Calendar { get; set; } = null!;
     [Inject] private IFeatureFlags FeatureFlags { get; set; } = null!;
@@ -72,6 +73,7 @@ public partial class WorkOrderSearch : AppComponentBase
     {
         _showPriorityBadges = await FeatureFlags.IsEnabledAsync(FeatureFlagNames.ShowPriorityBadges);
         _earlyAccessBanner = await FeatureFlags.IsEnabledAsync(FeatureFlagNames.EarlyAccessBanner);
+        _boardViewEnabled = await FeatureFlags.IsEnabledAsync(FeatureFlagNames.BoardView);
         StatusOptions = WorkOrderStatus.GetAllItems().Select(s => new SelectListItem(s.Key, s.Display)).ToList();
         var employees = await Bus.Send(new EmployeeGetAllQuery());
         UserOptions = employees.Select(e => new SelectListItem(e.UserName, e.DisplayName)).ToList();
@@ -213,9 +215,11 @@ public partial class WorkOrderSearch : AppComponentBase
 
     private SearchResultPage CurrentPage => WorkOrderSearchPager.GetPage(Model.Results, _state.Page);
 
+    private bool IsBoardView => _boardViewEnabled && _state.View == SearchView.Board;
+
     /// <summary>The results count pill: the page slice in table view, every result in board view.</summary>
     private string CountPillText =>
-        _state.View == SearchView.Board ? ResultCountText.All(Model.Results.Length).CountText : CurrentPage.CountText;
+        IsBoardView ? ResultCountText.All(Model.Results.Length).CountText : CurrentPage.CountText;
 
     private IReadOnlyList<string> BulkStatusOptions => _currentUser == null
         ? []

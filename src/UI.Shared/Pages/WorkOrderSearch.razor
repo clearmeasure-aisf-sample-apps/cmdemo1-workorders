@@ -81,16 +81,19 @@
                             <option value="@option.Value" selected="@(option.Value == SortValue)">@option.Text</option>
                         }
                     </select>
-                    <div class="view-switch" role="group" aria-label="View">
-                        <button type="button" class="@ViewButtonClass(SearchView.Table)" data-testid="@Elements.TableViewButton"
-                                aria-pressed="@ViewPressed(SearchView.Table)" @onclick="() => HandleViewSelected(SearchView.Table)">
-                            <i class="bi bi-list-ul" aria-hidden="true"></i> Table
-                        </button>
-                        <button type="button" class="@ViewButtonClass(SearchView.Board)" data-testid="@Elements.BoardViewButton"
-                                aria-pressed="@ViewPressed(SearchView.Board)" @onclick="() => HandleViewSelected(SearchView.Board)">
-                            <i class="bi bi-kanban" aria-hidden="true"></i> Board
-                        </button>
-                    </div>
+                    @if (_boardViewEnabled)
+                    {
+                        <div class="view-switch" role="group" aria-label="View">
+                            <button type="button" class="@ViewButtonClass(SearchView.Table)" data-testid="@Elements.TableViewButton"
+                                    aria-pressed="@ViewPressed(SearchView.Table)" @onclick="() => HandleViewSelected(SearchView.Table)">
+                                <i class="bi bi-list-ul" aria-hidden="true"></i> Table
+                            </button>
+                            <button type="button" class="@ViewButtonClass(SearchView.Board)" data-testid="@Elements.BoardViewButton"
+                                    aria-pressed="@ViewPressed(SearchView.Board)" @onclick="() => HandleViewSelected(SearchView.Board)">
+                                <i class="bi bi-kanban" aria-hidden="true"></i> Board
+                            </button>
+                        </div>
+                    }
                 </div>
             </div>
 
@@ -104,7 +107,7 @@
                     <p>Try adjusting your filters or create a new work order.</p>
                 </div>
             }
-            else if (_state.View == SearchView.Board)
+            else if (IsBoardView)
             {
                 <WorkOrderSearchBoard Results="Model.Results" ShowPriorityBadges="_showPriorityBadges"/>
             }
@@ -115,7 +118,7 @@
                                       OnSortBy="HandleSortBy" OnSelectionChanged="StateHasChanged"/>
             }
 
-            @if (_state.View == SearchView.Table)
+            @if (!IsBoardView)
             {
                 <div class="results-footer">
                     <span class="results-range" data-testid="@Elements.ResultsRangeText">@CurrentPage.RangeText · @_selection.Count selected</span>

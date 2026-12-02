@@ -1,6 +1,8 @@
+using ClearMeasure.Bootcamp.Core.FeatureFlags;
 using ClearMeasure.Bootcamp.Core.Queries;
 using ClearMeasure.Bootcamp.UI.Shared.Components.Search;
 using ClearMeasure.Bootcamp.UI.Shared.Models;
+using ClearMeasure.Bootcamp.UI.Shared.Services;
 using Microsoft.AspNetCore.Components;
 using Microsoft.JSInterop;
 
@@ -10,8 +12,10 @@ public partial class Reports : AppComponentBase
 {
     [Inject] private TimeProvider Clock { get; set; } = null!;
     [Inject] private IJSRuntime Js { get; set; } = null!;
+    [Inject] private IFeatureFlags FeatureFlags { get; set; } = null!;
 
     private WorkOrderReportsData? Data { get; set; }
+    private bool _unavailable;
 
     public enum Elements
     {
@@ -28,6 +32,12 @@ public partial class Reports : AppComponentBase
 
     protected override async Task OnInitializedAsync()
     {
+        if (!await FeatureFlags.IsEnabledAsync(FeatureFlagNames.Reports))
+        {
+            _unavailable = true;
+            return;
+        }
+
         Data = await Bus.Send(new WorkOrderReportsQuery());
     }
 

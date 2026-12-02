@@ -12,7 +12,15 @@ public static class FeatureFlagCatalog
         new(FeatureFlagNames.ShowPriorityBadges, DefaultEnabled: true),
         new(FeatureFlagNames.BuildingManagement, DefaultEnabled: false),
         new(FeatureFlagNames.VendorManagement, DefaultEnabled: false),
-        new(FeatureFlagNames.EarlyAccessBanner, DefaultEnabled: false)
+        new(FeatureFlagNames.EarlyAccessBanner, DefaultEnabled: false),
+        new(FeatureFlagNames.DarkMode, DefaultEnabled: true),
+        new(FeatureFlagNames.BoardView, DefaultEnabled: true),
+        new(FeatureFlagNames.WorkOrderPrint, DefaultEnabled: true),
+        new(FeatureFlagNames.StatusHistory, DefaultEnabled: true),
+        new(FeatureFlagNames.SlaHealthCard, DefaultEnabled: true),
+        new(FeatureFlagNames.Reports, DefaultEnabled: true),
+        new(FeatureFlagNames.NotificationsPanel, DefaultEnabled: true),
+        new(FeatureFlagNames.GlobalSearch, DefaultEnabled: true)
     ];
 
     private static readonly Dictionary<string, FeatureFlagDefinition> ByKey =
