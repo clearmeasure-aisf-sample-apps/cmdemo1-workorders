@@ -38,6 +38,9 @@ public sealed record WorkOrderManageFlags
     /// <summary>Gets whether waiting-on-vendor state transitions are offered.</summary>
     public bool WaitingOnVendor { get; private init; }
 
+    /// <summary>Gets whether the per-work-order AI chat panel is displayed.</summary>
+    public bool WorkOrderChat { get; private init; }
+
     /// <summary>Evaluates all manage page flags using <paramref name="featureFlags"/>.</summary>
     public static async Task<WorkOrderManageFlags> LoadAsync(IFeatureFlags featureFlags) => new()
     {
@@ -46,7 +49,8 @@ public sealed record WorkOrderManageFlags
         WorkOrderAttachments = await featureFlags.IsEnabledAsync(FeatureFlagNames.WorkOrderAttachments),
         VoiceDictation = await featureFlags.IsEnabledAsync(FeatureFlagNames.VoiceDictation),
         SpeechReadAloud = await featureFlags.IsEnabledAsync(FeatureFlagNames.SpeechReadAloud),
-        WaitingOnVendor = await featureFlags.IsEnabledAsync(FeatureFlagNames.WaitingOnVendor)
+        WaitingOnVendor = await featureFlags.IsEnabledAsync(FeatureFlagNames.WaitingOnVendor),
+        WorkOrderChat = await featureFlags.IsEnabledAsync(FeatureFlagNames.WorkOrderChat)
     };
 
     /// <summary>Filters out waiting-on-vendor transitions when <see cref="WaitingOnVendor"/> is disabled.</summary>

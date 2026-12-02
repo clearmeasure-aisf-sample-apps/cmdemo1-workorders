@@ -257,6 +257,7 @@ public class SignedInUserCharacterizationTests
         ctx.Services.AddSingleton(bus);
         ctx.Services.AddSingleton(new CustomAuthenticationStateProvider(new StubUserSessionStore()));
         ctx.Services.AddSingleton<IUserSession>(session);
+        ctx.Services.AddSingleton<IFeatureFlags>(new StubFeatureFlags());
         return ctx;
     }
 

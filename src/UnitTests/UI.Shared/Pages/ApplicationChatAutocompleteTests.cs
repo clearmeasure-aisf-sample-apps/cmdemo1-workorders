@@ -3,6 +3,7 @@ using ClearMeasure.Bootcamp.Core;
 using ClearMeasure.Bootcamp.Core.Services;
 using ClearMeasure.Bootcamp.UI.Shared;
 using ClearMeasure.Bootcamp.UI.Shared.Pages;
+using ClearMeasure.Bootcamp.UI.Shared.Services;
 using ClearMeasure.Bootcamp.UnitTests.UI.Client.Authentication;
 using Microsoft.Extensions.DependencyInjection;
 using Palermo.BlazorMvc;
@@ -21,6 +22,7 @@ public class ApplicationChatAutocompleteTests
         ctx.Services.AddSingleton<IBus>(new StubBus());
         ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
         ctx.Services.AddSingleton<IUserSession>(new StubUserSession(userName: "hsimpson"));
+        ctx.Services.AddSingleton<IFeatureFlags>(new StubFeatureFlags());
 
         var component = ctx.Render<ApplicationChat>();
 

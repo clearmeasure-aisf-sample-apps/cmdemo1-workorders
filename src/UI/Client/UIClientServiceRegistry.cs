@@ -1,4 +1,5 @@
 using ClearMeasure.Bootcamp.Core;
+using ClearMeasure.Bootcamp.Core.FeatureFlags;
 using ClearMeasure.Bootcamp.Core.Services;
 using ClearMeasure.Bootcamp.LlmGateway;
 using ClearMeasure.Bootcamp.UI.Client.HealthChecks;
@@ -62,6 +63,7 @@ public class UIClientServiceRegistry : ServiceRegistry
         this.AddSingleton<ThemePreferenceService>();
         this.AddSingleton<WorkOrderSearchState>();
         this.AddScoped<IFeatureFlags, BusFeatureFlags>();
+        this.AddScoped<IFeatureFlagEvaluator>(sp => (BusFeatureFlags)sp.GetRequiredService<IFeatureFlags>());
         this.AddTransient<WorkOrderBulkActionService>();
         this.AddSingleton(TimeProvider.System);
         this.AddSingleton<ChurchCalendar>();

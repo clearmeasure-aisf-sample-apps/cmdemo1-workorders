@@ -76,6 +76,22 @@ public static class FeatureFlagNames
     /// <summary>When enabled, read-aloud speech buttons on Work Order Manage are available.</summary>
     public const string SpeechReadAloud = "speech-read-aloud";
 
+    // Wave 3: AI (ai-assistant is parent; child AI flags depend on it)
+    /// <summary>Parent AI flag. When enabled, the AI Assistant page, nav/help links, and <c>ApplicationChatQuery</c> are available.</summary>
+    public const string AiAssistant = "ai-assistant";
+
+    /// <summary>Child of <see cref="AiAssistant"/>. When enabled, per-work-order AI chat is available.</summary>
+    public const string WorkOrderChat = "work-order-chat";
+
+    /// <summary>Child of <see cref="AiAssistant"/>. When enabled, background draft work-order reformatting runs.</summary>
+    public const string WorkOrderAutoReformat = "work-order-auto-reformat";
+
+    /// <summary>Child of <see cref="AiAssistant"/>. When enabled, the Worker AI bot saga processes assigned work orders.</summary>
+    public const string AiBotWorker = "ai-bot-worker";
+
+    /// <summary>Child of <see cref="AiAssistant"/>. When enabled, read-aloud translation uses the AI gateway.</summary>
+    public const string AiTranslation = "ai-translation";
+
     /// <summary>Every catalog key, in the order the flags endpoint reports them.</summary>
     public static IReadOnlyList<string> All => FeatureFlagCatalog.All;
 }

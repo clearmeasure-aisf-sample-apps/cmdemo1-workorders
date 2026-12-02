@@ -28,6 +28,11 @@ Feature flags are evaluated at runtime on the server and enforced at every toggl
 | `dated-work-orders` | Dated Work Orders | 2 (Operational) | `true` | None | Gates `CreateDatedWorkOrdersCommand` and MCP `create-dated-work-orders`. |
 | `voice-dictation` | Voice Dictation | 2 (Operational) | `true` | None | Gates microphone voice-dictation buttons and recognition initialization on Work Order Manage. |
 | `speech-read-aloud` | Speech Read Aloud | 2 (Operational) | `true` | None | Gates speaker read-aloud buttons on Work Order Manage. |
+| `ai-assistant` | AI Assistant | 3 (AI) | `true` | None | Parent AI flag. Gates the AI Assistant nav link, header/footer Help links, `/ai-agent` route, `ApplicationChatQuery`, and all Wave 3 AI child flags. |
+| `work-order-chat` | Work Order Chat | 3 (AI) | `true` | `ai-assistant` | Gates the per-work-order AI chat panel on Work Order Manage and `WorkOrderChatQuery`. |
+| `work-order-auto-reformat` | Work Order Auto Reformat | 3 (AI) | `true` | `ai-assistant` | Gates background draft work-order reformatting in `AutoReformatAgentService` and `ReformatWorkOrderCommand`. |
+| `ai-bot-worker` | AI Bot Worker | 3 (AI) | `true` | `ai-assistant` | Gates `AiBotWorkOrderSaga` automated processing on assigned work orders in the Worker host. |
+| `ai-translation` | AI Translation | 3 (AI) | `true` | `ai-assistant` | Gates LLM translation in `TranslationService` for read-aloud speech synthesis (returns original text when disabled). |
 
 To add a flag, add a kebab-case constant to `FeatureFlagNames` and register its `FeatureFlagDefinition` (default and any parent dependencies) in `FeatureFlagCatalog`. New flags default to `true` in code so existing `tdd`, `uat`, and `prod` deployments do not change behavior until Octopus turns a flag off for a new minimal tenant or rollout cohort.
 
