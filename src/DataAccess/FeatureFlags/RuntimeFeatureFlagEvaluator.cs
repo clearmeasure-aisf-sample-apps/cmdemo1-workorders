@@ -126,12 +126,25 @@ public sealed class RuntimeFeatureFlagEvaluator : IFeatureFlagEvaluator
             return null;
         }
 
+        var result = await TryEvaluateSingleKeyAsync(request, index, cancellationToken).ConfigureAwait(false);
+        return result ?? await EvaluateNextKeyAsync(request, index + 1, cancellationToken).ConfigureAwait(false);
+    }
+
+    private static Task<bool?> EvaluateNextKeyAsync(
+        OpenFeatureEvaluationRequest request,
+        int nextIndex,
+        CancellationToken cancellationToken) =>
+        EvaluateKeyAtAsync(request, nextIndex, cancellationToken);
+
+    private static async Task<bool?> TryEvaluateSingleKeyAsync(
+        OpenFeatureEvaluationRequest request,
+        int index,
+        CancellationToken cancellationToken)
+    {
         var details = await request.Client
             .GetBooleanDetailsAsync(request.Keys[index], request.DefaultValue, context: request.Context, cancellationToken: cancellationToken)
             .ConfigureAwait(false);
-        return details.ErrorType == ErrorType.None
-            ? details.Value
-            : await EvaluateKeyAtAsync(request, index + 1, cancellationToken).ConfigureAwait(false);
+        return details.ErrorType == ErrorType.None ? details.Value : null;
     }
 
     private sealed record OpenFeatureEvaluationRequest(
