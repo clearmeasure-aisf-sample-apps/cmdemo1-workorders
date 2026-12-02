@@ -4,6 +4,7 @@ using ClearMeasure.Bootcamp.Core.FeatureFlags;
 using ClearMeasure.Bootcamp.Core.Queries;
 using ClearMeasure.Bootcamp.Core.Services;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace ClearMeasure.Bootcamp.UI.Shared.Services;
 
@@ -15,7 +16,7 @@ namespace ClearMeasure.Bootcamp.UI.Shared.Services;
 public sealed class BusFeatureFlags : IFeatureFlags, IDisposable
 {
     private readonly IBus _bus;
-    private readonly ILogger<BusFeatureFlags>? _logger;
+    private readonly ILogger<BusFeatureFlags> _logger;
     private readonly IUserSession? _userSession;
     private Task<IReadOnlyDictionary<string, bool>?>? _flags;
 
@@ -26,7 +27,7 @@ public sealed class BusFeatureFlags : IFeatureFlags, IDisposable
         IUserSession? userSession = null)
     {
         _bus = bus;
-        _logger = logger;
+        _logger = ResolveLogger(logger);
         _userSession = userSession;
         SubscribeToSession();
     }
@@ -74,10 +75,13 @@ public sealed class BusFeatureFlags : IFeatureFlags, IDisposable
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException
                                        or InvalidOperationException or JsonException)
         {
-            _logger?.LogWarning(ex, "Feature flags query failed; using catalog defaults.");
+            _logger.LogWarning(ex, "Feature flags query failed; using catalog defaults.");
             return null;
         }
     }
+
+    private static ILogger<BusFeatureFlags> ResolveLogger(ILogger<BusFeatureFlags>? logger) =>
+        logger ?? NullLogger<BusFeatureFlags>.Instance;
 
     private Task<string?> ReadCurrentUserNameAsync() =>
         _userSession is null ? Task.FromResult<string?>(null) : _userSession.GetCurrentUserNameAsync();
