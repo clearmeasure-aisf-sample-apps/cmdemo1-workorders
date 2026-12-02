@@ -18,54 +18,60 @@ public sealed class FeatureFlagActionFilter(IFeatureFlagEvaluator evaluator) : I
     /// <inheritdoc />
     async Task IAsyncActionFilter.OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
     {
-        var attributes = GetRequiredAttributes(context.ActionDescriptor);
-        if (attributes.Length == 0)
-        {
-            await next();
-            return;
-        }
-
-        var userName = context.HttpContext.User.Identity?.Name;
-        var cancellationToken = context.HttpContext.RequestAborted;
-        foreach (var attribute in attributes)
-        {
-            if (await FindDisabledFlagAsync(attribute.FeatureName, userName, cancellationToken) is { } disabledFlag)
-            {
-                context.Result = DisabledResult(disabledFlag, context.HttpContext.Request.Path);
-                return;
-            }
-        }
-
-        await next();
+        var request = new GateCheckRequest(
+            GetRequiredFlags(context.ActionDescriptor),
+            context.HttpContext.User.Identity?.Name,
+            context.HttpContext.RequestAborted);
+        var disabledFlag = await FindDisabledFlagAtAsync(request, 0);
+        await ApplyGateResultAsync(context, next, disabledFlag);
     }
 
-    private async Task<string?> FindDisabledFlagAsync(
-        string featureName,
-        string? userName,
-        CancellationToken cancellationToken)
+    private static Task ApplyGateResultAsync(
+        ActionExecutingContext context,
+        ActionExecutionDelegate next,
+        string? disabledFlag)
     {
-        foreach (var required in FeatureFlagCatalog.GetAllRequiredFlags(featureName))
+        if (disabledFlag is null)
         {
-            if (!await evaluator.IsEnabledAsync(required, userName, cancellationToken))
-            {
-                return required;
-            }
+            return next();
         }
 
-        return null;
+        context.Result = DisabledResult(disabledFlag, context.HttpContext.Request.Path);
+        return Task.CompletedTask;
     }
 
-    private static RequiresFeatureAttribute[] GetRequiredAttributes(ActionDescriptor descriptor)
+    private async Task<string?> FindDisabledFlagAtAsync(GateCheckRequest request, int index)
     {
-        var attributes = descriptor.EndpointMetadata.OfType<RequiresFeatureAttribute>();
-        if (descriptor is ControllerActionDescriptor controllerAction)
+        if (index >= request.Flags.Length)
         {
-            attributes = attributes
-                .Concat(controllerAction.ControllerTypeInfo.GetCustomAttributes<RequiresFeatureAttribute>(inherit: true))
-                .Concat(controllerAction.MethodInfo.GetCustomAttributes<RequiresFeatureAttribute>(inherit: true));
+            return null;
         }
 
-        return attributes.DistinctBy(attribute => attribute.FeatureName, StringComparer.Ordinal).ToArray();
+        var flag = request.Flags[index];
+        return await evaluator.IsEnabledAsync(flag, request.UserName, request.CancellationToken)
+            ? await FindDisabledFlagAtAsync(request, index + 1)
+            : flag;
+    }
+
+    private sealed record GateCheckRequest(string[] Flags, string? UserName, CancellationToken CancellationToken);
+
+    private static string[] GetRequiredFlags(ActionDescriptor descriptor) =>
+        GetRequiredAttributes(descriptor)
+            .SelectMany(attribute => FeatureFlagCatalog.GetAllRequiredFlags(attribute.FeatureName))
+            .Distinct(StringComparer.Ordinal)
+            .ToArray();
+
+    private static IEnumerable<RequiresFeatureAttribute> GetRequiredAttributes(ActionDescriptor descriptor)
+    {
+        var fromEndpoint = descriptor.EndpointMetadata.OfType<RequiresFeatureAttribute>();
+        if (descriptor is not ControllerActionDescriptor controllerAction)
+        {
+            return fromEndpoint;
+        }
+
+        return fromEndpoint
+            .Concat(controllerAction.ControllerTypeInfo.GetCustomAttributes<RequiresFeatureAttribute>(inherit: true))
+            .Concat(controllerAction.MethodInfo.GetCustomAttributes<RequiresFeatureAttribute>(inherit: true));
     }
 
     private static ObjectResult DisabledResult(string featureName, PathString requestPath)

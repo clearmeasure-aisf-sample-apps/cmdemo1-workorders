@@ -12,7 +12,6 @@ using Shouldly;
 namespace ClearMeasure.Bootcamp.IntegrationTests.Api;
 
 [TestFixture]
-[Explicit("Starts full app")]
 public class FeatureFlagActionFilterIntegrationTests
 {
     [Test]

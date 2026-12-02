@@ -4,7 +4,6 @@ using ClearMeasure.Bootcamp.Core.FeatureFlags;
 using ClearMeasure.Bootcamp.Core.Queries;
 using ClearMeasure.Bootcamp.Core.Services;
 using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Logging.Abstractions;
 
 namespace ClearMeasure.Bootcamp.UI.Shared.Services;
 
@@ -16,7 +15,7 @@ namespace ClearMeasure.Bootcamp.UI.Shared.Services;
 public sealed class BusFeatureFlags : IFeatureFlags, IDisposable
 {
     private readonly IBus _bus;
-    private readonly ILogger<BusFeatureFlags> _logger;
+    private readonly ILogger<BusFeatureFlags>? _logger;
     private readonly IUserSession? _userSession;
     private Task<IReadOnlyDictionary<string, bool>?>? _flags;
 
@@ -27,24 +26,18 @@ public sealed class BusFeatureFlags : IFeatureFlags, IDisposable
         IUserSession? userSession = null)
     {
         _bus = bus;
-        _logger = logger ?? NullLogger<BusFeatureFlags>.Instance;
+        _logger = logger;
         _userSession = userSession;
-        if (_userSession is not null)
-        {
-            _userSession.AuthenticationStateChanged += OnAuthenticationStateChanged;
-        }
+        SubscribeToSession();
     }
 
     /// <inheritdoc />
     public async Task<bool> IsEnabledAsync(string name)
     {
         var flags = await (_flags ??= LoadAsync());
-        if (flags is null)
-        {
-            return FeatureFlagCatalog.IsDefaultEnabledWithDependencies(name);
-        }
-
-        return AreAllRequiredFlagsEnabled(flags, name);
+        return flags is null
+            ? FeatureFlagCatalog.IsDefaultEnabledWithDependencies(name)
+            : AreAllRequiredFlagsEnabled(flags, name);
     }
 
     /// <inheritdoc />
@@ -53,6 +46,14 @@ public sealed class BusFeatureFlags : IFeatureFlags, IDisposable
         if (_userSession is not null)
         {
             _userSession.AuthenticationStateChanged -= OnAuthenticationStateChanged;
+        }
+    }
+
+    private void SubscribeToSession()
+    {
+        if (_userSession is not null)
+        {
+            _userSession.AuthenticationStateChanged += OnAuthenticationStateChanged;
         }
     }
 
@@ -66,15 +67,18 @@ public sealed class BusFeatureFlags : IFeatureFlags, IDisposable
     {
         try
         {
-            var userName = _userSession is null ? null : await _userSession.GetCurrentUserNameAsync();
+            var userName = await ReadCurrentUserNameAsync();
             var result = await _bus.Send(new FeatureFlagsQuery(userName));
             return result.Flags;
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException
                                        or InvalidOperationException or JsonException)
         {
-            _logger.LogWarning(ex, "Feature flags query failed; using catalog defaults.");
+            _logger?.LogWarning(ex, "Feature flags query failed; using catalog defaults.");
             return null;
         }
     }
+
+    private Task<string?> ReadCurrentUserNameAsync() =>
+        _userSession is null ? Task.FromResult<string?>(null) : _userSession.GetCurrentUserNameAsync();
 }

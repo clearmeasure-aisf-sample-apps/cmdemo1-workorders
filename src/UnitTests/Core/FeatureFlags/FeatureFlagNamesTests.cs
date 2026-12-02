@@ -30,7 +30,7 @@ public partial class FeatureFlagNamesTests
     private static IEnumerable<TestCaseData> DeclaredConstants() =>
         typeof(FeatureFlagNames)
             .GetFields(BindingFlags.Public | BindingFlags.Static)
-            .Where(field => field.IsLiteral && !field.IsInitOnly && field.FieldType == typeof(string))
+            .Where(field => field is { IsLiteral: true, IsInitOnly: false } && field.FieldType == typeof(string))
             .Select(field => new TestCaseData(field.Name, (string)field.GetRawConstantValue()!)
                 .SetName($"Constant_{field.Name}_Should_BeKebabCaseAndInCatalog"));
 

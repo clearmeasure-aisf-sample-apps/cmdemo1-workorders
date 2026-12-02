@@ -85,7 +85,7 @@ public class BusFeatureFlagsTests
     {
         var session = new StubUserSession(userName: null);
         var bus = new StubBus(() => Flags((FeatureFlagNames.EarlyAccessBanner, session.UserName == "tlovejoy")));
-        using var flags = new BusFeatureFlags(bus, userSession: session);
+        using var flags = new BusFeatureFlags(bus, Microsoft.Extensions.Logging.Abstractions.NullLogger<BusFeatureFlags>.Instance, session);
 
         (await flags.IsEnabledAsync(FeatureFlagNames.EarlyAccessBanner)).ShouldBeFalse();
 
@@ -94,6 +94,13 @@ public class BusFeatureFlagsTests
         (await flags.IsEnabledAsync(FeatureFlagNames.EarlyAccessBanner)).ShouldBeTrue();
         bus.Requests.Count.ShouldBe(2);
         bus.Requests.Cast<FeatureFlagsQuery>().Select(q => q.UserName).ShouldBe([null, "tlovejoy"]);
+    }
+
+    [Test]
+    public void Dispose_Should_Succeed_When_UserSessionIsNull()
+    {
+        var flags = new BusFeatureFlags(new StubBus(() => Flags()));
+        Should.NotThrow(flags.Dispose);
     }
 
     private static FeatureFlagsResult Flags(params (string Name, bool Enabled)[] flags) =>

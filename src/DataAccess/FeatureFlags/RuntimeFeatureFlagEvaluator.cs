@@ -84,107 +84,106 @@ public sealed class RuntimeFeatureFlagEvaluator : IFeatureFlagEvaluator
         string? userName,
         CancellationToken cancellationToken)
     {
-        var client = await _client.Value.ConfigureAwait(false);
-        if (client is not null && await TryEvaluateOpenFeatureAsync(
-                client, featureName, userName, cancellationToken).ConfigureAwait(false) is { } resolved)
-        {
-            return resolved;
-        }
-
-        return TryReadConfiguredValue(featureName) ?? FeatureFlagCatalog.GetDefault(featureName);
+        var openFeature = await EvaluateOpenFeatureAsync(featureName, userName, cancellationToken).ConfigureAwait(false);
+        return openFeature ?? TryReadConfiguredValue(featureName) ?? FeatureFlagCatalog.GetDefault(featureName);
     }
 
-    private static async Task<bool?> TryEvaluateOpenFeatureAsync(
+    private async Task<bool?> EvaluateOpenFeatureAsync(
+        string featureName,
+        string? userName,
+        CancellationToken cancellationToken)
+    {
+        var client = await _client.Value.ConfigureAwait(false);
+        if (client is null)
+        {
+            return null;
+        }
+
+        return await TryEvaluateOpenFeatureAsync(client, featureName, userName, cancellationToken).ConfigureAwait(false);
+    }
+
+    private static Task<bool?> TryEvaluateOpenFeatureAsync(
         IFeatureClient client,
         string featureName,
         string? userName,
         CancellationToken cancellationToken)
     {
-        var defaultValue = FeatureFlagCatalog.GetDefault(featureName);
-        var context = TargetingContext(userName);
-        foreach (var key in OpenFeatureKeys(featureName))
-        {
-            var details = await client
-                .GetBooleanDetailsAsync(key, defaultValue, context: context, cancellationToken: cancellationToken)
-                .ConfigureAwait(false);
-            if (details.ErrorType == ErrorType.None)
-            {
-                return details.Value;
-            }
-        }
-
-        return null;
+        var context = new OpenFeatureEvaluationRequest(
+            client,
+            FeatureFlagCatalog.GetDefault(featureName),
+            TargetingContext(userName),
+            OpenFeatureKeys(featureName));
+        return EvaluateKeyAtAsync(context, 0, cancellationToken);
     }
 
-    private bool? TryReadConfiguredValue(string featureName)
+    private static async Task<bool?> EvaluateKeyAtAsync(
+        OpenFeatureEvaluationRequest request,
+        int index,
+        CancellationToken cancellationToken)
     {
-        if (_configuration is IConfigurationRoot root)
+        if (index >= request.Keys.Length)
         {
-            return TryReadFromProviders(root, featureName);
+            return null;
         }
 
-        return TryReadFromSection(_configuration, featureName);
+        var details = await request.Client
+            .GetBooleanDetailsAsync(request.Keys[index], request.DefaultValue, context: request.Context, cancellationToken: cancellationToken)
+            .ConfigureAwait(false);
+        return details.ErrorType == ErrorType.None
+            ? details.Value
+            : await EvaluateKeyAtAsync(request, index + 1, cancellationToken).ConfigureAwait(false);
     }
+
+    private sealed record OpenFeatureEvaluationRequest(
+        IFeatureClient Client,
+        bool DefaultValue,
+        EvaluationContext Context,
+        string[] Keys);
+
+    private bool? TryReadConfiguredValue(string featureName) =>
+        _configuration is IConfigurationRoot root
+            ? TryReadFromProviders(root, featureName)
+            : TryReadFromSection(_configuration, featureName);
 
     private static bool? TryReadFromProviders(IConfigurationRoot root, string featureName)
     {
-        var keys = ConfigurationKeys(featureName).ToArray();
-        foreach (var provider in root.Providers.Reverse())
-        {
-            if (TryReadFromProvider(provider, keys) is { } resolved)
-            {
-                return resolved;
-            }
-        }
-
-        return null;
+        var keys = ConfigurationKeys(featureName);
+        return root.Providers.Reverse()
+            .Select(provider => TryReadFromProvider(provider, keys))
+            .FirstOrDefault(value => value.HasValue);
     }
 
-    private static bool? TryReadFromProvider(IConfigurationProvider provider, string[] keys)
+    private static bool? TryReadFromProvider(IConfigurationProvider provider, string[] keys) =>
+        keys.Select(key => TryReadProviderKey(provider, key))
+            .FirstOrDefault(value => value.HasValue);
+
+    private static bool? TryReadProviderKey(IConfigurationProvider provider, string key) =>
+        provider.TryGet($"{ConfigurationSectionName}:{key}", out var raw)
+            ? ParseConfiguredBoolean(raw)
+            : null;
+
+    private static bool? TryReadFromSection(IConfiguration configuration, string featureName) =>
+        ConfigurationKeys(featureName)
+            .Select(key => ParseConfiguredBoolean(configuration[$"{ConfigurationSectionName}:{key}"]))
+            .FirstOrDefault(value => value.HasValue);
+
+    private static bool? ParseConfiguredBoolean(string? raw) =>
+        raw is null ? null : ParseNonNullBoolean(raw);
+
+    private static bool ParseNonNullBoolean(string raw) =>
+        bool.TryParse(raw, out var enabled) && enabled;
+
+    private static string[] ConfigurationKeys(string featureName)
     {
-        foreach (var key in keys)
-        {
-            if (provider.TryGet($"{ConfigurationSectionName}:{key}", out var raw) && raw is not null)
-            {
-                return bool.TryParse(raw, out var enabled) && enabled;
-            }
-        }
-
-        return null;
-    }
-
-    private static bool? TryReadFromSection(IConfiguration configuration, string featureName)
-    {
-        foreach (var key in ConfigurationKeys(featureName))
-        {
-            var raw = configuration[$"{ConfigurationSectionName}:{key}"];
-            if (raw is not null)
-            {
-                return bool.TryParse(raw, out var enabled) && enabled;
-            }
-        }
-
-        return null;
-    }
-
-    private static IEnumerable<string> ConfigurationKeys(string featureName)
-    {
-        yield return featureName;
-
         var kebab = FeatureFlagCatalog.ToKebabCase(featureName);
-        if (!string.Equals(kebab, featureName, StringComparison.Ordinal))
-        {
-            yield return kebab;
-        }
-
+        var keys = new List<string>(3) { featureName };
+        AddIfMissing(keys, kebab);
         if (kebab.Contains('-'))
         {
-            var pascal = FeatureFlagCatalog.ToPascalCase(kebab);
-            if (!string.Equals(pascal, featureName, StringComparison.Ordinal))
-            {
-                yield return pascal;
-            }
+            AddIfMissing(keys, FeatureFlagCatalog.ToPascalCase(kebab));
         }
+
+        return [.. keys];
     }
 
     /// <summary>
@@ -203,29 +202,23 @@ public sealed class RuntimeFeatureFlagEvaluator : IFeatureFlagEvaluator
     }
 
     /// <summary>The OpenFeature keys tried for <paramref name="featureName"/>, in order.</summary>
-    internal static IEnumerable<string> OpenFeatureKeys(string featureName)
+    internal static string[] OpenFeatureKeys(string featureName)
     {
         var kebab = FeatureFlagCatalog.ToKebabCase(featureName);
-        yield return kebab;
-
         var compact = kebab.Replace("-", string.Empty, StringComparison.Ordinal);
-        if (!string.Equals(compact, kebab, StringComparison.Ordinal))
-        {
-            yield return compact;
-        }
-
         var pascal = kebab.Contains('-') ? FeatureFlagCatalog.ToPascalCase(kebab) : featureName;
-        if (!string.Equals(pascal, kebab, StringComparison.Ordinal)
-            && !string.Equals(pascal, compact, StringComparison.Ordinal))
-        {
-            yield return pascal;
-        }
+        var keys = new List<string>(4) { kebab };
+        AddIfMissing(keys, compact);
+        AddIfMissing(keys, pascal);
+        AddIfMissing(keys, featureName);
+        return [.. keys];
+    }
 
-        if (!string.Equals(featureName, kebab, StringComparison.Ordinal)
-            && !string.Equals(featureName, compact, StringComparison.Ordinal)
-            && !string.Equals(featureName, pascal, StringComparison.Ordinal))
+    private static void AddIfMissing(List<string> keys, string candidate)
+    {
+        if (!keys.Contains(candidate, StringComparer.Ordinal))
         {
-            yield return featureName;
+            keys.Add(candidate);
         }
     }
 

@@ -1,8 +1,11 @@
+using System.Reflection;
+using System.Security.Claims;
 using ClearMeasure.Bootcamp.Core.FeatureFlags;
 using ClearMeasure.Bootcamp.UI.Api;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Abstractions;
+using Microsoft.AspNetCore.Mvc.Controllers;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.Routing;
 using Shouldly;
@@ -74,6 +77,36 @@ public class FeatureFlagActionFilterTests
         evaluator.Checked.ShouldBeEmpty();
     }
 
+    [Test]
+    public async Task OnActionExecutionAsync_Should_EnforceControllerAndActionAttributes_And_PassUserName()
+    {
+        var evaluator = new StubEvaluator { [FeatureFlagNames.BuildingManagement] = true };
+        IAsyncActionFilter filter = new FeatureFlagActionFilter(evaluator);
+        var httpContext = new DefaultHttpContext
+        {
+            Request = { Path = "/api/probe" },
+            User = new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.Name, "tlovejoy")], "test"))
+        };
+        var descriptor = new ControllerActionDescriptor
+        {
+            ControllerTypeInfo = typeof(ProbeController).GetTypeInfo(),
+            MethodInfo = typeof(ProbeController).GetMethod(nameof(ProbeController.Run))!,
+            EndpointMetadata = []
+        };
+        var context = new ActionExecutingContext(
+            new ActionContext(httpContext, new RouteData(), descriptor),
+            [],
+            new Dictionary<string, object?>(),
+            new object());
+
+        await filter.OnActionExecutionAsync(context, () => Task.FromResult(ExecutedContext(context)));
+
+        var result = context.Result.ShouldBeOfType<ObjectResult>();
+        result.StatusCode.ShouldBe(StatusCodes.Status403Forbidden);
+        evaluator.LastUserName.ShouldBe("tlovejoy");
+        evaluator.Checked.ShouldBe([FeatureFlagNames.BuildingManagement, FeatureFlagNames.VendorManagement]);
+    }
+
     private static ActionExecutingContext CreateContext(string path, params object[] metadata)
     {
         var httpContext = new DefaultHttpContext { Request = { Path = path } };
@@ -85,9 +118,19 @@ public class FeatureFlagActionFilterTests
     private static ActionExecutedContext ExecutedContext(ActionExecutingContext context) =>
         new(context, [], context.Controller);
 
+    [RequiresFeature(FeatureFlagNames.BuildingManagement)]
+    private sealed class ProbeController
+    {
+        [RequiresFeature(FeatureFlagNames.VendorManagement)]
+        public void Run()
+        {
+        }
+    }
+
     private sealed class StubEvaluator : Dictionary<string, bool>, IFeatureFlagEvaluator
     {
         public List<string> Checked { get; } = [];
+        public string? LastUserName { get; private set; }
 
         public Task<bool> IsEnabledAsync(string featureName, CancellationToken cancellationToken = default) =>
             IsEnabledAsync(featureName, null, cancellationToken);
@@ -97,6 +140,7 @@ public class FeatureFlagActionFilterTests
             string? userName,
             CancellationToken cancellationToken = default)
         {
+            LastUserName = userName;
             Checked.Add(featureName);
             return Task.FromResult(TryGetValue(featureName, out var enabled) && enabled);
         }

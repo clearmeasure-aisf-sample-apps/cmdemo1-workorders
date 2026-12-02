@@ -26,10 +26,6 @@ public static class FeatureFlagCatalog
     public static bool GetDefault(string key) =>
         ByKey.TryGetValue(key, out var definition) && definition.DefaultEnabled;
 
-    /// <summary>Direct parent feature keys that <paramref name="key"/> depends on.</summary>
-    public static IReadOnlyList<string> GetDependencies(string key) =>
-        ByKey.TryGetValue(key, out var definition) ? definition.Dependencies : [];
-
     /// <summary>
     /// Returns <paramref name="key"/> and all transitive parent flags in dependency order (parents first),
     /// guarding against cycles.
@@ -41,6 +37,9 @@ public static class FeatureFlagCatalog
         CollectRequiredFlags(key, ordered, visited);
         return ordered;
     }
+
+    private static IReadOnlyList<string> GetDependencies(string key) =>
+        ByKey.TryGetValue(key, out var definition) ? definition.Dependencies : [];
 
     /// <summary>True when <paramref name="key"/> and all its transitive dependencies default to enabled.</summary>
     public static bool IsDefaultEnabledWithDependencies(string key) =>

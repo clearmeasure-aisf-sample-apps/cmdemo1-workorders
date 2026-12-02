@@ -76,6 +76,7 @@ public class RuntimeFeatureFlagEvaluatorTests
         var evaluator = new RuntimeFeatureFlagEvaluator(section, NullLoggerFactory.Instance);
 
         (await evaluator.IsEnabledAsync(FeatureFlagNames.VendorManagement)).ShouldBeTrue();
+        (await evaluator.IsEnabledAsync(FeatureFlagNames.BuildingManagement)).ShouldBeFalse();
     }
 
     [Test]
