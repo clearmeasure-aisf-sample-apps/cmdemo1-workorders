@@ -1,12 +1,12 @@
 {
  "session": "ctx-b300-s05",
- "turns": 8,
+ "turns": 9,
  "stop_reason": null,
- "max_context_tokens": 189575,
+ "max_context_tokens": 197183,
  "decode_baseline": 382.2,
- "decode_recent": 361.8,
- "requests": 132,
- "elapsed_h": 0.15,
+ "decode_recent": 350.0,
+ "requests": 142,
+ "elapsed_h": 0.17,
  "context_at_first_slowdown": null,
  "context_at_first_ttft_over_60s": null
 }
