@@ -66,7 +66,6 @@ src/McpServer/Tools/WorkOrderTools.cs :: WorkOrderTools.ListWorkOrderAttachments
 src/McpServer/Tools/WorkOrderTools.cs :: WorkOrderTools.ListWorkOrders(IBus,string?,string?,string?)
 src/McpServer/Tools/WorkOrderTools.cs :: WorkOrderTools.SaveWorkOrder(IBus,string,string,string?,string?,string?,string?,string?)
 src/McpServer/Tools/WorkOrderTools.cs :: WorkOrderTools.UpdateWorkOrder(IBus,string,string,string?,string?,string?,string?)
-src/UI.Shared/Authentication/CustomAuthenticationStateProvider.cs :: CustomAuthenticationStateProvider.GetUsername()
 src/UI.Shared/Components/NavRail.razor.cs :: NavRail.OnViewportChanged(bool)
 src/UI.Shared/Components/NotificationsPanel.razor.cs :: NotificationsPanel.HandleEscapeKey()
 src/UI.Shared/MainLayout.razor.cs :: MainLayout.NavRailBreakpointMediaQuery

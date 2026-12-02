@@ -78,20 +78,31 @@ public class Wave3FeatureFlagIntegrationTests
     [Test]
     public void ClientServiceRegistry_Should_ResolveTranslationServiceWithFeatureEvaluator()
     {
-        var config = new ConfigurationBuilder().Build();
-        using var container = new Container(registry =>
+        using var container = ClientContainer();
+
+        container.GetInstance<IFeatureFlagEvaluator>().ShouldNotBeNull();
+        container.GetInstance<ITranslationService>().ShouldBeOfType<TranslationService>();
+    }
+
+    [Test]
+    public void ClientServiceRegistry_Should_ResolveTheRemotableBusAndItsPublisherGateway()
+    {
+        using var container = ClientContainer();
+
+        container.GetInstance<IPublisherGateway>().ShouldBeOfType<PublisherGateway>();
+        container.GetInstance<IBus>().ShouldBeOfType<RemotableBus>();
+    }
+
+    private static Container ClientContainer() =>
+        new(registry =>
         {
-            registry.AddSingleton<IConfiguration>(config);
+            registry.AddSingleton<IConfiguration>(new ConfigurationBuilder().Build());
             registry.AddSingleton(new HttpClient { BaseAddress = new Uri("https://localhost") });
             registry.AddSingleton<IHostEnvironment>(new StubHostEnvironment());
             registry.AddSingleton<IJSRuntime>(new StubJsRuntime());
             registry.AddLogging();
             registry.IncludeRegistry<UIClientServiceRegistry>();
         });
-
-        container.GetInstance<IFeatureFlagEvaluator>().ShouldNotBeNull();
-        container.GetInstance<ITranslationService>().ShouldBeOfType<TranslationService>();
-    }
 
     private sealed class StubHostEnvironment : IHostEnvironment
     {

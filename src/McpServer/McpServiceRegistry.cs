@@ -48,6 +48,8 @@ public class McpServiceRegistry : ServiceRegistry
 
     private void AddApplicationServices()
     {
+        this.AddHttpContextAccessor();
+        this.AddSingleton<IFeatureFlagUserAccessor, HttpRequestFeatureFlagUser>();
         this.AddSingleton<IFeatureFlagEvaluator, RuntimeFeatureFlagEvaluator>();
         this.AddTransient<IDatabaseConfiguration, DatabaseConfiguration>();
         this.AddSingleton(TimeProvider.System);

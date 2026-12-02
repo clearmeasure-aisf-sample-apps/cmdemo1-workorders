@@ -71,6 +71,8 @@ public class UiServiceRegistry : ServiceRegistry
             cfg.AddOpenBehavior(typeof(ValidationBehavior<,>));
             cfg.AddOpenBehavior(typeof(FeatureFlagBehavior<,>));
         });
+        this.AddHttpContextAccessor();
+        this.AddSingleton<IFeatureFlagUserAccessor, HttpRequestFeatureFlagUser>();
         this.AddSingleton<IFeatureFlagEvaluator, RuntimeFeatureFlagEvaluator>();
         this.AddTransient<IBus>(provider => new ServerRealtimeBus(
             provider.GetRequiredService<IMediator>(),
