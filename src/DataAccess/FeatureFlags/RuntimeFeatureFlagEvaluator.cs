@@ -20,6 +20,9 @@ namespace ClearMeasure.Bootcamp.DataAccess.FeatureFlags;
 /// <c>FeatureFlags:BuildingManagement</c>).</item>
 /// <item>The catalog code default (<see cref="FeatureFlagCatalog.GetDefault"/>).</item>
 /// </list>
+/// Octopus rules target a user through the evaluation context: the username is the targeting key and the
+/// <c>username</c> attribute. It is the explicit user a caller passes, else the current request's user from
+/// <see cref="IFeatureFlagUserAccessor"/>, else none (no targeting key, no attribute). Nothing is cached per user.
 /// </summary>
 public sealed class RuntimeFeatureFlagEvaluator : IFeatureFlagEvaluator
 {
@@ -32,15 +35,23 @@ public sealed class RuntimeFeatureFlagEvaluator : IFeatureFlagEvaluator
     private const string ProductName = "ChurchBulletin";
 
     private readonly IConfiguration _configuration;
+    private readonly IFeatureFlagUserAccessor? _userAccessor;
     private readonly Lazy<Task<IFeatureClient?>> _client;
 
-    /// <summary>Uses the Octopus OpenFeature provider when <see cref="ClientIdentifierKey"/> is configured.</summary>
-    public RuntimeFeatureFlagEvaluator(IConfiguration configuration, ILoggerFactory loggerFactory)
+    /// <summary>
+    /// Uses the Octopus OpenFeature provider when <see cref="ClientIdentifierKey"/> is configured.
+    /// <paramref name="userAccessor"/> supplies the current request's user when a caller passes none; without it
+    /// (or outside a request) flags evaluate without a user.
+    /// </summary>
+    public RuntimeFeatureFlagEvaluator(
+        IConfiguration configuration,
+        ILoggerFactory loggerFactory,
+        IFeatureFlagUserAccessor? userAccessor = null)
         : this(configuration, loggerFactory, clientIdentifier => new OctopusFeatureProvider(
             new OctopusFeatureConfiguration(clientIdentifier, new ProductMetadata(ProductName))
             {
                 LoggerFactory = loggerFactory
-            }))
+            }), userAccessor)
     {
     }
 
@@ -49,9 +60,11 @@ public sealed class RuntimeFeatureFlagEvaluator : IFeatureFlagEvaluator
     internal RuntimeFeatureFlagEvaluator(
         IConfiguration configuration,
         ILoggerFactory loggerFactory,
-        Func<string, FeatureProvider> createProvider)
+        Func<string, FeatureProvider> createProvider,
+        IFeatureFlagUserAccessor? userAccessor = null)
     {
         _configuration = configuration;
+        _userAccessor = userAccessor;
         _client = new Lazy<Task<IFeatureClient?>>(() => CreateClientAsync(
             configuration[ClientIdentifierKey],
             createProvider,
@@ -68,9 +81,10 @@ public sealed class RuntimeFeatureFlagEvaluator : IFeatureFlagEvaluator
         string? userName,
         CancellationToken cancellationToken = default)
     {
+        var targetUser = string.IsNullOrWhiteSpace(userName) ? _userAccessor?.UserName : userName;
         foreach (var required in FeatureFlagCatalog.GetAllRequiredFlags(featureName))
         {
-            if (!await EvaluateSingleAsync(required, userName, cancellationToken).ConfigureAwait(false))
+            if (!await EvaluateSingleAsync(required, targetUser, cancellationToken).ConfigureAwait(false))
             {
                 return false;
             }

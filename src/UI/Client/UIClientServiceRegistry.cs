@@ -50,7 +50,10 @@ public class UIClientServiceRegistry : ServiceRegistry
         this.AddScoped<IUserSession, UserSession>();
         this.AddMediatR(cfg => cfg.RegisterServicesFromAssemblyContaining<RemotableBus>());
         this.AddTransient<IPublisherGateway>(sp =>
-            new PublisherGateway(sp.GetRequiredService<HttpClient>(), sp.GetRequiredService<IConfiguration>()));
+            new PublisherGateway(
+                sp.GetRequiredService<HttpClient>(),
+                sp.GetRequiredService<IConfiguration>(),
+                sp.GetRequiredService<AuthenticationStateProvider>()));
         this.AddTransient<IBus, RemotableBus>();
         this.AddMediatR(cfg => cfg.RegisterServicesFromAssemblyContaining<UIClientServiceRegistry>());
         this.AddMediatR(cfg => cfg.RegisterServicesFromAssemblyContaining<CanConnectToLlmServerHealthCheck>());
