@@ -16,6 +16,11 @@ public partial class Reports : AppComponentBase
 
     private WorkOrderReportsData? Data { get; set; }
     private bool _unavailable;
+    private bool _csvExportEnabled;
+
+    private bool ShowExportButton => !_unavailable && _csvExportEnabled;
+
+    private bool CanExport => Data != null && _csvExportEnabled;
 
     public enum Elements
     {
@@ -32,6 +37,7 @@ public partial class Reports : AppComponentBase
 
     protected override async Task OnInitializedAsync()
     {
+        _csvExportEnabled = await FeatureFlags.IsEnabledAsync(FeatureFlagNames.CsvExport);
         if (!await FeatureFlags.IsEnabledAsync(FeatureFlagNames.Reports))
         {
             _unavailable = true;
@@ -43,12 +49,12 @@ public partial class Reports : AppComponentBase
 
     private async Task ExportAsync()
     {
-        if (Data == null)
+        if (!CanExport)
         {
             return;
         }
 
-        var csv = WorkOrderReportsExporter.ToCsv(Data);
+        var csv = WorkOrderReportsExporter.ToCsv(Data!);
         var fileName = $"reports-{DateOnly.FromDateTime(Clock.GetUtcNow().DateTime):yyyyMMdd}.csv";
 
         await using var script = new SearchPageScript(Js);

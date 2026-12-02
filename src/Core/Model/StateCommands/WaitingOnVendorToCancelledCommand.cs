@@ -1,7 +1,9 @@
+using ClearMeasure.Bootcamp.Core.FeatureFlags;
 using ClearMeasure.Bootcamp.Core.Services;
 
 namespace ClearMeasure.Bootcamp.Core.Model.StateCommands;
 
+[RequiresFeature(FeatureFlagNames.WaitingOnVendor)]
 public record WaitingOnVendorToCancelledCommand(WorkOrder WorkOrder, Employee CurrentUser) : StateCommandBase(WorkOrder,
     CurrentUser)
 {

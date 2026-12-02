@@ -18,6 +18,16 @@ Feature flags are evaluated at runtime on the server and enforced at every toggl
 | `global-search` | Global Search | 1 (Cosmetic & read-only) | `true` | None | Gates the header global search input and keyboard shortcut. |
 | `building-management` | Building Management | 2 (Operational) | `false` (`true` in Development) | None | Gates Buildings & Rooms: nav link, `/admin/buildings`, `BuildingRoomSummaryQuery`, and `WorkOrderBuildingsQuery`. The work-order building text stays. |
 | `vendor-management` | Vendor Management | 2 (Operational) | `false` (`true` in Development) | None | Gates `VendorsQuery` and `CreateVendorCommand`: Vendors section on Teams & Vendors, and MCP `list-vendors` / `create-vendor`. Teams and waiting-on-vendor stay available. |
+| `team-management` | Team Management | 2 (Operational) | `true` | None | Gates Teams & Workload management on Teams & Vendors (plus `/admin/teams` nav link when both team and vendor flags are off), `TeamsQuery`, `CreateTeamCommand`, `EmployeeWorkLoadSummaryQuery`, `EmployeeWorkLoadQuery`, and MCP `list-teams` / `create-team`. |
+| `waiting-on-vendor` | Waiting on Vendor | 2 (Operational) | `true` | None | Gates the Waiting on Vendor filter switch, bulk status option, manage state buttons, and `InProgressToWaitingOnVendorCommand`, `WaitingOnVendorToInProgressCommand`, `WaitingOnVendorToCancelledCommand`. |
+| `saved-search-views` | Saved Search Views | 2 (Operational) | `true` | None | Gates the Saved views menu on Work Order Search and `SavedSearchViewsQuery`, `SaveSearchViewCommand`, `DeleteSearchViewCommand`. |
+| `bulk-actions` | Bulk Actions | 2 (Operational) | `true` | None | Gates multi-row selection checkboxes, selection counter, bulk action bar on Work Order Search, and `WorkOrdersByNumbersQuery`. |
+| `work-order-attachments` | Work Order Attachments | 2 (Operational) | `true` | None | Gates attachment lists on Manage and Print, `WorkOrderAttachmentsQuery`, `AddAttachmentMetadataCommand`, `RemoveAttachmentCommand`, and MCP `list-work-order-attachments`. |
+| `csv-export` | CSV Export | 2 (Operational) | `true` | None | Gates CSV export buttons on Work Order Search, Bulk Actions, and Reports. |
+| `bulk-import` | Bulk Import | 2 (Operational) | `true` | None | Gates `POST /api/work-orders/bulk-import` and `/api/v1.0/work-orders/bulk-import` via `FeatureFlagActionFilter`. |
+| `dated-work-orders` | Dated Work Orders | 2 (Operational) | `true` | None | Gates `CreateDatedWorkOrdersCommand` and MCP `create-dated-work-orders`. |
+| `voice-dictation` | Voice Dictation | 2 (Operational) | `true` | None | Gates microphone voice-dictation buttons and recognition initialization on Work Order Manage. |
+| `speech-read-aloud` | Speech Read Aloud | 2 (Operational) | `true` | None | Gates speaker read-aloud buttons on Work Order Manage. |
 
 To add a flag, add a kebab-case constant to `FeatureFlagNames` and register its `FeatureFlagDefinition` (default and any parent dependencies) in `FeatureFlagCatalog`. New flags default to `true` in code so existing `tdd`, `uat`, and `prod` deployments do not change behavior until Octopus turns a flag off for a new minimal tenant or rollout cohort.
 

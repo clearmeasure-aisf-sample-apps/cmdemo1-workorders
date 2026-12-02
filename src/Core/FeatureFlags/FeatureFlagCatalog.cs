@@ -20,7 +20,17 @@ public static class FeatureFlagCatalog
         new(FeatureFlagNames.SlaHealthCard, DefaultEnabled: true),
         new(FeatureFlagNames.Reports, DefaultEnabled: true),
         new(FeatureFlagNames.NotificationsPanel, DefaultEnabled: true),
-        new(FeatureFlagNames.GlobalSearch, DefaultEnabled: true)
+        new(FeatureFlagNames.GlobalSearch, DefaultEnabled: true),
+        new(FeatureFlagNames.TeamManagement, DefaultEnabled: true),
+        new(FeatureFlagNames.WaitingOnVendor, DefaultEnabled: true),
+        new(FeatureFlagNames.SavedSearchViews, DefaultEnabled: true),
+        new(FeatureFlagNames.BulkActions, DefaultEnabled: true),
+        new(FeatureFlagNames.WorkOrderAttachments, DefaultEnabled: true),
+        new(FeatureFlagNames.CsvExport, DefaultEnabled: true),
+        new(FeatureFlagNames.BulkImport, DefaultEnabled: true),
+        new(FeatureFlagNames.DatedWorkOrders, DefaultEnabled: true),
+        new(FeatureFlagNames.VoiceDictation, DefaultEnabled: true),
+        new(FeatureFlagNames.SpeechReadAloud, DefaultEnabled: true)
     ];
 
     private static readonly Dictionary<string, FeatureFlagDefinition> ByKey =

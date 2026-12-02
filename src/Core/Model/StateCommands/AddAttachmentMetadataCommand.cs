@@ -1,7 +1,9 @@
+using ClearMeasure.Bootcamp.Core.FeatureFlags;
 using MediatR;
 
 namespace ClearMeasure.Bootcamp.Core.Model.StateCommands;
 
+[RequiresFeature(FeatureFlagNames.WorkOrderAttachments)]
 public record AddAttachmentMetadataCommand(
     WorkOrder WorkOrder,
     Employee UploadedBy,

@@ -1,4 +1,5 @@
 using System.Reflection;
+using System.Text.Json;
 using ClearMeasure.Bootcamp.Core.FeatureFlags;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Abstractions;
@@ -14,6 +15,7 @@ namespace ClearMeasure.Bootcamp.UI.Api;
 public sealed class FeatureFlagActionFilter(IFeatureFlagEvaluator evaluator) : IAsyncActionFilter
 {
     private const string ProblemType = "https://tools.ietf.org/html/rfc9110#section-15.5.4";
+    private static readonly JsonSerializerOptions ProblemJsonOptions = new(JsonSerializerDefaults.Web);
 
     /// <inheritdoc />
     async Task IAsyncActionFilter.OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
@@ -74,7 +76,7 @@ public sealed class FeatureFlagActionFilter(IFeatureFlagEvaluator evaluator) : I
             .Concat(controllerAction.MethodInfo.GetCustomAttributes<RequiresFeatureAttribute>(inherit: true));
     }
 
-    private static ObjectResult DisabledResult(string featureName, PathString requestPath)
+    private static ContentResult DisabledResult(string featureName, PathString requestPath)
     {
         var problem = new ProblemDetails
         {
@@ -86,10 +88,11 @@ public sealed class FeatureFlagActionFilter(IFeatureFlagEvaluator evaluator) : I
             Extensions = { ["feature"] = featureName }
         };
 
-        return new ObjectResult(problem)
+        return new ContentResult
         {
             StatusCode = StatusCodes.Status403Forbidden,
-            ContentTypes = { "application/problem+json" }
+            ContentType = "application/problem+json",
+            Content = JsonSerializer.Serialize(problem, ProblemJsonOptions)
         };
     }
 }

@@ -46,6 +46,36 @@ public static class FeatureFlagNames
     /// <summary>When enabled, the vendor directory (list and create, UI and MCP) is available.</summary>
     public const string VendorManagement = "vendor-management";
 
+    /// <summary>When enabled, Teams &amp; Workload management (UI, queries, create command, and MCP team tools) is available.</summary>
+    public const string TeamManagement = "team-management";
+
+    /// <summary>When enabled, the Waiting on Vendor workflow (search filter, commands, and bulk status actions) is available.</summary>
+    public const string WaitingOnVendor = "waiting-on-vendor";
+
+    /// <summary>When enabled, personal saved search views on Work Order Search are available.</summary>
+    public const string SavedSearchViews = "saved-search-views";
+
+    /// <summary>When enabled, multi-row selection checkboxes and bulk actions on Work Order Search are available.</summary>
+    public const string BulkActions = "bulk-actions";
+
+    /// <summary>When enabled, work order attachments (UI list, print view, commands, and MCP tool) are available.</summary>
+    public const string WorkOrderAttachments = "work-order-attachments";
+
+    /// <summary>When enabled, CSV export buttons on Work Order Search, Bulk Actions, and Reports are available.</summary>
+    public const string CsvExport = "csv-export";
+
+    /// <summary>When enabled, the CSV bulk import API endpoint is available.</summary>
+    public const string BulkImport = "bulk-import";
+
+    /// <summary>When enabled, batch scheduling via CreateDatedWorkOrdersCommand and its MCP tool is available.</summary>
+    public const string DatedWorkOrders = "dated-work-orders";
+
+    /// <summary>When enabled, browser voice dictation buttons on Work Order Manage are available.</summary>
+    public const string VoiceDictation = "voice-dictation";
+
+    /// <summary>When enabled, read-aloud speech buttons on Work Order Manage are available.</summary>
+    public const string SpeechReadAloud = "speech-read-aloud";
+
     /// <summary>Every catalog key, in the order the flags endpoint reports them.</summary>
     public static IReadOnlyList<string> All => FeatureFlagCatalog.All;
 }

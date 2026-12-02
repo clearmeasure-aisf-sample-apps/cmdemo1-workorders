@@ -1,3 +1,4 @@
+using ClearMeasure.Bootcamp.Core.FeatureFlags;
 using MediatR;
 
 namespace ClearMeasure.Bootcamp.Core.Queries;
@@ -5,6 +6,7 @@ namespace ClearMeasure.Bootcamp.Core.Queries;
 /// <summary>
 /// Retrieves work order load information for a specific employee.
 /// </summary>
+[RequiresFeature(FeatureFlagNames.TeamManagement)]
 public record EmployeeWorkLoadQuery(string EmployeeUserName) : IRequest<EmployeeWorkLoad>, IRemotableRequest;
 
 /// <summary>

@@ -9,7 +9,7 @@
                 Subtitle="Facility work order figures in one place."
                 SubtitleTestId="@nameof(Elements.ReportsSubtitle)">
         <Actions>
-            <FeatureGate Enabled="@(!_unavailable)">
+            <FeatureGate Enabled="@ShowExportButton">
                 <button type="button" class="btn-app btn-app--secondary" data-testid="@Elements.ExportButton"
                         disabled="@(Data == null)" title="Download the summary figures as CSV" @onclick="ExportAsync">
                     <i class="bi bi-download" aria-hidden="true"></i> Download CSV

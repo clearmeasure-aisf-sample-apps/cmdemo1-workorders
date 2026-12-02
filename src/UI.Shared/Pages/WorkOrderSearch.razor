@@ -3,7 +3,7 @@
 
 <div class="search-page">
     <div class="search-container">
-        @if (_earlyAccessBanner)
+        @if (_flags.EarlyAccessBanner)
         {
             <p class="early-access-banner" role="status">Early access: you are seeing a feature that is not yet available to everyone.</p>
         }
@@ -12,11 +12,15 @@
                     Subtitle="Find, triage and track maintenance requests across all church facilities."
                     SubtitleTestId="@nameof(Elements.SearchHint)">
             <Actions>
-                <button type="button" class="btn-app btn-app--secondary" data-testid="@Elements.ExportButton"
-                        disabled="@(Model.Results.Length == 0)" title="Download the filtered work orders as CSV" @onclick="ExportAllAsync">
-                    <i class="bi bi-download" aria-hidden="true"></i> Export CSV
-                </button>
-                <SearchSavedViewsMenu CurrentUserName="@_signedInUserName" CurrentQuery="@SavedViewQuery"/>
+                <FeatureGate Enabled="@_flags.CsvExport">
+                    <button type="button" class="btn-app btn-app--secondary" data-testid="@Elements.ExportButton"
+                            disabled="@(Model.Results.Length == 0)" title="Download the filtered work orders as CSV" @onclick="ExportAllAsync">
+                        <i class="bi bi-download" aria-hidden="true"></i> Export CSV
+                    </button>
+                </FeatureGate>
+                <FeatureGate Enabled="@_flags.SavedSearchViews">
+                    <SearchSavedViewsMenu CurrentUserName="@_signedInUserName" CurrentQuery="@SavedViewQuery"/>
+                </FeatureGate>
                 @if (_canCreate)
                 {
                     <a class="btn-app btn-app--primary" data-testid="@Elements.NewWorkOrderButton" href="workorder/manage?mode=New">
@@ -59,11 +63,13 @@
                            @bind="Model.Filters.OverdueOnly" @bind:after="HandleFiltersChanged"/>
                     <span class="switch-label">Overdue only</span>
                 </label>
-                <label class="switch" for="@Elements.WaitingOnVendorOnlyToggle">
-                    <input type="checkbox" role="@SwitchRole" id="@Elements.WaitingOnVendorOnlyToggle" class="switch-input"
-                           @bind="Model.Filters.WaitingOnVendorOnly" @bind:after="HandleFiltersChanged"/>
-                    <span class="switch-label">Waiting on vendor</span>
-                </label>
+                <FeatureGate Enabled="@_flags.WaitingOnVendor">
+                    <label class="switch" for="@Elements.WaitingOnVendorOnlyToggle">
+                        <input type="checkbox" role="@SwitchRole" id="@Elements.WaitingOnVendorOnlyToggle" class="switch-input"
+                               @bind="Model.Filters.WaitingOnVendorOnly" @bind:after="HandleFiltersChanged"/>
+                        <span class="switch-label">Waiting on vendor</span>
+                    </label>
+                </FeatureGate>
             </div>
         </div>
 
@@ -81,7 +87,7 @@
                             <option value="@option.Value" selected="@(option.Value == SortValue)">@option.Text</option>
                         }
                     </select>
-                    <FeatureGate Enabled="@_boardViewEnabled">
+                    <FeatureGate Enabled="@_flags.BoardView">
                         <div class="view-switch" role="group" aria-label="View">
                             <button type="button" class="@ViewButtonClass(SearchView.Table)" data-testid="@Elements.TableViewButton"
                                     aria-pressed="@ViewPressed(SearchView.Table)" @onclick="() => HandleViewSelected(SearchView.Table)">
@@ -108,24 +114,26 @@
             }
             else if (IsBoardView)
             {
-                <WorkOrderSearchBoard Results="Model.Results" ShowPriorityBadges="_showPriorityBadges"/>
+                <WorkOrderSearchBoard Results="Model.Results" ShowPriorityBadges="_flags.ShowPriorityBadges"/>
             }
             else
             {
                 <WorkOrderSearchTable @ref="_table" Rows="CurrentPage.Rows" Selection="_selection" SortColumn="@_state.Sort"
-                                      Descending="_state.Descending" ShowPriorityBadges="_showPriorityBadges"
+                                      Descending="_state.Descending" ShowPriorityBadges="_flags.ShowPriorityBadges"
+                                      ShowSelection="_flags.BulkActions"
                                       OnSortBy="HandleSortBy" OnSelectionChanged="StateHasChanged"/>
             }
 
             @if (!IsBoardView)
             {
                 <div class="results-footer">
-                    <span class="results-range" data-testid="@Elements.ResultsRangeText">@CurrentPage.RangeText · @_selection.Count selected</span>
-                    @if (_selection.Count > 0)
+                    <span class="results-range" data-testid="@Elements.ResultsRangeText">@CurrentPage.RangeText<FeatureGate Enabled="@_flags.BulkActions"> · @_selection.Count selected</FeatureGate></span>
+                    @if (ShowBulkBar)
                     {
                         <WorkOrderBulkActionBar SelectedCount="_selection.Count"
                                                 UserOptions="UserOptions"
                                                 StatusOptions="BulkStatusOptions"
+                                                ShowExport="_flags.CsvExport"
                                                 OnAssign="HandleBulkAssign"
                                                 OnChangeStatus="HandleBulkChangeStatus"
                                                 OnExportSelected="ExportSelectedAsync"

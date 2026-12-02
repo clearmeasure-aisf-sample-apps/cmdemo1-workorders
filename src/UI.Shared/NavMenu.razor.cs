@@ -31,6 +31,7 @@ public partial class NavMenu : AppComponentBase,
     private bool _buildingManagementEnabled;
     private bool _reportsEnabled;
     private bool _slaHealthCardEnabled;
+    private bool _teamsOrVendorsEnabled;
 
     protected override async Task OnInitializedAsync()
     {
@@ -45,6 +46,14 @@ public partial class NavMenu : AppComponentBase,
         _buildingManagementEnabled = await FeatureFlags.IsEnabledAsync(FeatureFlagNames.BuildingManagement);
         _reportsEnabled = await FeatureFlags.IsEnabledAsync(FeatureFlagNames.Reports);
         _slaHealthCardEnabled = await FeatureFlags.IsEnabledAsync(FeatureFlagNames.SlaHealthCard);
+        _teamsOrVendorsEnabled = await IsAnyEnabledAsync(FeatureFlagNames.TeamManagement, FeatureFlagNames.VendorManagement);
+    }
+
+    private async Task<bool> IsAnyEnabledAsync(string first, string second)
+    {
+        var firstEnabled = await FeatureFlags.IsEnabledAsync(first);
+        var secondEnabled = await FeatureFlags.IsEnabledAsync(second);
+        return firstEnabled || secondEnabled;
     }
 
     private async Task SetCurrentUser()

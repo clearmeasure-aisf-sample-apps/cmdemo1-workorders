@@ -1,6 +1,7 @@
 using System.Net.Mime;
 using Asp.Versioning;
 using ClearMeasure.Bootcamp.Core;
+using ClearMeasure.Bootcamp.Core.FeatureFlags;
 using ClearMeasure.Bootcamp.Core.Import;
 using ClearMeasure.Bootcamp.Core.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -19,6 +20,7 @@ namespace ClearMeasure.Bootcamp.UI.Api.Controllers;
 [Route("api/work-orders/bulk-import")]
 [Route($"{ApiRoutes.VersionedApiPrefix}/work-orders/bulk-import")]
 [EnableRateLimiting(ApiRateLimiting.PolicyName)]
+[RequiresFeature(FeatureFlagNames.BulkImport)]
 public sealed class WorkOrdersBulkImportController(
     IBus bus,
     IWorkOrderNumberGenerator numberGenerator,
@@ -37,6 +39,7 @@ public sealed class WorkOrdersBulkImportController(
     [Produces(MediaTypeNames.Application.Json)]
     [ProducesResponseType(typeof(WorkOrderBulkImportResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
     public async Task<IActionResult> Post(IFormFile file, CancellationToken cancellationToken)
     {
         if (WorkOrderBulkImportProcessor.ValidateUpload(file) is { } uploadError)

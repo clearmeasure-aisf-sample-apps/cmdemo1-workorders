@@ -5,12 +5,14 @@
     <table class="grid-data" aria-label="Work orders">
         <thead>
         <tr>
-            <th class="col-select" scope="col">
-                <input type="checkbox" id="@WorkOrderSearch.Elements.SelectAllCheckbox" data-testid="@WorkOrderSearch.Elements.SelectAllCheckbox"
-                       class="row-checkbox" aria-label="Select all work orders on this page"
-                       checked="@Selection.AllSelected(PageNumbers)" @ref="_selectAllCheckbox"
-                       @onchange="HandleSelectAllChanged"/>
-            </th>
+            <FeatureGate Enabled="@ShowSelection">
+                <th class="col-select" scope="col">
+                    <input type="checkbox" id="@WorkOrderSearch.Elements.SelectAllCheckbox" data-testid="@WorkOrderSearch.Elements.SelectAllCheckbox"
+                           class="row-checkbox" aria-label="Select all work orders on this page"
+                           checked="@Selection.AllSelected(PageNumbers)" @ref="_selectAllCheckbox"
+                           @onchange="HandleSelectAllChanged"/>
+                </th>
+            </FeatureGate>
             @SortHeader(SortColumns.Number, WorkOrderSearch.Elements.SortByNumberButton, "Work Order", "col-number")
             @SortHeader(SortColumns.Title, WorkOrderSearch.Elements.SortByTitleButton, "Title", "col-title")
             @SortHeader(SortColumns.Status, WorkOrderSearch.Elements.SortByStatusButton, "Status", "col-status")
@@ -27,11 +29,13 @@
             var number = order.Number;
             var pill = order.StatusPill;
             <tr class="@RowClass(order)">
-                <td class="col-select">
-                    <input type="checkbox" data-testid="@($"{WorkOrderSearch.Elements.RowCheckbox}{number}")" class="row-checkbox"
-                           aria-label="@($"Select {order.DisplayNumber}")" checked="@Selection.IsSelected(number)"
-                           @onchange="() => HandleRowToggled(number)"/>
-                </td>
+                <FeatureGate Enabled="@ShowSelection">
+                    <td class="col-select">
+                        <input type="checkbox" data-testid="@($"{WorkOrderSearch.Elements.RowCheckbox}{number}")" class="row-checkbox"
+                               aria-label="@($"Select {order.DisplayNumber}")" checked="@Selection.IsSelected(number)"
+                               @onchange="() => HandleRowToggled(number)"/>
+                    </td>
+                </FeatureGate>
                 <td class="col-number">
                     <a data-testid="@(WorkOrderSearch.Elements.WorkOrderLink + number)" href="/workorder/manage/@number?mode=Edit">@order.DisplayNumber</a>
                 </td>
