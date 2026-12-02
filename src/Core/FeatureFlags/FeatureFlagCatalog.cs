@@ -30,7 +30,12 @@ public static class FeatureFlagCatalog
         new(FeatureFlagNames.BulkImport, DefaultEnabled: true),
         new(FeatureFlagNames.DatedWorkOrders, DefaultEnabled: true),
         new(FeatureFlagNames.VoiceDictation, DefaultEnabled: true),
-        new(FeatureFlagNames.SpeechReadAloud, DefaultEnabled: true)
+        new(FeatureFlagNames.SpeechReadAloud, DefaultEnabled: true),
+        new(FeatureFlagNames.AiAssistant, DefaultEnabled: true),
+        new(FeatureFlagNames.WorkOrderChat, DefaultEnabled: true, FeatureFlagNames.AiAssistant),
+        new(FeatureFlagNames.WorkOrderAutoReformat, DefaultEnabled: true, FeatureFlagNames.AiAssistant),
+        new(FeatureFlagNames.AiBotWorker, DefaultEnabled: true, FeatureFlagNames.AiAssistant),
+        new(FeatureFlagNames.AiTranslation, DefaultEnabled: true, FeatureFlagNames.AiAssistant)
     ];
 
     private static readonly Dictionary<string, FeatureFlagDefinition> ByKey =
@@ -62,6 +67,10 @@ public static class FeatureFlagCatalog
     /// <summary>True when <paramref name="key"/> and all its transitive dependencies default to enabled.</summary>
     public static bool IsDefaultEnabledWithDependencies(string key) =>
         GetAllRequiredFlags(key).All(GetDefault);
+
+    /// <summary>True when <paramref name="key"/> and all its transitive dependencies are enabled in <paramref name="flags"/>.</summary>
+    public static bool IsEnabledInMap(IReadOnlyDictionary<string, bool> flags, string key) =>
+        GetAllRequiredFlags(key).All(required => flags.TryGetValue(required, out var enabled) && enabled);
 
     /// <summary>Converts PascalCase or mixed-case names to kebab-case; preserves lowercase/kebab strings.</summary>
     public static string ToKebabCase(string name)

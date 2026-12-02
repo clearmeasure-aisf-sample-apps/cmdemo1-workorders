@@ -1,6 +1,8 @@
 using System.Reflection;
 using System.Text.Json;
+using ClearMeasure.Bootcamp.Core.FeatureFlags;
 using ClearMeasure.Bootcamp.Core.Queries;
+using ClearMeasure.Bootcamp.UI.Shared.Services;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.Logging;
 
@@ -14,7 +16,11 @@ public partial class AppFooter
     [Inject]
     private TimeProvider Clock { get; set; } = null!;
 
+    [Inject]
+    private IFeatureFlags FeatureFlags { get; set; } = null!;
+
     private DeploymentIdentity _deployment = DeploymentIdentity.Unreported;
+    private bool _aiAssistantEnabled;
 
     /// <summary>
     /// Calendar year shown in the site copyright line (UTC, matches acceptance tests).
@@ -29,6 +35,7 @@ public partial class AppFooter
 
     protected override async Task OnInitializedAsync()
     {
+        _aiAssistantEnabled = await FeatureFlags.IsEnabledAsync(FeatureFlagNames.AiAssistant);
         try
         {
             _deployment = await Bus.Send(new DeploymentIdentityQuery());

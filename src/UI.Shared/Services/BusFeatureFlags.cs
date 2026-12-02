@@ -13,7 +13,7 @@ namespace ClearMeasure.Bootcamp.UI.Shared.Services;
 /// and answers flag lookups from the result, enforcing parent dependencies. When the query fails, falls
 /// back to <see cref="FeatureFlagCatalog.IsDefaultEnabledWithDependencies"/>.
 /// </summary>
-public sealed class BusFeatureFlags : IFeatureFlags, IDisposable
+public sealed class BusFeatureFlags : IFeatureFlags, IFeatureFlagEvaluator, IDisposable
 {
     private readonly IBus _bus;
     private readonly ILogger<BusFeatureFlags> _logger;
@@ -38,8 +38,19 @@ public sealed class BusFeatureFlags : IFeatureFlags, IDisposable
         var flags = await (_flags ??= LoadAsync());
         return flags is null
             ? FeatureFlagCatalog.IsDefaultEnabledWithDependencies(name)
-            : AreAllRequiredFlagsEnabled(flags, name);
+            : FeatureFlagCatalog.IsEnabledInMap(flags, name);
     }
+
+    /// <inheritdoc />
+    Task<bool> IFeatureFlagEvaluator.IsEnabledAsync(string featureName, CancellationToken cancellationToken) =>
+        IsEnabledAsync(featureName);
+
+    /// <inheritdoc />
+    Task<bool> IFeatureFlagEvaluator.IsEnabledAsync(
+        string featureName,
+        string? userName,
+        CancellationToken cancellationToken) =>
+        IsEnabledAsync(featureName);
 
     /// <inheritdoc />
     public void Dispose()
@@ -59,10 +70,6 @@ public sealed class BusFeatureFlags : IFeatureFlags, IDisposable
     }
 
     private void OnAuthenticationStateChanged() => _flags = null;
-
-    private static bool AreAllRequiredFlagsEnabled(IReadOnlyDictionary<string, bool> flags, string name) =>
-        FeatureFlagCatalog.GetAllRequiredFlags(name)
-            .All(required => flags.TryGetValue(required, out var enabled) && enabled);
 
     private async Task<IReadOnlyDictionary<string, bool>?> LoadAsync()
     {

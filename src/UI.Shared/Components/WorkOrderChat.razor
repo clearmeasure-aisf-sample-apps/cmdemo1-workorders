@@ -1,9 +1,11 @@
 ﻿@inherits AppComponentBase
+@using ClearMeasure.Bootcamp.Core.FeatureFlags
 @using ClearMeasure.Bootcamp.LlmGateway
+@using ClearMeasure.Bootcamp.UI.Shared.Services
 @using Microsoft.Extensions.Logging
 @implements Palermo.BlazorMvc.IListener<WorkOrderSelectedEvent>
 
-@if (_currentWorkOrder != null && _currentWorkOrder.Assignee != null)
+@if (CanShowChat)
 {
     <div class="form-group"
          title="Chat about this work order"
@@ -51,10 +53,22 @@
 }
 
 @code {
+    [Inject] private IFeatureFlags FeatureFlags { get; set; } = null!;
+
+    private bool _enabled;
     private WorkOrder? _currentWorkOrder;
     private string _prompt = "";
     private bool _isLoading;
     private readonly List<ChatMessage> _chatMessages = new();
+
+    private bool CanShowChat => _enabled && HasAssignedWorkOrder;
+
+    private bool HasAssignedWorkOrder => _currentWorkOrder is { Assignee: not null };
+
+    protected override async Task OnInitializedAsync()
+    {
+        _enabled = await FeatureFlags.IsEnabledAsync(FeatureFlagNames.WorkOrderChat);
+    }
 
     public void Handle(WorkOrderSelectedEvent theEvent)
     {
@@ -64,9 +78,13 @@
         StateHasChanged();
     }
 
+    private bool CanSendMessage() => _enabled && HasValidPrompt();
+
+    private bool HasValidPrompt() => !string.IsNullOrWhiteSpace(_prompt) && !_isLoading;
+
     private async Task SendMessage()
     {
-        if (string.IsNullOrWhiteSpace(_prompt) || _isLoading)
+        if (!CanSendMessage())
             return;
 
         var userMessage = _prompt.Trim();

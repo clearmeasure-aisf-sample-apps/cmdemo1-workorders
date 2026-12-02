@@ -1,4 +1,5 @@
 using ClearMeasure.Bootcamp.Core;
+using ClearMeasure.Bootcamp.Core.FeatureFlags;
 using ClearMeasure.Bootcamp.Core.Model;
 using ClearMeasure.Bootcamp.Core.Model.StateCommands;
 using ClearMeasure.Bootcamp.Core.Queries;
@@ -87,7 +88,7 @@ public class AutoReformatAgentService : BackgroundService
 
         try
         {
-            var draftWorkOrders = await LoadDraftWorkOrdersAsync(bus);
+            var draftWorkOrders = await LoadDraftWorkOrdersIfEnabledAsync(scope.ServiceProvider, bus);
             _logger.LogDebug("Found {Count} draft work orders to evaluate for reformatting", draftWorkOrders.Length);
 
             foreach (var workOrder in draftWorkOrders)
@@ -105,6 +106,23 @@ public class AutoReformatAgentService : BackgroundService
             _logger.LogError(ex, "Error retrieving draft work orders for reformatting");
         }
     }
+
+    private static async Task<WorkOrder[]> LoadDraftWorkOrdersIfEnabledAsync(
+        IServiceProvider services,
+        IBus bus) =>
+        await IsReformatFeatureEnabledAsync(services)
+            ? await LoadDraftWorkOrdersAsync(bus)
+            : [];
+
+    private static async Task<bool> IsReformatFeatureEnabledAsync(IServiceProvider services)
+    {
+        var evaluator = services.GetService<IFeatureFlagEvaluator>();
+        return evaluator is null || await AreReformatFlagsEnabledAsync(evaluator);
+    }
+
+    private static async Task<bool> AreReformatFlagsEnabledAsync(IFeatureFlagEvaluator evaluator) =>
+        await evaluator.IsEnabledAsync(FeatureFlagNames.AiAssistant)
+        && await evaluator.IsEnabledAsync(FeatureFlagNames.WorkOrderAutoReformat);
 
     internal static async Task<WorkOrder[]> LoadDraftWorkOrdersAsync(IBus bus)
     {

@@ -21,13 +21,15 @@
                         </AuthorizeView>
                     </FeatureGate>
                     <div class="header-actions">
-                        <a href="ai-agent"
-                           class="icon-button"
-                           data-testid="@nameof(Elements.HelpLink)"
-                           title="Help"
-                           aria-label="Help">
-                            <i class="bi bi-question-lg" aria-hidden="true"></i>
-                        </a>
+                        <FeatureGate Enabled="@_aiAssistantEnabled">
+                            <a href="ai-agent"
+                               class="icon-button"
+                               data-testid="@nameof(Elements.HelpLink)"
+                               title="Help"
+                               aria-label="Help">
+                                <i class="bi bi-question-lg" aria-hidden="true"></i>
+                            </a>
+                        </FeatureGate>
                         <FeatureGate Enabled="@_darkModeEnabled">
                             <button type="button"
                                     class="dark-mode-toggle icon-button"

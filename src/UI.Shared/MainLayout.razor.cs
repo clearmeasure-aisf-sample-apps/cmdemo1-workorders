@@ -44,6 +44,7 @@ public partial class MainLayout
     private bool _darkModeEnabled;
     private bool _notificationsPanelEnabled;
     private bool _globalSearchEnabled;
+    private bool _aiAssistantEnabled;
 
     private string DarkModeToggleTitle => Theme.IsDarkMode ? "Switch to light mode" : "Switch to dark mode";
 
@@ -52,6 +53,7 @@ public partial class MainLayout
         _darkModeEnabled = await FeatureFlags.IsEnabledAsync(FeatureFlagNames.DarkMode);
         _notificationsPanelEnabled = await FeatureFlags.IsEnabledAsync(FeatureFlagNames.NotificationsPanel);
         _globalSearchEnabled = await FeatureFlags.IsEnabledAsync(FeatureFlagNames.GlobalSearch);
+        _aiAssistantEnabled = await FeatureFlags.IsEnabledAsync(FeatureFlagNames.AiAssistant);
         await ApplyBrowserCultureAsync();
     }
 

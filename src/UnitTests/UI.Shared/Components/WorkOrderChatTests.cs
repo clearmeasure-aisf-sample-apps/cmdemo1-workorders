@@ -1,12 +1,13 @@
+using Bunit;
 using ClearMeasure.Bootcamp.Core;
 using ClearMeasure.Bootcamp.Core.Model;
 using ClearMeasure.Bootcamp.UI.Shared;
 using ClearMeasure.Bootcamp.UI.Shared.Components;
+using ClearMeasure.Bootcamp.UI.Shared.Services;
 using ClearMeasure.Bootcamp.UnitTests.UI.Shared.Pages;
 using Microsoft.Extensions.DependencyInjection;
 using Palermo.BlazorMvc;
 using Shouldly;
-using Bunit;
 
 namespace ClearMeasure.Bootcamp.UnitTests.UI.Shared.Components;
 
@@ -16,12 +17,7 @@ public class WorkOrderChatTests
     [Test]
     public async Task ShouldRenderTooltipWithExactTitleOnWorkOrderChatPanel()
     {
-        await using var ctx = new BunitContext();
-        ctx.Services.AddLogging();
-
-        ctx.Services.AddSingleton<IBus>(new StubBus());
-        ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
-
+        await using var ctx = CreateContext();
         var component = ctx.Render<WorkOrderChat>();
 
         var workOrder = new WorkOrder
@@ -39,12 +35,7 @@ public class WorkOrderChatTests
     [Test]
     public async Task ShouldNotRenderTooltipHookWhenChatPanelHidden()
     {
-        await using var ctx = new BunitContext();
-        ctx.Services.AddLogging();
-
-        ctx.Services.AddSingleton<IBus>(new StubBus());
-        ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
-
+        await using var ctx = CreateContext();
         var component = ctx.Render<WorkOrderChat>();
 
         var workOrder = new WorkOrder
@@ -62,12 +53,7 @@ public class WorkOrderChatTests
     [Test]
     public async Task ShouldUseAppPrimaryButtonOnWorkOrderChatSend()
     {
-        await using var ctx = new BunitContext();
-        ctx.Services.AddLogging();
-
-        ctx.Services.AddSingleton<IBus>(new StubBus());
-        ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
-
+        await using var ctx = CreateContext();
         var component = ctx.Render<WorkOrderChat>();
 
         var workOrder = new WorkOrder
@@ -87,12 +73,7 @@ public class WorkOrderChatTests
     [Test]
     public async Task ShouldAssociateAiAssistantLabelWithChatInput()
     {
-        await using var ctx = new BunitContext();
-        ctx.Services.AddLogging();
-
-        ctx.Services.AddSingleton<IBus>(new StubBus());
-        ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
-
+        await using var ctx = CreateContext();
         var component = ctx.Render<WorkOrderChat>();
 
         var workOrder = new WorkOrder
@@ -108,5 +89,15 @@ public class WorkOrderChatTests
         var label = component.Find("label.form-label");
         label.GetAttribute("for").ShouldBe(input.Id);
         label.TextContent.ShouldBe("AI Assistant");
+    }
+
+    private static BunitContext CreateContext()
+    {
+        var ctx = new BunitContext();
+        ctx.Services.AddLogging();
+        ctx.Services.AddSingleton<IBus>(new StubBus());
+        ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
+        ctx.Services.AddSingleton<IFeatureFlags>(new StubFeatureFlags());
+        return ctx;
     }
 }

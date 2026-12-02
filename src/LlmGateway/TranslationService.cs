@@ -1,9 +1,12 @@
+using ClearMeasure.Bootcamp.Core.FeatureFlags;
 using ClearMeasure.Bootcamp.Core.Services;
 using Microsoft.Extensions.AI;
 
 namespace ClearMeasure.Bootcamp.LlmGateway;
 
-public class TranslationService(ChatClientFactory chatClientFactory) : ITranslationService
+public class TranslationService(
+    ChatClientFactory chatClientFactory,
+    IFeatureFlagEvaluator? featureFlags = null) : ITranslationService
 {
     public async Task<string> TranslateAsync(string text, string targetLanguageCode)
     {
@@ -18,8 +21,11 @@ public class TranslationService(ChatClientFactory chatClientFactory) : ITranslat
         return string.IsNullOrWhiteSpace(translatedText) ? text : translatedText;
     }
 
-    /// <summary>The chat client, or <c>null</c> when none can be created: translation then returns the original text.</summary>
-    private async Task<IChatClient?> TryGetChatClientAsync()
+    /// <summary>The chat client, or <c>null</c> when translation is disabled or unavailable: translation then returns original text.</summary>
+    private async Task<IChatClient?> TryGetChatClientAsync() =>
+        await IsTranslationEnabledAsync() ? await FetchChatClientAsync() : null;
+
+    private async Task<IChatClient?> FetchChatClientAsync()
     {
         try
         {
@@ -30,6 +36,13 @@ public class TranslationService(ChatClientFactory chatClientFactory) : ITranslat
             return null;
         }
     }
+
+    private async Task<bool> IsTranslationEnabledAsync() =>
+        featureFlags is null || await AreTranslationFlagsEnabledAsync(featureFlags);
+
+    private static async Task<bool> AreTranslationFlagsEnabledAsync(IFeatureFlagEvaluator evaluator) =>
+        await evaluator.IsEnabledAsync(FeatureFlagNames.AiAssistant)
+        && await evaluator.IsEnabledAsync(FeatureFlagNames.AiTranslation);
 
     private static List<ChatMessage> TranslationPrompt(string text, string targetLanguageCode) =>
     [

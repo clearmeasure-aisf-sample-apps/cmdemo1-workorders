@@ -21,7 +21,8 @@ public class WorkOrderManageFlagsTests
             .With(FeatureFlagNames.WorkOrderAttachments, false)
             .With(FeatureFlagNames.VoiceDictation, false)
             .With(FeatureFlagNames.SpeechReadAloud, false)
-            .With(FeatureFlagNames.WaitingOnVendor, false);
+            .With(FeatureFlagNames.WaitingOnVendor, false)
+            .With(FeatureFlagNames.WorkOrderChat, false);
 
         var loaded = await WorkOrderManageFlags.LoadAsync(stub);
 
@@ -31,6 +32,7 @@ public class WorkOrderManageFlagsTests
         loaded.VoiceDictation.ShouldBeFalse();
         loaded.SpeechReadAloud.ShouldBeFalse();
         loaded.WaitingOnVendor.ShouldBeFalse();
+        loaded.WorkOrderChat.ShouldBeFalse();
     }
 
     [Test]
