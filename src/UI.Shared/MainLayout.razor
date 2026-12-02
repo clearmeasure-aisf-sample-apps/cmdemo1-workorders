@@ -11,8 +11,7 @@
                             <Breadcrumbs/>
                         </div>
                     </div>
-                    @if (_globalSearchEnabled)
-                    {
+                    <FeatureGate Enabled="@_globalSearchEnabled">
                         <AuthorizeView>
                             <Authorized>
                                 <div class="header-search">
@@ -20,7 +19,7 @@
                                 </div>
                             </Authorized>
                         </AuthorizeView>
-                    }
+                    </FeatureGate>
                     <div class="header-actions">
                         <a href="ai-agent"
                            class="icon-button"
@@ -29,8 +28,7 @@
                            aria-label="Help">
                             <i class="bi bi-question-lg" aria-hidden="true"></i>
                         </a>
-                        @if (_darkModeEnabled)
-                        {
+                        <FeatureGate Enabled="@_darkModeEnabled">
                             <button type="button"
                                     class="dark-mode-toggle icon-button"
                                     data-testid="@nameof(Elements.DarkModeToggle)"
@@ -46,11 +44,10 @@
                                     <i class="bi bi-sun" aria-hidden="true"></i>
                                 }
                             </button>
-                        }
-                        @if (_notificationsPanelEnabled)
-                        {
+                        </FeatureGate>
+                        <FeatureGate Enabled="@_notificationsPanelEnabled">
                             <NotificationsBellToggle/>
-                        }
+                        </FeatureGate>
                         <AuthorizeView>
                             <Authorized>
                                 <div class="user-section">
@@ -67,10 +64,9 @@
                 </div>
             </header>
 
-            @if (_notificationsPanelEnabled)
-            {
+            <FeatureGate Enabled="@_notificationsPanelEnabled">
                 <NotificationsBellPanel/>
-            }
+            </FeatureGate>
 
             <main class="modern-main" id="main-content" tabindex="-1">
                 <div class="content-wrapper">

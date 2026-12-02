@@ -27,17 +27,31 @@ public partial class WorkOrderPrint : AppComponentBase
     {
         if (!await FeatureFlags.IsEnabledAsync(FeatureFlagNames.WorkOrderPrint))
         {
-            _unavailable = true;
-            _loaded = true;
+            MarkUnavailable();
             return;
         }
 
-        _workOrder = string.IsNullOrWhiteSpace(Number) ? null : await FindAsync(Number);
-        _attachments = _workOrder == null
-            ? []
-            : await Bus.Send(new WorkOrderAttachmentsQuery(_workOrder.Id));
+        await LoadOrderAndAttachmentsAsync();
+    }
+
+    private void MarkUnavailable()
+    {
+        _unavailable = true;
         _loaded = true;
     }
+
+    private async Task LoadOrderAndAttachmentsAsync()
+    {
+        _workOrder = await FindOrderIfNumberPresentAsync();
+        _attachments = await LoadAttachmentsIfOrderFoundAsync(_workOrder);
+        _loaded = true;
+    }
+
+    private Task<WorkOrder?> FindOrderIfNumberPresentAsync() =>
+        string.IsNullOrWhiteSpace(Number) ? Task.FromResult<WorkOrder?>(null) : FindAsync(Number);
+
+    private Task<WorkOrderAttachment[]> LoadAttachmentsIfOrderFoundAsync(WorkOrder? workOrder) =>
+        workOrder == null ? Task.FromResult<WorkOrderAttachment[]>([]) : Bus.Send(new WorkOrderAttachmentsQuery(workOrder.Id));
 
     /// <summary>
     /// The browser's remoting bus throws when the server answers an unknown number with no work order,

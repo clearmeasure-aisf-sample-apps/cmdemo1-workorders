@@ -68,11 +68,14 @@ public partial class MainLayout
         }
     }
 
-    protected override async Task OnAfterRenderAsync(bool firstRender)
-    {
-        if (!firstRender || !_darkModeEnabled)
-            return;
+    protected override Task OnAfterRenderAsync(bool firstRender) =>
+        firstRender ? InitializeThemeIfEnabledAsync() : Task.CompletedTask;
 
+    private Task InitializeThemeIfEnabledAsync() =>
+        _darkModeEnabled ? InitializeThemeAndSubscribeAsync() : Task.CompletedTask;
+
+    private async Task InitializeThemeAndSubscribeAsync()
+    {
         await Theme.InitializeAsync();
         Theme.OnChange += OnThemeChanged;
         await InvokeAsync(StateHasChanged);

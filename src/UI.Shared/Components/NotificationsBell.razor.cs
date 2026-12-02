@@ -64,14 +64,11 @@ public partial class NotificationsBell
         }
     }
 
-    private async Task<bool> LoadAsync()
-    {
-        if (!_enabled)
-        {
-            _summary = null;
-            return false;
-        }
+    private Task<bool> LoadAsync() =>
+        _enabled ? LoadSummaryCoreAsync() : Task.FromResult(false);
 
+    private async Task<bool> LoadSummaryCoreAsync()
+    {
         try
         {
             var currentUserName = await UserSession.GetCurrentUserNameAsync();

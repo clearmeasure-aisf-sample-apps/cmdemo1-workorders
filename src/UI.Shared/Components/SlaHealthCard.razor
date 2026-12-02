@@ -19,14 +19,10 @@
         }
         else
         {
-            var trendText = SlaTrendFormatter.Format(SlaCalculator.Trend(_health.CurrentMonthPercentage, _health.LastMonthPercentage));
             <div class="sla-health-content">
                 <div class="sla-health-header">
                     <h3 class="sla-health-title">This Month</h3>
-                    @if (!string.IsNullOrEmpty(trendText))
-                    {
-                        <span class="sla-health-trend" title="@trendText">@trendText</span>
-                    }
+                    @RenderTrend(SlaTrendFormatter.Format(SlaCalculator.Trend(_health.CurrentMonthPercentage, _health.LastMonthPercentage)))
                 </div>
                 <div class="sla-health-value">@_health.CurrentMonthPercentage.Value.ToString("F0")%</div>
                 <div class="sla-health-progress">
@@ -54,6 +50,18 @@
         null => "sla-health-card--loading",
         { CurrentMonthPercentage: null } => "sla-health-card--empty",
         _ => "sla-health-card--loaded"
+    };
+
+    private static RenderFragment? RenderTrend(string? trendText) =>
+        string.IsNullOrEmpty(trendText) ? null : BuildTrendFragment(trendText);
+
+    private static RenderFragment BuildTrendFragment(string trendText) => builder =>
+    {
+        builder.OpenElement(0, "span");
+        builder.AddAttribute(1, "class", "sla-health-trend");
+        builder.AddAttribute(2, "title", trendText);
+        builder.AddContent(3, trendText);
+        builder.CloseElement();
     };
 
     public enum Elements

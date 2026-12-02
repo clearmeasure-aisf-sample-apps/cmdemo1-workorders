@@ -81,8 +81,7 @@
                             <option value="@option.Value" selected="@(option.Value == SortValue)">@option.Text</option>
                         }
                     </select>
-                    @if (_boardViewEnabled)
-                    {
+                    <FeatureGate Enabled="@_boardViewEnabled">
                         <div class="view-switch" role="group" aria-label="View">
                             <button type="button" class="@ViewButtonClass(SearchView.Table)" data-testid="@Elements.TableViewButton"
                                     aria-pressed="@ViewPressed(SearchView.Table)" @onclick="() => HandleViewSelected(SearchView.Table)">
@@ -93,7 +92,7 @@
                                 <i class="bi bi-kanban" aria-hidden="true"></i> Board
                             </button>
                         </div>
-                    }
+                    </FeatureGate>
                 </div>
             </div>
 

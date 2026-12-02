@@ -23,7 +23,7 @@
             {
                 <CopyWorkOrderNumberButton Number="@Model.WorkOrderNumber" />
             }
-            @if (_workOrderPrintEnabled && Model.Mode != EditMode.New)
+            @if (ShowPrintLink)
             {
                 <a data-testid="@Elements.PrintLink" class="btn-app btn-app--secondary" href="/workorder/print/@Model.WorkOrderNumber" target="_blank" rel="noopener noreferrer">
                     <i class="bi bi-printer" aria-hidden="true"></i> Print <span class="visually-hidden">(opens in a new tab)</span>
@@ -197,7 +197,7 @@
                                      WorkOrderId="@(_workOrder?.Id ?? Guid.Empty)" CurrentUserName="@(_currentUser?.UserName ?? "")"
                                      AttachmentsChanged="ReloadAttachmentsAsync" />
 
-            @if (_statusHistoryEnabled) { <WorkOrderStatusHistory Changes="_statusHistory" /> }
+            <FeatureGate Enabled="@_statusHistoryEnabled"><WorkOrderStatusHistory Changes="_statusHistory" /></FeatureGate>
         </div>
 
         <div class="action-section token-card">

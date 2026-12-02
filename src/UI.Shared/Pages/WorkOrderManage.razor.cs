@@ -46,6 +46,10 @@ public partial class WorkOrderManage : AppComponentBase, IAsyncDisposable
             ? DueDateUrgency.None
             : DueDateUrgencyCalculator.Calculate(Model.DueDateInput, _workOrder.Status, Clock);
 
+    private bool ShowPrintLink => _workOrderPrintEnabled && IsExistingWorkOrder;
+
+    private bool IsExistingWorkOrder => Model.Mode != EditMode.New;
+
     private string CurrentDueDateCssClass =>
         DueDateUrgencyPresenter.CssClass(CurrentDueDateUrgency);
 
@@ -133,11 +137,14 @@ public partial class WorkOrderManage : AppComponentBase, IAsyncDisposable
         }
 
         _attachments = await Bus.Send(new WorkOrderAttachmentsQuery(workOrder.Id));
-        _statusHistory = _statusHistoryEnabled
-            ? await Bus.Send(new WorkOrderStatusHistoryQuery(workOrder.Id))
-            : [];
+        _statusHistory = await LoadStatusHistoryAsync(workOrder.Id);
         _canRemoveAttachments = RemoveAttachmentCommand.CanRemove(workOrder, currentUser);
     }
+
+    private Task<WorkOrderStatusChange[]> LoadStatusHistoryAsync(Guid workOrderId) =>
+        _statusHistoryEnabled
+            ? Bus.Send(new WorkOrderStatusHistoryQuery(workOrderId))
+            : Task.FromResult<WorkOrderStatusChange[]>([]);
 
     private async Task ReloadAttachmentsAsync() =>
         _attachments = await Bus.Send(new WorkOrderAttachmentsQuery(_workOrder!.Id));
