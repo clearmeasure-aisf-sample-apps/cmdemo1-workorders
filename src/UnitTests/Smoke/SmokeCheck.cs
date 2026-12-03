@@ -1,3 +1,4 @@
+// ReSharper disable ClassNeverInstantiated.Global, UnusedAutoPropertyAccessor.Global -- instantiated and set by System.Text.Json from smoke-checks.json
 namespace ClearMeasure.Bootcamp.UnitTests.Smoke;
 
 /// <summary>One entry of <c>scripts/smoke/smoke-checks.json</c>.</summary>

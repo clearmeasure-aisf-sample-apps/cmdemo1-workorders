@@ -31,8 +31,7 @@ public class SmokeChecksFileTests
     {
         var check = Checks.First(c => c.Name == name);
         new[] { check.ExpectFirstLine, check.ExpectBodyContains, check.ExpectJsonProperty }
-            .Where(v => v is not null)
-            .Count()
+            .Count(v => v is not null)
             .ShouldBe(1);
     }
 
