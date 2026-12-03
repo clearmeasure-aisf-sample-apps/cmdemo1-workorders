@@ -310,7 +310,7 @@ jobs:
 
       - name: Download publish-only packages
         if: steps.mutate.outputs.allow == 'true'
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: churchbulletin-nuget-packages-pr
           path: ./packages
@@ -557,7 +557,7 @@ jobs:
 
       - name: Download wrap public key
         if: always() && steps.wrap.outputs.ready == 'true'
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: pr-acceptance-artifact-pubkey
           path: wrap-key
@@ -685,7 +685,7 @@ jobs:
 
       - name: Download wrap public key
         if: always() && steps.wrap.outputs.ready == 'true'
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: pr-acceptance-artifact-pubkey
           path: wrap-key
@@ -764,7 +764,7 @@ jobs:
           subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
 
       - name: Download ciphertext bundles
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         continue-on-error: true
         with:
           pattern: pr-acceptance-cipher-*
@@ -808,7 +808,7 @@ jobs:
       suite_ok: ${{ steps.verdict.outputs.suite_ok }}
     steps:
       - name: Download shard results
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         continue-on-error: true
         with:
           pattern: pr-environment-*
