@@ -8,8 +8,10 @@ using Microsoft.Extensions.Configuration;
 
 // ReSharper disable once CheckNamespace -- outside ClearMeasure.Bootcamp.IntegrationTests on purpose: that namespace's
 // SetUpFixture starts the test host (an NServiceBus endpoint that installs its queues), which must never run against
-// the database of a deployed environment.
-namespace ClearMeasure.Bootcamp.IntegrationTests.DemoData;
+// the database of a deployed environment. The Octopus step "Seed demo employees" selects this test by the exact name
+// ClearMeasure.Bootcamp.DemoData.DemoEmployeeSeeder.SeedDemoEmployees; DemoEmployeeSeederNameTests guards it.
+// IDE0130 is off for this file in src/.editorconfig.
+namespace ClearMeasure.Bootcamp.DemoData;
 
 /// <summary>
 /// The demo employees and their roles, kept in one list: <see cref="ZDataLoader"/> adds the missing ones to the shared test

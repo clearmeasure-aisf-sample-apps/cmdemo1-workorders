@@ -8,6 +8,13 @@ namespace ClearMeasure.Bootcamp.UnitTests.BuildGates.Refactoring;
 /// </summary>
 public sealed class TestNamespaceRule : IStructureRule
 {
+    /// <summary>
+    /// The one file allowed to sit outside its folder's namespace: the Octopus step "Seed demo employees" selects the
+    /// seeder by the exact name ClearMeasure.Bootcamp.DemoData.DemoEmployeeSeeder.SeedDemoEmployees, and a rename into
+    /// the folder's namespace made that filter match nothing. DemoEmployeeSeederNameTests guards the name.
+    /// </summary>
+    private const string SeederSelectedByDeploymentStep = "src/IntegrationTests/DemoData/DemoEmployeeSeeder.cs";
+
     public string BaselineFileName => "test-namespaces.txt";
 
     public string Guidance =>
@@ -16,7 +23,7 @@ public sealed class TestNamespaceRule : IStructureRule
 
     public IEnumerable<StructureViolation> FindViolations(SourceSet sources) =>
         sources.Files
-            .Where(file => file.IsTest && file.TypeDeclarations.Any())
+            .Where(file => file.IsTest && file.TypeDeclarations.Any() && file.RelativePath != SeederSelectedByDeploymentStep)
             .SelectMany(file => DeclaredNamespaces(file)
                 .DefaultIfEmpty("(global)")
                 .Where(declared => declared != ExpectedNamespace(file))

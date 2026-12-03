@@ -1,6 +1,7 @@
 using ClearMeasure.Bootcamp.Core;
 using ClearMeasure.Bootcamp.Core.FeatureFlags;
 using ClearMeasure.Bootcamp.Core.Model;
+using ClearMeasure.Bootcamp.DemoData;
 using ClearMeasure.Bootcamp.DataAccess.Mappings;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;

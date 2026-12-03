@@ -30,4 +30,18 @@ public class TestNamespaceRuleTests
 
         violations.ShouldBeEmpty();
     }
+
+    [Test]
+    public void ShouldPassOnlyTheSeederTheDeploymentStepSelects_WhenItsNamespaceIsOutsideItsFolder()
+    {
+        var sources = new SourceSetBuilder()
+            .WithFile("src/IntegrationTests/DemoData/DemoEmployeeSeeder.cs", "namespace ClearMeasure.Bootcamp.DemoData; public class DemoEmployeeSeeder { }")
+            .WithFile("src/IntegrationTests/DemoData/OtherSeeder.cs", "namespace ClearMeasure.Bootcamp.DemoData; public class OtherSeeder { }")
+            .Build();
+
+        var violations = SourceSetBuilder.KeysOf(new TestNamespaceRule(), sources);
+
+        violations.ShouldBe(["src/IntegrationTests/DemoData/OtherSeeder.cs :: ClearMeasure.Bootcamp.DemoData"]);
+    }
 }
+
