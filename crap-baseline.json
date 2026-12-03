@@ -27,6 +27,7 @@
     "ClearMeasure.Bootcamp.Core.Model.Employee::GetDisplayName()": 42.0,
     "ClearMeasure.Bootcamp.Core.Model.Employee::get_DisplayName()": 8.83,
     "ClearMeasure.Bootcamp.Core.Model.SavedSearchView::ValidateNew(System.String,System.String,System.Collections.Generic.IReadOnlyCollection`1<System.String>)": 20.0,
+    "ClearMeasure.Bootcamp.Core.Model.StateCommands.DraftToAssignedCommand::OnExecute(ClearMeasure.Bootcamp.Core.Services.StateCommandContext)": 6.11,
     "ClearMeasure.Bootcamp.Core.Model.StateCommands.WorkOrderStatusTransition::ShelveReason(ClearMeasure.Bootcamp.Core.Model.StateCommands.StateCommandBase)": 8.0,
     "ClearMeasure.Bootcamp.Core.Model.WorkOrder::IsNewlySetPastDueDate(System.Nullable`1<System.DateOnly>,System.Nullable`1<System.DateOnly>,System.DateOnly)": 8.0,
     "ClearMeasure.Bootcamp.Core.Model.WorkOrderStatus::Resolve(System.String,System.String,System.Func`2<System.String,System.String>,System.Collections.Immutable.ImmutableDictionary`2<System.String,ClearMeasure.Bootcamp.Core.Model.WorkOrderStatus>)": 6.29,
