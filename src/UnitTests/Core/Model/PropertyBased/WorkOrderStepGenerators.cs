@@ -60,7 +60,8 @@ public static class WorkOrderStepGenerators
             CommandKind.Complete => new InProgressToCompleteCommand(order, actor),
             CommandKind.CancelFromInProgress => new InProgressToCancelledCommand(order, actor),
             CommandKind.CancelFromWaitingOnVendor => new WaitingOnVendorToCancelledCommand(order, actor),
-            _ => new AssignedToCancelledCommand(order, actor)
+            CommandKind.CancelFromAssigned => new AssignedToCancelledCommand(order, actor),
+            _ => throw new ArgumentOutOfRangeException(nameof(Kind))
         };
     }
 
@@ -106,7 +107,7 @@ public static class WorkOrderStepGenerators
     /// generated in one case.
     /// </summary>
     public static Arbitrary<List<CommandStep>> StepArbitrary() =>
-        Gen.ListOf(SingleStepGenerator(), 41).ToArbitrary();
+        SingleStepGenerator().ListOf(41).ToArbitrary();
 
     /// <summary>
     /// Builds a fresh draft work order created by the creator and assigned to the assignee, so the property
