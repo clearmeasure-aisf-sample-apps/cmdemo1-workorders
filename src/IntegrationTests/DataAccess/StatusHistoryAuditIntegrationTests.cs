@@ -153,13 +153,13 @@ internal class StatusHistoryAuditIntegrationTests : StatusHistoryAuditSqliteFixt
 [TestFixture]
 internal class DatedWorkOrderCreationHistoryTests : StatusHistoryAuditSqliteFixture
 {
-    private Employee? _assignee;
+    private Employee? _creator;
 
     [SetUp]
     public async Task SeedEmployeesAsync()
     {
-        _assignee = ObjectMother.Employee("gw", "Groundskeeper", "Willie");
-        Context.AddRange(ObjectMother.Employee("tl"), _assignee);
+        _creator = ObjectMother.Employee("tl");
+        Context.AddRange(_creator, ObjectMother.Employee("gw", "Groundskeeper", "Willie"));
         await Context.SaveChangesAsync();
     }
 
@@ -178,10 +178,10 @@ internal class DatedWorkOrderCreationHistoryTests : StatusHistoryAuditSqliteFixt
         var rows = await Context.Set<WorkOrderStatusChange>().AsNoTracking().ToListAsync();
         orders.Count.ShouldBe(2);
         rows.Count.ShouldBe(2);
-        var assigneeId = _assignee!.Id;
+        var creatorId = _creator!.Id;
         rows.ShouldAllBe(row => row.FromStatus == WorkOrderStatus.None
                                 && row.ToStatus == WorkOrderStatus.Assigned
-                                && row.ChangedById == assigneeId);
+                                && row.ChangedById == creatorId);
         orders.ShouldAllBe(order => rows.Any(row => row.WorkOrderId == order.Id));
         orders.ShouldAllBe(order => StatusHistoryAudit.FindGaps(
             WorkOrderStatus.Assigned, rows.Where(row => row.WorkOrderId == order.Id)).Count == 0);

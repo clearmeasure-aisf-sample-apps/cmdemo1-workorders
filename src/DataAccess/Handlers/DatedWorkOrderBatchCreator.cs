@@ -80,7 +80,7 @@ public sealed class DatedWorkOrderBatchCreator(
             dbContext.AddRange(workOrders);
             // Save first so EF assigns the Ids the history rows reference.
             await dbContext.SaveChangesAsync(cancellationToken);
-            dbContext.AddRange(workOrders.Select(order => CreationChange(order, batch.Assignee)));
+            dbContext.AddRange(workOrders.Select(order => CreationChange(order, batch.Creator)));
             await dbContext.SaveChangesAsync(cancellationToken);
             await transaction.CommitAsync(cancellationToken);
         }
@@ -96,9 +96,9 @@ public sealed class DatedWorkOrderBatchCreator(
     /// The audit row for a dated work order created already in the Assigned status: the chain must start
     /// from <see cref="WorkOrderStatus.None"/> even though no state command moved it there (#history-audit).
     /// </summary>
-    private WorkOrderStatusChange CreationChange(WorkOrder workOrder, Employee assignee)
+    private WorkOrderStatusChange CreationChange(WorkOrder workOrder, Employee creator)
     {
-        var transition = new WorkOrderStatusTransition(WorkOrderStatus.None, assignee, time.GetUtcNow().DateTime, null);
+        var transition = new WorkOrderStatusTransition(WorkOrderStatus.None, creator, time.GetUtcNow().DateTime, null);
         return transition.ChangeOf(workOrder)
             ?? throw new InvalidOperationException("Expected a status change for a dated work order created in the Assigned status.");
     }
