@@ -19,36 +19,36 @@ internal sealed class ExplorationCrawler
     // be an exact message observed on the unmodified app. Never ignore 5xx or blazor-error-ui here.
     private static readonly string[] IgnoredConsoleMessages = [];
 
-    private readonly IPage Page;
-    private readonly Uri BaseUri;
-    private readonly List<ExplorationIssue> Issues = [];
-    private readonly Queue<(string Path, int Depth)> Pending = new();
-    private readonly HashSet<string> Visited = new(StringComparer.Ordinal);
+    private readonly IPage _page;
+    private readonly Uri _baseUri;
+    private readonly List<ExplorationIssue> _issues = [];
+    private readonly Queue<(string Path, int Depth)> _pending = new();
+    private readonly HashSet<string> _visited = new(StringComparer.Ordinal);
 
     /// <summary>Creates a crawler for <paramref name="page"/> rooted at <paramref name="baseUrl"/>.</summary>
     public ExplorationCrawler(IPage page, string baseUrl)
     {
-        Page = page;
-        BaseUri = new Uri(baseUrl);
+        _page = page;
+        _baseUri = new Uri(baseUrl);
     }
 
     /// <summary>Issues observed during the crawl.</summary>
-    public IReadOnlyList<ExplorationIssue> FoundIssues => Issues;
+    public IReadOnlyList<ExplorationIssue> FoundIssues => _issues;
 
     /// <summary>Runs the breadth-first crawl from "/". Returns the number of pages visited.</summary>
     public async Task<int> CrawlAsync()
     {
-        Page.Response += OnResponse;
-        Page.Console += OnConsole;
-        Page.PageError += OnPageError;
+        _page.Response += OnResponse;
+        _page.Console += OnConsole;
+        _page.PageError += OnPageError;
         try
         {
             var visited = 0;
-            Pending.Enqueue(("/", 0));
-            while (Pending.Count > 0 && visited < MaxPages)
+            _pending.Enqueue(("/", 0));
+            while (_pending.Count > 0 && visited < MaxPages)
             {
-                var (path, depth) = Pending.Dequeue();
-                if (!Visited.Add(path))
+                var (path, depth) = _pending.Dequeue();
+                if (!_visited.Add(path))
                 {
                     continue;
                 }
@@ -61,9 +61,9 @@ internal sealed class ExplorationCrawler
         }
         finally
         {
-            Page.Response -= OnResponse;
-            Page.Console -= OnConsole;
-            Page.PageError -= OnPageError;
+            _page.Response -= OnResponse;
+            _page.Console -= OnConsole;
+            _page.PageError -= OnPageError;
         }
     }
 
@@ -71,7 +71,7 @@ internal sealed class ExplorationCrawler
     {
         try
         {
-            await Page.GotoAsync(BuildUrl(path), new PageGotoOptions
+            await _page.GotoAsync(BuildUrl(path), new PageGotoOptions
             {
                 WaitUntil = WaitUntilState.Load,
                 Timeout = 60_000
@@ -79,21 +79,21 @@ internal sealed class ExplorationCrawler
         }
         catch (Exception ex)
         {
-            Issues.Add(new ExplorationIssue(path, "Navigation", ex.Message));
+            _issues.Add(new ExplorationIssue(path, "Navigation", ex.Message));
             return;
         }
 
         await WaitForRenderAsync();
-        if (await Page.Locator("#blazor-error-ui").IsVisibleAsync())
+        if (await _page.Locator("#blazor-error-ui").IsVisibleAsync())
         {
-            Issues.Add(new ExplorationIssue(path, "BlazorErrorUi", "blazor-error-ui is visible"));
+            _issues.Add(new ExplorationIssue(path, "BlazorErrorUi", "blazor-error-ui is visible"));
         }
 
         await EnqueueLinksAsync(depth);
     }
 
     private string BuildUrl(string path) =>
-        BaseUri.GetLeftPart(UriPartial.Authority) + path;
+        _baseUri.GetLeftPart(UriPartial.Authority) + path;
 
     // The document 'load' event fires before Blazor WebAssembly renders; wait until the loading spinner
     // is gone (rendered) or the error UI is shown (failed render — recorded separately as an issue).
@@ -108,7 +108,7 @@ internal sealed class ExplorationCrawler
             """;
         try
         {
-            await Page.WaitForFunctionAsync(predicate, null, new PageWaitForFunctionOptions { Timeout = 30_000 });
+            await _page.WaitForFunctionAsync(predicate, null, new PageWaitForFunctionOptions { Timeout = 30_000 });
         }
         catch (TimeoutException)
         {
@@ -123,13 +123,13 @@ internal sealed class ExplorationCrawler
             return;
         }
 
-        var hrefs = await Page.EvaluateAsync<string[]>("() => Array.from(document.querySelectorAll('#app a[href]')).map(a => a.getAttribute('href'))");
+        var hrefs = await _page.EvaluateAsync<string[]>("() => Array.from(document.querySelectorAll('#app a[href]')).map(a => a.getAttribute('href'))");
         foreach (var href in hrefs)
         {
             var candidate = Normalize(href);
             if (candidate is not null)
             {
-                Pending.Enqueue((candidate, depth + 1));
+                _pending.Enqueue((candidate, depth + 1));
             }
         }
     }
@@ -142,7 +142,7 @@ internal sealed class ExplorationCrawler
             return null;
         }
 
-        var uri = new Uri(new Uri(Page.Url), href);
+        var uri = new Uri(new Uri(_page.Url), href);
         if (!IsSameOrigin(uri))
         {
             return null;
@@ -154,14 +154,14 @@ internal sealed class ExplorationCrawler
     }
 
     private bool IsSameOrigin(Uri uri) =>
-        uri.Scheme == BaseUri.Scheme && string.Equals(uri.Host, BaseUri.Host, StringComparison.OrdinalIgnoreCase)
-        && uri.Port == BaseUri.Port;
+        uri.Scheme == _baseUri.Scheme && string.Equals(uri.Host, _baseUri.Host, StringComparison.OrdinalIgnoreCase)
+        && uri.Port == _baseUri.Port;
 
     private void OnResponse(object? sender, IResponse e)
     {
         if (e.Status >= 500)
         {
-            Issues.Add(new ExplorationIssue(CurrentPath(), "Server5xx", $"{e.Status} {e.Request.Method} {e.Url}"));
+            _issues.Add(new ExplorationIssue(CurrentPath(), "Server5xx", $"{e.Status} {e.Request.Method} {e.Url}"));
         }
     }
 
@@ -172,18 +172,18 @@ internal sealed class ExplorationCrawler
             return;
         }
 
-        Issues.Add(new ExplorationIssue(CurrentPath(), "ConsoleError", e.Text));
+        _issues.Add(new ExplorationIssue(CurrentPath(), "ConsoleError", e.Text));
     }
 
     private void OnPageError(object? sender, string error)
     {
-        Issues.Add(new ExplorationIssue(CurrentPath(), "PageError", error));
+        _issues.Add(new ExplorationIssue(CurrentPath(), "PageError", error));
     }
 
     private string CurrentPath()
     {
-        var absolute = Page.Url;
-        var cut = absolute.IndexOf(BaseUri.Authority, StringComparison.Ordinal);
-        return cut >= 0 ? absolute[(cut + BaseUri.Authority.Length)..] : absolute;
+        var absolute = _page.Url;
+        var cut = absolute.IndexOf(_baseUri.Authority, StringComparison.Ordinal);
+        return cut >= 0 ? absolute[(cut + _baseUri.Authority.Length)..] : absolute;
     }
 }

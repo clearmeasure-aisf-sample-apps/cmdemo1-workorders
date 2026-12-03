@@ -17,7 +17,7 @@ public class DynamicExplorationTests : AppAcceptanceTestBase
         var crawler = new ExplorationCrawler(Page, ServerFixture.ApplicationBaseUrl);
         var visited = await crawler.CrawlAsync();
 
-        TestContext.Out.WriteLine($"Dynamic exploration: visited {visited} pages, found {crawler.FoundIssues.Count} issues.");
+        await TestContext.Out.WriteLineAsync($"Dynamic exploration: visited {visited} pages, found {crawler.FoundIssues.Count} issues.");
         crawler.FoundIssues.ShouldBeEmpty(string.Join(Environment.NewLine, crawler.FoundIssues.Select(i => i.ToLine())));
         visited.ShouldBeGreaterThanOrEqualTo(5);
     }
