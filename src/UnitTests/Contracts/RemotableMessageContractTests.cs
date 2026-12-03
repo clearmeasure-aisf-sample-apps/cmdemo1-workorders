@@ -38,9 +38,9 @@ public class RemotableMessageContractTests
         var type = RemotableContractBuilder.TryResolveType(typeName);
 
         type.ShouldNotBeNull($"Type '{typeName}' from the contract no longer resolves. Regenerate the contract: {RegenerateHint}");
-        typeof(IRemotableRequest).IsAssignableFrom(type!).ShouldBe(implementsRequest,
+        typeof(IRemotableRequest).IsAssignableFrom(type).ShouldBe(implementsRequest,
             $"Type '{typeName}' no longer has the expected IRemotableRequest membership.");
-        typeof(IRemotableEvent).IsAssignableFrom(type!).ShouldBe(implementsEvent,
+        typeof(IRemotableEvent).IsAssignableFrom(type).ShouldBe(implementsEvent,
             $"Type '{typeName}' no longer has the expected IRemotableEvent membership.");
     }
 
@@ -50,12 +50,12 @@ public class RemotableMessageContractTests
         var type = RemotableContractBuilder.TryResolveType(typeName);
 
         type.ShouldNotBeNull($"Type '{typeName}' from the contract no longer resolves. Regenerate the contract: {RegenerateHint}");
-        var property = type!.GetProperty(propertyName);
+        var property = type.GetProperty(propertyName);
 
         property.ShouldNotBeNull($"Property '{propertyName}' was removed or renamed on '{typeName}'");
         var expectedType = RemotableContractBuilder.TryResolveType(propertyTypeName);
 
-        property!.PropertyType.ShouldBe(expectedType, $"Property '{typeName}.{propertyName}' changed type");
+        property.PropertyType.ShouldBe(expectedType, $"Property '{typeName}.{propertyName}' changed type");
     }
 
     [TestCaseSource(nameof(ContractTypeNames))]
@@ -64,7 +64,7 @@ public class RemotableMessageContractTests
         var type = RemotableContractBuilder.TryResolveType(typeName);
 
         type.ShouldNotBeNull($"Type '{typeName}' from the contract no longer resolves. Regenerate the contract: {RegenerateHint}");
-        var roundTripped = new WebServiceMessage(RemotableContractBuilder.BuildMinimalInstance(type!)).GetBodyObject();
+        var roundTripped = new WebServiceMessage(RemotableContractBuilder.BuildMinimalInstance(type)).GetBodyObject();
 
         roundTripped.GetType().ShouldBe(type);
     }
@@ -94,8 +94,7 @@ public class RemotableMessageContractTests
     private static IEnumerable<object[]> ContractTypes()
     {
         return LoadContract()
-            .Select(entry => new object[] { entry.TypeName, entry.IsRequest, entry.IsEvent })
-            .Cast<object[]>();
+            .Select(entry => new object[] { entry.TypeName, entry.IsRequest, entry.IsEvent });
     }
 
     private static IEnumerable<object[]> ContractTypeNames()

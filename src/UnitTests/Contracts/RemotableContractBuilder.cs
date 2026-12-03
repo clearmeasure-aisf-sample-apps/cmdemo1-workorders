@@ -10,12 +10,12 @@ namespace ClearMeasure.Bootcamp.UnitTests.Contracts;
 /// </summary>
 public static class RemotableContractBuilder
 {
-    private static readonly JsonSerializerOptions _jsonOptions = new()
+    private static readonly JsonSerializerOptions JsonOptions = new()
     {
         WriteIndented = true,
     };
 
-    /// <summary>Full type-name-plus-assembly string, exactly as <see cref="Core.Messaging.WebServiceMessage"/> builds it.</summary>
+    /// <summary>Full type-name-plus-assembly string, exactly as <see cref="ClearMeasure.Bootcamp.Core.Messaging.WebServiceMessage"/> builds it.</summary>
     public static string TypeName(Type type)
     {
         return type.FullName + ", " + type.Assembly.GetName().Name;
@@ -49,7 +49,7 @@ public static class RemotableContractBuilder
     }
 
     /// <summary>Wire-contract properties: public instance properties with a public setter or init accessor, sorted by name.</summary>
-    public static IReadOnlyList<RemotablePropertyContract> GetSerializedProperties(Type type)
+    private static IReadOnlyList<RemotablePropertyContract> GetSerializedProperties(Type type)
     {
         return type.GetProperties(BindingFlags.Public | BindingFlags.Instance)
             .Where(property => property.CanRead && property.GetIndexParameters().Length == 0)
@@ -60,9 +60,9 @@ public static class RemotableContractBuilder
     }
 
     /// <summary>Serializes the contract to deterministic, pretty-printed JSON.</summary>
-    public static string Serialize(IReadOnlyList<RemotableTypeContract> contract)
+    private static string Serialize(IReadOnlyList<RemotableTypeContract> contract)
     {
-        return JsonSerializer.Serialize(contract, _jsonOptions);
+        return JsonSerializer.Serialize(contract, JsonOptions);
     }
 
     /// <summary>Loads a previously serialized contract from disk.</summary>
@@ -127,12 +127,12 @@ public static class RemotableContractBuilder
     /// <summary>True when the setter is an <c>init</c> accessor: non-public, non-protected, non-assembly.</summary>
     private static bool IsInitAccessor(MethodInfo setter)
     {
-        return !setter.IsPublic && !setter.IsFamily && !setter.IsAssembly && !setter.IsFamilyAndAssembly;
+        return setter is { IsPublic: false, IsFamily: false, IsAssembly: false, IsFamilyAndAssembly: false };
     }
 
     private static bool IsRemotable(Type type)
     {
-        return type.IsClass && !type.IsAbstract && !type.IsGenericTypeDefinition
+        return type is { IsClass: true, IsAbstract: false, IsGenericTypeDefinition: false }
             && (typeof(IRemotableRequest).IsAssignableFrom(type) || typeof(IRemotableEvent).IsAssignableFrom(type));
     }
 }
