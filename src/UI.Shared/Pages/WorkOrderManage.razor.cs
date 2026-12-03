@@ -1,3 +1,4 @@
+using ClearMeasure.Bootcamp.Core.FeatureFlags;
 using ClearMeasure.Bootcamp.Core.Model;
 using ClearMeasure.Bootcamp.Core.Model.FieldRules;
 using ClearMeasure.Bootcamp.Core.Model.StateCommands;
@@ -28,6 +29,7 @@ public partial class WorkOrderManage : AppComponentBase, IAsyncDisposable
     private WorkOrderDictation? _dictation;
     private bool _isSubmitting;
     private WorkOrderManageFlags _flags = WorkOrderManageFlags.Default;
+    private AssigneeExperiment _experiment = null!;
 
     [Inject] public IWorkOrderBuilder WorkOrderBuilder { get; set; } = null!;
     [Inject] public IUserSession UserSession { get; set; } = null!;
@@ -60,7 +62,7 @@ public partial class WorkOrderManage : AppComponentBase, IAsyncDisposable
             : StatusPillPresenter.Present(_workOrder, CurrentDueDateUrgency == DueDateUrgency.Overdue);
 
     public WorkOrderManageModel Model { get; set; } = new();
-    private List<SelectListItem> UserOptions { get; set; } = new();
+    private IReadOnlyList<AssigneeOption> UserOptions { get; set; } = [];
     private WorkOrderCommandButtons CommandButtons { get; set; } = WorkOrderCommandButtons.None;
 
     private string? SelectedCommand { get; set; }
@@ -75,9 +77,17 @@ public partial class WorkOrderManage : AppComponentBase, IAsyncDisposable
     {
         _flags = await WorkOrderManageFlags.LoadAsync(FeatureFlags);
         _dictation = CreateDictationIfEnabled();
-        await LoadUserOptions();
+        _experiment = new AssigneeExperiment(Bus, Clock, Logger);
+        _currentUser = (await UserSession.GetCurrentUserAsync())!;
+        _preferredLanguage = _currentUser.PreferredLanguage;
+        var teamManagementEnabled = await FeatureFlags.IsEnabledAsync(FeatureFlagNames.TeamManagement);
+        UserOptions = await _experiment.LoadPickerOptionsAsync(_currentUser.UserName, _flags.AbAssignPicker, teamManagementEnabled);
+        _experiment.LogExposure();
         await LoadWorkOrder();
     }
+
+    /// <summary>Whether a command button is disabled: while submitting, or Assign with no assignee selected.</summary>
+    private bool IsCommandDisabled(IStateCommand command) => _isSubmitting || (command is DraftToAssignedCommand && string.IsNullOrEmpty(Model.AssignedToUserName));
 
     private WorkOrderDictation? CreateDictationIfEnabled() =>
         _flags.VoiceDictation
@@ -102,16 +112,15 @@ public partial class WorkOrderManage : AppComponentBase, IAsyncDisposable
 
     private async Task LoadWorkOrder()
     {
-        _currentUser = (await UserSession.GetCurrentUserAsync())!;
-        _preferredLanguage = _currentUser.PreferredLanguage;
-        var workOrder = await FindOrCreateWorkOrderAsync(CurrentMode, Id, _currentUser);
+        var currentUser = _currentUser!;
+        var workOrder = await FindOrCreateWorkOrderAsync(CurrentMode, Id, currentUser);
 
         Model = WorkOrderManageModel.For(CurrentMode, workOrder, Clock, Calendar);
         CommandButtons = new WorkOrderCommandButtons(
-            _flags.FilterCommands(_stateCommands.GetValidStateCommands(workOrder, _currentUser)));
+            _flags.FilterCommands(_stateCommands.GetValidStateCommands(workOrder, currentUser)));
         Model.IsReadOnly = !CommandButtons.Any;
         _workOrder = workOrder;
-        await LoadAttachmentsAndHistoryAsync(workOrder, _currentUser);
+        await LoadAttachmentsAndHistoryAsync(workOrder, currentUser);
     }
 
     /// <summary>A new draft by <paramref name="currentUser"/> (numbered <paramref name="number"/> when given), or the saved work order.</summary>
@@ -159,14 +168,6 @@ public partial class WorkOrderManage : AppComponentBase, IAsyncDisposable
     private async Task ReloadAttachmentsAsync() =>
         _attachments = await LoadAttachmentsAsync(_workOrder!.Id);
 
-    private async Task LoadUserOptions()
-    {
-        var employees = await Bus.Send(new EmployeeGetAllQuery());
-        var items = employees.Select(e => new SelectListItem(e.UserName, e.DisplayName)).ToList();
-        items.Insert(0, new SelectListItem("", ""));
-        UserOptions = items;
-    }
-
     private async Task HandleSubmit()
     {
         if (_isSubmitting)
@@ -193,6 +194,7 @@ public partial class WorkOrderManage : AppComponentBase, IAsyncDisposable
             ? null
             : await Bus.Send(new EmployeeByUserNameQuery(Model.AssignedToUserName));
         Model.ApplyTo(workOrder, assignee);
+        _experiment.LogConversion(workOrder, SelectedCommand);
         await SendIfReady(CommandFor(workOrder, currentUser));
     }
 
