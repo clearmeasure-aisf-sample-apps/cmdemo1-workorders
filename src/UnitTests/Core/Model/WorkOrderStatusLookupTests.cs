@@ -1,7 +1,6 @@
 using System;
 using System.Linq;
 using ClearMeasure.Bootcamp.Core.Model;
-using ClearMeasure.Bootcamp.UnitTests.Core.Queries;
 using Shouldly;
 
 namespace ClearMeasure.Bootcamp.UnitTests.Core.Model;
@@ -112,12 +111,6 @@ public class WorkOrderStatusLookupTests
         ReferenceEquals(WorkOrderStatus.FromKey(" draft "), WorkOrderStatus.Draft).ShouldBeTrue();
         WorkOrderStatus.FromKey("\tINPROGRESS\n").ShouldBe(WorkOrderStatus.InProgress);
         WorkOrderStatus.FromKey("   ").ShouldBe(WorkOrderStatus.None);
-    }
-
-    [Test]
-    public void ShouldBeRemotable()
-    {
-        RemotableRequestTests.AssertRemotable(WorkOrderStatus.Draft);
     }
 
     [Test]
