@@ -16,12 +16,12 @@ public class WorkOrderFilterBenchmarks
     private static readonly TimeProvider FixedClock = new FixedTimeProvider(
         new DateTimeOffset(2025, 6, 1, 12, 0, 0, TimeSpan.Zero));
 
-    private IQueryable<WorkOrder>? queryable;
-    private Employee? assignee;
-    private ChurchCalendar calendar = null!;
+    private IQueryable<WorkOrder>? _queryable;
+    private Employee? _assignee;
+    private ChurchCalendar _calendar = null!;
 
     [Params(1000, 10000)]
-    public int Count { get; set; }
+    public int Count;
 
     /// <summary>
     /// Builds the deterministic work-order list and its in-memory IQueryable for this parameter.
@@ -30,32 +30,32 @@ public class WorkOrderFilterBenchmarks
     public void BuildFixture()
     {
         var orders = WorkOrderData.BuildWorkOrders(Count);
-        queryable = orders.AsQueryable();
-        assignee = orders[0].Assignee;
-        calendar = new ChurchCalendar(FixedClock);
+        _queryable = orders.AsQueryable();
+        _assignee = orders[0].Assignee;
+        _calendar = new ChurchCalendar(FixedClock);
     }
 
     /// <summary>
-    /// Filters the query by status via <see cref="WorkOrderQueryFilters.Apply"/>.
+    /// Filters the query by status via <see cref="WorkOrderQueryFilters"/>.
     /// </summary>
     [Benchmark]
     public int FilterByStatus()
     {
         var specification = new WorkOrderSpecificationQuery();
         specification.MatchStatus(WorkOrderStatus.InProgress);
-        return WorkOrderQueryFilters.Apply(queryable!, specification, FixedClock, calendar).Count();
+        return WorkOrderQueryFilters.Apply(_queryable!, specification, FixedClock, _calendar).Count();
     }
 
     /// <summary>
-    /// Filters the query by assignee and status via <see cref="WorkOrderQueryFilters.Apply"/>.
+    /// Filters the query by assignee and status via <see cref="WorkOrderQueryFilters"/>.
     /// </summary>
     [Benchmark]
     public int FilterByAssigneeAndStatus()
     {
         var specification = new WorkOrderSpecificationQuery();
         specification.MatchStatus(WorkOrderStatus.Draft);
-        specification.MatchAssignee(assignee);
-        return WorkOrderQueryFilters.Apply(queryable!, specification, FixedClock, calendar).Count();
+        specification.MatchAssignee(_assignee);
+        return WorkOrderQueryFilters.Apply(_queryable!, specification, FixedClock, _calendar).Count();
     }
 
     /// <summary>
@@ -64,6 +64,6 @@ public class WorkOrderFilterBenchmarks
     [Benchmark]
     public int FilterOverdueOnly()
     {
-        return WorkOrderQueryFilters.Overdue(queryable!, calendar.Today).Count();
+        return WorkOrderQueryFilters.Overdue(_queryable!, _calendar.Today).Count();
     }
 }

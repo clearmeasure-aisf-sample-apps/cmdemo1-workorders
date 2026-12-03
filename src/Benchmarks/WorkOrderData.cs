@@ -16,9 +16,8 @@ public static class WorkOrderData
     /// <summary>
     /// Builds 20 employees with non-empty Guid ids, deterministically (seed 42 drives id order).
     /// </summary>
-    public static List<Employee> BuildEmployees()
+    private static List<Employee> BuildEmployees()
     {
-        var random = new Random(42);
         var employees = new List<Employee>(EmployeeCount);
         for (var i = 0; i < EmployeeCount; i++)
         {
@@ -52,9 +51,11 @@ public static class WorkOrderData
     private static WorkOrder CreateOrder(int i, Random random, List<Employee> employees, IReadOnlyList<WorkOrderStatus> allStatuses)
     {
         var status = allStatuses[i % allStatuses.Count];
-        var isPast = i % 2 == 0;
+        // Even indices are in the past, odd in the future, computed branch-free:
+        // sign = -1 for even i, +1 for odd i.
         var offsetDays = 7 + i;
-        var dueDate = DateOnly.FromDateTime(CreatedDate.AddDays(isPast ? -offsetDays : offsetDays));
+        var sign = (i & 1) * 2 - 1;
+        var dueDate = DateOnly.FromDateTime(CreatedDate.AddDays(offsetDays * sign));
 
         return new WorkOrder
         {
@@ -82,10 +83,7 @@ public static class WorkOrderData
 
     private static string Pad80(string text)
     {
-        while (text.Length < 80)
-        {
-            text = text + " " + text;
-        }
-        return text.Length > 80 ? text[..80] : text;
+        var padded = text.PadRight(80, ' ');
+        return padded.Substring(0, Math.Min(80, padded.Length));
     }
 }

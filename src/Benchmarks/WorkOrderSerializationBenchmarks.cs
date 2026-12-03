@@ -12,11 +12,11 @@ namespace ClearMeasure.Bootcamp.Benchmarks;
 [MemoryDiagnoser]
 public class WorkOrderSerializationBenchmarks
 {
-    private WorkOrder[]? orders;
-    private JsonSerializerOptions? options;
+    private WorkOrder[]? _orders;
+    private JsonSerializerOptions? _options;
 
     [Params(100, 10000)]
-    public int Count { get; set; }
+    public int Count;
 
     /// <summary>
     /// Builds the deterministic work-order array for this parameter.
@@ -24,8 +24,8 @@ public class WorkOrderSerializationBenchmarks
     [GlobalSetup]
     public void BuildFixture()
     {
-        orders = WorkOrderData.BuildWorkOrders(Count).ToArray();
-        options = new JsonSerializerOptions(JsonSerializerDefaults.General) { IncludeFields = false };
+        _orders = WorkOrderData.BuildWorkOrders(Count).ToArray();
+        _options = new JsonSerializerOptions(JsonSerializerDefaults.General) { IncludeFields = false };
     }
 
     /// <summary>
@@ -34,7 +34,7 @@ public class WorkOrderSerializationBenchmarks
     [Benchmark]
     public int SerializeEnvelope()
     {
-        var message = new WebServiceMessage(orders!);
+        var message = new WebServiceMessage(_orders!);
         return message.GetJson().Length;
     }
 
@@ -45,9 +45,9 @@ public class WorkOrderSerializationBenchmarks
     [Benchmark]
     public int EnvelopeRoundTrip()
     {
-        var message = new WebServiceMessage(orders!);
+        var message = new WebServiceMessage(_orders!);
         var json = message.GetJson();
-        var deserialized = JsonSerializer.Deserialize<WebServiceMessage>(json, options!);
+        var deserialized = JsonSerializer.Deserialize<WebServiceMessage>(json, _options!);
         var body = deserialized!.GetBodyObject() as WorkOrder[];
         return body!.Length;
     }

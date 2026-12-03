@@ -11,8 +11,8 @@ namespace ClearMeasure.Bootcamp.Benchmarks;
 [MemoryDiagnoser]
 public class StateCommandBenchmarks
 {
-    private WorkOrder? order;
-    private Employee? user;
+    private WorkOrder? _order;
+    private Employee? _user;
 
     /// <summary>
     /// Builds a draft work order whose creator is the current user.
@@ -20,9 +20,9 @@ public class StateCommandBenchmarks
     [GlobalSetup]
     public void BuildFixture()
     {
-        order = WorkOrderData.BuildWorkOrders(1)[0];
-        order.Status = WorkOrderStatus.Draft;
-        user = order.Creator;
+        _order = WorkOrderData.BuildWorkOrders(1)[0];
+        _order.Status = WorkOrderStatus.Draft;
+        _user = _order.Creator;
     }
 
     /// <summary>
@@ -31,7 +31,7 @@ public class StateCommandBenchmarks
     [Benchmark]
     public int GetValidCommands()
     {
-        var commands = new StateCommandList().GetValidStateCommands(order!, user!);
+        var commands = new StateCommandList().GetValidStateCommands(_order!, _user!);
         return commands.Length;
     }
 
