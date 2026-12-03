@@ -17,8 +17,6 @@ namespace ClearMeasure.Bootcamp.IntegrationTests.Api;
 [TestFixture]
 public class ExceptionTrackingTests
 {
-    private const string ExceptionHandlerCategory = "Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddleware";
-
     private sealed class ThrowingBus : IBus
     {
         public Task<TResponse> Send<TResponse>(IRequest<TResponse> request)
@@ -55,7 +53,7 @@ public class ExceptionTrackingTests
 
         public DiagnosticsExceptionListener()
         {
-            _listener.InstrumentPublished = (instrument, listener) => Subscribe(instrument, listener);
+            _listener.InstrumentPublished = Subscribe;
             _listener.SetMeasurementEventCallback<long>((_, _, tags, _) => ErrorTypes.Enqueue(ErrorType(tags)));
             _listener.Start();
         }
