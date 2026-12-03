@@ -20,6 +20,7 @@ public class WorkOrderFilterBenchmarks
     private Employee? _assignee;
     private ChurchCalendar _calendar = null!;
 
+    // ReSharper disable once UnassignedField.Global -- BenchmarkDotNet assigns [Params] fields by reflection
     [Params(1000, 10000)]
     public int Count;
 

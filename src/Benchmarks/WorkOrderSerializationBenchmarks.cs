@@ -15,6 +15,7 @@ public class WorkOrderSerializationBenchmarks
     private WorkOrder[]? _orders;
     private JsonSerializerOptions? _options;
 
+    // ReSharper disable once UnassignedField.Global -- BenchmarkDotNet assigns [Params] fields by reflection
     [Params(100, 10000)]
     public int Count;
 
