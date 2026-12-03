@@ -47,6 +47,12 @@ public class EmployeeQueryHandler(DataContext context)
             .Where(employee => ids.Contains(employee.Id))
             .ToListAsync(cancellationToken);
 
-        return employees.OrderBy(employee => employee.LastName).ThenBy(employee => employee.FirstName).ToArray();
+        return OrderByName(employees);
     }
+
+    private static Employee[] OrderByName(IEnumerable<Employee> employees) =>
+        employees
+            .OrderBy(employee => employee.LastName, StringComparer.OrdinalIgnoreCase)
+            .ThenBy(employee => employee.FirstName, StringComparer.OrdinalIgnoreCase)
+            .ToArray();
 }

@@ -14,9 +14,5 @@ public static class WorkOrderDescriptionRule
 
     /// <summary>Description length error, or null when within <see cref="MaxLength"/>.</summary>
     public static string? Validate(string? description) =>
-        Exceeds(description, MaxLength) ? Message : null;
-
-    /// <summary>True when <paramref name="value"/> is longer than <paramref name="maxLength"/>.</summary>
-    private static bool Exceeds(string? value, int maxLength) =>
-        value is { Length: var length } && length > maxLength;
+        WorkOrderLengths.Exceeds(description, MaxLength) ? Message : null;
 }

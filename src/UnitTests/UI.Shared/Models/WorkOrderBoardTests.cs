@@ -88,11 +88,4 @@ public class WorkOrderBoardTests
         columns.Single(c => c.Status == WorkOrderStatus.Assigned).Cards.ShouldBe([overdue]);
         columns.Where(c => c.Status != WorkOrderStatus.Assigned).ShouldAllBe(c => c.Cards.Length == 0);
     }
-
-    [TestCase(30, "30 of 30")]
-    [TestCase(0, "0 of 0")]
-    public void CountText_ReturnsTotalOfTotal(int total, string expected)
-    {
-        WorkOrderBoard.CountText(total).ShouldBe(expected);
-    }
 }

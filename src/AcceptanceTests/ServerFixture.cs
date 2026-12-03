@@ -31,7 +31,7 @@ public class ServerFixture
     public static bool HeadlessTestBrowser { get; private set; } = true;
     private static bool DatabaseInitialized { get; set; }
     private static readonly Lock DatabaseLock = new();
-    
+
     /// <summary>
     /// Shared Playwright instance for all tests. Thread-safe for parallel execution.
     /// </summary>
@@ -323,8 +323,8 @@ public class ServerFixture
         process.StartInfo.Environment["DISABLE_AUTO_CANCEL_AGENT"] = "true";
         process.StartInfo.Environment["ApiKeyAuthentication__Enabled"] = "false";
         process.StartInfo.Environment["ApiKeyAuthentication__ValidationKey"] = "";
-        process.StartInfo.Environment["FeatureFlags__BuildingManagement"] = "true";
-        process.StartInfo.Environment["FeatureFlags__VendorManagement"] = "true";
+        process.StartInfo.Environment["FeatureFlags__building-management"] = "true";
+        process.StartInfo.Environment["FeatureFlags__vendor-management"] = "true";
         // Pool-slot test-support surface: create data via HTTP instead of SQL from the suite.
         process.StartInfo.Environment["TestSupport__Enabled"] = "true";
         process.StartInfo.Environment["TestSupport__Secret"] = TestSupport.AcceptanceTestSupportSettings.Secret;

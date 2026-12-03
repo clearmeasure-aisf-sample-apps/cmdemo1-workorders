@@ -80,7 +80,7 @@ public class WorkOrder : EntityBase<WorkOrder>
 
     public string? Number { get; set; }
 
-    public string FriendlyStatus => GetTextForStatus();
+    public string FriendlyStatus => Status.ToString();
 
 
     public DateTime? AssignedDate { get; set; }
@@ -160,11 +160,6 @@ public class WorkOrder : EntityBase<WorkOrder>
         return value.Substring(0, maxLength);
     }
 
-    protected string GetTextForStatus()
-    {
-        return Status.ToString();
-    }
-
     public override Guid Id { get; set; }
 
     public override string ToString()
@@ -172,12 +167,11 @@ public class WorkOrder : EntityBase<WorkOrder>
         return "Work Order " + Number;
     }
 
+    /// <summary>
+    /// The single status-transition path: sets <see cref="Status"/> to <paramref name="status"/> and clears
+    /// <see cref="WaitingOnVendorSince"/> when the new status is not In Progress.
+    /// </summary>
     public void ChangeStatus(WorkOrderStatus status)
-    {
-        Status = status;
-    }
-
-    public void ChangeStatus(Employee employee, DateTime date, WorkOrderStatus status)
     {
         Status = status;
         if (status != WorkOrderStatus.InProgress)
@@ -188,7 +182,7 @@ public class WorkOrder : EntityBase<WorkOrder>
 
     public string GetMessage()
     {
-        return "Work Order " + Number + " is now in Status " + Status;
+        return $"Work Order {Number} is now in Status {Status}";
     }
 
     public bool CanReassign()

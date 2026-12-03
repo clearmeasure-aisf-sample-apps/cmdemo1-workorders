@@ -1,4 +1,5 @@
-﻿using ClearMeasure.Bootcamp.Core;
+using ClearMeasure.Bootcamp.Core;
+using ClearMeasure.Bootcamp.Core.FeatureFlags;
 using ClearMeasure.Bootcamp.Core.Model;
 using ClearMeasure.Bootcamp.Core.Model.StateCommands;
 using ClearMeasure.Bootcamp.Core.Queries;
@@ -31,8 +32,7 @@ public class AiBotWorkOrderSaga(IBus bus, ChatClientFactory chatClientFactory) :
         Data.SagaId = message.SagaId;
         Data.WorkOrderNumber = message.WorkOrderNumber;
 
-        var query = new WorkOrderByNumberQuery(Data.WorkOrderNumber);
-        var workOrder = await bus.Send(query);
+        var workOrder = await LoadWorkOrderIfBotEnabledAsync(Data.WorkOrderNumber);
 
         if (workOrder?.Assignee is null)
         {
@@ -48,6 +48,17 @@ public class AiBotWorkOrderSaga(IBus bus, ChatClientFactory chatClientFactory) :
 
         var @event = new AiBotStartedWorkOrderEvent(Data.SagaId);
         await context.Publish(@event);
+    }
+
+    private async Task<WorkOrder?> LoadWorkOrderIfBotEnabledAsync(string workOrderNumber) =>
+        await IsBotEnabledAsync()
+            ? await bus.Send(new WorkOrderByNumberQuery(workOrderNumber))
+            : null;
+
+    private async Task<bool> IsBotEnabledAsync()
+    {
+        var result = await bus.Send(new FeatureFlagsQuery());
+        return FeatureFlagCatalog.IsEnabledInMap(result.Flags, FeatureFlagNames.AiBotWorker);
     }
 
     public async Task Handle(AiBotStartedWorkOrderEvent @event, IMessageHandlerContext context)

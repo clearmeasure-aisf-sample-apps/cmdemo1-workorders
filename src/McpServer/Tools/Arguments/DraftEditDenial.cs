@@ -33,6 +33,6 @@ internal static class DraftEditDenial
     }
 
     private static string InvalidStatus(WorkOrder workOrder) =>
-        $"Command '{SaveDraftCommand.Name}' cannot be executed. Work order is in '{workOrder.Status.FriendlyName}' " +
-        $"status but the command requires '{WorkOrderStatus.Draft.FriendlyName}' status.";
+        $"Command '{SaveDraftCommand.Name}' cannot be executed. Work order is in '{workOrder.Status.Display}' " +
+        $"status but the command requires '{WorkOrderStatus.Draft.Display}' status.";
 }

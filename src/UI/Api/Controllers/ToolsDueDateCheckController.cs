@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Net.Mime;
 using Asp.Versioning;
+using ClearMeasure.Bootcamp.Core.FeatureFlags;
 using ClearMeasure.Bootcamp.Core.Model;
 using ClearMeasure.Bootcamp.Core.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -17,6 +18,7 @@ namespace ClearMeasure.Bootcamp.UI.Api.Controllers;
 [Route("api/tools/due-date-check")]
 [Route($"{ApiRoutes.VersionedApiPrefix}/tools/due-date-check")]
 [EnableRateLimiting(ApiRateLimiting.PolicyName)]
+[RequiresFeature(FeatureFlagNames.ApiTools)]
 public class ToolsDueDateCheckController(TimeProvider timeProvider) : ControllerBase
 {
     /// <summary>

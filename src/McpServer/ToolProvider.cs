@@ -1,3 +1,4 @@
+using ClearMeasure.Bootcamp.Core.FeatureFlags;
 using ClearMeasure.Bootcamp.LlmGateway;
 using Microsoft.AspNetCore.Hosting.Server;
 using Microsoft.Extensions.AI;
@@ -12,7 +13,8 @@ namespace ClearMeasure.Bootcamp.McpServer;
 public class ToolProvider(
     IServer server,
     IHttpClientFactory httpClientFactory,
-    ILogger<ToolProvider> logger) : IToolProvider, IAsyncDisposable
+    ILogger<ToolProvider> logger,
+    IFeatureFlagEvaluator? featureFlags = null) : IToolProvider, IAsyncDisposable
 {
     private readonly SemaphoreSlim _lock = new(1, 1);
     private McpClient? _client;
@@ -30,7 +32,7 @@ public class ToolProvider(
             if (_tools != null)
                 return _tools;
 
-            _tools = await DiscoverToolsAsync();
+            _tools = await DiscoverToolsIfEnabledAsync();
             return _tools;
         }
         finally
@@ -38,6 +40,12 @@ public class ToolProvider(
             _lock.Release();
         }
     }
+
+    private async Task<IList<AITool>> DiscoverToolsIfEnabledAsync() =>
+        await IsMcpServerEnabledAsync() ? await DiscoverToolsAsync() : [];
+
+    private async Task<bool> IsMcpServerEnabledAsync() =>
+        featureFlags is null || await featureFlags.IsEnabledAsync(FeatureFlagNames.McpServer);
 
     private async Task<IList<AITool>> DiscoverToolsAsync()
     {

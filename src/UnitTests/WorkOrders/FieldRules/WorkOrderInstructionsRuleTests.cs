@@ -15,15 +15,15 @@ public class WorkOrderInstructionsRuleTests
         WorkOrderInstructionsRule.MaxLength.ShouldBe(WorkOrder.InstructionsMaxLength);
 
     [Test]
-    public void CannotExceed_MatchesPreRefactorWording() =>
-        WorkOrderInstructionsRule.CannotExceed.ShouldBe("Instructions cannot exceed 4000 characters.");
-
-    [Test]
-    public void Error_ReturnsCannotExceed_WhenOverMaxLength() =>
-        WorkOrderInstructionsRule.Error(new string('I', WorkOrder.InstructionsMaxLength + 1))
-            .ShouldBe(WorkOrderInstructionsRule.CannotExceed);
+    public void Message_MatchesPreRefactorWording() =>
+        WorkOrderInstructionsRule.Message.ShouldBe("Instructions cannot exceed 4000 characters.");
 
     [Test]
     public void Error_ReturnsNull_WhenAtMaxLength() =>
         WorkOrderInstructionsRule.Error(new string('I', WorkOrder.InstructionsMaxLength)).ShouldBeNull();
+
+    [Test]
+    public void Error_ReturnsMessage_WhenOverMaxLength() =>
+        WorkOrderInstructionsRule.Error(new string('I', WorkOrder.InstructionsMaxLength + 1))
+            .ShouldBe(WorkOrderInstructionsRule.Message);
 }

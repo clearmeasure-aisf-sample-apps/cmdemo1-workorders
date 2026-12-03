@@ -184,6 +184,7 @@ public class ClientDateFormatterTests
         ctx.Services.AddSingleton<IWorkOrderBuilder>(new StubWorkOrderBuilder());
         ctx.Services.AddSingleton<IUserSession>(new StubUserSession(Creator));
         ctx.Services.AddSingleton<ITranslationService>(new StubTranslationService());
+        ctx.Services.AddSingleton<IFeatureFlags>(new StubFeatureFlags());
         ctx.Services.AddSpeechSynthesis();
         ctx.Services.AddSpeechRecognition();
 

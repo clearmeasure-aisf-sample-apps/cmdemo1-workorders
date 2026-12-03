@@ -109,4 +109,3 @@ parameters src/UI/Server/LiveTelemetry/LiveTelemetrySnapshot.cs ProcessVitals(do
 parameters src/UI/Server/LiveTelemetry/LiveTelemetrySnapshot.cs RequestCounts(int,int,int,int,int?)
 parameters src/UnitTests/UI.Server/BuildFacts/BuildFactsProviderTests.cs BuildFactsProviderTests.StubLogger.Log<1>(LogLevel,EventId,TState,Exception?,Func<TState,Exception?,string>)
 parameters src/UnitTests/UI.Shared/Models/WorkOrderSearchTableModelTests.cs WorkOrderSearchSorterTests.Row(string,string,WorkOrderStatus,WorkOrderPriority,string?,string?,DateOnly?)
-parameters src/UnitTests/UI.Shared/VendorManagementGateTests.cs VendorManagementGateTests.BuildPipeline(bool,CountingHandler<VendorsQuery,Vendor[]>,CountingHandler<CreateVendorCommand,CreateVendorResult>,CountingHandler<TeamsQuery,Team[]>,CountingHandler<CreateTeamCommand,CreateTeamResult>)

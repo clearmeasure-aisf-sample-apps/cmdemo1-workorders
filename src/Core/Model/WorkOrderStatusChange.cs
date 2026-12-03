@@ -6,9 +6,15 @@ public class WorkOrderStatusChange : EntityBase<WorkOrderStatusChange>
 
     public Guid WorkOrderId { get; init; }
 
-    public WorkOrderStatus FromStatus { get; init; } = null!;
+    /// <summary>
+    /// Status before the change. No previous status is represented by <see cref="WorkOrderStatus.None"/>.
+    /// </summary>
+    public WorkOrderStatus FromStatus { get; init; } = WorkOrderStatus.None;
 
-    public WorkOrderStatus ToStatus { get; init; } = null!;
+    /// <summary>
+    /// Status after the change. No previous status is represented by <see cref="WorkOrderStatus.None"/>.
+    /// </summary>
+    public WorkOrderStatus ToStatus { get; init; } = WorkOrderStatus.None;
 
     public Guid ChangedById { get; init; }
 

@@ -12,7 +12,10 @@ public class WorkOrderCommandRequestTests
     {
         var request = new WorkOrderCommandRequest
         {
-            WorkOrderNumber = "WO-1", CommandName = commandName, ExecutingUsername = "jsmith", AssigneeUsername = "bwayne"
+            WorkOrderNumber = "WO-1",
+            CommandName = commandName,
+            ExecutingUsername = "jsmith",
+            AssigneeUsername = "bwayne"
         };
 
         var assigns = request.AssignsTheWorkOrder;
@@ -25,7 +28,10 @@ public class WorkOrderCommandRequestTests
     {
         var request = new WorkOrderCommandRequest
         {
-            WorkOrderNumber = "WO-1", CommandName = "Shelve", ExecutingUsername = "jsmith", Reason = " Parts ordered "
+            WorkOrderNumber = "WO-1",
+            CommandName = "Shelve",
+            ExecutingUsername = "jsmith",
+            Reason = " Parts ordered "
         };
 
         var reason = request.ShelveReason;

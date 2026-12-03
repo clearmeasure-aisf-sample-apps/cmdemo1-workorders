@@ -194,7 +194,7 @@ public class SettingsTests
         Regex.IsMatch(css, "#[0-9a-fA-F]{3,8}").ShouldBeFalse();
     }
 
-    private static BunitContext CreateContext()
+    private static BunitContext CreateContext(IFeatureFlags? featureFlags = null)
     {
         var ctx = new BunitContext();
         ctx.JSInterop.Mode = JSRuntimeMode.Strict;
@@ -202,6 +202,7 @@ public class SettingsTests
         ctx.Services.AddSingleton<ThemePreferenceService>();
         ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
         ctx.Services.AddSingleton<IBus>(new StubBus());
+        ctx.Services.AddSingleton(featureFlags ?? new StubFeatureFlags());
 
         var bunitAuth = ctx.AddAuthorization();
         bunitAuth.SetAuthorized("hsimpson");

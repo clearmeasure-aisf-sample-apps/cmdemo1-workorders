@@ -1,4 +1,4 @@
-﻿using ClearMeasure.Bootcamp.LlmGateway;
+using ClearMeasure.Bootcamp.LlmGateway;
 using ClearMeasure.Bootcamp.UI.Server.TestSupport;
 using MediatR;
 

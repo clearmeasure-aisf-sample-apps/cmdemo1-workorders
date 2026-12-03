@@ -6,6 +6,7 @@ using ClearMeasure.Bootcamp.Core.Services;
 using ClearMeasure.Bootcamp.UnitTests.UI.Client.Authentication;
 using ClearMeasure.Bootcamp.UI.Shared;
 using ClearMeasure.Bootcamp.UI.Shared.Pages;
+using ClearMeasure.Bootcamp.UI.Shared.Services;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.JSInterop;
@@ -36,6 +37,7 @@ public sealed class WorkOrderManagePageContext
     private readonly WorkOrderManageNewOrderSource _newOrder = new();
     private readonly WorkOrderManageTranslation _translation = new();
     private WorkOrderManageBus? _bus;
+    private IFeatureFlags? _featureFlags;
 
     /// <summary>Starts a page context with default DI wiring.</summary>
     public static WorkOrderManagePageContext Create() => new();
@@ -149,6 +151,13 @@ public sealed class WorkOrderManagePageContext
         return this;
     }
 
+    /// <summary>Overrides feature flags for the manage page.</summary>
+    public WorkOrderManagePageContext WithFeatureFlags(IFeatureFlags featureFlags)
+    {
+        _featureFlags = featureFlags;
+        return this;
+    }
+
     /// <summary>Builds a disposable bUnit context with manage-page dependencies.</summary>
     public BunitContext Build()
     {
@@ -216,6 +225,7 @@ public sealed class WorkOrderManagePageContext
         ctx.Services.AddSingleton<IWorkOrderBuilder>(_newOrder);
         ctx.Services.AddSingleton<IUserSession>(Session);
         ctx.Services.AddSingleton<ITranslationService>(_translation);
+        ctx.Services.AddSingleton(_featureFlags ?? new StubFeatureFlags());
         if (_jsRuntime != null)
         {
             ctx.Services.AddSingleton(_jsRuntime);

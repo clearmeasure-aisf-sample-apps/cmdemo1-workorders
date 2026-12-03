@@ -1,4 +1,4 @@
-﻿using JetBrains.Annotations;
+using JetBrains.Annotations;
 using Spectre.Console;
 using Spectre.Console.Cli;
 

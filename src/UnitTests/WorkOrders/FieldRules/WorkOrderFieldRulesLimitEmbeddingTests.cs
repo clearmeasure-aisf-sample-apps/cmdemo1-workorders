@@ -14,7 +14,7 @@ public class WorkOrderFieldRulesLimitEmbeddingTests
     [Test]
     public void FloorCannotExceed_EmbedsFloorMaxLength()
     {
-        WorkOrderFloorRule.CannotExceed.ShouldBe(
+        WorkOrderFloorRule.Message.ShouldBe(
             $"Floor cannot exceed {WorkOrder.FloorMaxLength} characters.");
     }
 
@@ -28,14 +28,14 @@ public class WorkOrderFieldRulesLimitEmbeddingTests
     [Test]
     public void InstructionsCannotExceed_EmbedsInstructionsMaxLength()
     {
-        WorkOrderInstructionsRule.CannotExceed.ShouldBe(
+        WorkOrderInstructionsRule.Message.ShouldBe(
             $"Instructions cannot exceed {WorkOrder.InstructionsMaxLength} characters.");
     }
 
     [Test]
-    public void BuildingMustBeAtMost_EmbedsBuildingMaxLength()
+    public void CsvMessage_EmbedsBuildingMaxLength()
     {
-        WorkOrderFieldRules.BuildingMustBeAtMost.ShouldBe(
+        WorkOrderBuildingRule.CsvMessage.ShouldBe(
             $"Building must be at most {WorkOrder.BuildingMaxLength} characters.");
     }
 

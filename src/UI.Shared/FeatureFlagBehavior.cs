@@ -5,9 +5,8 @@ using MediatR;
 namespace ClearMeasure.Bootcamp.UI.Shared;
 
 /// <summary>
-/// The one place product feature flags are enforced: rejects a request whose type carries
-/// <see cref="RequiresFeatureAttribute"/> for a flag that <see cref="IFeatureFlagEvaluator"/> reports disabled,
-/// before the handler (or any later behavior) runs.
+/// The one place product feature flags are enforced on the MediatR bus: rejects a request whose type carries
+/// <see cref="RequiresFeatureAttribute"/> when the flag (or any parent flag it depends on) is disabled.
 /// </summary>
 public sealed class FeatureFlagBehavior<TRequest, TResponse>(IFeatureFlagEvaluator evaluator)
     : IPipelineBehavior<TRequest, TResponse>
@@ -16,7 +15,7 @@ public sealed class FeatureFlagBehavior<TRequest, TResponse>(IFeatureFlagEvaluat
     // ReSharper disable once StaticMemberInGenericType -- one attribute lookup per closed request type
     private static readonly string[] RequiredFeatures = typeof(TRequest)
         .GetCustomAttributes<RequiresFeatureAttribute>(inherit: true)
-        .Select(attribute => attribute.FeatureName)
+        .SelectMany(attribute => FeatureFlagCatalog.GetAllRequiredFlags(attribute.FeatureName))
         .Distinct(StringComparer.Ordinal)
         .ToArray();
 

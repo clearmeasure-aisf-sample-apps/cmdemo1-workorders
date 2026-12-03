@@ -59,6 +59,21 @@ public class CreateDatedWorkOrdersCommandValidatorTests
     }
 
     [Test]
+    public void ShouldUseCommandBatchCannotExceedMessage_WhenDueDatesExceedsMaximumBatchSize()
+    {
+        var dueDates = Enumerable.Range(0, CreateDatedWorkOrdersCommand.MaximumBatchSize + 1)
+            .Select(offset => new DateOnly(2026, 9, 19).AddDays(offset))
+            .ToList();
+        var command = new CreateDatedWorkOrdersCommand("tlovejoy", "gwillie", "Mow", "Mow the lawn", dueDates);
+
+        var result = _validator.Validate(command);
+
+        result.IsValid.ShouldBeFalse();
+        var error = result.Errors.Single(e => e.PropertyName == nameof(CreateDatedWorkOrdersCommand.DueDates));
+        error.ErrorMessage.ShouldBe(CreateDatedWorkOrdersCommand.BatchCannotExceed);
+    }
+
+    [Test]
     public void ShouldFail_WhenDueDatesExceedsMaximumBatchSize()
     {
         var dueDates = Enumerable.Range(0, CreateDatedWorkOrdersCommand.MaximumBatchSize + 1)
@@ -68,6 +83,7 @@ public class CreateDatedWorkOrdersCommandValidatorTests
 
         var result = _validator.TestValidate(command);
 
-        result.ShouldHaveValidationErrorFor(x => x.DueDates);
+        result.ShouldHaveValidationErrorFor(x => x.DueDates)
+            .WithErrorMessage(CreateDatedWorkOrdersCommand.BatchCannotExceed);
     }
 }

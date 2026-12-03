@@ -123,7 +123,8 @@ Function Compile {
 			/p:MSBuildTreatAllWarningsAsErrors="true" `
 			/p:SuppressNETCoreSdkPreviewMessage=true `
 			/p:Version=$version /p:Authors="Programming with Palermo" `
-			/p:Product="Church Bulletin"
+			/p:Product="Church Bulletin" `
+			"-flp:logfile=$(Join-Path $build_dir 'compile.log');verbosity=minimal"
 	}
 }
 

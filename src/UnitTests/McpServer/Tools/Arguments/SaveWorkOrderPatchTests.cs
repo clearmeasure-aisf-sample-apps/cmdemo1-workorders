@@ -31,7 +31,8 @@ public class SaveWorkOrderPatchTests
         var draft = WorkOrderToolMother.Draft(creator);
         var patch = new SaveWorkOrderPatch
         {
-            RoomNumber = new RoomNumberPatch("204"), DueDate = new DueDatePatch("2027-02-01")
+            RoomNumber = new RoomNumberPatch("204"),
+            DueDate = new DueDatePatch("2027-02-01")
         };
 
         var save = patch.ApplyAsSave(new WorkOrderRequestContext(draft, creator));
@@ -100,6 +101,9 @@ public class SaveWorkOrderPatchTests
         string? dueDate = null) =>
         new()
         {
-            Title = title, Description = description, Instructions = instructions, DueDate = new DueDatePatch(dueDate)
+            Title = title,
+            Description = description,
+            Instructions = instructions,
+            DueDate = new DueDatePatch(dueDate)
         };
 }

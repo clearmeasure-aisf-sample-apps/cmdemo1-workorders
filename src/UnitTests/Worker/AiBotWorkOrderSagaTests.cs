@@ -1,5 +1,6 @@
 using System.Reflection;
 using ClearMeasure.Bootcamp.Core;
+using ClearMeasure.Bootcamp.Core.FeatureFlags;
 using ClearMeasure.Bootcamp.Core.Model;
 using ClearMeasure.Bootcamp.Core.Model.StateCommands;
 using ClearMeasure.Bootcamp.Core.Queries;
@@ -212,7 +213,11 @@ public class AiBotWorkOrderSagaTests
 
     private sealed class StubBus : IBus
     {
-        private readonly Dictionary<Type, object?> _responses = new();
+        private readonly Dictionary<Type, object?> _responses = new()
+        {
+            [typeof(FeatureFlagsQuery)] = new FeatureFlagsResult(
+                FeatureFlagCatalog.All.ToDictionary(k => k, FeatureFlagCatalog.GetDefault))
+        };
 
         public void SetResponse<TRequest, TResponse>(TResponse response)
             where TRequest : IRequest<TResponse>

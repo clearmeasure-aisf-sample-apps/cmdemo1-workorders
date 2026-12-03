@@ -26,7 +26,7 @@ public class WorkOrderFieldRulesMessageCharacterizationTests
     [Test]
     public void InstructionsCannotExceed_MatchesPreRefactorWording()
     {
-        WorkOrderInstructionsRule.CannotExceed.ShouldBe("Instructions cannot exceed 4000 characters.");
+        WorkOrderInstructionsRule.Message.ShouldBe("Instructions cannot exceed 4000 characters.");
     }
 
     [Test]
@@ -36,15 +36,15 @@ public class WorkOrderFieldRulesMessageCharacterizationTests
     }
 
     [Test]
-    public void BuildingMustBeAtMost_MatchesCsvImportWording()
+    public void CsvMessage_MatchesCsvImportWording()
     {
-        WorkOrderFieldRules.BuildingMustBeAtMost.ShouldBe("Building must be at most 100 characters.");
+        WorkOrderBuildingRule.CsvMessage.ShouldBe("Building must be at most 100 characters.");
     }
 
     [Test]
     public void FloorCannotExceed_MatchesPreRefactorWording()
     {
-        WorkOrderFloorRule.CannotExceed.ShouldBe("Floor cannot exceed 20 characters.");
+        WorkOrderFloorRule.Message.ShouldBe("Floor cannot exceed 20 characters.");
     }
 
     [Test]

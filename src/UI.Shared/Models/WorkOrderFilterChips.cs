@@ -68,7 +68,7 @@ public static class WorkOrderFilterChips
 
     private static void AddAttributes(List<FilterChip> chips, WorkOrderSearchUrlState state)
     {
-        AddIf(chips, state.Status != null, FilterChipKey.Status, () => $"Status: {WorkOrderStatus.FromKey(state.Status!).FriendlyName}");
+        AddIf(chips, state.Status != null, FilterChipKey.Status, () => $"Status: {WorkOrderStatus.FromKey(state.Status!).Display}");
         AddIf(chips, state.Priority.HasValue, FilterChipKey.Priority, () => $"Priority: {state.Priority}");
         AddIf(chips, state.Building != null, FilterChipKey.Building, () => $"Building: {state.Building}");
         AddIf(chips, state is { NoBuilding: true, Building: null }, FilterChipKey.NoBuilding, () => "Building: No building");

@@ -1,3 +1,7 @@
+using ClearMeasure.Bootcamp.Core.FeatureFlags;
+using ClearMeasure.Bootcamp.McpServer;
+using Microsoft.AspNetCore.Http.Features;
+
 namespace ClearMeasure.Bootcamp.UI.Server.Notifications;
 
 /// <summary>
@@ -9,14 +13,37 @@ public sealed class RealtimeNotificationWebSocketMiddleware(
 {
     public const string Path = "/ws/notifications";
 
-    public async Task InvokeAsync(HttpContext context)
+    public Task InvokeAsync(HttpContext context) =>
+        context.Request.Path.Equals(Path, StringComparison.OrdinalIgnoreCase)
+            ? HandleNotificationsPathAsync(context)
+            : next(context);
+
+    private async Task HandleNotificationsPathAsync(HttpContext context)
     {
-        if (!context.Request.Path.Equals(Path, StringComparison.OrdinalIgnoreCase))
+        if (!await IsFeatureEnabledAsync(context).ConfigureAwait(false))
         {
-            await next(context).ConfigureAwait(false);
+            await McpServerApplication.WriteFeatureDisabledProblemAsync(
+                context, FeatureFlagNames.RealtimeNotifications).ConfigureAwait(false);
             return;
         }
 
+        await AcceptOrRejectUpgradeAsync(context).ConfigureAwait(false);
+    }
+
+    private static Task<bool> IsFeatureEnabledAsync(HttpContext context)
+    {
+        var evaluator = context.Features.Get<IServiceProvidersFeature>()
+            ?.RequestServices.GetService<IFeatureFlagEvaluator>();
+        return evaluator is null
+            ? Task.FromResult(true)
+            : evaluator.IsEnabledAsync(
+                FeatureFlagNames.RealtimeNotifications,
+                context.User.Identity?.Name,
+                context.RequestAborted);
+    }
+
+    private async Task AcceptOrRejectUpgradeAsync(HttpContext context)
+    {
         if (!context.WebSockets.IsWebSocketRequest)
         {
             context.Response.StatusCode = StatusCodes.Status400BadRequest;

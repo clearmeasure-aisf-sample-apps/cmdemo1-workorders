@@ -34,7 +34,7 @@ public static class WorkOrderCsvExporter
         row.Number,
         row.Title,
         row.WorkOrder.Description,
-        row.Status.FriendlyName,
+        row.Status.Display,
         row.WorkOrder.Priority.ToString(),
         row.Assignee?.DisplayName,
         row.Creator?.DisplayName,

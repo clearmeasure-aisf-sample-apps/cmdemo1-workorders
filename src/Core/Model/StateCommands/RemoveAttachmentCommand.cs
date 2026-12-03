@@ -1,14 +1,13 @@
+using ClearMeasure.Bootcamp.Core.FeatureFlags;
 using MediatR;
 
 namespace ClearMeasure.Bootcamp.Core.Model.StateCommands;
 
 /// <summary>Removes one attachment from a work order, on behalf of the work order's creator or assignee.</summary>
+[RequiresFeature(FeatureFlagNames.WorkOrderAttachments)]
 public record RemoveAttachmentCommand(Guid WorkOrderId, Guid AttachmentId, string UserName)
     : IRequest<RemoveAttachmentResult>, IRemotableRequest
 {
-    private static readonly WorkOrderStatus[] RemovableStatuses =
-        [WorkOrderStatus.Draft, WorkOrderStatus.Assigned, WorkOrderStatus.InProgress];
-
     /// <summary>True when <paramref name="user"/> may remove attachments from <paramref name="workOrder"/>.</summary>
     public static bool CanRemove(WorkOrder workOrder, Employee user) =>
         IsCreatorOrAssignee(workOrder, user) && IsRemovableStatus(workOrder.Status);
@@ -34,5 +33,7 @@ public record RemoveAttachmentCommand(Guid WorkOrderId, Guid AttachmentId, strin
     private static bool IsCreatorOrAssignee(WorkOrder workOrder, Employee user) =>
         user == workOrder.Creator || user == workOrder.Assignee;
 
-    private static bool IsRemovableStatus(WorkOrderStatus status) => RemovableStatuses.Contains(status);
+    /// <summary>True when <paramref name="status"/> is one of the canonical open statuses (<see cref="WorkOrderStatus.OpenStatuses"/>).</summary>
+    private static bool IsRemovableStatus(WorkOrderStatus status) =>
+        WorkOrderStatus.OpenStatuses.Contains(status);
 }

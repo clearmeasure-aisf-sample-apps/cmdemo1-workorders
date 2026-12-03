@@ -29,13 +29,33 @@ public partial class NavMenu : AppComponentBase,
     private WorkOrderSearchSummary? Summary { get; set; }
 
     private bool _buildingManagementEnabled;
+    private bool _reportsEnabled;
+    private bool _slaHealthCardEnabled;
+    private bool _teamsOrVendorsEnabled;
+    private bool _aiAssistantEnabled;
 
     protected override async Task OnInitializedAsync()
     {
         Navigation.LocationChanged += OnLocationChanged;
         await SetCurrentUser();
         await LoadSummaryAsync();
+        await LoadFeatureFlagsAsync();
+    }
+
+    private async Task LoadFeatureFlagsAsync()
+    {
         _buildingManagementEnabled = await FeatureFlags.IsEnabledAsync(FeatureFlagNames.BuildingManagement);
+        _reportsEnabled = await FeatureFlags.IsEnabledAsync(FeatureFlagNames.Reports);
+        _slaHealthCardEnabled = await FeatureFlags.IsEnabledAsync(FeatureFlagNames.SlaHealthCard);
+        _teamsOrVendorsEnabled = await IsAnyEnabledAsync(FeatureFlagNames.TeamManagement, FeatureFlagNames.VendorManagement);
+        _aiAssistantEnabled = await FeatureFlags.IsEnabledAsync(FeatureFlagNames.AiAssistant);
+    }
+
+    private async Task<bool> IsAnyEnabledAsync(string first, string second)
+    {
+        var firstEnabled = await FeatureFlags.IsEnabledAsync(first);
+        var secondEnabled = await FeatureFlags.IsEnabledAsync(second);
+        return firstEnabled || secondEnabled;
     }
 
     private async Task SetCurrentUser()
@@ -65,6 +85,7 @@ public partial class NavMenu : AppComponentBase,
         {
             await SetCurrentUser();
             await LoadSummaryAsync();
+            await LoadFeatureFlagsAsync();
             StateHasChanged();
         });
     }

@@ -20,7 +20,8 @@ internal static class ShellLayoutContext
     internal static BunitContext Create(
         IBus? bus = null,
         string? authenticateAsUser = null,
-        StubUserSession? userSession = null)
+        StubUserSession? userSession = null,
+        IFeatureFlags? featureFlags = null)
     {
         var ctx = new BunitContext();
         ctx.JSInterop.Mode = JSRuntimeMode.Loose;
@@ -32,7 +33,7 @@ internal static class ShellLayoutContext
         ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
         ctx.Services.AddSingleton(bus ?? new StubBus());
         ctx.Services.AddSingleton<IUserSession>(userSession ?? new StubUserSession(userName: authenticateAsUser));
-        ctx.Services.AddSingleton<IFeatureFlags>(new StubFeatureFlags());
+        ctx.Services.AddSingleton(featureFlags ?? new StubFeatureFlags());
         ctx.Services.AddSingleton(ctx.JSInterop.JSRuntime);
         ctx.Services.AddSingleton<ThemePreferenceService>();
         ctx.Services.AddSingleton(TimeProvider.System);

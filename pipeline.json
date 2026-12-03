@@ -1,0 +1,57 @@
+{
+  "$comment": "cmdemo1 pipeline standard: this repository's settings for std-ci (cmdemo1-system docs/pipeline-standard.md). Thresholds come from the standard, not from here. build.yml keeps its own extra jobs (SQL Server, Windows LocalDB, ARM, acceptance shards, dead-code gates, Qodana and CodeQL metrics for the twin) next to std-ci.",
+  "deployable": "ui",
+  "version": {
+    "major": 2,
+    "minor": 4
+  },
+  "language": "dotnet",
+  "solution": "src/ChurchBulletin.sln",
+  "test": {
+    "command": "bash scripts/ci/std-tests.sh",
+    "acceptance": "n/a",
+    "$comment": "Acceptance (Playwright, 6 shards plus ARM) stays in build.yml's Acceptance Tests jobs, which are required through Build result; std-ci runs unit and SQLite integration tests."
+  },
+  "coverage": {
+    "baselineFile": "coverage-baseline.json"
+  },
+  "crap": {
+    "baselineFile": "crap-baseline.json"
+  },
+  "qodana": {
+    "baseline": "qodana.sarif.json"
+  },
+  "codeql": {
+    "languages": [
+      "csharp",
+      "actions"
+    ]
+  },
+  "artifact": {
+    "kind": "n/a",
+    "$comment": "std-ci packages nothing here: the Build's build-linux job makes the packages once, and std-release (pipeline.json release, std-v1.4) builds the image from them."
+  },
+  "octopus": {
+    "project": "cmdemo1-ui"
+  },
+  "release": {
+    "$comment": "std-v1.4 (rollout step 12): std-release downloads the Build's packages, runs the prepare hook (UI files, build facts, the private build's word, the acceptance tests trimmed to Linux x64), builds and pushes the image (tag write- and delete-locked), pushes the database and acceptance-test packages, and creates the Default channel release. R4 (release-order guard, PR versions excluded) is the skip-release check.",
+    "artifacts": [
+      {
+        "name": "churchbulletin-nuget-packages",
+        "path": "packages"
+      }
+    ],
+    "prepare": "pwsh -NoProfile -File scripts/ci/release-prepare.ps1",
+    "image": {
+      "dockerfile": "Dockerfile",
+      "context": ".",
+      "repository": "cmdemo1/ui"
+    },
+    "packages": [
+      "packages/ChurchBulletin.Database.{version}.nupkg",
+      "octopus-packages/ChurchBulletin.AcceptanceTests.{version}.zip"
+    ],
+    "channel": "Default"
+  }
+}

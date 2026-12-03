@@ -7,6 +7,7 @@ using ClearMeasure.Bootcamp.UI.Shared;
 using ClearMeasure.Bootcamp.UI.Shared.Authentication;
 using ClearMeasure.Bootcamp.UI.Shared.Components;
 using ClearMeasure.Bootcamp.UI.Shared.Pages;
+using ClearMeasure.Bootcamp.UI.Shared.Services;
 using MediatR;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
@@ -187,6 +188,7 @@ public class ApplicationChatTests
         ctx.JSInterop.SetupVoid("scrollToBottom", _ => true).SetVoidResult();
         ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
         ctx.Services.AddSingleton<IBus>(new ApplicationChatStubBus());
+        ctx.Services.AddSingleton<IFeatureFlags>(new StubFeatureFlags());
 
         var provider = new CustomAuthenticationStateProvider(new StubUserSessionStore());
         provider.Login("hsimpson").GetAwaiter().GetResult();

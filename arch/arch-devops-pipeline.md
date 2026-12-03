@@ -1,6 +1,6 @@
 # Church Bulletin DevOps Pipeline
 
-This diagram models the delivery pipeline of this repository: the local quality gates, the Build workflow, the pull request checks, and the Release workflow that hands a release candidate to Octopus Deploy. Octopus Deploy and the Azure Container Apps environments are outside this repository and are not drawn here (see [Deployment](#deployment)).
+This diagram models the delivery pipeline of this repository: the local quality gates, the Build workflow, the pull request checks, and the release job that hands a release candidate to Octopus Deploy. Octopus Deploy and the Azure Container Apps environments are outside this repository and are not drawn here (see [Deployment](#deployment)).
 
 ## Source Files
 
@@ -15,9 +15,9 @@ This diagram models the delivery pipeline of this repository: the local quality 
 | `.github/scripts/detect-code-changes.sh` | Docs-only classifier used by the `changes` job |
 | `.github/workflows/secret-scan.yml` | gitleaks scan of the history of `HEAD` on pull requests and on pushes to master/main; a required check |
 | `.github/workflows/render-diagrams.yml` | Pull request check for `arch/**`: re-renders the PlantUML diagrams and compares the SVGs |
-| `.github/workflows/release.yml` | Release workflow — after a green Build of master: UI image to the container registry, database and acceptance-test packages to the Octopus built-in feed, Octopus release |
+| `.github/workflows/build.yml` job `release` | Release job (the system's `std-release@std-v1.4`, prepared by `scripts/ci/release-prepare.ps1`) — after a green Build of master: UI image to the container registry, database and acceptance-test packages to the Octopus built-in feed, Octopus release |
 | `Dockerfile` | UI image: copies `built/` to `/app`, entry point `ClearMeasure.Bootcamp.UI.Server.dll` |
-| `scripts/Write-BuildFacts.ps1` | Writes `build-facts.json` into the image folder (called by `release.yml`) |
+| `scripts/Write-BuildFacts.ps1` | Writes `build-facts.json` into the image folder (called by `scripts/ci/release-prepare.ps1`) |
 | `codecov.yml` | States the required checks: `Build result` and `secret-scan` |
 | `.github/copilot-code-review-instructions.md` | Copilot PR review rules |
 
@@ -63,7 +63,7 @@ C4Deployment
       Container(master_build, "Build Workflow (master)", "GitHub Actions", "Same jobs, queued instead of cancelled")
     }
 
-    Deployment_Node(release_wf, "Release Workflow", "release.yml, workflow_run trigger") {
+    Deployment_Node(release_wf, "Release job", "build.yml job release, std-release") {
       Container(rel_image, "Build and push the UI image", "docker, az acr", "UI package contents plus build-facts.json, image tag write-locked")
       Container(rel_octopus, "Push packages, create the release", "Octopus actions", "Database and acceptance-test packages to the built-in feed")
     }
@@ -100,7 +100,7 @@ C4Deployment
 | 10 | **Secret Scan** | Pull request, push to master/main | GitHub Actions | gitleaks over the history of `HEAD`; a required check |
 | 11 | **Render diagrams (check)** | Pull request touching `arch/**` | GitHub Actions | Re-renders every `arch/**/*.puml` with `plantuml/plantuml:1.2026.2` and compares the normalized SVGs |
 | 12 | **PR Review** | PR opened | Copilot + Human | Architecture, security, testing standards, dependency review |
-| 13 | **Release** | Build of master completed successfully (push or started by hand) | GitHub Actions (`release.yml`) | Find the build's packages, build and push the UI image (tag write-locked), push the database and acceptance-test packages to the Octopus built-in feed, create the Octopus release |
+| 13 | **Release** | Build of master completed successfully (push or started by hand) | GitHub Actions (`build.yml` job `release`) | Find the build's packages, build and push the UI image (tag write-locked), push the database and acceptance-test packages to the Octopus built-in feed, create the Octopus release |
 | 14 | **Deploy** | Octopus lifecycle | Octopus Deploy (outside this repository) | Deploys the release to the first environment; deployments, approvals and the GitOps pin are Octopus's |
 
 The `security-scan` job in `build.yml` (NuGet vulnerabilities, Gitleaks, credential files, code patterns) is defined but disabled with `if: false`; secrets are scanned by `secret-scan.yml`.
@@ -130,32 +130,30 @@ CI Build (build.yml, job build-linux) → Build() + Package-Everything()
                                     └── PackageScript()          → ChurchBulletin.Script.nupkg
 ```
 
-## Release Workflow
+## Release job
 
-`release.yml` replaces the upstream bootcamp's `deploy.yml` and the publish jobs of `build.yml`. It runs after a successful Build of master (a push, or a Build started by hand) and turns that build's packages into a release candidate:
+The `release` job of `build.yml` replaces the upstream bootcamp's `deploy.yml` and the earlier `release.yml`. It runs after `Build result` passes on master with a code change, and calls the system's reusable `std-release` workflow (`cmdemo1-system`, `std-release@std-v1.4`), configured by the `release` block of `pipeline.json`:
 
 | Step | Name | Description |
 |------|------|-------------|
-| 1 | Find the build's packages (`packages` job) | Looks for the `churchbulletin-nuget-packages` artifact of the Build run; a docs-only change set skips the heavy jobs and has none |
-| 2 | Version | `MAJOR_VERSION.MINOR_VERSION` from `build.yml` plus the Build run number |
-| 3 | Download and extract | Downloads the build's packages and extracts `ChurchBulletin.UI.*.nupkg` into `built/` |
-| 4 | Stamp the build facts | `scripts/Write-BuildFacts.ps1` writes `built/build-facts.json`, which the app serves at `/_build` |
-| 5 | Build and push the image | Azure login by OIDC, `docker build --file Dockerfile`, push to `ACR_LOGIN_SERVER/SYSTEM_SLUG/DEPLOYABLE_NAME:version`, then lock the tag (write and delete disabled) |
-| 6 | Trim the acceptance-test package | Keeps the Playwright driver for linux-x64 only |
-| 7 | Push the database and acceptance-test packages | `OctopusDeploy/push-package-action` to the Octopus built-in feed |
-| 8 | Create the release | `OctopusDeploy/create-release-action`: project `SYSTEM_SLUG-DEPLOYABLE_NAME`, release number = version |
+| 1 | Version | `MAJOR.MINOR` from `pipeline.json` plus the Build run number |
+| 2 | Download the build's packages | The `churchbulletin-nuget-packages` artifact of this run into `packages/` (`release.artifacts`) |
+| 3 | Prepare (`scripts/ci/release-prepare.ps1`) | Extracts `ChurchBulletin.UI.*.nupkg` into `built/`, writes `built/build-facts.json` (`scripts/Write-BuildFacts.ps1`, served at `/_build`) with the private build's word, and trims the acceptance-test package to the Playwright driver for linux-x64 |
+| 4 | Build and push the image | Azure login by OIDC, `docker build --file Dockerfile`, push to the system's registry as `<slug>/<deployable>:version`, then lock the tag (write and delete disabled) |
+| 5 | Push the database and acceptance-test packages | To the Octopus built-in feed (`release.packages`) |
+| 6 | Create the release | Project `<slug>-<deployable>`, release number = version |
 
 ## Deployment
 
-Octopus Deploy and the Azure Container Apps environments (tdd, uat, prod) are not defined or drawn in this repository: there is no `.octopus` folder and no `deploy.yml`. After the Release workflow creates the release, its lifecycle in Octopus deploys it to the first environment. Deployments, approvals and the GitOps pin are Octopus's.
+Octopus Deploy and the Azure Container Apps environments (tdd, uat, prod) are not defined or drawn in this repository: there is no `.octopus` folder and no `deploy.yml`. After the release job creates the release, its lifecycle in Octopus deploys it to the first environment. Deployments, approvals and the GitOps pin are Octopus's.
 
 The platform's health dashboard draws the deployed runtime (resource groups, container apps, registry, Octopus): <https://blue-bush-041023510.1.azurestaticapps.net/#runtime/prod> (also `#runtime/tdd` and `#runtime/uat`).
 
 ## Key Design Principles
 
-- **One Version per Build** — `MAJOR.MINOR.run_number` is stamped into the packages by `build.yml` and reused by `release.yml` as the image tag and the Octopus release number
+- **One Version per Build** — `MAJOR.MINOR.run_number` is stamped into the packages by `build.yml` and reused by the release job as the image tag and the Octopus release number
 - **Immutable Artifacts** — A released image tag is write-locked; packages are pushed with `--skip-duplicate` (GitHub Packages) and `IgnoreIfExists` (Octopus)
-- **Approval Gates** — Deployments, approvals and the GitOps pin belong to Octopus; the Release workflow authenticates with GitHub OIDC only (environment `release`)
+- **Approval Gates** — Deployments, approvals and the GitOps pin belong to Octopus; the release job authenticates with GitHub OIDC only (environment `release`)
 - **Required Checks** — `Build result` and `secret-scan` (see `codecov.yml` and the header of `secret-scan.yml`)
 - **Copilot Code Review** — Architectural and standards rules in `.github/copilot-code-review-instructions.md` apply to every PR
 - **Docs-only Skip** — The `changes` job skips the heavy Build jobs for docs-only change sets (allowlist) and fails open when unsure

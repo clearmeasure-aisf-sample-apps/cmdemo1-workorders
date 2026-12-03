@@ -1,4 +1,5 @@
 using ClearMeasure.Bootcamp.Core;
+using ClearMeasure.Bootcamp.Core.FeatureFlags;
 using ClearMeasure.Bootcamp.Core.Services;
 using ClearMeasure.Bootcamp.LlmGateway;
 using ClearMeasure.Bootcamp.UI.Client.HealthChecks;
@@ -49,7 +50,10 @@ public class UIClientServiceRegistry : ServiceRegistry
         this.AddScoped<IUserSession, UserSession>();
         this.AddMediatR(cfg => cfg.RegisterServicesFromAssemblyContaining<RemotableBus>());
         this.AddTransient<IPublisherGateway>(sp =>
-            new PublisherGateway(sp.GetRequiredService<HttpClient>(), sp.GetRequiredService<IConfiguration>()));
+            new PublisherGateway(
+                sp.GetRequiredService<HttpClient>(),
+                sp.GetRequiredService<IConfiguration>(),
+                sp.GetRequiredService<CustomAuthenticationStateProvider>()));
         this.AddTransient<IBus, RemotableBus>();
         this.AddMediatR(cfg => cfg.RegisterServicesFromAssemblyContaining<UIClientServiceRegistry>());
         this.AddMediatR(cfg => cfg.RegisterServicesFromAssemblyContaining<CanConnectToLlmServerHealthCheck>());
@@ -62,6 +66,7 @@ public class UIClientServiceRegistry : ServiceRegistry
         this.AddSingleton<ThemePreferenceService>();
         this.AddSingleton<WorkOrderSearchState>();
         this.AddScoped<IFeatureFlags, BusFeatureFlags>();
+        this.AddScoped<IFeatureFlagEvaluator>(sp => (BusFeatureFlags)sp.GetRequiredService<IFeatureFlags>());
         this.AddTransient<WorkOrderBulkActionService>();
         this.AddSingleton(TimeProvider.System);
         this.AddSingleton<ChurchCalendar>();

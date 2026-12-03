@@ -15,17 +15,13 @@ public static class WorkOrderBuildingRule
     /// <summary>
     /// CSV import wording for an over-long building (kept distinct from <see cref="Message"/>).
     /// </summary>
-    private const string CsvMessage = WorkOrderFieldRules.BuildingMustBeAtMost;
+    public const string CsvMessage = "Building must be at most 100 characters.";
 
     /// <summary>Building length error for forms and MCP, or null when within the limit.</summary>
     public static string? Validate(string? building) =>
-        Exceeds(building, MaxLength) ? Message : null;
+        WorkOrderLengths.Exceeds(building, MaxLength) ? Message : null;
 
     /// <summary>Building length error for CSV import (distinct wording).</summary>
     public static string? ValidateCsv(string? building) =>
-        Exceeds(building, MaxLength) ? CsvMessage : null;
-
-    /// <summary>True when <paramref name="value"/> is longer than <paramref name="maxLength"/>.</summary>
-    private static bool Exceeds(string? value, int maxLength) =>
-        value is { Length: var length } && length > maxLength;
+        WorkOrderLengths.Exceeds(building, MaxLength) ? CsvMessage : null;
 }

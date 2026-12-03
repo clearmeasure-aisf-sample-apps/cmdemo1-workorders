@@ -1,3 +1,4 @@
+using ClearMeasure.Bootcamp.Core.FeatureFlags;
 using ClearMeasure.Bootcamp.Core.Model;
 using ClearMeasure.Bootcamp.Core.Model.Constants;
 using ClearMeasure.Bootcamp.DataAccess.Mappings;
@@ -7,8 +8,10 @@ using Microsoft.Extensions.Configuration;
 
 // ReSharper disable once CheckNamespace -- outside ClearMeasure.Bootcamp.IntegrationTests on purpose: that namespace's
 // SetUpFixture starts the test host (an NServiceBus endpoint that installs its queues), which must never run against
-// the database of a deployed environment.
-namespace ClearMeasure.Bootcamp.IntegrationTests.DemoData;
+// the database of a deployed environment. The Octopus step "Seed demo employees" selects this test by the exact name
+// ClearMeasure.Bootcamp.DemoData.DemoEmployeeSeeder.SeedDemoEmployees; DemoEmployeeSeederNameTests guards it.
+// IDE0130 is off for this file in src/.editorconfig.
+namespace ClearMeasure.Bootcamp.DemoData;
 
 /// <summary>
 /// The demo employees and their roles, kept in one list: <see cref="ZDataLoader"/> adds the missing ones to the shared test
@@ -41,7 +44,7 @@ public class DemoEmployeeSeeder
         new(Groundskeeper, false, true)
     ];
 
-    private static readonly DemoEmployee[] DemoEmployees =
+    private static readonly DemoEmployee[] NamedDemoEmployees =
     [
         new("jpalermo", "Jeffrey", "Palermo", "jeffreypalermo@yahoo.com", null, [FacilityLead, Fulfillment]),
         new("sspaniel", "Sean", "Spaniel", "sean.spaniel@clear-measure.com", null, [FacilityLead, Fulfillment]),
@@ -71,6 +74,20 @@ public class DemoEmployeeSeeder
         new("lleonard", "Lenny", "Leonard", "lenny@powerplant.com", null, [Parishioner]),
         new("malbright", "Ms.", "Albright", "albright@firstchurchspringfield.com", null, [ChoirMember])
     ];
+
+    private static readonly DemoEmployee[] DemoEmployees = [.. NamedDemoEmployees, .. FeatureFlagDemoEmployees()];
+
+    /// <summary>
+    /// One employee per feature flag, whose user name is the flag key (<c>board-view</c>), so signing in as that user
+    /// and targeting that user name in the Octopus rule of the flag turns the flag on for that person only.
+    /// Derived from <see cref="FeatureFlagCatalog.All"/>, so a new flag gets its user with no edit here.
+    /// </summary>
+    private static IEnumerable<DemoEmployee> FeatureFlagDemoEmployees() =>
+        FeatureFlagCatalog.All.Select(key => new DemoEmployee(
+            key, "Flag", FlagDisplayName(key), $"{key}@feature-flags.example.com", null, [FacilityLead, Fulfillment]));
+
+    private static string FlagDisplayName(string flagKey) =>
+        string.Join(' ', flagKey.Split('-').Select(word => char.ToUpperInvariant(word[0]) + word[1..]));
 
     /// <summary>
     /// Adds the demo employees to the database in ConnectionStrings:SqlConnectionString (appsettings.test.json, or the

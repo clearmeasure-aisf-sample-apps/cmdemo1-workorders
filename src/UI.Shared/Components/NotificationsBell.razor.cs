@@ -1,5 +1,7 @@
+using ClearMeasure.Bootcamp.Core.FeatureFlags;
 using ClearMeasure.Bootcamp.Core.Queries;
 using ClearMeasure.Bootcamp.Core.Services;
+using ClearMeasure.Bootcamp.UI.Shared.Services;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Routing;
 using Microsoft.Extensions.Logging;
@@ -17,10 +19,14 @@ public partial class NotificationsBell
     [Inject]
     private NavigationManager Navigation { get; set; } = null!;
 
+    [Inject]
+    private IFeatureFlags FeatureFlags { get; set; } = null!;
+
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 
     private bool _panelOpen;
+    private bool _enabled;
     private NotificationsSummary? _summary;
 
     /// <summary>
@@ -44,6 +50,7 @@ public partial class NotificationsBell
     {
         Navigation.LocationChanged += OnLocationChanged;
         UserSession.AuthenticationStateChanged += OnUserSessionChanged;
+        _enabled = await FeatureFlags.IsEnabledAsync(FeatureFlagNames.NotificationsPanel);
         await LoadAsync();
         NotifyChanged();
     }
@@ -57,7 +64,10 @@ public partial class NotificationsBell
         }
     }
 
-    private async Task<bool> LoadAsync()
+    private Task<bool> LoadAsync() =>
+        _enabled ? LoadSummaryCoreAsync() : Task.FromResult(false);
+
+    private async Task<bool> LoadSummaryCoreAsync()
     {
         try
         {

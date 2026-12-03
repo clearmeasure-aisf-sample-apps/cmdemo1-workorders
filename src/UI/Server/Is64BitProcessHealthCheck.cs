@@ -1,4 +1,4 @@
-﻿namespace ClearMeasure.Bootcamp.UI.Server;
+namespace ClearMeasure.Bootcamp.UI.Server;
 
 public class Is64BitProcessHealthCheck(ILogger<Is64BitProcessHealthCheck> logger) : IHealthCheck
 {

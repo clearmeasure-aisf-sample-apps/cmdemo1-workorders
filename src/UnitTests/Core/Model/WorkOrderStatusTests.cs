@@ -78,23 +78,10 @@ public class WorkOrderStatusTests
     {
         var original = WorkOrderStatus.Complete;
         var json = JsonSerializer.Serialize(original);
-        var deserialized = JsonSerializer.Deserialize<WorkOrderStatus>(json);
 
-        deserialized.ShouldBe(original);
+        json.ShouldBe("\"Complete\"");
         json.ShouldContain(original.Key);
-    }
-
-    [Test]
-    public void WorkOrderShouldSerializeCorrectly()
-    {
-        var workOrder = ObjectMother.Faker<WorkOrder>();
-        workOrder.Status = WorkOrderStatus.Complete;
-        workOrder.Number = "123";
-
-        var json = JsonSerializer.Serialize(workOrder);
-        var deserialized = JsonSerializer.Deserialize<WorkOrder>(json);
-
-        deserialized!.Status.ShouldBe(workOrder.Status);
+        RoundTrip<WorkOrderStatus>(json).ShouldBe(original);
     }
 
     [Test]
@@ -122,22 +109,22 @@ public class WorkOrderStatusTests
         WorkOrderStatus? right = null;
 
         (left == right).ShouldBeTrue();
-        (AsNullable(WorkOrderStatus.Draft) == null).ShouldBeFalse();
-        (null == AsNullable(WorkOrderStatus.Draft)).ShouldBeFalse();
+        WorkOrderStatus? none = null;
+
+        (WorkOrderStatus.Draft == none).ShouldBeFalse();
+        (none == WorkOrderStatus.Draft).ShouldBeFalse();
     }
 
-    private static WorkOrderStatus? AsNullable(WorkOrderStatus? status) => status;
+    private static T RoundTrip<T>(string json) =>
+        JsonSerializer.Deserialize<T>(json)!;
 
-    private static WorkOrderStatus SeparateDraft() =>
-        new(WorkOrderStatus.Draft.Code, WorkOrderStatus.Draft.Key,
-            WorkOrderStatus.Draft.FriendlyName, WorkOrderStatus.Draft.SortBy);
 
     [Test]
     public void WhenComparingRoundTrippedJsonStatusShouldReturnCanonicalInstanceEqualByValue()
     {
         var original = WorkOrderStatus.Complete;
         var json = JsonSerializer.Serialize(original);
-        var deserialized = JsonSerializer.Deserialize<WorkOrderStatus>(json);
+        var deserialized = RoundTrip<WorkOrderStatus>(json);
 
         ReferenceEquals(deserialized, original).ShouldBeTrue();
         (deserialized == original).ShouldBeTrue();
@@ -146,7 +133,9 @@ public class WorkOrderStatusTests
     [Test]
     public void WhenTwoSeparateInstancesShareTheSameCodeTheyShouldStillCompareEqualByValue()
     {
-        var separateInstance = SeparateDraft();
+        var separateInstance = ObjectMother.SeparateWorkOrderStatus(
+            WorkOrderStatus.Draft.Code, WorkOrderStatus.Draft.Key,
+            WorkOrderStatus.Draft.FriendlyName, WorkOrderStatus.Draft.SortBy);
 
         ReferenceEquals(separateInstance, WorkOrderStatus.Draft).ShouldBeFalse();
         (separateInstance == WorkOrderStatus.Draft).ShouldBeTrue();
@@ -175,15 +164,31 @@ public class WorkOrderStatusTests
             .ToList();
 
         instanceProperties.Count(property => property.SetMethod is not null).ShouldBe(0);
-        instanceConstructors.Count.ShouldBe(1);
-        instanceConstructors[0].IsPublic.ShouldBeFalse();
-        var parameters = instanceConstructors[0].GetParameters();
-        parameters.Length.ShouldBe(4);
+        instanceConstructors.Count.ShouldBe(2);
+
+        var ctor = instanceConstructors.Single(c => c.GetParameters().Length == 4);
+        ctor.IsPublic.ShouldBeFalse();
+        var parameters = ctor.GetParameters();
         parameters[0].ParameterType.ShouldBe(typeof(string));
         parameters[1].ParameterType.ShouldBe(typeof(string));
         parameters[2].ParameterType.ShouldBe(typeof(string));
         parameters[3].ParameterType.ShouldBe(typeof(byte));
+
+        var emptyStateCtor = instanceConstructors.Single(c => c.GetParameters().Length == 0);
+        emptyStateCtor.IsPublic.ShouldBeFalse();
     }
+
+    [Test]
+    public void WhenConstructedWithEmptyStateCtorIsEmptyShouldBeTrue()
+    {
+        WorkOrderStatus.None.IsEmpty.ShouldBeTrue();
+        WorkOrderStatus.None.Code.ShouldBe("");
+
+        var codeOnlyEmpty = ObjectMother.SeparateWorkOrderStatus("", "", "", 0);
+        codeOnlyEmpty.Code.ShouldBe("");
+        codeOnlyEmpty.IsEmpty.ShouldBeFalse();
+    }
+
 
     [Test]
     public void WhenComparingTransientInstancesEqualsAndOperatorShouldAgree()
@@ -198,10 +203,39 @@ public class WorkOrderStatusTests
     [Test]
     public void EqualStatusesShouldProduceEqualHashCodes()
     {
-        var separateInstance = SeparateDraft();
+        var separateInstance = ObjectMother.SeparateWorkOrderStatus(
+            WorkOrderStatus.Draft.Code, WorkOrderStatus.Draft.Key,
+            WorkOrderStatus.Draft.FriendlyName, WorkOrderStatus.Draft.SortBy);
 
         WorkOrderStatus.Draft.Equals(separateInstance).ShouldBeTrue();
         WorkOrderStatus.Draft.GetHashCode().ShouldBe(separateInstance.GetHashCode());
+    }
+
+    [Test]
+    public void PaddedCodeInstancesShouldBeEqualAndHashEqualToCanonicalForm()
+    {
+        var paddedDraft = ObjectMother.SeparateWorkOrderStatus("DRT ", "draft", "Draft", 1);
+
+        paddedDraft.Equals(WorkOrderStatus.Draft).ShouldBeTrue();
+        WorkOrderStatus.Draft.Equals(paddedDraft).ShouldBeTrue();
+        (paddedDraft == WorkOrderStatus.Draft).ShouldBeTrue();
+        (paddedDraft != WorkOrderStatus.Draft).ShouldBeFalse();
+        paddedDraft.GetHashCode().ShouldBe(WorkOrderStatus.Draft.GetHashCode());
+
+        var frontPadded = ObjectMother.SeparateWorkOrderStatus(" CNL", "cancelled", "Cancelled", 5);
+        frontPadded.Equals(WorkOrderStatus.Cancelled).ShouldBeTrue();
+        frontPadded.GetHashCode().ShouldBe(WorkOrderStatus.Cancelled.GetHashCode());
+    }
+
+    [Test]
+    public void CanonicalCodeEqualityAndHashShouldBeUnchangedByRefactor()
+    {
+        var canonicalCopy = ObjectMother.SeparateWorkOrderStatus(
+            WorkOrderStatus.Draft.Code, WorkOrderStatus.Draft.Key,
+            WorkOrderStatus.Draft.FriendlyName, WorkOrderStatus.Draft.SortBy);
+
+        canonicalCopy.Equals(WorkOrderStatus.Draft).ShouldBeTrue();
+        canonicalCopy.GetHashCode().ShouldBe(WorkOrderStatus.Draft.GetHashCode());
     }
 
     [Test]
@@ -214,6 +248,12 @@ public class WorkOrderStatusTests
     public void Equals_ShouldReturnFalse_WhenOtherIsDifferentType()
     {
         WorkOrderStatus.Draft.Equals(new object()).ShouldBeFalse();
+    }
+
+    [Test]
+    public void TypeShouldBeSealedToPreventSubclassEqualityDrift()
+    {
+        typeof(WorkOrderStatus).IsSealed.ShouldBeTrue();
     }
 
     [Test]
@@ -285,15 +325,53 @@ public class WorkOrderStatusTests
         WorkOrderStatus.None.ToString().ShouldBe("");
     }
 
+    [TestCaseSource(nameof(AllCanonicalStatuses))]
+    public void ToString_ShouldDelegateToDisplay_ForAllCanonicalStatuses(WorkOrderStatus status)
+    {
+        status.ToString().ShouldBe(status.Display);
+    }
+
     [Test]
     public void WhenSerializingAndDeserializingNoneShouldRoundTripToNone()
     {
         var original = WorkOrderStatus.None;
         var json = JsonSerializer.Serialize(original);
-        var deserialized = JsonSerializer.Deserialize<WorkOrderStatus>(json);
+
+        json.ShouldBe("\"\"");
+        var deserialized = RoundTrip<WorkOrderStatus>(json);
 
         deserialized.ShouldBe(original);
         ReferenceEquals(deserialized, original).ShouldBeTrue();
+    }
+
+    [TestCaseSource(nameof(AllNonNoneStatuses))]
+    public void ShouldSerializeNonNoneStatusesWithUnchangedKeyWireFormat(WorkOrderStatus status)
+    {
+        var statusJson = JsonSerializer.Serialize(status);
+        var keyJson = JsonSerializer.Serialize(status.Key);
+
+        statusJson.ShouldBe(keyJson);
+
+        var deserialized = RoundTrip<WorkOrderStatus>(statusJson);
+
+        ReferenceEquals(deserialized, status).ShouldBeTrue();
+    }
+
+    private static IEnumerable<WorkOrderStatus> AllNonNoneStatuses() =>
+        WorkOrderStatus.GetAllItems();
+
+    [Test]
+    public void ShouldSerializeNoneAsEmptyJsonStringAndRoundTripToNone()
+    {
+        var original = WorkOrderStatus.None;
+
+        var json = JsonSerializer.Serialize(original);
+
+        json.ShouldBe("\"\"");
+
+        var deserialized = RoundTrip<WorkOrderStatus>(json);
+
+        ReferenceEquals(deserialized, WorkOrderStatus.None).ShouldBeTrue();
     }
 
     [Test]

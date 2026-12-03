@@ -27,14 +27,14 @@ public static class StatusPillPresenter
     /// <summary>The pill for <paramref name="workOrder"/>; <paramref name="isOverdue"/> comes from the due-date urgency.</summary>
     public static StatusPill Present(WorkOrder workOrder, bool isOverdue) =>
         isOverdue
-            ? new StatusPill("Overdue", $"{Base} {Base}--overdue", $", status {workOrder.Status.FriendlyName}")
+            ? new StatusPill("Overdue", $"{Base} {Base}--overdue", $", status {workOrder.Status.Display}")
             : workOrder.IsWaitingOnVendor
                 ? new StatusPill("Waiting on vendor", $"{Base} {Base}--waiting", null)
                 : ForStatus(workOrder.Status);
 
     /// <summary>The pill for a stored status, as shown when the work order is not overdue.</summary>
     public static StatusPill ForStatus(WorkOrderStatus status) =>
-        new(status.FriendlyName, $"{Base} {Base}--{Modifier(status)}", null);
+        new(status.Display, $"{Base} {Base}--{Modifier(status)}", null);
 
     private static string Modifier(WorkOrderStatus status) =>
         Modifiers.GetValueOrDefault(status.Key, "draft");

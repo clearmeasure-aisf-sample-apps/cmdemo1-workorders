@@ -3,6 +3,7 @@ using ClearMeasure.Bootcamp.Core.Model;
 using ClearMeasure.Bootcamp.Core.Model.StateCommands;
 using ClearMeasure.Bootcamp.Core.Queries;
 using ClearMeasure.Bootcamp.Core.Services.Impl;
+using ClearMeasure.Bootcamp.UI.Shared.Models;
 using ClearMeasure.Bootcamp.UI.Shared.Pages;
 using Palermo.BlazorMvc;
 
@@ -31,8 +32,18 @@ public class WorkOrderBulkActionService(IBus bus, IUiBus uiBus)
     /// <paramref name="workOrders"/>, except Save, Assign (needs an assignee) and Shelve (needs a reason).
     /// </summary>
     public static IReadOnlyList<string> ChangeStatusOptions(IEnumerable<WorkOrder> workOrders, Employee currentUser) =>
-        workOrders
-            .SelectMany(order => new StateCommandList().GetValidStateCommands(order, currentUser))
+        ChangeStatusOptions(workOrders, currentUser, includeWaitingOnVendor: true);
+
+    /// <summary>
+    /// The status changes offered for the selection, optionally excluding waiting-on-vendor transitions.
+    /// </summary>
+    public static IReadOnlyList<string> ChangeStatusOptions(
+        IEnumerable<WorkOrder> workOrders,
+        Employee currentUser,
+        bool includeWaitingOnVendor) =>
+        WorkOrderManageFlags.FilterCommands(
+                workOrders.SelectMany(order => new StateCommandList().GetValidStateCommands(order, currentUser)),
+                includeWaitingOnVendor)
             .Select(command => command.TransitionVerbPresentTense)
             .Where(verb => !ExcludedFromChangeStatus.Contains(verb))
             .Distinct()

@@ -1,4 +1,4 @@
-﻿using ClearMeasure.Bootcamp.Core;
+using ClearMeasure.Bootcamp.Core;
 using ClearMeasure.Bootcamp.Core.FeatureFlags;
 using ClearMeasure.Bootcamp.Core.Services;
 using ClearMeasure.Bootcamp.Core.Validation;
@@ -71,10 +71,13 @@ public class UiServiceRegistry : ServiceRegistry
             cfg.AddOpenBehavior(typeof(ValidationBehavior<,>));
             cfg.AddOpenBehavior(typeof(FeatureFlagBehavior<,>));
         });
+        this.AddHttpContextAccessor();
+        this.AddSingleton<IFeatureFlagUserAccessor, HttpRequestFeatureFlagUser>();
         this.AddSingleton<IFeatureFlagEvaluator, RuntimeFeatureFlagEvaluator>();
         this.AddTransient<IBus>(provider => new ServerRealtimeBus(
             provider.GetRequiredService<IMediator>(),
-            provider.GetRequiredService<IRealtimeNotificationHub>()));
+            provider.GetRequiredService<IRealtimeNotificationHub>(),
+            provider.GetRequiredService<IFeatureFlagEvaluator>()));
     }
 
     private void ScanForHandlersAndHealthChecks() =>

@@ -1,3 +1,4 @@
+using System.Globalization;
 using Bunit;
 using ClearMeasure.Bootcamp.UI.Shared;
 using ClearMeasure.Bootcamp.Core;
@@ -5,6 +6,7 @@ using ClearMeasure.Bootcamp.Core.Model;
 using ClearMeasure.Bootcamp.Core.Queries;
 using ClearMeasure.Bootcamp.Core.Services;
 using ClearMeasure.Bootcamp.UI.Shared.Pages;
+using ClearMeasure.Bootcamp.UI.Shared.Services;
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;
 using Palermo.BlazorMvc;
@@ -24,9 +26,14 @@ public class WorkOrderPrintTests
         ctx.JSInterop.Mode = JSRuntimeMode.Loose;
         var wo = new WorkOrder
         {
-            Number = "WO-1", Title = "Leaky roof", Status = WorkOrderStatus.Assigned,
-            Priority = WorkOrderPriority.High, Building = "Sanctuary", RoomNumber = "12",
-            Description = "Drips", Instructions = "Bucket",
+            Number = "WO-1",
+            Title = "Leaky roof",
+            Status = WorkOrderStatus.Assigned,
+            Priority = WorkOrderPriority.High,
+            Building = "Sanctuary",
+            RoomNumber = "12",
+            Description = "Drips",
+            Instructions = "Bucket",
             Creator = new Employee("a", "Ann", "Lee", "a@x.com"),
             Assignee = new Employee("b", "Bob", "Ray", "b@x.com"),
             CreatedDate = new DateTime(2025, 1, 15, 18, 30, 0, DateTimeKind.Utc),
@@ -34,6 +41,7 @@ public class WorkOrderPrintTests
         ctx.Services.AddSingleton<IBus>(new StubBus(wo, [new WorkOrderAttachment { FileName = "roof.jpg" }]));
         ctx.Services.AddSingleton(new ChurchCalendar(TimeProvider.System));
         ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
+        ctx.Services.AddSingleton<IFeatureFlags>(new StubFeatureFlags());
 
         var c = ctx.Render<WorkOrderPrint>(p => p.Add(x => x.Number, "WO-1"));
 
@@ -63,6 +71,7 @@ public class WorkOrderPrintTests
         ctx.Services.AddSingleton<IBus>(new StubBus(wo));
         ctx.Services.AddSingleton(new ChurchCalendar(TimeProvider.System));
         ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
+        ctx.Services.AddSingleton<IFeatureFlags>(new StubFeatureFlags());
 
         var c = ctx.Render<WorkOrderPrint>(p => p.Add(x => x.Number, "WO-2"));
 
@@ -83,6 +92,7 @@ public class WorkOrderPrintTests
         ctx.Services.AddSingleton<IBus>(new StubBus(wo));
         ctx.Services.AddSingleton(new ChurchCalendar(TimeProvider.System));
         ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
+        ctx.Services.AddSingleton<IFeatureFlags>(new StubFeatureFlags());
 
         var c = ctx.Render<WorkOrderPrint>(p => p.Add(x => x.Number, "WO-3"));
 
@@ -100,10 +110,11 @@ public class WorkOrderPrintTests
         ctx.Services.AddSingleton<IBus>(new StubBus(wo));
         ctx.Services.AddSingleton(new ChurchCalendar(TimeProvider.System));
         ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
+        ctx.Services.AddSingleton<IFeatureFlags>(new StubFeatureFlags());
 
         var c = ctx.Render<WorkOrderPrint>(p => p.Add(x => x.Number, "WO-4"));
 
-        c.Find(Id(WorkOrderPrint.Elements.DueDate)).TextContent.ShouldBe(due.ToString("yyyy-MM-dd"));
+        c.Find(Id(WorkOrderPrint.Elements.DueDate)).TextContent.ShouldBe(due.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
     }
 
     [Test]
@@ -114,6 +125,7 @@ public class WorkOrderPrintTests
         ctx.Services.AddSingleton<IBus>(new StubBus(null));
         ctx.Services.AddSingleton(new ChurchCalendar(TimeProvider.System));
         ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
+        ctx.Services.AddSingleton<IFeatureFlags>(new StubFeatureFlags());
 
         var c = ctx.Render<WorkOrderPrint>(p => p.Add(x => x.Number, "NOPE"));
 
@@ -131,6 +143,7 @@ public class WorkOrderPrintTests
         ctx.Services.AddSingleton<IBus>(new ThrowingBus());
         ctx.Services.AddSingleton(new ChurchCalendar(TimeProvider.System));
         ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
+        ctx.Services.AddSingleton<IFeatureFlags>(new StubFeatureFlags());
 
         var c = ctx.Render<WorkOrderPrint>(p => p.Add(x => x.Number, number));
 

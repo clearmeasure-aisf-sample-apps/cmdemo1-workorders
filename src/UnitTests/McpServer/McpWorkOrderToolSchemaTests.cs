@@ -1,3 +1,4 @@
+using ClearMeasure.Bootcamp.Core.Model;
 using ClearMeasure.Bootcamp.McpServer.Tools;
 using Microsoft.Extensions.DependencyInjection;
 using ModelContextProtocol.Server;
@@ -55,6 +56,32 @@ public class McpWorkOrderToolSchemaTests
 
         tool.ProtocolTool.InputSchema.GetProperty("properties").TryGetProperty("reason", out _).ShouldBeTrue();
     }
+
+    [Test]
+    public void CreateWorkOrder_Should_KeepBuildingDescription_When_RegisteredAsMcpTool() =>
+        ParameterDescription("create-work-order", "building").ShouldBe(WorkOrderFieldRules.BuildingParameterDescription);
+
+    [Test]
+    public void UpdateWorkOrder_Should_KeepBuildingClearDescription_When_RegisteredAsMcpTool() =>
+        ParameterDescription("update-work-order", "building").ShouldBe(WorkOrderFieldRules.BuildingParameterClearDescription);
+
+    [Test]
+    public void ExecuteWorkOrderCommand_Should_KeepReasonDescription_When_RegisteredAsMcpTool() =>
+        ParameterDescription("execute-work-order-command", "reason").ShouldBe(WorkOrderFieldRules.ShelveReasonParameterDescription);
+
+    [TestCase("get-work-order", "workOrderNumber", "The work order number")]
+    [TestCase("create-work-order", "title", "Title of the work order")]
+    [TestCase("execute-work-order-command", "commandName", "The command name (e.g., DraftToAssignedCommand)")]
+    [TestCase("create-dated-work-orders", "saturdayCount", "When dueDates is omitted, number of consecutive Chicago Saturdays to schedule (default 10)")]
+    public void LiteralParameter_Should_KeepItsDescription_When_RegisteredAsMcpTool(
+        string toolName, string parameter, string expected)
+    {
+        ParameterDescription(toolName, parameter).ShouldBe(expected);
+    }
+
+    private static string? ParameterDescription(string toolName, string parameter) =>
+        RegisterWorkOrderTools().Single(t => t.ProtocolTool.Name == toolName).ProtocolTool.InputSchema
+            .GetProperty("properties").GetProperty(parameter).GetProperty("description").GetString();
 
     private static List<McpServerTool> RegisterWorkOrderTools()
     {

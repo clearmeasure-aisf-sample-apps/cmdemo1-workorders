@@ -57,7 +57,65 @@ public class RuntimeFeatureFlagEvaluatorUserTargetingTests
         context.GetValue("username").AsString.ShouldBe(context.TargetingKey);
     }
 
-    private static RuntimeFeatureFlagEvaluator WithTargetingProvider(FeatureProvider provider) =>
+    [Test]
+    public async Task IsEnabledAsync_Should_UseTheRequestUser_When_NoUserNameIsGiven()
+    {
+        var provider = new TargetingStubFeatureProvider();
+        var requestUser = new StubFeatureFlagUserAccessor { UserName = TargetingStubFeatureProvider.EarlyAccessUser };
+        var evaluator = WithTargetingProvider(provider, requestUser);
+
+        (await evaluator.IsEnabledAsync(FeatureFlagNames.EarlyAccessBanner)).ShouldBeTrue();
+
+        provider.Contexts.Single().TargetingKey.ShouldBe(TargetingStubFeatureProvider.EarlyAccessUser);
+    }
+
+    [Test]
+    public async Task IsEnabledAsync_Should_PreferTheGivenUserName_When_RequestUserDiffers()
+    {
+        var provider = new TargetingStubFeatureProvider();
+        var requestUser = new StubFeatureFlagUserAccessor { UserName = TargetingStubFeatureProvider.OtherUser };
+        var evaluator = WithTargetingProvider(provider, requestUser);
+
+        (await evaluator.IsEnabledAsync(
+            FeatureFlagNames.EarlyAccessBanner, TargetingStubFeatureProvider.EarlyAccessUser)).ShouldBeTrue();
+
+        provider.Contexts.Single().TargetingKey.ShouldBe(TargetingStubFeatureProvider.EarlyAccessUser);
+    }
+
+    [Test]
+    public async Task IsEnabledAsync_Should_SendNoTargetingKeyOrUsername_When_ThereIsNoUser()
+    {
+        var provider = new TargetingStubFeatureProvider();
+        var evaluator = WithTargetingProvider(provider, new StubFeatureFlagUserAccessor());
+
+        (await evaluator.IsEnabledAsync(FeatureFlagNames.EarlyAccessBanner)).ShouldBeFalse();
+
+        var context = provider.Contexts.Single();
+        context.TargetingKey.ShouldBeNull();
+        context.ContainsKey("username").ShouldBeFalse();
+    }
+
+    [Test]
+    public async Task IsEnabledAsync_Should_NotLeakOneUsersFlagToTheNextUser_When_OneEvaluatorServesBoth()
+    {
+        var requestUser = new StubFeatureFlagUserAccessor();
+        var evaluator = WithTargetingProvider(new TargetingStubFeatureProvider(), requestUser);
+
+        requestUser.UserName = TargetingStubFeatureProvider.EarlyAccessUser;
+        var rolloutUser = await evaluator.IsEnabledAsync(FeatureFlagNames.EarlyAccessBanner);
+        requestUser.UserName = TargetingStubFeatureProvider.OtherUser;
+        var otherUser = await evaluator.IsEnabledAsync(FeatureFlagNames.EarlyAccessBanner);
+        requestUser.UserName = null;
+        var nobody = await evaluator.IsEnabledAsync(FeatureFlagNames.EarlyAccessBanner);
+
+        rolloutUser.ShouldBeTrue();
+        otherUser.ShouldBeFalse();
+        nobody.ShouldBeFalse();
+    }
+
+    private static RuntimeFeatureFlagEvaluator WithTargetingProvider(
+        FeatureProvider provider,
+        IFeatureFlagUserAccessor? requestUser = null) =>
         new(
             new ConfigurationBuilder()
                 .AddInMemoryCollection(new Dictionary<string, string?>
@@ -66,5 +124,6 @@ public class RuntimeFeatureFlagEvaluatorUserTargetingTests
                 })
                 .Build(),
             NullLoggerFactory.Instance,
-            _ => provider);
+            _ => provider,
+            requestUser);
 }

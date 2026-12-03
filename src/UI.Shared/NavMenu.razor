@@ -29,13 +29,15 @@
         }
         @if (CurrentUser != null)
         {
-            <li class="nav-item">
-                <NavLink data-testid="@Elements.AiAgent" class="nav-link" href="ai-agent" title="AI Assistant">
-                    <i class="bi bi-robot nav-icon" aria-hidden="true"></i>
-                    <span class="nav-text">AI Assistant</span>
-                    <span class="nav-tag">Beta</span>
-                </NavLink>
-            </li>
+            <FeatureGate Enabled="@_aiAssistantEnabled">
+                <li class="nav-item">
+                    <NavLink data-testid="@Elements.AiAgent" class="nav-link" href="ai-agent" title="AI Assistant">
+                        <i class="bi bi-robot nav-icon" aria-hidden="true"></i>
+                        <span class="nav-text">AI Assistant</span>
+                        <span class="nav-tag">Beta</span>
+                    </NavLink>
+                </li>
+            </FeatureGate>
         }
     </ul>
 
@@ -73,18 +75,22 @@
                     </NavLink>
                 </li>
             }
-            <li class="nav-item">
-                <NavLink data-testid="@Elements.TeamsAndVendors" class="nav-link" href="admin/teams" title="Teams & Vendors">
-                    <i class="bi bi-people-fill nav-icon" aria-hidden="true"></i>
-                    <span class="nav-text">Teams & Vendors</span>
-                </NavLink>
-            </li>
-            <li class="nav-item">
-                <NavLink data-testid="@Elements.Reports" class="nav-link" href="reports" title="Reports">
-                    <i class="bi bi-bar-chart-fill nav-icon" aria-hidden="true"></i>
-                    <span class="nav-text">Reports</span>
-                </NavLink>
-            </li>
+            <FeatureGate Enabled="@_teamsOrVendorsEnabled">
+                <li class="nav-item">
+                    <NavLink data-testid="@Elements.TeamsAndVendors" class="nav-link" href="admin/teams" title="Teams & Vendors">
+                        <i class="bi bi-people-fill nav-icon" aria-hidden="true"></i>
+                        <span class="nav-text">Teams & Vendors</span>
+                    </NavLink>
+                </li>
+            </FeatureGate>
+            <FeatureGate Enabled="@_reportsEnabled">
+                <li class="nav-item">
+                    <NavLink data-testid="@Elements.Reports" class="nav-link" href="reports" title="Reports">
+                        <i class="bi bi-bar-chart-fill nav-icon" aria-hidden="true"></i>
+                        <span class="nav-text">Reports</span>
+                    </NavLink>
+                </li>
+            </FeatureGate>
             <li class="nav-item">
                 <NavLink data-testid="@Elements.Settings" class="nav-link" href="settings" title="Settings">
                     <i class="bi bi-gear-fill nav-icon" aria-hidden="true"></i>
@@ -96,7 +102,9 @@
 
     @if (CurrentUser != null)
     {
-        <SlaHealthCard/>
+        <FeatureGate Enabled="@_slaHealthCardEnabled">
+            <SlaHealthCard/>
+        </FeatureGate>
     }
 </div>
 @code

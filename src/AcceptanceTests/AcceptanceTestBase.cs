@@ -153,13 +153,13 @@ public abstract class AcceptanceTestBase
     /// Playwright assertion helper - wraps Assertions.Expect for the current page context.
     /// </summary>
     protected ILocatorAssertions Expect(ILocator locator) => Assertions.Expect(locator);
-    
+
     /// <summary>
     /// Playwright assertion helper - wraps Assertions.Expect for the current page.
     /// </summary>
     protected IPageAssertions Expect(IPage page) => Assertions.Expect(page);
 
-    protected async Task TakeScreenshotAsync(int stepNumber=0, string? stepName = null)
+    protected async Task TakeScreenshotAsync(int stepNumber = 0, string? stepName = null)
     {
         if (SkipScreenshotsForSpeed) return;
 

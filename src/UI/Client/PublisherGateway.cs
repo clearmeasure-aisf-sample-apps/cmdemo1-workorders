@@ -1,13 +1,19 @@
-﻿using System.Net.Http.Json;
+using System.Net.Http.Json;
 using System.Text.Json;
 using ClearMeasure.Bootcamp.Core;
 using ClearMeasure.Bootcamp.Core.Messaging;
 using ClearMeasure.Bootcamp.UI.Shared;
+using ClearMeasure.Bootcamp.UI.Shared.Authentication;
 
 namespace ClearMeasure.Bootcamp.UI.Client;
 
-public class PublisherGateway(HttpClient httpClient, IConfiguration? configuration = null) : IPublisherGateway
+public class PublisherGateway(
+    HttpClient httpClient,
+    IConfiguration? configuration = null,
+    CustomAuthenticationStateProvider? signedInUser = null) : IPublisherGateway
 {
+    private readonly Func<string?> _signedInUserName = signedInUser is null ? NobodyIsSignedIn : signedInUser.GetUsername;
+
     /// <summary>
     /// Legacy unversioned URL for the Blazor WASM single-API endpoint.
     /// </summary>
@@ -42,6 +48,8 @@ public class PublisherGateway(HttpClient httpClient, IConfiguration? configurati
             request.Headers.TryAddWithoutValidation(ApiKeyConstants.HeaderName, key.Trim());
         }
 
+        FeatureFlagUserHeader.AddTo(request.Headers, _signedInUserName());
+
         using var result = await httpClient.SendAsync(request);
         var json = await result.Content.ReadAsStringAsync();
         if (!result.IsSuccessStatusCode)
@@ -53,4 +61,6 @@ public class PublisherGateway(HttpClient httpClient, IConfiguration? configurati
 
         return JsonSerializer.Deserialize<WebServiceMessage>(json);
     }
+
+    private static string? NobodyIsSignedIn() => null;
 }

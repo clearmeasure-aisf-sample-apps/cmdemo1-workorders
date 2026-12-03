@@ -1,3 +1,4 @@
+using ClearMeasure.Bootcamp.Core.FeatureFlags;
 using ClearMeasure.Bootcamp.UI.Shared.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Components;
@@ -11,6 +12,11 @@ public partial class Settings : AppComponentBase
     [Inject]
     private ThemePreferenceService Theme { get; set; } = null!;
 
+    [Inject]
+    private IFeatureFlags FeatureFlags { get; set; } = null!;
+
+    private bool _darkModeEnabled;
+
     public enum Elements
     {
         DarkModeSwitch,
@@ -20,7 +26,11 @@ public partial class Settings : AppComponentBase
 
     protected override async Task OnInitializedAsync()
     {
-        await Theme.InitializeAsync();
+        _darkModeEnabled = await FeatureFlags.IsEnabledAsync(FeatureFlagNames.DarkMode);
+        if (_darkModeEnabled)
+        {
+            await Theme.InitializeAsync();
+        }
     }
 
     private async Task OnDarkModeChanged(ChangeEventArgs e)

@@ -1,5 +1,7 @@
 using ClearMeasure.Bootcamp.Core;
+using ClearMeasure.Bootcamp.Core.FeatureFlags;
 using ClearMeasure.Bootcamp.Core.Model;
+using ClearMeasure.Bootcamp.DemoData;
 using ClearMeasure.Bootcamp.DataAccess.Mappings;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
@@ -38,9 +40,9 @@ public class DemoEmployeeSeederTests
 
         result.RolesAdded.ShouldBe(9);
         result.RolesFound.ShouldBe(0);
-        result.EmployeesAdded.ShouldBe(27);
+        result.EmployeesAdded.ShouldBe(59);
         result.EmployeesFound.ShouldBe(0);
-        result.RoleLinksAdded.ShouldBe(39);
+        result.RoleLinksAdded.ShouldBe(103);
         using var context = NewContext();
         var lovejoy = context.Set<Employee>().Include(e => e.Roles).Single(e => e.UserName == "tlovejoy");
         lovejoy.GetFullName().ShouldBe("Timothy Lovejoy Jr");
@@ -52,6 +54,31 @@ public class DemoEmployeeSeederTests
         context.Set<Employee>().Single(e => e.UserName == "jcuevas").PreferredLanguage.ShouldBe("es-ES");
     }
 
+    [TestCaseSource(typeof(FeatureFlagCatalog), nameof(FeatureFlagCatalog.All))]
+    public void ShouldAddOneUserNamedForTheFlagWhoCanCreateAndFulfill_WhenDatabaseIsEmpty(string flagKey)
+    {
+        Seed();
+
+        using var context = NewContext();
+        var flagUser = context.Set<Employee>().Include(e => e.Roles).Single(e => e.UserName == flagKey);
+        flagUser.EmailAddress.ShouldBe($"{flagKey}@feature-flags.example.com");
+        string.Join(", ", flagUser.Roles.Select(r => r.Name).Order()).ShouldBe("Facility Lead, Fulfillment");
+        flagUser.CanCreateWorkOrder().ShouldBeTrue();
+        flagUser.CanFulfillWorkOrder().ShouldBeTrue();
+    }
+
+    [Test]
+    public void ShouldShowTheFlagKeyAsTheNameOfItsUser_WhenFlagKeyHasSeveralWords()
+    {
+        Seed();
+
+        using var context = NewContext();
+        var boardView = context.Set<Employee>().Single(e => e.UserName == FeatureFlagNames.BoardView);
+        boardView.GetFullName().ShouldBe("Flag Board View");
+        context.Set<Employee>().Count(e => e.EmailAddress.EndsWith("@feature-flags.example.com"))
+            .ShouldBe(FeatureFlagCatalog.All.Count);
+    }
+
     [Test]
     public void ShouldAddNothing_WhenRunAgain()
     {
@@ -59,9 +86,9 @@ public class DemoEmployeeSeederTests
 
         var result = Seed();
 
-        result.ShouldBe(new DemoEmployeeSeedResult(0, 9, 0, 27, 0));
+        result.ShouldBe(new DemoEmployeeSeedResult(0, 9, 0, 59, 0));
         using var context = NewContext();
-        context.Set<Employee>().Count().ShouldBe(27);
+        context.Set<Employee>().Count().ShouldBe(59);
         context.Set<Role>().Count().ShouldBe(9);
     }
 
@@ -86,9 +113,9 @@ public class DemoEmployeeSeederTests
 
         result.RolesAdded.ShouldBe(8);
         result.RolesFound.ShouldBe(1);
-        result.EmployeesAdded.ShouldBe(26);
+        result.EmployeesAdded.ShouldBe(58);
         result.EmployeesFound.ShouldBe(1);
-        result.RoleLinksAdded.ShouldBe(38);
+        result.RoleLinksAdded.ShouldBe(102);
         using var verify = NewContext();
         var ned = verify.Set<Employee>().Include(e => e.Roles).Single(e => e.UserName == "nflanders");
         ned.Id.ShouldBe(existing.Id);

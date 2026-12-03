@@ -8,7 +8,10 @@ namespace ClearMeasure.Bootcamp.UI.Shared.Pages;
 [Authorize]
 public partial class TeamsAndVendors : AppComponentBase
 {
+    private bool _teamManagementEnabled;
     private bool _vendorManagementEnabled;
 
     [Inject] private IFeatureFlags FeatureFlags { get; set; } = null!;
+
+    private bool IsUnavailable => !_teamManagementEnabled && !_vendorManagementEnabled;
 }

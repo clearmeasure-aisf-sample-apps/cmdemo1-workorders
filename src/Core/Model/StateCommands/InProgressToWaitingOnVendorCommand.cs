@@ -1,3 +1,4 @@
+using ClearMeasure.Bootcamp.Core.FeatureFlags;
 using ClearMeasure.Bootcamp.Core.Services;
 
 namespace ClearMeasure.Bootcamp.Core.Model.StateCommands;
@@ -6,6 +7,7 @@ namespace ClearMeasure.Bootcamp.Core.Model.StateCommands;
 /// The assignee marks an In Progress work order as waiting on a vendor. The status stays In Progress;
 /// only <see cref="WorkOrder.WaitingOnVendorSince"/> is set.
 /// </summary>
+[RequiresFeature(FeatureFlagNames.WaitingOnVendor)]
 public record InProgressToWaitingOnVendorCommand(WorkOrder WorkOrder, Employee CurrentUser)
 : StateCommandBase(WorkOrder, CurrentUser)
 {

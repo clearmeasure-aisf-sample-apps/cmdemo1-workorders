@@ -9,26 +9,26 @@ namespace ClearMeasure.Bootcamp.Core.Queries;
 /// </summary>
 public static class WorkOrderSpecifications
 {
+    /// <summary>Length in days of the <see cref="DueThisWeek"/> window (inclusive of today).</summary>
+    private const int DueWindowDays = 6;
+
     /// <summary>Open work orders: Draft, Assigned or In Progress.</summary>
     public static Expression<Func<WorkOrder, bool>> Open { get; } = CreateOpen();
 
     /// <summary>True when <paramref name="workOrder"/> satisfies <see cref="Open"/>.</summary>
     public static bool IsOpen(WorkOrder workOrder) => IsOpen(workOrder.Status);
 
-    /// <summary>True when <paramref name="status"/> is Draft, Assigned or In Progress (same as <see cref="Open"/>).</summary>
-    public static bool IsOpen(WorkOrderStatus status) =>
-        status == WorkOrderStatus.Draft
-        || status == WorkOrderStatus.Assigned
-        || status == WorkOrderStatus.InProgress;
+    /// <summary>True when <paramref name="status"/> is open; delegates to the single source <see cref="WorkOrderStatus.IsOpen"/>.</summary>
+    public static bool IsOpen(WorkOrderStatus status) => status.IsOpen;
 
     /// <summary>Open work orders whose due date is before <paramref name="today"/>.</summary>
     public static Expression<Func<WorkOrder, bool>> Overdue(DateOnly today) =>
         WorkOrderExpression.AndAlso(Open, wo => wo.DueDate < today);
 
-    /// <summary>Open work orders due from <paramref name="today"/> through the next six days.</summary>
+    /// <summary>Open work orders due from <paramref name="today"/> through the next <see cref="DueWindowDays"/> days.</summary>
     public static Expression<Func<WorkOrder, bool>> DueThisWeek(DateOnly today)
     {
-        var lastDay = today.AddDays(6);
+        var lastDay = today.AddDays(DueWindowDays);
         return WorkOrderExpression.AndAlso(Open, wo => wo.DueDate >= today && wo.DueDate <= lastDay);
     }
 
@@ -42,9 +42,16 @@ public static class WorkOrderSpecifications
 
     private static Expression<Func<WorkOrder, bool>> CreateOpen()
     {
-        var draft = WorkOrderStatus.Draft;
-        var assigned = WorkOrderStatus.Assigned;
-        var inProgress = WorkOrderStatus.InProgress;
-        return wo => wo.Status == draft || wo.Status == assigned || wo.Status == inProgress;
+        var parameter = Expression.Parameter(typeof(WorkOrder), "wo");
+        var body = WorkOrderStatus.OpenStatuses
+            .Select(status =>
+            {
+                var captured = status;
+                return Expression.Equal(
+                    Expression.Property(parameter, nameof(WorkOrder.Status)),
+                    Expression.Constant(captured));
+            })
+            .Aggregate(Expression.OrElse);
+        return Expression.Lambda<Func<WorkOrder, bool>>(body, parameter);
     }
 }

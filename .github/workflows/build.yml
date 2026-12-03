@@ -5,14 +5,31 @@ name: Build
 # `github`/`inputs`/`vars`/`secrets` contexts only. If MAJOR_VERSION/MINOR_VERSION change,
 # update this literal to match.
 run-name: "2.4.${{ github.run_number }} • Build • ${{ github.event.pull_request.title != '' && github.event.pull_request.title || github.head_ref || github.ref_name }}"
+# cmdemo1 pipeline standard (rollout step 11): pull requests, the merge queue and master pushes run the Build, like the
+# other deployables (it ran on every branch push before). The ci job is std-ci from cmdemo1-system, pinned to
+# std-v1.4, with the settings in pipeline.json; the jobs below it stay as this repository's extras (SQL Server,
+# Windows LocalDB, ARM, acceptance shards, dead-code gates, and the Qodana/CodeQL build step metrics for the twin).
+# std-ci G7 (vulnerable dependencies) and G8 (gitleaks) replace the Security Scan job that had been off (`if: false`).
 on:
+  pull_request:
+  merge_group:
   push:
+    branches: [master]
   workflow_dispatch:
 env:
   MAJOR_VERSION: 2
   MINOR_VERSION: 4
 
 jobs:
+  ci:
+    uses: clearmeasure-aisf-sample-apps/cmdemo1-system/.github/workflows/std-ci.yml@std-v1.4
+    with:
+      std-ref: std-v1.4
+    permissions:
+      contents: read
+      security-events: write
+      actions: read
+
   # Docs-only skip (Scorecard semantics):
   # - Non-master: diff against git merge-base origin/master HEAD (what the PR would
   #   merge, not only the last push).
@@ -103,6 +120,7 @@ jobs:
       contents: read
       packages: write
       pull-requests: write
+      checks: write # build step metrics: "metrics / <step>" check runs read by the digital twin (#83)
     env:
       BUILD_CONFIGURATION: Release
       DOTNET_ROLL_FORWARD: LatestMinor
@@ -145,7 +163,7 @@ jobs:
 
       # The private build's word: which command built this (build.ps1 writes it). The Release adds it to the build facts.
       - name: Upload the private build's word
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         timeout-minutes: 3
         if: success()
         with:
@@ -172,7 +190,7 @@ jobs:
 
       # Publish CRAP reports (method report, file rollups, summary, gate result) as a downloadable artifact
       - name: Upload CRAP metrics
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         timeout-minutes: 3
         if: always()
         with:
@@ -188,17 +206,31 @@ jobs:
 
       # Publish test results
       - name: Test Reporter
-        uses: dorny/test-reporter@v2.1.1
+        uses: dorny/test-reporter@v3.2.0
         if: always()
         with:
           name: Linux CI Test Results
           path: 'build/test/**/*.trx'
           reporter: dotnet-trx
 
+      # Build step metrics (twin-build-metrics/v1, cmdemo1-digitaltwin docs/build-step-metrics.md): the numbers the
+      # digital twin shows for this build's steps. Reports, never gates; the jobs above and "Build result" stay the gates.
+      - name: Build step metrics
+        if: always()
+        # Each report may fail without failing the job (no continue-on-error in a workflow that calls std-ci).
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          python3 scripts/ci/build_metrics.py warnings --step warnings --log build/compile.log --warnings-as-errors || echo "::warning::warnings metrics not published"
+          python3 scripts/ci/build_metrics.py tests --step unit-tests --suite unit --trx 'build/test/UnitTests/**/*.trx' || echo "::warning::unit-test metrics not published"
+          python3 scripts/ci/build_metrics.py tests --step integration-tests --suite integration --trx 'build/test/IntegrationTests/**/*.trx' || echo "::warning::integration-test metrics not published"
+          python3 scripts/ci/build_metrics.py architecture --step architecture --trx 'build/test/UnitTests/**/*.trx' --class-contains .Architecture. || echo "::warning::architecture metrics not published"
+          python3 scripts/ci/build_metrics.py coverage --step coverage --cobertura 'build/test/**/In/**/coverage.cobertura.xml' --baseline coverage-baseline.json || echo "::warning::coverage metrics not published"
+
       # Publish code coverage
       - name: Publish Code Coverage
-        uses: codecov/codecov-action@v4
-        continue-on-error: true
+        uses: codecov/codecov-action@v7
         if: always()
         with:
           fail_ci_if_error: false
@@ -208,7 +240,7 @@ jobs:
 
       # Upload test results as artifacts
       - name: Upload Test Results
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         timeout-minutes: 3
         if: always()
         with:
@@ -218,7 +250,7 @@ jobs:
 
       # Upload code coverage as artifacts
       - name: Upload Code Coverage
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         timeout-minutes: 3
         if: always()
         with:
@@ -257,7 +289,7 @@ jobs:
       # Upload packages as artifacts
       - name: Upload NuGet Package artifacts
         if: (github.ref == 'refs/heads/master' || github.event_name == 'workflow_dispatch') && success()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         timeout-minutes: 3
         with:
           name: churchbulletin-nuget-packages
@@ -266,7 +298,7 @@ jobs:
 
       - name: Upload build_version.txt artifact
         if: (github.ref == 'refs/heads/master' || github.event_name == 'workflow_dispatch') && success()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         timeout-minutes: 3
         with:
           name: build-version
@@ -319,7 +351,7 @@ jobs:
           Build -UseSqlite
  
       - name: Test Reporter
-        uses: dorny/test-reporter@v2.1.1
+        uses: dorny/test-reporter@v3.2.0
         if: always()
         with:
           name: SQLite Test Results
@@ -327,7 +359,7 @@ jobs:
           reporter: dotnet-trx
 
       - name: Upload Test Results
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         timeout-minutes: 3
         if: always()
         with:
@@ -381,7 +413,7 @@ jobs:
           Build -UseSqlite
 
       - name: Test Reporter
-        uses: dorny/test-reporter@v2.1.1
+        uses: dorny/test-reporter@v3.2.0
         if: always()
         with:
           name: ARM SQLite Test Results
@@ -389,7 +421,7 @@ jobs:
           reporter: dotnet-trx
 
       - name: Upload Test Results
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         timeout-minutes: 3
         if: always()
         with:
@@ -444,6 +476,9 @@ jobs:
         shell: pwsh
         run: pwsh -NoProfile -File ./scripts/dead-code/Invoke-DeadCodeGates.ps1
 
+      - name: Build step metrics publisher tests
+        run: python3 scripts/ci/test_build_metrics.py
+
   qodana:
     name: Qodana (Community .NET)
     needs: changes
@@ -455,6 +490,7 @@ jobs:
     permissions:
       contents: read
       security-events: write
+      checks: write # build step metrics (#83)
 
     steps:
       - name: Checkout code
@@ -463,7 +499,7 @@ jobs:
           fetch-depth: 0
 
       - name: Qodana Scan
-        uses: JetBrains/qodana-action@v2025.2
+        uses: JetBrains/qodana-action@v2026.3
         # Hard gate (#8846): failThreshold 0 + committed baseline (qodana.sarif.json).
         # Unchanged baselined findings do not fail; new/absent problems do.
         with:
@@ -479,6 +515,69 @@ jobs:
         timeout-minutes: 3
         with:
           sarif_file: ${{ runner.temp }}/qodana/results/qodana.sarif.json
+
+      - name: Build step metrics (Qodana findings not in the baseline)
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: python3 scripts/ci/build_metrics.py findings --step static-analysis --category static-analysis --tool Qodana --sarif '${{ runner.temp }}/qodana/results/qodana.sarif.json' || echo "::warning::static-analysis metrics not published"
+
+  # Security scan: gate G6 of the system pipeline standard (cmdemo1-system std-v1.1): CodeQL advanced setup with
+  # security-extended queries, no open high or critical alert on this ref. GitHub-hosted tooling, the job's own token only.
+  codeql:
+    name: CodeQL (${{ matrix.language }})
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    concurrency:
+      group: codeql-${{ github.ref }}-${{ github.sha }}-${{ matrix.language }}
+      cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
+    permissions:
+      contents: read
+      security-events: write
+      actions: read
+      checks: write # build step metrics (#83)
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [csharp, actions]
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - uses: github/codeql-action/init@v4
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: none
+          queries: security-extended
+
+      - uses: github/codeql-action/analyze@v4
+        with:
+          category: /language:${{ matrix.language }}
+          output: codeql-results
+
+      - name: Build step metrics (CodeQL findings)
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: python3 scripts/ci/build_metrics.py findings --step "security-scan (${{ matrix.language }})" --category security --tool CodeQL --sarif 'codeql-results/*.sarif' || echo "::warning::security-scan metrics not published"
+
+      - name: No high or critical alerts on this ref
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LANG_CAT: /language:${{ matrix.language }}
+        run: |
+          set -euo pipefail
+          REF="${GITHUB_REF}"
+          # Fail closed: an alert listing that cannot be read fails the gate (set -o pipefail).
+          N=$(gh api "repos/${GITHUB_REPOSITORY}/code-scanning/alerts?ref=${REF}&state=open&per_page=100" --paginate \
+            --jq "[.[] | select(.most_recent_instance.category == env.LANG_CAT) | select((.rule.security_severity_level // \"\") | test(\"high|critical\"))] | length" \
+            | awk '{s+=$1} END {print s+0}')
+          echo "Open high/critical CodeQL alerts (${LANG_CAT}) on ${REF}: ${N}" | tee -a "$GITHUB_STEP_SUMMARY"
+          test "$N" -eq 0
 
   build-windows:
     name: Integration Build (Windows LocalDB)
@@ -525,7 +624,7 @@ jobs:
           Build
 
       - name: Test Reporter
-        uses: dorny/test-reporter@v2.1.1
+        uses: dorny/test-reporter@v3.2.0
         if: always()
         with:
           name: Windows LocalDB Test Results
@@ -533,7 +632,7 @@ jobs:
           reporter: dotnet-trx
 
       - name: Upload Test Results
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         timeout-minutes: 3
         if: always()
         with:
@@ -551,7 +650,7 @@ jobs:
       packages: write
     steps:
       - name: Download NuGet Packages
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: churchbulletin-nuget-packages
           path: ./packages
@@ -574,108 +673,6 @@ jobs:
                 --skip-duplicate || echo "Warning: Failed to publish $package (may already exist)"
             fi
           done
-
-  security-scan:
-    name: Security Scan
-    needs: changes
-    if: false && needs.changes.outputs.code == 'true'
-    runs-on: ubuntu-latest
-    concurrency:
-      group: security-scan-${{ github.ref }}-${{ github.sha }}
-      cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
-    permissions:
-      contents: read
-      packages: read
-      security-events: write
-
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-
-      - name: Cache NuGet packages
-        uses: actions/cache@v6
-        with:
-          path: ~/.nuget/packages
-          key: nuget-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('src/**/*.csproj', 'src/Directory.Packages.props') }}
-          restore-keys: |
-            nuget-${{ runner.os }}-${{ runner.arch }}-
-
-      - name: Restore solution
-        run: dotnet restore src/ChurchBulletin.sln
-
-      - name: Check NuGet packages for known vulnerabilities
-        run: |
-          echo "Scanning NuGet packages for known vulnerabilities..."
-          dotnet list src/ChurchBulletin.sln package --vulnerable --include-transitive 2>&1 | tee vulnerability-report.txt
-          if grep -q "has the following vulnerable packages" vulnerability-report.txt; then
-            echo "::error::Vulnerable NuGet packages detected"
-            exit 1
-          fi
-          echo "No known vulnerabilities found."
-
-      - name: Check for deprecated NuGet packages
-        run: |
-          echo "Scanning for deprecated NuGet packages..."
-          dotnet list src/ChurchBulletin.sln package --deprecated 2>&1 | tee deprecated-report.txt
-          if grep -q "has the following deprecated packages" deprecated-report.txt; then
-            echo "::warning::Deprecated NuGet packages detected. Review deprecated-report.txt for details."
-          else
-            echo "No deprecated packages found."
-          fi
-
-      - name: Scan for secrets with Gitleaks
-        uses: gitleaks/gitleaks-action@v3
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }}
-
-      - name: Scan for credential files in repository
-        run: |
-          echo "Scanning for potential credential and secret files..."
-          FOUND=0
-          # Check for files that commonly contain secrets
-          for pattern in "*.pfx" "*.p12" "*.key" "*.pem" "*.env" "*.env.*" "credentials.json" "service-account*.json"; do
-            MATCHES=$(find . -name "$pattern" -not -path "./.git/*" -not -path "*/bin/*" -not -path "*/obj/*" 2>/dev/null)
-            if [ -n "$MATCHES" ]; then
-              echo "::warning::Potential secret file(s) matching '$pattern':"
-              echo "$MATCHES"
-              FOUND=1
-            fi
-          done
-          if [ "$FOUND" -eq 0 ]; then
-            echo "No credential files detected."
-          fi
-
-      - name: Check for security-sensitive patterns in code
-        run: |
-          echo "Scanning source code for security-sensitive patterns..."
-          ISSUES=0
-          # Hardcoded connection strings (not in config files)
-          if grep -rn "Password=" src/ --include="*.cs" | grep -v "// " | grep -v "test" | grep -vi "stub" | grep -v "obj/" | grep -v "bin/"; then
-            echo "::warning::Potential hardcoded connection string with password found in source code."
-            ISSUES=$((ISSUES + 1))
-          fi
-          # Hardcoded API keys or tokens
-          if grep -rn "api[_-]\?key\s*=\s*\"[A-Za-z0-9]" src/ --include="*.cs" -i | grep -v "// " | grep -v "Configuration" | grep -v "appsettings" | grep -v "obj/" | grep -v "bin/"; then
-            echo "::warning::Potential hardcoded API key found in source code."
-            ISSUES=$((ISSUES + 1))
-          fi
-          if [ "$ISSUES" -eq 0 ]; then
-            echo "No security-sensitive patterns detected."
-          fi
-
-      - name: Upload security reports
-        uses: actions/upload-artifact@v4
-        timeout-minutes: 3
-        if: always()
-        with:
-          name: security-reports
-          path: |
-            vulnerability-report.txt
-            deprecated-report.txt
-          retention-days: 2
 
   acceptance-tests:
     name: Acceptance Tests [shard ${{ matrix.shard }}/6]
@@ -735,7 +732,7 @@ jobs:
           Invoke-AcceptanceTests -ShardNumber ${{ matrix.shard }}
 
       - name: Test Reporter (Shard ${{ matrix.shard }}/6)
-        uses: dorny/test-reporter@v2.1.1
+        uses: dorny/test-reporter@v3.2.0
         if: always()
         with:
           name: Acceptance Test Results [shard ${{ matrix.shard }}/6]
@@ -743,7 +740,7 @@ jobs:
           reporter: dotnet-trx
 
       - name: Upload Test Results (Shard ${{ matrix.shard }}/6)
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         timeout-minutes: 3
         if: always()
         with:
@@ -811,7 +808,7 @@ jobs:
           Invoke-AcceptanceTests -ShardNumber ${{ matrix.shard }} -UseSqlite
 
       - name: Test Reporter (Shard ${{ matrix.shard }}/6)
-        uses: dorny/test-reporter@v2.1.1
+        uses: dorny/test-reporter@v3.2.0
         if: always()
         with:
           name: ARM Acceptance Test Results [shard ${{ matrix.shard }}/6]
@@ -819,7 +816,7 @@ jobs:
           reporter: dotnet-trx
 
       - name: Upload Test Results (Shard ${{ matrix.shard }}/6)
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         timeout-minutes: 3
         if: always()
         with:
@@ -925,15 +922,45 @@ jobs:
           Write-Host ""
           Write-Host "Coverage validation PASSED"
 
+  # Acceptance tests run in six shards; their one "acceptance-tests" metrics step is the sum of the shards' results.
+  acceptance-metrics:
+    name: Acceptance build step metrics
+    needs: [changes, acceptance-tests]
+    if: always() && !cancelled() && needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      checks: write # build step metrics (#83)
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          sparse-checkout: scripts/ci
+
+      - name: Download the shards' test results
+        uses: actions/download-artifact@v8
+        with:
+          pattern: test-results-acceptance-linux-shard-*
+          path: acceptance-trx
+
+      - name: Build step metrics
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: python3 scripts/ci/build_metrics.py tests --step acceptance-tests --suite acceptance --trx 'acceptance-trx/**/*.trx' || echo "::warning::acceptance-test metrics not published"
+
   build-result:
     name: Build result
     needs:
+      - ci
       - changes
       - build-linux
       - build-sqlite
       - integration-build-arm
       - code-analysis
       - qodana
+      - codeql
       - build-windows
       - acceptance-tests
       - acceptance-tests-arm
@@ -944,17 +971,25 @@ jobs:
       - name: Evaluate gated jobs
         env:
           CODE: ${{ needs.changes.outputs.code }}
+          STD_CI: ${{ needs.ci.result }}
           LINUX: ${{ needs.build-linux.result }}
           SQLITE: ${{ needs.build-sqlite.result }}
           ARM: ${{ needs.integration-build-arm.result }}
           ANALYSIS: ${{ needs.code-analysis.result }}
           QODANA: ${{ needs.qodana.result }}
+          CODEQL: ${{ needs.codeql.result }}
           WINDOWS: ${{ needs.build-windows.result }}
           ACCEPTANCE: ${{ needs.acceptance-tests.result }}
           ACCEPTANCE_ARM: ${{ needs.acceptance-tests-arm.result }}
           COVERAGE_CHECK: ${{ needs.acceptance-tests-coverage-check.result }}
         run: |
           set -euo pipefail
+          # The pipeline standard runs on every change, docs-only included (its own Pipeline result is required too).
+          echo "Pipeline standard (std-ci): ${STD_CI}"
+          if [ "${STD_CI}" != "success" ]; then
+            echo "The pipeline standard (ci / Pipeline result) did not pass."
+            exit 1
+          fi
           if [ "${CODE}" != "true" ]; then
             echo "Docs-only change set; heavy jobs skipped."
             exit 0
@@ -973,6 +1008,7 @@ jobs:
           check "Integration Build (ARM SQLite)" "${ARM}"
           check "Code Analysis" "${ANALYSIS}"
           check "Qodana (Community .NET)" "${QODANA}"
+          check "CodeQL" "${CODEQL}"
           check "Integration Build (Windows LocalDB)" "${WINDOWS}"
           check "Acceptance Tests" "${ACCEPTANCE}"
           check "Acceptance Tests (ARM SQLite)" "${ACCEPTANCE_ARM}"
@@ -983,3 +1019,24 @@ jobs:
           fi
           echo "All required Build jobs succeeded."
 
+
+  # Release (pipeline standard step 12; replaces release.yml): after a green Build of master (a push, or a Build of
+  # master started by hand after a change to the Octopus process), std-release turns this run's packages into the
+  # Default channel release of cmdemo1-ui: R4 release-order guard (never a commit older than the newest release; PR
+  # versions excluded), R6 no red build of the commit, the image built from build-linux's binaries and write- and
+  # delete-locked, the database and acceptance-test packages, release notes with the build, commit and commit time.
+  # GitHub OIDC only (environment "release"). A docs-only change builds no packages, so it releases nothing.
+  release:
+    needs: [ci, changes, build-linux, build-result]
+    if: >-
+      github.ref == 'refs/heads/master' &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
+      needs.build-result.result == 'success' && needs.changes.outputs.code == 'true'
+    uses: clearmeasure-aisf-sample-apps/cmdemo1-system/.github/workflows/std-release.yml@std-v1.4
+    with:
+      std-ref: std-v1.4
+      version: ${{ needs.ci.outputs.version }}
+    permissions:
+      contents: read
+      actions: read
+      id-token: write

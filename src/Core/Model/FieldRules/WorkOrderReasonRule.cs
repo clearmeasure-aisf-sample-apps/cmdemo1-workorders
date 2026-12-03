@@ -27,11 +27,7 @@ public static class WorkOrderReasonRule
     public static string? Validate(string? reason) =>
         string.IsNullOrWhiteSpace(reason)
             ? RequiredMessage
-            : Exceeds(reason, MaxLength)
+            : WorkOrderLengths.Exceeds(reason, MaxLength)
                 ? Message
                 : null;
-
-    /// <summary>True when <paramref name="value"/> is longer than <paramref name="maxLength"/>.</summary>
-    private static bool Exceeds(string? value, int maxLength) =>
-        value is { Length: var length } && length > maxLength;
 }

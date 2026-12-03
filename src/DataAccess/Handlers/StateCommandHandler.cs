@@ -1,4 +1,4 @@
-﻿using ClearMeasure.Bootcamp.Core;
+using ClearMeasure.Bootcamp.Core;
 using ClearMeasure.Bootcamp.Core.Model;
 using ClearMeasure.Bootcamp.Core.Model.StateCommands;
 using ClearMeasure.Bootcamp.Core.Services;
@@ -37,7 +37,7 @@ public class StateCommandHandler(
         var transition = WorkOrderStatusTransition.Of(request, beginStatus, currentDateTime);
         var persisted = await PersistAsync(order, transition, cancellationToken);
 
-        var loweredTransitionVerb = request.TransitionVerbPastTense.ToLower();
+        var loweredTransitionVerb = request.TransitionVerbPastTense.ToLowerInvariant();
         var workOrderNumber = persisted.Number;
         var fullName = request.CurrentUser.GetFullName();
 

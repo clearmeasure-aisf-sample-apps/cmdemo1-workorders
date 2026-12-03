@@ -76,8 +76,8 @@ internal static class WorkOrderCommandExecutor
         var command = factory(context.WorkOrder, context.ExecutingUser);
         if (!command.IsValid())
         {
-            return $"Command '{commandName}' cannot be executed. Work order is in '{context.WorkOrder.Status.FriendlyName}' " +
-                   $"status but the command requires '{command.GetBeginStatus().FriendlyName}' status.";
+            return $"Command '{commandName}' cannot be executed. Work order is in '{context.WorkOrder.Status.Display}' " +
+                   $"status but the command requires '{command.GetBeginStatus().Display}' status.";
         }
 
         if (command is InProgressToAssignedCommand shelve)

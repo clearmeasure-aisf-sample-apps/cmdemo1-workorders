@@ -1,5 +1,6 @@
 using System.Net.Mime;
 using Asp.Versioning;
+using ClearMeasure.Bootcamp.Core.FeatureFlags;
 using ClearMeasure.Bootcamp.Core.Model;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -15,6 +16,7 @@ namespace ClearMeasure.Bootcamp.UI.Api.Controllers;
 [Route("api/tools/work-order-statuses")]
 [Route($"{ApiRoutes.VersionedApiPrefix}/tools/work-order-statuses")]
 [EnableRateLimiting(ApiRateLimiting.PolicyName)]
+[RequiresFeature(FeatureFlagNames.ApiTools)]
 public class ToolsWorkOrderStatusesController : ControllerBase
 {
     /// <summary>
@@ -27,7 +29,7 @@ public class ToolsWorkOrderStatusesController : ControllerBase
     public IActionResult Get()
     {
         var statuses = WorkOrderStatus.GetAllItems()
-            .Select(s => new WorkOrderStatusDto(s.Code, s.Key, s.FriendlyName, s.SortBy))
+            .Select(s => new WorkOrderStatusDto(s.Code, s.Key, s.Display, s.SortBy))
             .ToArray();
 
         return Ok(statuses);

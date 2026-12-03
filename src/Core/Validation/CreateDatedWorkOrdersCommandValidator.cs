@@ -9,8 +9,10 @@ namespace ClearMeasure.Bootcamp.Core.Validation;
 /// <summary>
 /// FluentValidation for <see cref="CreateDatedWorkOrdersCommand"/> (#1824). HTTP uses this via
 /// <c>HttpEnvelopeValidatorSet</c>. In-process handlers inject this concrete type (not
-/// <c>IValidator&lt;T&gt;</c>) for shape rules and map failures to Failed results; DueDates empty /
-/// batch-size wording stays on <see cref="CreateDatedWorkOrdersCommand.FindRuleViolations"/>.
+/// <c>IValidator&lt;T&gt;</c>) for shape rules and map failures to Failed results. The batch-size message
+/// is sourced from <see cref="CreateDatedWorkOrdersCommand.BatchCannotExceed"/> so the wording is
+/// single-sourced; DueDates empty / batch-size checks remain on
+/// <see cref="CreateDatedWorkOrdersCommand.FindRuleViolations"/>.
 /// </summary>
 public sealed class CreateDatedWorkOrdersCommandValidator : AbstractValidator<CreateDatedWorkOrdersCommand>
 {
@@ -27,6 +29,6 @@ public sealed class CreateDatedWorkOrdersCommandValidator : AbstractValidator<Cr
             .Cascade(CascadeMode.Stop)
             .NotEmpty()
             .Must(dates => dates.Count <= CreateDatedWorkOrdersCommand.MaximumBatchSize)
-            .WithMessage($"At most {CreateDatedWorkOrdersCommand.MaximumBatchSize} due dates are allowed.");
+            .WithMessage(CreateDatedWorkOrdersCommand.BatchCannotExceed);
     }
 }

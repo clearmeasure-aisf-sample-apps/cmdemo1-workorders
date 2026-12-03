@@ -367,3 +367,6 @@ build-facts.json
 
 # Written by Build in the integration build (build.ps1); kept as the artifact "private-build".
 private-build.json
+
+# cmdemo1 pipeline standard: std-ci checks the standard out here
+.std/

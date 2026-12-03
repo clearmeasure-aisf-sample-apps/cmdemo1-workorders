@@ -69,6 +69,14 @@ Known exception: `src/UI.Shared/App_Code/WorkOrderSelectedEvent.cs` keeps the `C
 namespace. Its own section at the end of `src/.editorconfig` turns IDE0130 off for that one file, and it stays on the
 older `namespace-folder-mismatches.txt` baseline.
 
+Known exception: `src/IntegrationTests/DemoData/DemoEmployeeSeeder.cs` keeps the `ClearMeasure.Bootcamp.DemoData`
+namespace, again with its own `src/.editorconfig` section and its line in `namespace-folder-mismatches.txt` (the state before #1673
+removed it with the namespace), and a one-file exemption in `TestNamespaceRule`. The deployment step "Seed demo employees" runs
+`dotnet test` with the filter `FullyQualifiedName=ClearMeasure.Bootcamp.DemoData.DemoEmployeeSeeder.SeedDemoEmployees`,
+and a filter that matches nothing makes the step succeed without seeding. The namespace must also stay outside
+`ClearMeasure.Bootcamp.IntegrationTests`, whose `SetUpFixture` would start the test host against the deployed database.
+`DemoEmployeeSeederNameTests` fails when the name drifts.
+
 ## Requesting an exception
 
 - **A new NuGet package:** add `<PackageId> | <issue link or reason>` to `scripts/nuget/approved-new-packages.txt`

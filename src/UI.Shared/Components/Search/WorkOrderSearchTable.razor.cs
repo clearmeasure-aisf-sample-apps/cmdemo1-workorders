@@ -27,6 +27,10 @@ public partial class WorkOrderSearchTable
     [Parameter] public string? SortColumn { get; set; }
     [Parameter] public bool Descending { get; set; }
     [Parameter] public bool ShowPriorityBadges { get; set; }
+
+    /// <summary>When true, displays row and select-all selection checkboxes.</summary>
+    [Parameter] public bool ShowSelection { get; set; } = true;
+
     [Parameter] public EventCallback<string> OnSortBy { get; set; }
     [Parameter] public EventCallback OnSelectionChanged { get; set; }
 
@@ -84,15 +88,12 @@ public partial class WorkOrderSearchTable
         await Script.FocusByIdAsync(trigger);
     }
 
-    protected override async Task OnAfterRenderAsync(bool firstRender)
-    {
-        if (Rows.Length == 0)
-        {
-            return;
-        }
+    protected override Task OnAfterRenderAsync(bool firstRender) =>
+        ShouldSyncSelectAll()
+            ? Script.SetIndeterminateAsync(_selectAllCheckbox, Selection.IsIndeterminate(PageNumbers))
+            : Task.CompletedTask;
 
-        await Script.SetIndeterminateAsync(_selectAllCheckbox, Selection.IsIndeterminate(PageNumbers));
-    }
+    private bool ShouldSyncSelectAll() => ShowSelection && Rows.Length > 0;
 
     private SearchPageScript Script => field ??= new SearchPageScript(Js);
 }

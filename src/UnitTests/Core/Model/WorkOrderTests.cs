@@ -1,5 +1,7 @@
+using System.Text.Json;
 using ClearMeasure.Bootcamp.Core.Model;
 using Shouldly;
+using ClearMeasure.Bootcamp.UnitTests.TestSupport;
 
 namespace ClearMeasure.Bootcamp.UnitTests.Core.Model;
 
@@ -144,7 +146,7 @@ public class WorkOrderTests
         var since = new DateTime(2026, 10, 14, 9, 0, 0);
         var workOrder = new WorkOrder { Status = WorkOrderStatus.InProgress, WaitingOnVendorSince = since };
 
-        workOrder.ChangeStatus(new Employee(), DateTime.UtcNow, WorkOrderStatus.InProgress);
+        workOrder.ChangeStatus(WorkOrderStatus.InProgress);
 
         workOrder.WaitingOnVendorSince.ShouldBe(since);
     }
@@ -154,8 +156,24 @@ public class WorkOrderTests
     {
         var workOrder = new WorkOrder { Status = WorkOrderStatus.InProgress, WaitingOnVendorSince = DateTime.UtcNow };
 
-        workOrder.ChangeStatus(new Employee(), DateTime.UtcNow, WorkOrderStatus.Complete);
+        workOrder.ChangeStatus(WorkOrderStatus.Complete);
 
+        workOrder.WaitingOnVendorSince.ShouldBeNull();
+    }
+
+    [TestCase("Assigned")]
+    [TestCase("Cancelled")]
+    public void ChangeStatus_ToStatusOtherThanInProgress_SetsStatusAndClearsWaitingOnVendorSince(string statusKey)
+    {
+        var workOrder = WorkOrderBuilder.Create()
+            .WithStatus(WorkOrderStatus.InProgress)
+            .WaitingOnVendorSince(DateTime.UtcNow)
+            .Build();
+        var newStatus = WorkOrderStatus.FromKey(statusKey);
+
+        workOrder.ChangeStatus(newStatus);
+
+        workOrder.Status.ShouldBe(newStatus);
         workOrder.WaitingOnVendorSince.ShouldBeNull();
     }
 
@@ -181,5 +199,19 @@ public class WorkOrderTests
         var workOrder = new WorkOrder { Title = "Fix  the door" };
 
         workOrder.Title.ShouldBe("Fix  the door");
+    }
+
+    [Test]
+    public void WorkOrderShouldSerializeCorrectly()
+    {
+        var workOrder = WorkOrderBuilder.Create()
+            .WithStatus(WorkOrderStatus.Complete)
+            .WithNumber("123")
+            .Build();
+
+        var json = JsonSerializer.Serialize(workOrder);
+        var deserialized = JsonSerializer.Deserialize<WorkOrder>(json);
+
+        deserialized!.Status.ShouldBe(workOrder.Status);
     }
 }

@@ -51,7 +51,7 @@ public class WorkOrderManageModelFloorTests
         var results = Validate(model);
 
         results.Single(r => r.MemberNames.Contains(nameof(WorkOrderManageModel.Floor)))
-            .ErrorMessage.ShouldBe(WorkOrderFloorRule.CannotExceed);
+            .ErrorMessage.ShouldBe(WorkOrderFloorRule.Message);
     }
 
     private static WorkOrderManageModel ValidModel()

@@ -310,7 +310,7 @@ jobs:
 
       - name: Download publish-only packages
         if: steps.mutate.outputs.allow == 'true'
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: churchbulletin-nuget-packages-pr
           path: ./packages
@@ -458,7 +458,7 @@ jobs:
             -PublicKeyPath wrap-public/public.pem
 
       - name: Upload wrap public key
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         timeout-minutes: 3
         with:
           name: pr-acceptance-artifact-pubkey
@@ -557,7 +557,7 @@ jobs:
 
       - name: Download wrap public key
         if: always() && steps.wrap.outputs.ready == 'true'
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: pr-acceptance-artifact-pubkey
           path: wrap-key
@@ -583,7 +583,7 @@ jobs:
 
       - name: Upload ciphertext acceptance bundle
         if: always() && steps.wrap.outputs.ready == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         timeout-minutes: 3
         with:
           name: pr-acceptance-cipher-parallel-${{ matrix.shard }}
@@ -592,7 +592,7 @@ jobs:
           if-no-files-found: ignore
 
       - name: Upload parallel shard results
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         timeout-minutes: 3
         if: always()
         with:
@@ -685,7 +685,7 @@ jobs:
 
       - name: Download wrap public key
         if: always() && steps.wrap.outputs.ready == 'true'
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: pr-acceptance-artifact-pubkey
           path: wrap-key
@@ -711,7 +711,7 @@ jobs:
 
       - name: Upload ciphertext acceptance bundle
         if: always() && steps.wrap.outputs.ready == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         timeout-minutes: 3
         with:
           name: pr-acceptance-cipher-serial
@@ -720,7 +720,7 @@ jobs:
           if-no-files-found: ignore
 
       - name: Upload serial lane results
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         timeout-minutes: 3
         if: always()
         with:
@@ -764,7 +764,7 @@ jobs:
           subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
 
       - name: Download ciphertext bundles
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         continue-on-error: true
         with:
           pattern: pr-acceptance-cipher-*
@@ -808,7 +808,7 @@ jobs:
       suite_ok: ${{ steps.verdict.outputs.suite_ok }}
     steps:
       - name: Download shard results
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         continue-on-error: true
         with:
           pattern: pr-environment-*

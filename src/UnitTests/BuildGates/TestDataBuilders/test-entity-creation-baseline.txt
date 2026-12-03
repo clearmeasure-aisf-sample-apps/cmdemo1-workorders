@@ -440,13 +440,10 @@ WorkOrder src/UnitTests/UI.Shared/NavMenuTests.cs#1
 WorkOrder src/UnitTests/UI.Shared/Pages/IndexPageTests.cs#1
 WorkOrder src/UnitTests/UI.Shared/Pages/IndexPageTests.cs#2
 WorkOrder src/UnitTests/UI.Shared/Pages/IndexPageTests.cs#3
-WorkOrder src/UnitTests/UI.Shared/Pages/IndexPageTests.cs#4
-WorkOrder src/UnitTests/UI.Shared/Pages/IndexPageTests.cs#5
 WorkOrder src/UnitTests/UI.Shared/Pages/StubBus.cs#1
 WorkOrder src/UnitTests/UI.Shared/Pages/StubBus.cs#2
 WorkOrder src/UnitTests/UI.Shared/Pages/StubBus.cs#3
 WorkOrder src/UnitTests/UI.Shared/Pages/StubBus.cs#4
-WorkOrder src/UnitTests/UI.Shared/Pages/WorkOrderPrintAttachmentsTests.cs#1
 WorkOrder src/UnitTests/UI.Shared/Pages/WorkOrderPrintTests.cs#1
 WorkOrder src/UnitTests/UI.Shared/Pages/WorkOrderPrintTests.cs#2
 WorkOrder src/UnitTests/UI.Shared/Pages/WorkOrderPrintTests.cs#3

@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text.Json;
+using ClearMeasure.Bootcamp.Core.FeatureFlags;
 
 namespace ClearMeasure.Bootcamp.AcceptanceTests.Api;
 
@@ -63,8 +64,8 @@ public class FeatureFlagsApiAcceptanceTests : ApiAcceptanceTestBase
         using var flagsResponse = await client.GetAsync($"{ServerFixture.ApplicationBaseUrl}/api/features/flags");
         flagsResponse.StatusCode.ShouldBe(HttpStatusCode.OK);
         using var flagsDocument = JsonDocument.Parse(await flagsResponse.Content.ReadAsStringAsync());
-        flagsDocument.RootElement.GetProperty("BuildingManagement").GetBoolean().ShouldBeTrue();
-        flagsDocument.RootElement.GetProperty("VendorManagement").GetBoolean().ShouldBeTrue();
+        flagsDocument.RootElement.GetProperty(FeatureFlagNames.BuildingManagement).GetBoolean().ShouldBeTrue();
+        flagsDocument.RootElement.GetProperty(FeatureFlagNames.VendorManagement).GetBoolean().ShouldBeTrue();
 
         using var diagnosticsResponse = await client.GetAsync($"{ServerFixture.ApplicationBaseUrl}/api/diagnostics");
         diagnosticsResponse.StatusCode.ShouldBe(HttpStatusCode.OK);

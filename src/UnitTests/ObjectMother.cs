@@ -62,6 +62,17 @@ public static class ObjectMother
             .WithRole("Creator", canCreate: true, canFulfill: false)
             .Build();
 
+    /// <summary>
+    /// A separate (non-canonical) <see cref="WorkOrderStatus"/> instance built through the internal
+    /// 4-arg constructor; used by tests that need a distinct instance sharing a canonical status's identity.
+    /// </summary>
+    public static WorkOrderStatus SeparateWorkOrderStatus(
+        string code,
+        string key,
+        string friendlyName,
+        byte sortBy) =>
+        new(code, key, friendlyName, sortBy);
+
 
     private static void ConfigureBogus()
     {
