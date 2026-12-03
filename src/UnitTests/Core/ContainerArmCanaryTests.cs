@@ -32,26 +32,26 @@ public class ContainerArmCanaryTests
     [Test]
     public void CanaryWeightParameter_Should_ExistWithExpectedBounds()
     {
-        var canary = LoadArmJson()!["parameters"]!["canaryWeight"]!;
-        canary!["defaultValue"]!.GetValue<int>().ShouldBe(0);
-        canary!["minValue"]!.GetValue<int>().ShouldBe(0);
-        canary!["maxValue"]!.GetValue<int>().ShouldBe(100);
-        canary!["type"]!.GetValue<string>().ShouldBe("int");
+        var canary = LoadArmJson()["parameters"]!["canaryWeight"]!;
+        canary["defaultValue"]!.GetValue<int>().ShouldBe(0);
+        canary["minValue"]!.GetValue<int>().ShouldBe(0);
+        canary["maxValue"]!.GetValue<int>().ShouldBe(100);
+        canary["type"]!.GetValue<string>().ShouldBe("int");
     }
 
     [Test]
     public void ActiveRevisionsMode_And_Traffic_Should_ReferenceCanaryWeight()
     {
-        var props = LoadArmJson()!["resources"]![0]!["properties"]!;
-        var configuration = props!["configuration"]!;
-        configuration!["activeRevisionsMode"]!.GetValue<string>().ShouldContain("parameters('canaryWeight')");
-        configuration!["ingress"]!["traffic"]!.GetValue<string>().ShouldContain("parameters('canaryWeight')");
+        var props = LoadArmJson()["resources"]![0]!["properties"]!;
+        var configuration = props["configuration"]!;
+        configuration["activeRevisionsMode"]!.GetValue<string>().ShouldContain("parameters('canaryWeight')");
+        configuration["ingress"]!["traffic"]!.GetValue<string>().ShouldContain("parameters('canaryWeight')");
     }
 
     [Test]
     public void ContainerArmTemplate_Should_ParseAsJson()
     {
-        LoadArmJson()!.AsObject()!.ShouldNotBeNull();
+        LoadArmJson().AsObject().ShouldNotBeNull();
     }
 
     [Test]
