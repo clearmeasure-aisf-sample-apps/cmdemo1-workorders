@@ -65,14 +65,17 @@ All in `src/UnitTests/UI.Server/Configuration` (namespace `ClearMeasure.Bootcamp
 dotnet test src/UnitTests -c Release --filter "FullyQualifiedName~UI.Server.Configuration"
 ```
 
-## The bug found and the fix
+## Findings (hardening; no reproduced bug)
 
-**Bug.** The options classes were registered with plain `services.Configure<T>(section)`. Nothing validated the
-values, so `ApiRateLimiting:PermitLimit=0`, `WindowSeconds=0`, a negative timeout, etc. were accepted at startup
-and only failed later on a live request — or silently disabled the protection (a 0-permit limit rejects everything;
-a 0 window misbehaves).
+Checked against the original code (`origin/master`): starting the server with `ApiRateLimiting:PermitLimit=0` and
+`WindowSeconds=0` succeeds and `GET /api/ping` still returns 200, because the original code **silently clamps** most
+nonsensical values (`SlidingWindowRule` uses `Math.Max(1, ...)`; body buffering, the decompression guard, idempotency and
+the CSV row cap clamp too; a request timeout of 0 means "no timeout"). So invalid settings did not crash, but they were
+accepted without a word and replaced by a different value than the one configured. The values that were not clamped are
+the auto-reformat delays (`AutoReformat:PollIntervalSeconds` / `ErrorRetryDelaySeconds`; 0 makes the background loop
+poll the database without pausing) and `LlmHealthCheck:CacheDuration`.
 
-**Fix.** Added `[Range(...)]` data-annotation attributes to every nonsensical-at-zero/negative numeric property
+**Change.** Added `[Range(...)]` data-annotation attributes to every nonsensical-at-zero/negative numeric property
 (defaults unchanged) and switched the registrations to
 `AddOptions<T>().Bind(section).ValidateDataAnnotations().ValidateOnStart()`. Cross-field rules use dedicated
 `IValidateOptions<T>` implementations. Invalid config now fails at startup with a message naming the property.
