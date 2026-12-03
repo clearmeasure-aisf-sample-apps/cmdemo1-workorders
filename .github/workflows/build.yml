@@ -206,7 +206,7 @@ jobs:
 
       # Publish test results
       - name: Test Reporter
-        uses: dorny/test-reporter@v2.1.1
+        uses: dorny/test-reporter@v3.2.0
         if: always()
         with:
           name: Linux CI Test Results
@@ -351,7 +351,7 @@ jobs:
           Build -UseSqlite
  
       - name: Test Reporter
-        uses: dorny/test-reporter@v2.1.1
+        uses: dorny/test-reporter@v3.2.0
         if: always()
         with:
           name: SQLite Test Results
@@ -413,7 +413,7 @@ jobs:
           Build -UseSqlite
 
       - name: Test Reporter
-        uses: dorny/test-reporter@v2.1.1
+        uses: dorny/test-reporter@v3.2.0
         if: always()
         with:
           name: ARM SQLite Test Results
@@ -624,7 +624,7 @@ jobs:
           Build
 
       - name: Test Reporter
-        uses: dorny/test-reporter@v2.1.1
+        uses: dorny/test-reporter@v3.2.0
         if: always()
         with:
           name: Windows LocalDB Test Results
@@ -732,7 +732,7 @@ jobs:
           Invoke-AcceptanceTests -ShardNumber ${{ matrix.shard }}
 
       - name: Test Reporter (Shard ${{ matrix.shard }}/6)
-        uses: dorny/test-reporter@v2.1.1
+        uses: dorny/test-reporter@v3.2.0
         if: always()
         with:
           name: Acceptance Test Results [shard ${{ matrix.shard }}/6]
@@ -808,7 +808,7 @@ jobs:
           Invoke-AcceptanceTests -ShardNumber ${{ matrix.shard }} -UseSqlite
 
       - name: Test Reporter (Shard ${{ matrix.shard }}/6)
-        uses: dorny/test-reporter@v2.1.1
+        uses: dorny/test-reporter@v3.2.0
         if: always()
         with:
           name: ARM Acceptance Test Results [shard ${{ matrix.shard }}/6]
