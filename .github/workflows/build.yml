@@ -499,7 +499,7 @@ jobs:
           fetch-depth: 0
 
       - name: Qodana Scan
-        uses: JetBrains/qodana-action@v2025.2
+        uses: JetBrains/qodana-action@v2026.3
         # Hard gate (#8846): failThreshold 0 + committed baseline (qodana.sarif.json).
         # Unchanged baselined findings do not fail; new/absent problems do.
         with:
