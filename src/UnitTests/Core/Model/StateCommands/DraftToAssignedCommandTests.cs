@@ -1,6 +1,10 @@
 using ClearMeasure.Bootcamp.Core.Model;
+using ClearMeasure.Bootcamp.Core.Model.Constants;
+using ClearMeasure.Bootcamp.Core.Model.Events;
 using ClearMeasure.Bootcamp.Core.Model.StateCommands;
 using ClearMeasure.Bootcamp.Core.Services;
+using ClearMeasure.Bootcamp.UnitTests.TestSupport;
+using Shouldly;
 
 namespace ClearMeasure.Bootcamp.UnitTests.Core.Model.StateCommands;
 
@@ -10,62 +14,91 @@ public class DraftToAssignedCommandTests : StateCommandBaseTests
     [Test]
     public void ShouldNotBeValidInWrongStatus()
     {
-        var employee = new Employee();
-        var order = new WorkOrder()
-        {
-            Status = WorkOrderStatus.Complete,
-            Creator = employee
-        };
+        var creator = EmployeeBuilder.Create("creator").WithRole("Creator", canCreate: true, canFulfill: false).Build();
+        var order = WorkOrderBuilder.For(creator, WorkOrderStatus.Complete).Build();
 
-        var command = new DraftToAssignedCommand(order, employee);
-        Assert.That(command.IsValid(), Is.False);
+        var command = new DraftToAssignedCommand(order, creator);
+
+        command.IsValid().ShouldBeFalse();
     }
 
     [Test]
     public void ShouldNotBeValidWithWrongEmployee()
     {
-        var employee = new Employee();
-        var differentEmployee = new Employee();
-        var order = new WorkOrder()
-        {
-            Status = WorkOrderStatus.Draft,
-            Assignee = employee
-        };
+        var creator = EmployeeBuilder.Create("creator").WithRole("Creator", canCreate: true, canFulfill: false).Build();
+        var other = EmployeeBuilder.Create("other").Build();
+        var assignee = EmployeeBuilder.Create("assignee").Build();
+        var order = WorkOrderBuilder.For(creator, WorkOrderStatus.Draft).AssignedTo(assignee).Build();
 
-        var command = new DraftToAssignedCommand(order, differentEmployee);
-        Assert.That(command.IsValid(), Is.False);
+        var command = new DraftToAssignedCommand(order, other);
+
+        command.IsValid().ShouldBeFalse();
     }
 
     [Test]
     public void ShouldBeValid()
     {
-        var employee = new Employee();
-        var order = new WorkOrder()
-        {
-            Status = WorkOrderStatus.Draft,
-            Creator = employee
-        };
+        var creator = EmployeeBuilder.Create("creator").WithRole("Creator", canCreate: true, canFulfill: false).Build();
+        var order = WorkOrderBuilder.For(creator, WorkOrderStatus.Draft).Build();
 
-        var command = new DraftToAssignedCommand(order, employee);
-        Assert.That(command.IsValid(), Is.True);
+        var command = new DraftToAssignedCommand(order, creator);
+
+        command.IsValid().ShouldBeTrue();
     }
 
     [Test]
     public void ShouldTransitionStateProperly()
     {
-        var employee = new Employee();
-        var order = new WorkOrder()
-        {
-            Number = "123",
-            Status = WorkOrderStatus.Draft,
-            Creator = employee
-        };
+        var creator = EmployeeBuilder.Create("creator").WithRole("Creator", canCreate: true, canFulfill: false).Build();
+        var assignee = EmployeeBuilder.Create("assignee").Build();
+        var order = WorkOrderBuilder.For(creator, WorkOrderStatus.Draft).AssignedTo(assignee).Build();
 
-        var command = new DraftToAssignedCommand(order, employee);
+        var command = new DraftToAssignedCommand(order, creator);
         command.Execute(new StateCommandContext());
 
-        Assert.That(order.Status, Is.EqualTo(WorkOrderStatus.Assigned));
-        Assert.That(order.AssignedDate, Is.Not.Null);
+        order.Status.ShouldBe(WorkOrderStatus.Assigned);
+        order.AssignedDate.ShouldNotBeNull();
+    }
+
+    [Test]
+    public void WhenAssigneeHasBotRole_ThenBotEventCarriesNumberAndBotId()
+    {
+        var creator = EmployeeBuilder.Create("creator").WithRole("Creator", canCreate: true, canFulfill: false).Build();
+        var bot = EmployeeBuilder.Create("bot").WithRole(Roles.Bot, canCreate: false, canFulfill: false).Build();
+        var order = WorkOrderBuilder.For(creator, WorkOrderStatus.Draft).AssignedTo(bot).Build();
+
+        var command = new DraftToAssignedCommand(order, creator);
+        command.Execute(new StateCommandContext());
+
+        var botEvent = command.StateTransitionEvent.ShouldBeOfType<WorkOrderAssignedToBotEvent>();
+        botEvent.WorkOrderNumber.ShouldBe(order.Number);
+        botEvent.BotUserId.ShouldBe(bot.Id);
+    }
+
+    [Test]
+    public void WhenAssigneeLacksBotRole_ThenEventIsNotBotEvent()
+    {
+        var creator = EmployeeBuilder.Create("creator").WithRole("Creator", canCreate: true, canFulfill: false).Build();
+        var assignee = EmployeeBuilder.Create("assignee").WithRole("Fulfiller", canCreate: false, canFulfill: true).Build();
+        var order = WorkOrderBuilder.For(creator, WorkOrderStatus.Draft).AssignedTo(assignee).Build();
+
+        var command = new DraftToAssignedCommand(order, creator);
+        command.Execute(new StateCommandContext());
+
+        command.StateTransitionEvent.ShouldBeNull();
+    }
+
+    [Test]
+    public void WhenAssigneeIsNull_ThenNoBotEventAndAssignedDateSet()
+    {
+        var creator = EmployeeBuilder.Create("creator").WithRole("Creator", canCreate: true, canFulfill: false).Build();
+        var order = WorkOrderBuilder.For(creator, WorkOrderStatus.Draft).AssignedTo(null).Build();
+
+        var command = new DraftToAssignedCommand(order, creator);
+        command.Execute(new StateCommandContext());
+
+        command.StateTransitionEvent.ShouldBeNull();
+        order.AssignedDate.ShouldNotBeNull();
     }
 
     protected override StateCommandBase GetStateCommand(WorkOrder order, Employee employee)
