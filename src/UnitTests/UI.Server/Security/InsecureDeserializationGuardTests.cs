@@ -70,10 +70,10 @@ public class InsecureDeserializationGuardTests
 
     /// <summary>
     /// A payload whose constructor has an observable side effect; the allow-list must reject it without running
-    /// that constructor. It is intentionally not a remotable request or event. It is public so
+    /// that constructor. It is intentionally not a remotable request or event. Type.GetType resolves non-public nested types, so
     /// <see cref="Type.GetType(string, bool)"/> can resolve it by assembly-qualified name.
     /// </summary>
-    public class StubSideEffectPayload
+    private class StubSideEffectPayload
     {
         /// <summary>Count of times the constructor has run.</summary>
         public static int Constructions { get; set; }

@@ -61,7 +61,7 @@ public class MitigationGuardTests
     private static ServiceProvider CorsServices(bool enabled, string[] origins)
     {
         var services = new ServiceCollection();
-        services.AddSingleton<IOptions<ServerCorsOptions>>(
+        services.AddSingleton(
             Options.Create(new ServerCorsOptions
             {
                 Enabled = enabled,
