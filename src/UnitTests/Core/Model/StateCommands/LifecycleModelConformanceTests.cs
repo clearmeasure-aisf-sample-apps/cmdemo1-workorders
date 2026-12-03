@@ -61,9 +61,9 @@ public class LifecycleModelConformanceTests
         var entries = System.Text.Json.JsonSerializer.Deserialize<List<Transition>>(json, JsonOpts)
             ?? throw new InvalidOperationException("transitions.json deserialized to null");
         return entries
-            .OrderBy(t => t.Command)
-            .ThenBy(t => t.From)
-            .ThenBy(t => t.To)
+            .OrderBy(t => t.Command, StringComparer.Ordinal)
+            .ThenBy(t => t.From, StringComparer.Ordinal)
+            .ThenBy(t => t.To, StringComparer.Ordinal)
             .ToList();
     }
 
@@ -72,13 +72,13 @@ public class LifecycleModelConformanceTests
         var coreAssembly = typeof(WorkOrderStatus).Assembly;
         var baseType = typeof(StateCommandBase);
         var commands = coreAssembly.GetTypes()
-            .Where(t => t.IsClass && !t.IsAbstract && t != baseType && baseType.IsAssignableFrom(t))
+            .Where(t => t is { IsClass: true, IsAbstract: false } && t != baseType && baseType.IsAssignableFrom(t))
             .Select(BuildTransition)
             .Where(t => t is not null)
             .Select(t => t!)
-            .OrderBy(t => t.Command)
-            .ThenBy(t => t.From)
-            .ThenBy(t => t.To)
+            .OrderBy(t => t.Command, StringComparer.Ordinal)
+            .ThenBy(t => t.From, StringComparer.Ordinal)
+            .ThenBy(t => t.To, StringComparer.Ordinal)
             .ToList();
         return commands;
     }
@@ -95,7 +95,7 @@ public class LifecycleModelConformanceTests
         var workOrder = ObjectMother.DraftWorkOrder(ObjectMother.Creator());
         var currentUser = ObjectMother.Creator();
         var instance = ctor.Invoke([workOrder, currentUser]);
-        var command = (StateCommandBase)instance!;
+        var command = (StateCommandBase)instance;
         var beginStatus = command.GetBeginStatus();
         var endStatusMethod = commandType.GetMethod("GetEndStatus",
             BindingFlags.NonPublic | BindingFlags.Instance);
