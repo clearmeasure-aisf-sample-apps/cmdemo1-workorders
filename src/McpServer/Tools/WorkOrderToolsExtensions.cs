@@ -13,6 +13,33 @@ namespace ClearMeasure.Bootcamp.McpServer.Tools;
 public static class WorkOrderToolsExtensions
 {
     /// <summary>
+    /// The eight work-order tools to register, in registration order: method, name, description, and any
+    /// limit-bearing parameter descriptions.
+    /// </summary>
+    private static readonly ToolRegistration[] Tools =
+    [
+        new(WorkOrderTools.ListWorkOrders, "list-work-orders",
+            "Lists all work orders, optionally filtered by status, creator username, and assignee username. Valid statuses: Draft, Assigned, InProgress, Complete.", []),
+        new(WorkOrderTools.GetWorkOrder, "get-work-order",
+            "Retrieves a single work order by its number, including full details.", []),
+        new(WorkOrderTools.CreateWorkOrder, "create-work-order", WorkOrderFieldRules.CreateWorkOrderToolDescription,
+            [("building", WorkOrderFieldRules.BuildingParameterDescription)]),
+        new(WorkOrderTools.CreateDatedWorkOrders, "create-dated-work-orders",
+            "Creates multiple dated assigned work orders in ONE transaction. Use this for scheduling (e.g. next N Saturdays). Looks up the assignee first; if missing, creates nothing. Pass dueDates as comma-separated yyyy-MM-dd values, or omit dueDates and set saturdayCount to create consecutive Saturdays in America/Chicago starting with the coming Saturday.", []),
+        new(WorkOrderTools.SaveWorkOrder, "save-work-order",
+            "Saves title, description, instructions, room, and due date on an existing draft work order without changing status. Requires the work order number and executing username (the creator). Optional patches: omit a field to leave it unchanged; empty description/instructions/room persists empty; empty due date clears. Use update-work-order to change priority, building, room, and due date together on existing work orders.", []),
+        new(WorkOrderTools.UpdateWorkOrder, "update-work-order", WorkOrderFieldRules.UpdateWorkOrderToolDescription,
+            [("building", WorkOrderFieldRules.BuildingParameterClearDescription)]),
+        new(WorkOrderTools.ExecuteWorkOrderCommand, "execute-work-order-command", WorkOrderFieldRules.ExecuteWorkOrderCommandToolDescription,
+            [("reason", WorkOrderFieldRules.ShelveReasonParameterDescription)]),
+        new(WorkOrderTools.ListWorkOrderAttachments, "list-work-order-attachments",
+            "Lists all attachment metadata for a given work order by its number.", []),
+    ];
+
+    private sealed record ToolRegistration(
+        Delegate Method, string Name, string Description, (string Parameter, string Description)[] ParameterDescriptions);
+
+    /// <summary>
     /// Registers the eight work-order MCP tools on <paramref name="builder"/>, preserving each tool's name and description.
     /// Limit-bearing descriptions come from <see cref="WorkOrderFieldRules"/>; the rest keep their literal text.
     /// Each tool is registered as a DI singleton built from the root <see cref="IServiceProvider"/> so the SDK
@@ -20,31 +47,24 @@ public static class WorkOrderToolsExtensions
     /// </summary>
     public static IMcpServerBuilder RegisterWorkOrderTools(this IMcpServerBuilder builder)
     {
-        builder.Services.AddSingleton(sp => McpServerTool.Create(WorkOrderTools.ListWorkOrders,
-            CreateOptions(sp, "list-work-orders",
-                "Lists all work orders, optionally filtered by status, creator username, and assignee username. Valid statuses: Draft, Assigned, InProgress, Complete.")));
-        builder.Services.AddSingleton(sp => McpServerTool.Create(WorkOrderTools.GetWorkOrder,
-            CreateOptions(sp, "get-work-order",
-                "Retrieves a single work order by its number, including full details.")));
-        builder.Services.AddSingleton(sp => McpServerTool.Create(WorkOrderTools.CreateWorkOrder,
-            CreateOptions(sp, "create-work-order", WorkOrderFieldRules.CreateWorkOrderToolDescription,
-                ("building", WorkOrderFieldRules.BuildingParameterDescription))));
-        builder.Services.AddSingleton(sp => McpServerTool.Create(WorkOrderTools.CreateDatedWorkOrders,
-            CreateOptions(sp, "create-dated-work-orders",
-                "Creates multiple dated assigned work orders in ONE transaction. Use this for scheduling (e.g. next N Saturdays). Looks up the assignee first; if missing, creates nothing. Pass dueDates as comma-separated yyyy-MM-dd values, or omit dueDates and set saturdayCount to create consecutive Saturdays in America/Chicago starting with the coming Saturday.")));
-        builder.Services.AddSingleton(sp => McpServerTool.Create(WorkOrderTools.SaveWorkOrder,
-            CreateOptions(sp, "save-work-order",
-                "Saves title, description, instructions, room, and due date on an existing draft work order without changing status. Requires the work order number and executing username (the creator). Optional patches: omit a field to leave it unchanged; empty description/instructions/room persists empty; empty due date clears. Use update-work-order to change priority, building, room, and due date together on existing work orders.")));
-        builder.Services.AddSingleton(sp => McpServerTool.Create(WorkOrderTools.UpdateWorkOrder,
-            CreateOptions(sp, "update-work-order", WorkOrderFieldRules.UpdateWorkOrderToolDescription,
-                ("building", WorkOrderFieldRules.BuildingParameterClearDescription))));
-        builder.Services.AddSingleton(sp => McpServerTool.Create(WorkOrderTools.ExecuteWorkOrderCommand,
-            CreateOptions(sp, "execute-work-order-command", WorkOrderFieldRules.ExecuteWorkOrderCommandToolDescription,
-                ("reason", WorkOrderFieldRules.ShelveReasonParameterDescription))));
-        builder.Services.AddSingleton(sp => McpServerTool.Create(WorkOrderTools.ListWorkOrderAttachments,
-            CreateOptions(sp, "list-work-order-attachments",
-                "Lists all attachment metadata for a given work order by its number.")));
+        foreach (var tool in Tools)
+        {
+            var t = tool;
+            builder.Services.AddSingleton(sp => McpServerTool.Create(t.Method,
+                CreateOptions(sp, t.Name, t.Description, t.ParameterDescriptions)));
+        }
         return builder;
+    }
+
+    /// <summary>
+    /// Returns the supplied description for <paramref name="parameter"/>'s name, or null when the name is null
+    /// or no description was supplied; the literal <c>[Description]</c> attributes on <see cref="WorkOrderTools"/>
+    /// then apply.
+    /// </summary>
+    private static string? GetParameterDescription(IReadOnlyDictionary<string, string> byName, string? parameter)
+    {
+        if (parameter is null) return null;
+        return byName.GetValueOrDefault(parameter);
     }
 
     /// <summary>
@@ -64,7 +84,7 @@ public static class WorkOrderToolsExtensions
             Description = description,
             SchemaCreateOptions = new AIJsonSchemaCreateOptions
             {
-                ParameterDescriptionProvider = p => p.Name is { } n && byName.TryGetValue(n, out var d) ? d : null
+                ParameterDescriptionProvider = p => GetParameterDescription(byName, p.Name)
             }
         };
     }
