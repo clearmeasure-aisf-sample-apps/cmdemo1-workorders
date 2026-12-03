@@ -16,6 +16,6 @@ public sealed class WorkOrdersByNumbersQueryValidator : AbstractValidator<WorkOr
             .Cascade(CascadeMode.Stop)
             .NotNull()
             .Must(numbers => numbers.Length <= WorkOrdersByNumbersQuery.MaxNumbers)
-            .WithMessage($"At most {WorkOrdersByNumbersQuery.MaxNumbers} numbers.");
+            .WithMessage(WorkOrdersByNumbersQuery.MaxNumbersMessage);
     }
 }

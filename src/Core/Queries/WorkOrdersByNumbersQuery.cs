@@ -13,4 +13,7 @@ public record WorkOrdersByNumbersQuery(string[] Numbers) : IRequest<WorkOrder[]>
 {
     /// <summary>Largest distinct-number set the handler will read in one query.</summary>
     public const int MaxNumbers = 100;
+
+    /// <summary>User-visible message when the number list exceeds <see cref="MaxNumbers"/>.</summary>
+    public static readonly string MaxNumbersMessage = $"At most {MaxNumbers} numbers.";
 }
