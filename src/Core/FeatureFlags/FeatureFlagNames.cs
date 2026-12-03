@@ -108,6 +108,10 @@ public static class FeatureFlagNames
     /// <summary>When enabled, the <c>/api/work-orders/status-counts</c> read API endpoint is available.</summary>
     public const string StatusCountsApi = "status-counts-api";
 
+    // Wave 5: Verification
+    /// <summary>When enabled, the RUM beacon endpoint (<c>/_rum</c>) and the browser RUM script are active.</summary>
+    public const string RumBeacon = "rum-beacon";
+
     /// <summary>Every catalog key, in the order the flags endpoint reports them.</summary>
     public static IReadOnlyList<string> All => FeatureFlagCatalog.All;
 }
