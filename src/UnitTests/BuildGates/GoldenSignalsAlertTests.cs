@@ -40,6 +40,6 @@ public class GoldenSignalsAlertTests
     {
         var bicep = File.ReadAllText(RepositoryCheckout.Current.PathOf(BicepPath));
 
-        bicep.Split("Microsoft.Insights/scheduledQueryRules@2023-03-15-preview", StringSplitOptions.None).Length.ShouldBe(5);
+        bicep.Split("Microsoft.Insights/scheduledQueryRules@2023-03-15-preview").Length.ShouldBe(5);
     }
 }
