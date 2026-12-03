@@ -146,7 +146,7 @@ public class DraftToAssignedCommandTests : StateCommandBaseTests
     {
         var botEvent = command.StateTransitionEvent as WorkOrderAssignedToBotEvent;
         botEvent.ShouldNotBeNull();
-        botEvent!.WorkOrderNumber.ShouldBe("WO-42");
+        botEvent.WorkOrderNumber.ShouldBe("WO-42");
         botEvent.BotUserId.ShouldBe(bot.Id);
     }
 
