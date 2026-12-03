@@ -58,7 +58,7 @@ public class ParserFuzzTests
 /// <c>FUZZ_SEED</c> (default 42). The seed is printed by <see cref="FuzzRunner.Run"/> so a
 /// failure can be reproduced with the same seed and iteration count.
 /// </summary>
-public static class FuzzConfig
+internal static class FuzzConfig
 {
     /// <summary>The number of mutated inputs per target (<c>FUZZ_ITERATIONS</c>, default 5000).</summary>
     public static int Iterations => EnvInt("FUZZ_ITERATIONS", 5000);
@@ -78,7 +78,7 @@ public static class FuzzConfig
 /// input to <paramref name="parse"/>, and collects any unexpected exception (with the input, escaped
 /// and truncated to 200 chars) or any input taking over 2 s. An empty result means the contract held.
 /// </summary>
-public static class FuzzRunner
+internal static class FuzzRunner
 {
     private const int MaxInputDisplayLength = 200;
     private static readonly TimeSpan PerInputBudget = TimeSpan.FromSeconds(2);
