@@ -36,7 +36,7 @@ public class AssigneeExperimentTests
     {
         var experiment = NewExperiment(new WorkOrderManageBus());
 
-        Should.NotThrow(() => experiment.LogExposure());
+        Should.NotThrow(experiment.LogExposure);
         experiment.Variant.ShouldBeNull();
     }
 

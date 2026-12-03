@@ -71,28 +71,24 @@ public sealed class AssigneeExperiment
     /// <summary>Logs the conversion event when the selected command is the assign command.</summary>
     public void LogConversion(WorkOrder workOrder, string? selectedCommand)
     {
-        if (_variant == null || selectedCommand != DraftToAssignedCommand.Name)
+        if (IsConversion(selectedCommand))
         {
-            return;
-        }
-
-        _logger.LogInformation(
+            _logger.LogInformation(
             "ExperimentConversion {Experiment} {Variant} {WorkOrderNumber} {MsFromOpenToAssign}",
             FeatureFlagNames.AbAssignPicker,
             _variant,
             workOrder.Number,
             MsSinceOpened());
-    }
-
-    private string? ResolveVariant(string? currentUserName, bool experimentEnabled)
-    {
-        if (!experimentEnabled || currentUserName == null)
-        {
-            return null;
         }
-
-        return ExperimentAssignment.Variant(FeatureFlagNames.AbAssignPicker, currentUserName);
     }
+
+    private bool IsConversion(string? selectedCommand) => _variant != null && selectedCommand == DraftToAssignedCommand.Name;
+
+    private static string? ResolveVariant(string? currentUserName, bool experimentEnabled) =>
+        experimentEnabled ? VariantFor(currentUserName) : null;
+
+    private static string? VariantFor(string? userName) =>
+        userName is null ? null : ExperimentAssignment.Variant(FeatureFlagNames.AbAssignPicker, userName);
 
     private async Task<IReadOnlyDictionary<string, int>> OpenWorkloadAsync(bool teamManagementEnabled)
     {

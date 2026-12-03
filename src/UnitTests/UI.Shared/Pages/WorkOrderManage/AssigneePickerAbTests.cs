@@ -18,7 +18,7 @@ public class AssigneePickerAbTests
         var options = await RenderAssigneeOptionsAsync(page);
 
         options.Select(option => option.GetAttribute("value")).ShouldBe(
-            new[] { "", "viewer-1", "fulfiller-1", "fulfiller-2", "fulfiller-3" });
+            ["", "viewer-1", "fulfiller-1", "fulfiller-2", "fulfiller-3"]);
         options.ShouldAllBe(option => !option.TextContent.Contains("suggested"));
     }
 
@@ -31,7 +31,7 @@ public class AssigneePickerAbTests
         var options = await RenderAssigneeOptionsAsync(page);
 
         options.Select(option => option.GetAttribute("value")).ShouldBe(
-            new[] { "", "viewer-1", "jpalermo", "fulfiller-2", "fulfiller-3" });
+            ["", "viewer-1", "jpalermo", "fulfiller-2", "fulfiller-3"]);
         options.ShouldAllBe(option => !option.TextContent.Contains("suggested"));
     }
 
@@ -46,7 +46,7 @@ public class AssigneePickerAbTests
         var options = await RenderAssigneeOptionsAsync(page);
 
         options.Select(option => option.GetAttribute("value")).ShouldBe(
-            new[] { "fulfiller-1", "fulfiller-3", "fulfiller-2" });
+            ["fulfiller-1", "fulfiller-3", "fulfiller-2"]);
     }
 
     [Test]
@@ -59,7 +59,7 @@ public class AssigneePickerAbTests
 
         options[0].TextContent.ShouldBe("fulfiller-1 Ful (suggested)");
         options.Select(option => option.TextContent.Contains("suggested")).ShouldBe(
-            new[] { true, false, false });
+            [true, false, false]);
     }
 
     private static WorkOrderManagePageContext NewPage(Employee user, bool flagEnabled) =>

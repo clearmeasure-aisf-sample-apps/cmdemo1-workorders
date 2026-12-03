@@ -87,7 +87,10 @@ public partial class WorkOrderManage : AppComponentBase, IAsyncDisposable
     }
 
     /// <summary>Whether a command button is disabled: while submitting, or Assign with no assignee selected.</summary>
-    private bool IsCommandDisabled(IStateCommand command) => _isSubmitting || (command is DraftToAssignedCommand && string.IsNullOrEmpty(Model.AssignedToUserName));
+    private bool IsCommandDisabled(IStateCommand command) => _isSubmitting || NeedsAssignee(command);
+
+    /// <summary>True for the assign command when no assignee is selected.</summary>
+    private bool NeedsAssignee(IStateCommand command) => command is DraftToAssignedCommand && string.IsNullOrEmpty(Model.AssignedToUserName);
 
     private WorkOrderDictation? CreateDictationIfEnabled() =>
         _flags.VoiceDictation
@@ -136,7 +139,6 @@ public partial class WorkOrderManage : AppComponentBase, IAsyncDisposable
         {
             workOrder.Number = number;
         }
-
         return workOrder;
     }
 

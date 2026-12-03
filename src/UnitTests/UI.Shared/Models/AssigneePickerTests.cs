@@ -15,8 +15,8 @@ public class AssigneePickerTests
         var options = AssigneePicker.VariantA(
         [WorkOrderManageSteps.NonFulfillingViewer("viewer-1"), WorkOrderManageSteps.DistinctFulfiller("fulfiller-1")]);
 
-        options.Select(option => option.Value).ShouldBe(new[] { "", "viewer-1", "fulfiller-1" });
-        options.Select(option => option.Text).ShouldBe(new[] { "", "viewer-1 View", "fulfiller-1 Ful" });
+        options.Select(option => option.Value).ShouldBe(["", "viewer-1", "fulfiller-1"]);
+        options.Select(option => option.Text).ShouldBe(["", "viewer-1 View", "fulfiller-1 Ful"]);
         options.ShouldAllBe(option => !option.Suggested);
     }
 
@@ -28,7 +28,7 @@ public class AssigneePickerTests
             currentUserName: "fulfiller-1",
             openWorkloadByUser: new Dictionary<string, int>());
 
-        options.Select(option => option.Value).ShouldBe(new[] { "fulfiller-1" });
+        options.Select(option => option.Value).ShouldBe(["fulfiller-1"]);
     }
 
     [Test]
@@ -49,7 +49,7 @@ public class AssigneePickerTests
             currentUserName: "nobody",
             openWorkloadByUser: workload);
 
-        options.Select(option => option.Value).ShouldBe(new[] { "fulfiller-3", "fulfiller-2", "fulfiller-1" });
+        options.Select(option => option.Value).ShouldBe(["fulfiller-3", "fulfiller-2", "fulfiller-1"]);
     }
 
     [Test]
@@ -68,7 +68,7 @@ public class AssigneePickerTests
             currentUserName: "fulfiller-1",
             openWorkloadByUser: workload);
 
-        options.Select(option => option.Value).ShouldBe(new[] { "fulfiller-1", "fulfiller-2" });
+        options.Select(option => option.Value).ShouldBe(["fulfiller-1", "fulfiller-2"]);
     }
 
     [Test]
@@ -82,7 +82,7 @@ public class AssigneePickerTests
             currentUserName: "nobody",
             openWorkloadByUser: new Dictionary<string, int>());
 
-        options.Select(option => option.Suggested).ShouldBe(new[] { true, false });
+        options.Select(option => option.Suggested).ShouldBe([true, false]);
     }
 
     [Test]
@@ -98,7 +98,7 @@ public class AssigneePickerTests
             currentUserName: "nobody",
             openWorkloadByUser: workload);
 
-        options.Select(option => option.Value).ShouldBe(new[] { "fulfiller-2", "fulfiller-1" });
+        options.Select(option => option.Value).ShouldBe(["fulfiller-2", "fulfiller-1"]);
     }
 
     [Test]
@@ -116,6 +116,6 @@ public class AssigneePickerTests
             currentUserName: "nobody",
             openWorkloadByUser: new Dictionary<string, int>());
 
-        options.Select(option => option.Value).ShouldBe(new[] { "alpha", "zeta" });
+        options.Select(option => option.Value).ShouldBe(["alpha", "zeta"]);
     }
 }

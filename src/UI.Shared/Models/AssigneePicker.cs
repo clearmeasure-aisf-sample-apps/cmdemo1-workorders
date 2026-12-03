@@ -32,5 +32,5 @@ public static class AssigneePicker
             .ToList();
 
     private static int OpenWorkload(string userName, IReadOnlyDictionary<string, int> openWorkloadByUser) =>
-        openWorkloadByUser.TryGetValue(userName, out var open) ? open : 0;
+        openWorkloadByUser.GetValueOrDefault(userName, 0);
 }
