@@ -1,6 +1,7 @@
 using System.Linq;
 using System.Text.Json;
 using ClearMeasure.Bootcamp.Core.Model;
+using ClearMeasure.Bootcamp.UnitTests.Core.Queries;
 using Shouldly;
 
 namespace ClearMeasure.Bootcamp.UnitTests.Core.Model;
@@ -31,20 +32,6 @@ public class WorkOrderStatusJsonTests
     }
 
     [Test]
-    public void ShouldSerializeNoneAsEmptyJsonStringAndRoundTripToNone()
-    {
-        var original = WorkOrderStatus.None;
-        var json = JsonSerializer.Serialize(original);
-
-        json.ShouldBe("\"\"");
-
-        var deserialized = RoundTrip<WorkOrderStatus>(json);
-
-        deserialized.ShouldBe(original);
-        ReferenceEquals(deserialized, WorkOrderStatus.None).ShouldBeTrue();
-    }
-
-    [Test]
     public void WhenSerializingAndDeserializingNoneShouldRoundTripToNone()
     {
         var original = WorkOrderStatus.None;
@@ -68,6 +55,12 @@ public class WorkOrderStatusJsonTests
         var deserialized = RoundTrip<WorkOrderStatus>(statusJson);
 
         ReferenceEquals(deserialized, status).ShouldBeTrue();
+    }
+
+    [Test]
+    public void ShouldBeRemotable()
+    {
+        RemotableRequestTests.AssertRemotable(WorkOrderStatus.Draft);
     }
 
     private static T RoundTrip<T>(string json) =>

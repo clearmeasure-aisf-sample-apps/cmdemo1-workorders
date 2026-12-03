@@ -21,43 +21,42 @@ public class WorkOrderStatusLookupTests
         statuses[4].ShouldBe(WorkOrderStatus.Cancelled);
     }
 
-    [Test]
-    public void CanParseOnKey()
+    [TestCaseSource(nameof(ParsableKeys))]
+    public void CanParseOnKey(string key, WorkOrderStatus expected)
     {
-        var draft = WorkOrderStatus.FromKey("draft");
-        draft.ShouldBe(WorkOrderStatus.Draft);
-
-        var assigned = WorkOrderStatus.FromKey("assigned");
-        assigned.ShouldBe(WorkOrderStatus.Assigned);
-
-        var inprogress = WorkOrderStatus.FromKey("inprogress");
-        inprogress.ShouldBe(WorkOrderStatus.InProgress);
-
-        var complete = WorkOrderStatus.FromKey("complete");
-        complete.ShouldBe(WorkOrderStatus.Complete);
+        WorkOrderStatus.FromKey(key).ShouldBe(expected);
     }
 
-    [Test]
-    public void FromCode_ShouldMatchExactAndNcharPaddedCodes()
+    private static IEnumerable<TestCaseData> ParsableKeys()
     {
-        WorkOrderStatus.FromCode("ASD").ShouldBe(WorkOrderStatus.Assigned);
-        WorkOrderStatus.FromCode("ASD ").ShouldBe(WorkOrderStatus.Assigned);
-        WorkOrderStatus.FromCode(" CNL").ShouldBe(WorkOrderStatus.Cancelled);
-        WorkOrderStatus.FromCode("CNL").ShouldBe(WorkOrderStatus.Cancelled);
-        WorkOrderStatus.FromCode("DRT").ShouldBe(WorkOrderStatus.Draft);
-        WorkOrderStatus.FromCode("DRT  ").ShouldBe(WorkOrderStatus.Draft);
+        yield return new TestCaseData("draft", WorkOrderStatus.Draft);
+        yield return new TestCaseData("assigned", WorkOrderStatus.Assigned);
+        yield return new TestCaseData("inprogress", WorkOrderStatus.InProgress);
+        yield return new TestCaseData("complete", WorkOrderStatus.Complete);
     }
 
-    [Test]
-    public void FromCode_ShouldTrimWhitespaceBeforeLookup()
+    [TestCaseSource(nameof(LookupCodes))]
+    public void FromCode_ShouldResolveExactPaddedAndTrimmedCodesToTheCanonicalInstance(string code, WorkOrderStatus expected)
     {
-        WorkOrderStatus.FromCode("DRT ").ShouldBe(WorkOrderStatus.Draft);
-        WorkOrderStatus.FromCode(" DRT").ShouldBe(WorkOrderStatus.Draft);
-        ReferenceEquals(WorkOrderStatus.FromCode("DRT "), WorkOrderStatus.Draft).ShouldBeTrue();
-        ReferenceEquals(WorkOrderStatus.FromCode(" DRT"), WorkOrderStatus.Draft).ShouldBeTrue();
-        WorkOrderStatus.FromCode("  DRT  ").ShouldBe(WorkOrderStatus.Draft);
-        WorkOrderStatus.FromCode("\tASD\n").ShouldBe(WorkOrderStatus.Assigned);
-        WorkOrderStatus.FromCode(" CNL ").ShouldBe(WorkOrderStatus.Cancelled);
+        var status = WorkOrderStatus.FromCode(code);
+
+        status.ShouldBe(expected);
+        ReferenceEquals(status, expected).ShouldBeTrue();
+    }
+
+    private static IEnumerable<TestCaseData> LookupCodes()
+    {
+        yield return new TestCaseData("DRT", WorkOrderStatus.Draft);
+        yield return new TestCaseData("DRT ", WorkOrderStatus.Draft);
+        yield return new TestCaseData("DRT  ", WorkOrderStatus.Draft);
+        yield return new TestCaseData(" DRT", WorkOrderStatus.Draft);
+        yield return new TestCaseData("  DRT  ", WorkOrderStatus.Draft);
+        yield return new TestCaseData("ASD", WorkOrderStatus.Assigned);
+        yield return new TestCaseData("ASD ", WorkOrderStatus.Assigned);
+        yield return new TestCaseData("\tASD\n", WorkOrderStatus.Assigned);
+        yield return new TestCaseData("CNL", WorkOrderStatus.Cancelled);
+        yield return new TestCaseData(" CNL", WorkOrderStatus.Cancelled);
+        yield return new TestCaseData(" CNL ", WorkOrderStatus.Cancelled);
     }
 
     [Test]
