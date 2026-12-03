@@ -99,6 +99,11 @@ public class Employee : EntityBase<Employee>, IComparable<Employee>
         return GetFullName();
     }
 
+    /// <summary>
+    /// Returns whether this employee has the bot role.
+    /// </summary>
+    public bool IsBot() => Roles.Any(role => role.Name == Constants.Roles.Bot);
+
     public bool CanCreateWorkOrder() => Roles.Any(role => role.CanCreateWorkOrder);
 
     /// <summary>

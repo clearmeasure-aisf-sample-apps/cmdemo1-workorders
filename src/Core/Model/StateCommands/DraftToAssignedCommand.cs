@@ -1,11 +1,10 @@
-using ClearMeasure.Bootcamp.Core.Model.Constants;
 using ClearMeasure.Bootcamp.Core.Model.Events;
 using ClearMeasure.Bootcamp.Core.Services;
 
 namespace ClearMeasure.Bootcamp.Core.Model.StateCommands;
 
 public record DraftToAssignedCommand(WorkOrder WorkOrder, Employee CurrentUser)
-: StateCommandBase(WorkOrder, CurrentUser)
+    : StateCommandBase(WorkOrder, CurrentUser)
 {
     public const string Name = "Assign";
 
@@ -30,14 +29,16 @@ public record DraftToAssignedCommand(WorkOrder WorkOrder, Employee CurrentUser)
         WorkOrder.AssignedDate = context.CurrentDateTime;
         base.OnExecute(context);
 
-        var assignedToAiBot = WorkOrder.Assignee?.Roles
-            .Any(x => x.Name == Roles.Bot) ?? false;
-
-        if (assignedToAiBot)
-        {
-            StateTransitionEvent = new WorkOrderAssignedToBotEvent(WorkOrder.Number ?? string.Empty, WorkOrder.Assignee!.Id);
-        }
+        StateTransitionEvent = BotAssignmentEvent() ?? StateTransitionEvent;
     }
+
+    private WorkOrderAssignedToBotEvent? BotAssignmentEvent()
+        => WorkOrder.Assignee is { } assignee ? BotEventFor(assignee) : null;
+
+    private WorkOrderAssignedToBotEvent? BotEventFor(Employee assignee)
+        => assignee.IsBot() ? new WorkOrderAssignedToBotEvent(NumberOrEmpty(), assignee.Id) : null;
+
+    private string NumberOrEmpty() => WorkOrder.Number ?? string.Empty;
 
     protected override bool UserCanExecute(Employee currentUser)
     {
