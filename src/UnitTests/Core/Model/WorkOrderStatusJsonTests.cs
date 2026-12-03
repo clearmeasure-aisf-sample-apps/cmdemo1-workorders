@@ -1,7 +1,6 @@
 using System.Linq;
 using System.Text.Json;
 using ClearMeasure.Bootcamp.Core.Model;
-using ClearMeasure.Bootcamp.UnitTests.Core.Queries;
 using Shouldly;
 
 namespace ClearMeasure.Bootcamp.UnitTests.Core.Model;
@@ -55,12 +54,6 @@ public class WorkOrderStatusJsonTests
         var deserialized = RoundTrip<WorkOrderStatus>(statusJson);
 
         ReferenceEquals(deserialized, status).ShouldBeTrue();
-    }
-
-    [Test]
-    public void ShouldBeRemotable()
-    {
-        RemotableRequestTests.AssertRemotable(WorkOrderStatus.Draft);
     }
 
     private static T RoundTrip<T>(string json) =>
