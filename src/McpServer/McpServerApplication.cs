@@ -65,6 +65,7 @@ public static class McpServerApplication
             })
             .WithRequestFilters(filters => filters.AddCallToolFilter(FeatureDisabledToolFilter.Create))
             .WithTools<WorkOrderTools>()
+            .WithTools<HistoryAuditTools>()
             .WithTools<EmployeeTools>()
             .WithTools<TeamTools>()
             .WithTools<VendorTools>()

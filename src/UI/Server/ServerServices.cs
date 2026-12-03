@@ -103,6 +103,7 @@ public static class ServerServices
             .WithHttpTransport()
             .WithRequestFilters(filters => filters.AddCallToolFilter(FeatureDisabledToolFilter.Create))
             .WithTools<WorkOrderTools>()
+            .WithTools<HistoryAuditTools>()
             .WithTools<EmployeeTools>()
             .WithTools<TeamTools>()
             .WithTools<VendorTools>()

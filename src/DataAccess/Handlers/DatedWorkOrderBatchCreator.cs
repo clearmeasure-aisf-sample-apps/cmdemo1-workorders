@@ -33,7 +33,7 @@ public sealed class DatedWorkOrderBatchCreator(
         }
 
         var workOrders = batch.CreateWorkOrders(time.GetUtcNow().DateTime, numberGenerator);
-        await SaveInOneTransactionAsync(workOrders, logger, cancellationToken);
+        await SaveInOneTransactionAsync(batch, workOrders, logger, cancellationToken);
         await PublishCreatedEventAsync(workOrders.Count, logger);
         return CreateDatedWorkOrdersResult.Created(workOrders);
     }
@@ -69,6 +69,7 @@ public sealed class DatedWorkOrderBatchCreator(
     }
 
     private async Task SaveInOneTransactionAsync(
+        DatedWorkOrderBatch batch,
         IReadOnlyList<WorkOrder> workOrders,
         ILogger logger,
         CancellationToken cancellationToken)
@@ -77,6 +78,9 @@ public sealed class DatedWorkOrderBatchCreator(
         try
         {
             dbContext.AddRange(workOrders);
+            // Save first so EF assigns the Ids the history rows reference.
+            await dbContext.SaveChangesAsync(cancellationToken);
+            dbContext.AddRange(workOrders.Select(order => CreationChange(order, batch.Assignee)));
             await dbContext.SaveChangesAsync(cancellationToken);
             await transaction.CommitAsync(cancellationToken);
         }
@@ -86,6 +90,17 @@ public sealed class DatedWorkOrderBatchCreator(
             await transaction.RollbackAsync(cancellationToken);
             throw;
         }
+    }
+
+    /// <summary>
+    /// The audit row for a dated work order created already in the Assigned status: the chain must start
+    /// from <see cref="WorkOrderStatus.None"/> even though no state command moved it there (#history-audit).
+    /// </summary>
+    private WorkOrderStatusChange CreationChange(WorkOrder workOrder, Employee assignee)
+    {
+        var transition = new WorkOrderStatusTransition(WorkOrderStatus.None, assignee, time.GetUtcNow().DateTime, null);
+        return transition.ChangeOf(workOrder)
+            ?? throw new InvalidOperationException("Expected a status change for a dated work order created in the Assigned status.");
     }
 
     private async Task PublishCreatedEventAsync(int count, ILogger logger)
