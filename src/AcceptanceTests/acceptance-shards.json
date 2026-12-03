@@ -384,6 +384,15 @@
       "longestArmSeconds": 11.4
     },
     {
+      "name": "ClearMeasure.Bootcamp.AcceptanceTests.App.DynamicExplorationTests",
+      "shard": 5,
+      "tests": 1,
+      "x64Seconds": 120.0,
+      "armSeconds": 120.0,
+      "longestX64Seconds": 120.0,
+      "longestArmSeconds": 120.0
+    },
+    {
       "name": "ClearMeasure.Bootcamp.AcceptanceTests.App.AccessibilityAxeTeamsTests",
       "shard": 5,
       "tests": 1,
