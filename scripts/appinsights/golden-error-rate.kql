@@ -1,0 +1,9 @@
+// Golden signal: error rate. Requests in the last 5 minutes, excluding /_healthcheck and /_telemetry.
+// Fires when failed requests are over 5% of all requests, with at least 20 requests in the window.
+requests
+| where timestamp > ago(5m)
+| where name !contains '/_healthcheck'
+| where name !contains '/_telemetry'
+| summarize total = count(), failed = countif(success == false)
+| where total >= 20
+| where todouble(failed) / total > 0.05
