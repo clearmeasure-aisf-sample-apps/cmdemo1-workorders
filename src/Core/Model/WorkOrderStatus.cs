@@ -125,26 +125,10 @@ public sealed class WorkOrderStatus : IEquatable<WorkOrderStatus>
 
     /// <inheritdoc />
     public bool Equals(WorkOrderStatus? other) =>
-        ReferenceEquals(this, other) || HasSameCode(other);
-
-    private bool HasSameCode(WorkOrderStatus? other) =>
-        other is not null
-        && CodesEqual(other.Code);
-
-    private bool CodesEqual(string otherCode) =>
-        string.Equals(NormalizeCode(Code), NormalizeCode(otherCode), StringComparison.Ordinal);
+        ReferenceEquals(this, other)
+        || other is not null && string.Equals(NormalizeCode(Code), NormalizeCode(other.Code), StringComparison.Ordinal);
 
     public override bool Equals(object? obj) => Equals(obj as WorkOrderStatus);
-
-    public override string ToString()
-    {
-        return Display;
-    }
-
-    public override int GetHashCode()
-    {
-        return NormalizeCode(Code).GetHashCode();
-    }
 
     /// <summary>
     /// Value equality by <see cref="Code"/> (not reference). Thin wrapper over
@@ -156,6 +140,16 @@ public sealed class WorkOrderStatus : IEquatable<WorkOrderStatus>
 
     public static bool operator !=(WorkOrderStatus? left, WorkOrderStatus? right) =>
         !(left == right);
+
+    public override string ToString()
+    {
+        return Display;
+    }
+
+    public override int GetHashCode()
+    {
+        return NormalizeCode(Code).GetHashCode();
+    }
 
     /// <summary>
     /// True when this status is one of the open statuses (<see cref="Draft"/>, <see cref="Assigned"/>,

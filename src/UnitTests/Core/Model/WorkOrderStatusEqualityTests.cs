@@ -53,6 +53,21 @@ public class WorkOrderStatusEqualityTests
         separateInstance.GetHashCode().ShouldBe(source.GetHashCode());
     }
 
+    [Test]
+    public void ShouldConsiderInstancesEqualWhenOnlyNormalizedCodeMatches()
+    {
+        var first = ObjectMother.SeparateWorkOrderStatus("DRT", "draft", "Draft", 1);
+        var second = ObjectMother.SeparateWorkOrderStatus("DRT", "drt-key", "Draft Status", 2);
+        var padded = ObjectMother.SeparateWorkOrderStatus("DRT ", "draft", "Draft", 1);
+
+        first.Equals(second).ShouldBeTrue();
+        (first == second).ShouldBeTrue();
+        first.GetHashCode().ShouldBe(second.GetHashCode());
+        padded.Equals(WorkOrderStatus.Draft).ShouldBeTrue();
+        (padded == WorkOrderStatus.Draft).ShouldBeTrue();
+        padded.GetHashCode().ShouldBe(WorkOrderStatus.Draft.GetHashCode());
+    }
+
     private static IEnumerable<WorkOrderStatus> AllCanonicalStatuses() =>
         WorkOrderStatus.GetAllItems();
 
