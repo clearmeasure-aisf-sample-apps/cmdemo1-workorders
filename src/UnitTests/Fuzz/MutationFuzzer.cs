@@ -8,7 +8,7 @@ namespace ClearMeasure.Bootcamp.UnitTests.Fuzz;
 public static class MutationFuzzer
 {
     /// <summary>The maximum length (chars) of any mutated input this fuzzer produces.</summary>
-    public const int MaxInputLength = 100_000;
+    private const int MaxInputLength = 100_000;
 
     private static readonly char[] SpecialChars =
     [

@@ -75,7 +75,7 @@ internal static class FuzzConfig
 
 /// <summary>
 /// Runs a fuzz campaign: mutates the seed corpus with a fixed-seed <see cref="Random"/>, feeds each
-/// input to <paramref name="parse"/>, and collects any unexpected exception (with the input, escaped
+/// input to the parse callback, and collects any unexpected exception (with the input, escaped
 /// and truncated to 200 chars) or any input taking over 2 s. An empty result means the contract held.
 /// </summary>
 internal static class FuzzRunner
