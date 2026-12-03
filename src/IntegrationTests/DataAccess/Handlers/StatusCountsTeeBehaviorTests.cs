@@ -21,7 +21,7 @@ public class StatusCountsTeeBehaviorTests
         var behavior = CreateBehavior(new Dictionary<string, string?>());
         var control = new Dictionary<string, int> { ["Draft"] = 1 };
 
-        var result = await behavior.Handle(null!, next: () => Task.FromResult(control), cancellationToken: default);
+        var result = await behavior.Handle(null!, next: () => Task.FromResult(control), cancellationToken: CancellationToken.None);
 
         result.ShouldBe(control);
     }
@@ -33,7 +33,7 @@ public class StatusCountsTeeBehaviorTests
             new Dictionary<string, string?> { ["Teeing:StatusCounts:Enabled"] = "true" });
         var control = await ControlCountsAsync();
 
-        var result = await behavior.Handle(null!, next: () => Task.FromResult(control), cancellationToken: default);
+        var result = await behavior.Handle(null!, next: () => Task.FromResult(control), cancellationToken: CancellationToken.None);
 
         result.ShouldBe(control);
     }
@@ -45,7 +45,7 @@ public class StatusCountsTeeBehaviorTests
             new Dictionary<string, string?> { ["Teeing:StatusCounts:Enabled"] = "true" });
         var control = new Dictionary<string, int> { ["Draft"] = 99, ["Complete"] = 1 };
 
-        var result = await behavior.Handle(null!, next: () => Task.FromResult(control), cancellationToken: default);
+        var result = await behavior.Handle(null!, next: () => Task.FromResult(control), cancellationToken: CancellationToken.None);
 
         result.ShouldBe(control);
     }

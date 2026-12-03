@@ -21,7 +21,7 @@ public class TeeComparisonTests
         var control = new Dictionary<string, int> { ["Draft"] = 1, ["Complete"] = 2 };
         var candidate = new Dictionary<string, int> { ["Draft"] = 5, ["Complete"] = 2 };
 
-        TeeComparison.MismatchedKeys(control, candidate).ShouldBe(new[] { "Draft" });
+        TeeComparison.MismatchedKeys(control, candidate).ShouldBe(["Draft"]);
     }
 
     [Test]
@@ -30,6 +30,6 @@ public class TeeComparisonTests
         var control = new Dictionary<string, int> { ["Draft"] = 1 };
         var candidate = new Dictionary<string, int> { ["Draft"] = 1, ["Cancelled"] = 0 };
 
-        TeeComparison.MismatchedKeys(control, candidate).ShouldBe(new[] { "Cancelled" });
+        TeeComparison.MismatchedKeys(control, candidate).ShouldBe(["Cancelled"]);
     }
 }
