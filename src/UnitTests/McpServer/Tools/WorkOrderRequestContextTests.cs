@@ -13,10 +13,10 @@ public class WorkOrderRequestContextTests
         var draft = WorkOrderToolMother.Draft(creator);
         var bus = new StubToolBus().With(draft);
 
-        var (context, error) = await WorkOrderRequestContext.LoadAsync(bus, "WO-1", "jsmith");
+        var result = await WorkOrderRequestContext.LoadAsync(bus, "WO-1", "jsmith");
 
-        error.ShouldBeNull();
-        context.ShouldBe(new WorkOrderRequestContext(draft, creator));
+        result.Error.ShouldBeNull();
+        result.Context.ShouldBe(new WorkOrderRequestContext(draft, creator));
     }
 
     [Test]
@@ -24,10 +24,10 @@ public class WorkOrderRequestContextTests
     {
         var bus = new StubToolBus().With(WorkOrderToolMother.Creator());
 
-        var (context, error) = await WorkOrderRequestContext.LoadAsync(bus, "WO-404", "jsmith");
+        var result = await WorkOrderRequestContext.LoadAsync(bus, "WO-404", "jsmith");
 
-        context.ShouldBeNull();
-        error.ShouldBe("No work order found with number 'WO-404'.");
+        result.Context.ShouldBeNull();
+        result.Error.ShouldBe("No work order found with number 'WO-404'.");
     }
 
     [Test]
@@ -35,10 +35,10 @@ public class WorkOrderRequestContextTests
     {
         var bus = new StubToolBus().With(WorkOrderToolMother.Draft(WorkOrderToolMother.Creator()));
 
-        var (context, error) = await WorkOrderRequestContext.LoadAsync(bus, "WO-1", "nobody");
+        var result = await WorkOrderRequestContext.LoadAsync(bus, "WO-1", "nobody");
 
-        context.ShouldBeNull();
-        error.ShouldBe("Employee with username 'nobody' not found.");
+        result.Context.ShouldBeNull();
+        result.Error.ShouldBe("Employee with username 'nobody' not found.");
     }
 
     [TestCase("")]
@@ -47,9 +47,9 @@ public class WorkOrderRequestContextTests
     {
         var bus = new StubToolBus();
 
-        var (_, error) = await WorkOrderRequestContext.LoadForEditAsync(bus, number, "jsmith");
+        var result = await WorkOrderRequestContext.LoadForEditAsync(bus, number, "jsmith");
 
-        error.ShouldBe("Work order number is required.");
+        result.Error.ShouldBe("Work order number is required.");
         bus.SentRequests.ShouldBeEmpty();
     }
 }

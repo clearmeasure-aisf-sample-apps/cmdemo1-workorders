@@ -145,9 +145,9 @@ public class WorkOrderTools
             RoomNumber = new RoomNumberPatch(roomNumber),
             DueDate = new DueDatePatch(dueDate)
         };
-        var (context, error) = await WorkOrderRequestContext.LoadForEditAsync(bus, workOrderNumber, executingUsername);
-        error ??= patch.ErrorFor(context!.WorkOrder, context.ExecutingUser);
-        return error ?? WorkOrderJson.Detail((await bus.Send(patch.ApplyAsSave(context!))).WorkOrder);
+        var result = await WorkOrderRequestContext.LoadForEditAsync(bus, workOrderNumber, executingUsername);
+        var error = result.Error ?? patch.ErrorFor(result.Context!.WorkOrder, result.Context!.ExecutingUser);
+        return error ?? WorkOrderJson.Detail((await bus.Send(patch.ApplyAsSave(result.Context!))).WorkOrder);
     }
 
     [McpServerTool(Name = "update-work-order"), Description(WorkOrderFieldRules.UpdateWorkOrderToolDescription)]
@@ -161,9 +161,9 @@ public class WorkOrderTools
         [Description("Optional due date as yyyy-MM-dd; empty clears")] string? dueDate = null)
     {
         var patch = new UpdateWorkOrderPatch(priority, building, new RoomNumberPatch(roomNumber), new DueDatePatch(dueDate));
-        var (context, error) = await WorkOrderRequestContext.LoadForEditAsync(bus, workOrderNumber, executingUsername);
-        error ??= patch.ErrorFor(context!.WorkOrder, context.ExecutingUser);
-        return error ?? WorkOrderJson.Detail((await bus.Send(patch.ApplyAsSave(context!))).WorkOrder);
+        var result = await WorkOrderRequestContext.LoadForEditAsync(bus, workOrderNumber, executingUsername);
+        var error = result.Error ?? patch.ErrorFor(result.Context!.WorkOrder, result.Context!.ExecutingUser);
+        return error ?? WorkOrderJson.Detail((await bus.Send(patch.ApplyAsSave(result.Context!))).WorkOrder);
     }
 
     [McpServerTool(Name = "execute-work-order-command"), Description(WorkOrderFieldRules.ExecuteWorkOrderCommandToolDescription)]

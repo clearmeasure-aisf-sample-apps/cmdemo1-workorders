@@ -32,12 +32,17 @@ internal static class WorkOrderCommandExecutor
             return reason.Error;
         }
 
-        var (context, error) = await WorkOrderRequestContext.LoadAsync(
+        var result = await WorkOrderRequestContext.LoadAsync(
             bus,
             request.WorkOrderNumber,
             request.ExecutingUsername);
-        error ??= await AssignWhenRequestedAsync(bus, request, context?.WorkOrder);
-        return error ?? await RunAsync(bus, request.CommandName, context!, reason.Text);
+        if (result.Error != null)
+        {
+            return result.Error;
+        }
+
+        var error = await AssignWhenRequestedAsync(bus, request, result.Context?.WorkOrder);
+        return error ?? await RunAsync(bus, request.CommandName, result.Context!, reason.Text);
     }
 
     private static async Task<string?> AssignWhenRequestedAsync(IBus bus, WorkOrderCommandRequest request, WorkOrder? workOrder)
