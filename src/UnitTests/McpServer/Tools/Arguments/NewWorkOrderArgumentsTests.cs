@@ -143,7 +143,7 @@ public class NewWorkOrderArgumentsTests
     {
         var description = new string('d', WorkOrder.DescriptionMaxLength + 1);
 
-        var error = NewWorkOrderArguments.DescriptionError(description);
+        var error = DescriptionArgument.Parse(description).Error;
 
         error.ShouldBe(WorkOrderDescriptionRule.Message);
     }

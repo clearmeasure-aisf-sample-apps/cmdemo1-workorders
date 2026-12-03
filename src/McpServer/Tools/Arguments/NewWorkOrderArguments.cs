@@ -24,9 +24,12 @@ internal sealed record NewWorkOrderArguments
 
     public string? Building { get; init; }
 
+    private DescriptionArgument? _description;
     private PriorityArgument? _priority;
     private BuildingArgument? _building;
     private (DateOnly? Value, string? Error)? _dueDateParse;
+
+    private DescriptionArgument ParsedDescription => _description ??= DescriptionArgument.Parse(Description);
 
     private PriorityArgument ParsedPriority => _priority ??= PriorityArgument.Parse(Priority);
 
@@ -42,7 +45,7 @@ internal sealed record NewWorkOrderArguments
     /// due-date, priority, and building parse results.
     /// </summary>
     public string? Error =>
-        DescriptionError(Description)
+        ParsedDescription.Error
         ?? DueDateError()
         ?? ParsedPriority.Error
         ?? ParsedBuilding.Error;
@@ -53,7 +56,7 @@ internal sealed record NewWorkOrderArguments
         return new WorkOrder
         {
             Title = Title,
-            Description = Description,
+            Description = ParsedDescription.Value,
             Instructions = Instructions,
             Creator = creator,
             Status = WorkOrderStatus.Draft,
@@ -64,12 +67,6 @@ internal sealed record NewWorkOrderArguments
             Building = ParsedBuilding.Value
         };
     }
-
-    /// <summary>A work-order description is required and at most <see cref="WorkOrderDescriptionRule.MaxLength"/> characters.</summary>
-    public static string? DescriptionError(string? description) =>
-        string.IsNullOrWhiteSpace(description)
-            ? WorkOrderFieldMessages.DescriptionRequired
-            : WorkOrderDescriptionRule.Validate(description);
 
     private string? DueDateError() => ParsedDueDate.Error;
 }

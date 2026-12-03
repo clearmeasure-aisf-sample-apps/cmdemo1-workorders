@@ -102,7 +102,7 @@ public class WorkOrderTools
         try
         {
             var (dates, resolveError) = DatedWorkOrderScheduling.ResolveDueDates(timeProvider, dueDates, saturdayCount);
-            var error = resolveError ?? NewWorkOrderArguments.DescriptionError(description);
+            var error = resolveError ?? DescriptionArgument.Parse(description).Error;
             return error ?? DatedWorkOrderScheduling.FormatResult(await bus.Send(
                 new CreateDatedWorkOrdersCommand(creatorUsername, assigneeUsername, title, description, dates)));
         }
