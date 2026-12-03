@@ -62,7 +62,7 @@ public sealed class OptionsValidationTests
     [Test]
     public async Task DefaultsShouldValidate()
     {
-        var empty = new Dictionary<string, string?>();
+        IReadOnlyDictionary<string, string?> empty = new Dictionary<string, string?>();
         var tasks = new[]
         {
             ConfigTestHost.StartAsync(empty, BindAndValidate<ApiRateLimitingOptions>(ApiRateLimitingOptions.SectionName)),
@@ -88,7 +88,7 @@ public sealed class OptionsValidationTests
     {
         var exception = await ConfigTestHost.StartAsync(new Dictionary<string, string?> { [key] = "0" }, register);
         exception.ShouldNotBeNull();
-        exception!.Message.ShouldContain(expectedProperty);
+        exception.Message.ShouldContain(expectedProperty);
     }
 
     /// <summary>One case per Range-guarded numeric property: the registration, the config key, and the property name.</summary>
@@ -110,7 +110,7 @@ public sealed class OptionsValidationTests
             new Dictionary<string, string?> { ["LlmHealthCheck:CacheDuration"] = "00:00:00" },
             RegisterWithValidator<LlmHealthCheckOptions, LlmHealthCheckOptionsValidator>("LlmHealthCheck"));
         exception.ShouldNotBeNull();
-        exception!.Message.ShouldContain(nameof(LlmHealthCheckOptions.CacheDuration));
+        exception.Message.ShouldContain(nameof(LlmHealthCheckOptions.CacheDuration));
     }
 
     /// <summary>A zero PollInterval in AutoReformatOptions throws naming PollInterval.</summary>
@@ -121,7 +121,7 @@ public sealed class OptionsValidationTests
             new Dictionary<string, string?> { [AutoReformatOptions.SectionName + ":PollIntervalSeconds"] = "0" },
             RegisterAutoReformat());
         exception.ShouldNotBeNull();
-        exception!.Message.ShouldContain(nameof(AutoReformatOptions.PollInterval));
+        exception.Message.ShouldContain(nameof(AutoReformatOptions.PollInterval));
     }
 
     /// <summary>A zero ErrorRetryDelay in AutoReformatOptions throws naming ErrorRetryDelay.</summary>
@@ -132,6 +132,6 @@ public sealed class OptionsValidationTests
             new Dictionary<string, string?> { [AutoReformatOptions.SectionName + ":ErrorRetryDelaySeconds"] = "0" },
             RegisterAutoReformat());
         exception.ShouldNotBeNull();
-        exception!.Message.ShouldContain(nameof(AutoReformatOptions.ErrorRetryDelay));
+        exception.Message.ShouldContain(nameof(AutoReformatOptions.ErrorRetryDelay));
     }
 }

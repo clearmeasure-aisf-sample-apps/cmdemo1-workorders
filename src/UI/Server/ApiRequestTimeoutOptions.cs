@@ -14,7 +14,7 @@ public sealed class ApiRequestTimeoutOptions
     public bool Enabled { get; set; } = true;
 
     /// <summary>Timeout duration for API requests when <see cref="Enabled"/> is true. Zero means no timeout policy is added.</summary>
-    // ReSharper disable once AutoPropertyCanBeMadeGetOnly.Global -- required for IOptions<T> configuration binding
     [Range(0, int.MaxValue)]
+    // ReSharper disable once AutoPropertyCanBeMadeGetOnly.Global -- required for IOptions<T> configuration binding
     public int TimeoutSeconds { get; set; } = 120;
 }

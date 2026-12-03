@@ -16,15 +16,14 @@ public sealed class StartupFailsOnInvalidConfigTests
     [Test]
     public async Task InvalidPermitLimitShouldFailStartup()
     {
-        Action<IConfiguration, IServiceCollection> register = (config, services) =>
-        {
+        var exception = await ConfigTestHost.StartAsync(new Dictionary<string, string?> { ["ApiRateLimiting:PermitLimit"] = "0" }, Register);
+        exception.ShouldNotBeNull();
+        exception.Message.ShouldContain(nameof(ApiRateLimitingOptions.PermitLimit));
+
+        static void Register(IConfiguration config, IServiceCollection services) =>
             services.AddOptions<ApiRateLimitingOptions>()
                 .Bind(config.GetSection(ApiRateLimitingOptions.SectionName))
                 .ValidateDataAnnotations()
                 .ValidateOnStart();
-        };
-        var exception = await ConfigTestHost.StartAsync(new Dictionary<string, string?> { ["ApiRateLimiting:PermitLimit"] = "0" }, register);
-        exception.ShouldNotBeNull();
-        exception!.Message.ShouldContain(nameof(ApiRateLimitingOptions.PermitLimit));
     }
 }
