@@ -11,7 +11,6 @@ namespace ClearMeasure.Bootcamp.UI.Server.Chaos;
 /// <param name="featureFlagEvaluator">Runtime feature flag evaluator.</param>
 public sealed class ChaosFaultInjectionMiddleware(RequestDelegate next, IFeatureFlagEvaluator featureFlagEvaluator)
 {
-    private readonly RequestDelegate _next = next;
     /// <summary>Request header that selects the fault kind and optional latency in milliseconds.</summary>
     public const string HeaderName = "X-Chaos-Fault";
 
@@ -51,9 +50,12 @@ public sealed class ChaosFaultInjectionMiddleware(RequestDelegate next, IFeature
             ["db"] = (m, c, _, _) => m.DbAsync(c),
         };
 
+    /// <summary>Passes the request to the next middleware unchanged.</summary>
+    private Task PassThroughAsync(HttpContext context) => next(context);
+
     /// <summary>Dispatches the resolved fault to its handler, defaulting to the passthrough.</summary>
     private Task ApplyAsync(string fault, HttpContext context, ChaosFaultState faultState) =>
-        Faults.GetValueOrDefault(KindOf(fault), (_, c, _, _) => _next(c))(this, context, faultState, fault);
+        Faults.GetValueOrDefault(KindOf(fault), (m, c, _, _) => m.PassThroughAsync(c))(this, context, faultState, fault);
 
     /// <summary>Applies the requested fault, if any. <paramref name="faultState"/> is request-scoped, so it is
     /// injected per call rather than into this singleton middleware's constructor.</summary>
@@ -89,12 +91,12 @@ public sealed class ChaosFaultInjectionMiddleware(RequestDelegate next, IFeature
             await Task.Delay(delay, context.RequestAborted).ConfigureAwait(false);
         }
 
-        await _next(context).ConfigureAwait(false);
+        await next(context).ConfigureAwait(false);
     }
 
     private Task DbAsync(HttpContext context)
     {
         context.Items[ItemsKey] = "db";
-        return _next(context);
+        return next(context);
     }
 }
