@@ -39,5 +39,6 @@ public class WorkOrdersByNumbersQueryValidatorTests
         var result = validator.TestValidate(new WorkOrdersByNumbersQuery(numbers));
 
         result.ShouldHaveValidationErrorFor(query => query.Numbers);
+        result.Errors.Single(x => x.PropertyName == nameof(WorkOrdersByNumbersQuery.Numbers)).ErrorMessage.ShouldBe(WorkOrdersByNumbersQuery.MaxNumbersMessage);
     }
 }
