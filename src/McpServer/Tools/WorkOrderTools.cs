@@ -146,13 +146,8 @@ public class WorkOrderTools
             DueDate = new DueDatePatch(dueDate)
         };
         var result = await WorkOrderRequestContext.LoadForEditAsync(bus, workOrderNumber, executingUsername);
-        if (result.Error != null)
-        {
-            return result.Error;
-        }
-        var context = result.Context ?? throw new InvalidOperationException("Work order context unexpectedly missing after a successful load.");
-        var error = patch.ErrorFor(context.WorkOrder, context.ExecutingUser);
-        return error ?? WorkOrderJson.Detail((await bus.Send(patch.ApplyAsSave(context))).WorkOrder);
+        var error = result.Error ?? patch.ErrorFor(result.Context!.WorkOrder, result.Context!.ExecutingUser);
+        return error ?? WorkOrderJson.Detail((await bus.Send(patch.ApplyAsSave(result.Context!))).WorkOrder);
     }
 
     [McpServerTool(Name = "update-work-order"), Description(WorkOrderFieldRules.UpdateWorkOrderToolDescription)]
@@ -167,13 +162,8 @@ public class WorkOrderTools
     {
         var patch = new UpdateWorkOrderPatch(priority, building, new RoomNumberPatch(roomNumber), new DueDatePatch(dueDate));
         var result = await WorkOrderRequestContext.LoadForEditAsync(bus, workOrderNumber, executingUsername);
-        if (result.Error != null)
-        {
-            return result.Error;
-        }
-        var context = result.Context ?? throw new InvalidOperationException("Work order context unexpectedly missing after a successful load.");
-        var error = patch.ErrorFor(context.WorkOrder, context.ExecutingUser);
-        return error ?? WorkOrderJson.Detail((await bus.Send(patch.ApplyAsSave(context))).WorkOrder);
+        var error = result.Error ?? patch.ErrorFor(result.Context!.WorkOrder, result.Context!.ExecutingUser);
+        return error ?? WorkOrderJson.Detail((await bus.Send(patch.ApplyAsSave(result.Context!))).WorkOrder);
     }
 
     [McpServerTool(Name = "execute-work-order-command"), Description(WorkOrderFieldRules.ExecuteWorkOrderCommandToolDescription)]
