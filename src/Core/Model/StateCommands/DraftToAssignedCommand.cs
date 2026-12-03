@@ -25,10 +25,10 @@ public record DraftToAssignedCommand(WorkOrder WorkOrder, Employee CurrentUser)
 
     public override CommandRole Role => CommandRole.Forward;
 
-    public override void Execute(StateCommandContext context)
+    protected override void OnExecute(StateCommandContext context)
     {
         WorkOrder.AssignedDate = context.CurrentDateTime;
-        base.Execute(context);
+        base.OnExecute(context);
 
         var assignedToAiBot = WorkOrder.Assignee?.Roles
             .Any(x => x.Name == Roles.Bot) ?? false;

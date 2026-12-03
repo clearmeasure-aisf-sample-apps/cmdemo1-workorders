@@ -39,6 +39,7 @@ public class StateCommandHandlerForSaveTests : IntegratedTestBase
         var expectedTitle = new string('T', WorkOrder.TitleMaxLength);
         var workOrder = Faker<WorkOrder>();
         workOrder.Id = Guid.Empty;
+        workOrder.Status = WorkOrderStatus.Draft;
         workOrder.Creator = currentUser;
         workOrder.Title = expectedTitle;
 
@@ -62,6 +63,7 @@ public class StateCommandHandlerForSaveTests : IntegratedTestBase
         var expectedBuilding = new string('B', WorkOrder.BuildingMaxLength);
         var workOrder = Faker<WorkOrder>();
         workOrder.Id = Guid.Empty;
+        workOrder.Status = WorkOrderStatus.Draft;
         workOrder.Creator = currentUser;
         workOrder.Building = expectedBuilding;
 

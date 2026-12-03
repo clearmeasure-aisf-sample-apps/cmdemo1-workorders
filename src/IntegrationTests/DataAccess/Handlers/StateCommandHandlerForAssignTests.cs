@@ -30,6 +30,7 @@ public class StateCommandHandlerForAssignTests : IntegratedTestBase
     {
         var o = Faker<WorkOrder>();
         o.Id = Guid.Empty;
+        o.Status = WorkOrderStatus.Draft;
         var currentUser = Faker<Employee>();
         o.Creator = currentUser;
         await using (var context = TestHost.GetRequiredService<DbContext>())
@@ -57,6 +58,7 @@ public class StateCommandHandlerForAssignTests : IntegratedTestBase
     {
         var o = Faker<WorkOrder>();
         o.Id = Guid.Empty;
+        o.Status = WorkOrderStatus.Draft;
         var currentUser = Faker<Employee>();
         o.Creator = currentUser;
         await using (var context = TestHost.GetRequiredService<DbContext>())
