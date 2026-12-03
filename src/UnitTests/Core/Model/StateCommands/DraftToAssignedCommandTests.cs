@@ -76,6 +76,21 @@ public class DraftToAssignedCommandTests : StateCommandBaseTests
     }
 
     [Test]
+    public void WhenBotAssignedAndNumberIsNull_ThenBotEventHasEmptyNumber()
+    {
+        var creator = EmployeeBuilder.Create("creator").WithRole("Creator", canCreate: true, canFulfill: false).Build();
+        var bot = EmployeeBuilder.Create("bot").WithRole(Roles.Bot, canCreate: false, canFulfill: false).Build();
+        var order = WorkOrderBuilder.For(creator, WorkOrderStatus.Draft).AssignedTo(bot).Build();
+        order.Number = null;
+
+        var command = new DraftToAssignedCommand(order, creator);
+        command.Execute(new StateCommandContext());
+
+        var botEvent = command.StateTransitionEvent.ShouldBeOfType<WorkOrderAssignedToBotEvent>();
+        botEvent.WorkOrderNumber.ShouldBe(string.Empty);
+    }
+
+    [Test]
     public void WhenAssigneeLacksBotRole_ThenEventIsNotBotEvent()
     {
         var creator = EmployeeBuilder.Create("creator").WithRole("Creator", canCreate: true, canFulfill: false).Build();
