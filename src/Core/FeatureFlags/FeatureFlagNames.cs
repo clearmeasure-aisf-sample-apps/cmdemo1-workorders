@@ -108,6 +108,11 @@ public static class FeatureFlagNames
     /// <summary>When enabled, the <c>/api/work-orders/status-counts</c> read API endpoint is available.</summary>
     public const string StatusCountsApi = "status-counts-api";
 
+    // Wave 5: Verification
+    /// <summary>When enabled, chaos fault injection (latency, error, db) is active for requests carrying the
+    /// <c>X-Chaos-Fault</c> header. Never enabled in production configuration; default off.</summary>
+    public const string ChaosFaultInjection = "chaos-fault-injection";
+
     /// <summary>Every catalog key, in the order the flags endpoint reports them.</summary>
     public static IReadOnlyList<string> All => FeatureFlagCatalog.All;
 }

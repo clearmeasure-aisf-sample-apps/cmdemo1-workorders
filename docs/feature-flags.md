@@ -40,6 +40,7 @@ The centralized catalog of kebab-case flag keys, defaults, and parent dependenci
 | `realtime-notifications` | Realtime Notifications | 4 (Integrations) | `true` | None | `/ws/notifications` WebSocket upgrades (`RealtimeNotificationWebSocketMiddleware`) and `ServerRealtimeBus` event broadcasts. |
 | `api-tools` | API Tools | 4 (Integrations) | `true` | None | `/api/tools/due-date-check` and `/api/tools/work-order-statuses` (`ToolsDueDateCheckController`, `ToolsWorkOrderStatusesController`). |
 | `status-counts-api` | Status Counts API | 4 (Integrations) | `true` | None | `/api/work-orders/status-counts` (`WorkOrderStatusCountsController`), leaving Core Dashboard `WorkOrderCountByStatusQuery` enabled. |
+| `chaos-fault-injection` | Chaos Fault Injection | 5 (Verification) | `false` | None | Chaos fault injection middleware (`ChaosFaultInjectionMiddleware`): when on, requests carrying the `X-Chaos-Fault` header inject latency, error, or db faults. Never enabled in `appsettings*.json`; default off everywhere. No Octopus Feature Flags entry exists yet, so every environment uses the code default (off). |
 
 ## Core always-on surface (unflagged)
 
@@ -47,7 +48,7 @@ Core capabilities remain always on regardless of tenant flags: authentication/lo
 
 ## Minimal new-tenant baseline
 
-To start a new tenant deployment with minimal capabilities and progressively roll out Waves 1 -> 2 -> 3 -> 4, configure all 32 keys to `false` in Octopus Feature Flags (or via the `FeatureFlags` configuration section):
+To start a new tenant deployment with minimal capabilities and progressively roll out Waves 1 -> 2 -> 3 -> 4 -> 5, configure all 33 keys to `false` in Octopus Feature Flags (or via the `FeatureFlags` configuration section):
 
 ```json
 {
@@ -83,7 +84,8 @@ To start a new tenant deployment with minimal capabilities and progressively rol
     "grpc-api": false,
     "realtime-notifications": false,
     "api-tools": false,
-    "status-counts-api": false
+    "status-counts-api": false,
+    "chaos-fault-injection": false
   }
 }
 ```
@@ -171,6 +173,7 @@ A child flag also needs its parent on for that user, so the `ai-assistant` rule 
 | `realtime-notifications` | Flag Realtime Notifications | `realtime-notifications` |
 | `api-tools` | Flag Api Tools | `api-tools` |
 | `status-counts-api` | Flag Status Counts Api | `status-counts-api` |
+| `chaos-fault-injection` | Flag Chaos Fault Injection | `chaos-fault-injection` |
 
 **Sample users reach UAT** through the deployment step "Seed demo employees", which runs `DemoEmployeeSeeder.SeedDemoEmployees` against the environment database after each deploy. It only inserts: existing users and links are untouched.
 
