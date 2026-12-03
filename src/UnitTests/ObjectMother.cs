@@ -73,6 +73,17 @@ public static class ObjectMother
         byte sortBy) =>
         new(code, key, friendlyName, sortBy);
 
+    /// <summary>
+    /// An employee with the <c>Bot</c> role and no create/fulfill permissions.
+    /// </summary>
+    public static Employee Bot(string userName = "bot") =>
+        EmployeeBuilder.Create(userName)
+            .WithFirstName("Bot")
+            .WithLastName("Bot")
+            .WithEmail("${userName}@example.test")
+            .WithRole("Bot", canCreate: false, canFulfill: false)
+            .Build();
+
 
     private static void ConfigureBogus()
     {

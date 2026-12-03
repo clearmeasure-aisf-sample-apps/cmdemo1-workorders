@@ -53,6 +53,15 @@ public class TeamTests
     }
 
     [Test]
+    public void Should_ThrowArgumentExceptionWithExactMessage_When_NameIsNull()
+    {
+        var exception = Should.Throw<ArgumentException>(() => new Team(null!, "desc"));
+
+        exception.Message.ShouldBe("Name is required. (Parameter 'name')");
+        exception.ParamName.ShouldBe("name");
+    }
+
+    [Test]
     public void ShouldAddMemberAndIncreaseMemberCount()
     {
         var team = new Team("Grounds", null);

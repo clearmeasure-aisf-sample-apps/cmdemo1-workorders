@@ -1,0 +1,29 @@
+{
+  "stryker-config": {
+    "project": "Core.csproj",
+    "test-projects": [
+      "UnitTests/UnitTests.csproj"
+    ],
+    "mutate": [
+      "Model/**/*.cs",
+      "!Model/Messages/**/*.cs",
+      "!Model/Constants/**/*.cs"
+    ],
+    "configuration": "Release",
+    "coverage-analysis": "perTest",
+    "reporters": [
+      "html",
+      "json",
+      "progress",
+      "cleartext"
+    ],
+    "thresholds": {
+      "high": 90,
+      "low": 80,
+      "break": 0
+    },
+    "concurrency": 2,
+    "additional-timeout": 5000,
+    "test-case-filter": "FullyQualifiedName~ClearMeasure.Bootcamp.UnitTests.Core"
+  }
+}

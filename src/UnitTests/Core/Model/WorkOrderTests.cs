@@ -1,3 +1,4 @@
+using System;
 using System.Text.Json;
 using ClearMeasure.Bootcamp.Core.Model;
 using Shouldly;
@@ -82,6 +83,54 @@ public class WorkOrderTests
         var longText = new string('x', 4001);
         var order = new WorkOrder() { Description = longText };
         Assert.That(order.Description.Length, Is.EqualTo(4001));
+    }
+
+    [Test]
+    public void CanReassign_ShouldBeTrue_WhenStatusIsDraft()
+    {
+        WorkOrderBuilder.Create().WithStatus(WorkOrderStatus.Draft).Build().CanReassign().ShouldBeTrue();
+    }
+
+    [Test]
+    public void CanReassign_ShouldBeFalse_WhenStatusIsAssigned()
+    {
+        WorkOrderBuilder.Create().WithStatus(WorkOrderStatus.Assigned).Build().CanReassign().ShouldBeFalse();
+    }
+
+    [Test]
+    public void IsOverdue_ShouldBeTrue_WhenOpenAndDueDateBeforeToday()
+    {
+        var timeProvider = new StubTimeProvider(new DateTimeOffset(2026, 8, 30, 1, 0, 0, TimeSpan.Zero));
+        var order = WorkOrderBuilder.Create()
+            .WithStatus(WorkOrderStatus.Assigned)
+            .DueOn(new DateOnly(2026, 8, 28))
+            .Build();
+
+        order.IsOverdue(timeProvider).ShouldBeTrue();
+    }
+
+    [Test]
+    public void IsOverdue_ShouldBeFalse_WhenDueDateIsAfterToday()
+    {
+        var timeProvider = new StubTimeProvider(new DateTimeOffset(2026, 8, 30, 1, 0, 0, TimeSpan.Zero));
+        var order = WorkOrderBuilder.Create()
+            .WithStatus(WorkOrderStatus.Assigned)
+            .DueOn(new DateOnly(2026, 8, 31))
+            .Build();
+
+        order.IsOverdue(timeProvider).ShouldBeFalse();
+    }
+
+    [Test]
+    public void IsOverdue_ShouldBeFalse_WhenStatusIsComplete()
+    {
+        var timeProvider = new StubTimeProvider(new DateTimeOffset(2026, 8, 30, 1, 0, 0, TimeSpan.Zero));
+        var order = WorkOrderBuilder.Create()
+            .WithStatus(WorkOrderStatus.Complete)
+            .DueOn(new DateOnly(2026, 8, 28))
+            .Build();
+
+        order.IsOverdue(timeProvider).ShouldBeFalse();
     }
 
     [Test]
@@ -213,5 +262,10 @@ public class WorkOrderTests
         var deserialized = JsonSerializer.Deserialize<WorkOrder>(json);
 
         deserialized!.Status.ShouldBe(workOrder.Status);
+    }
+
+    private sealed class StubTimeProvider(DateTimeOffset utcNow) : TimeProvider
+    {
+        public override DateTimeOffset GetUtcNow() => utcNow;
     }
 }
