@@ -28,15 +28,4 @@ public static class AccessibilityAxeFlagSurfaces
     /// <summary>Status change history on the manage page after at least one UI status change (flag <c>status-history</c>).</summary>
     public const string StatusHistory = "status-history";
 
-    /// <summary>Every flag surface scanned, in stable order, with a human description for docs.</summary>
-    public static IReadOnlyList<(string Key, string Description)> All { get; } =
-    [
-        (BoardView, "Kanban board on Work Order Search via ?View=Board"),
-        (NotificationsPanel, "Header notifications panel, open after clicking the bell"),
-        (GlobalSearch, "Header global search box focused with typed text"),
-        (SavedSearchViews, "Saved views menu on Work Order Search, open after clicking the button"),
-        (BulkActions, "Bulk action bar on Work Order Search, visible after selecting one row"),
-        (WorkOrderChat, "Work order AI chat panel on the manage page of an assigned work order"),
-        (StatusHistory, "Status change history on the manage page after a UI status change")
-    ];
 }

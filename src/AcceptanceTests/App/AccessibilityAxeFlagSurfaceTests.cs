@@ -181,6 +181,6 @@ public class AccessibilityAxeFlagSurfaceTests : AppAcceptanceTestBase
     private async Task VerifyThemeAsync(string theme)
     {
         var actual = await Page.EvaluateAsync<string>("() => document.documentElement.getAttribute('data-theme')");
-        actual.ShouldBe(theme, $"theme attribute after navigating to the surface");
+        actual.ShouldBe(theme, "theme attribute after navigating to the surface");
     }
 }
