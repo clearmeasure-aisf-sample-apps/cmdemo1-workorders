@@ -22,7 +22,7 @@ namespace ClearMeasure.Bootcamp.IntegrationTests.DataAccess;
 /// </summary>
 internal abstract class StatusHistoryAuditSqliteFixture
 {
-    protected string DbPath { get; private set; } = null!;
+    private string DbPath { get; set; } = null!;
     protected DataContext Context { get; private set; } = null!;
 
     [SetUp]
