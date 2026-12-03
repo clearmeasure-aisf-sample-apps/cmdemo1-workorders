@@ -20,6 +20,7 @@
 .vscode
 AGENTS.md # owner decision pending
 AcceptanceTests.ps1
+BenchmarkDotNet.Artifacts # benchmark artifacts from src/Benchmarks runs (gitignored)
 BuildFunctions.ps1
 CLAUDE.md # owner decision pending
 CONTRIBUTING.md
