@@ -1,11 +1,13 @@
 using ClearMeasure.Bootcamp.Core;
 using ClearMeasure.Bootcamp.Core.FeatureFlags;
+using ClearMeasure.Bootcamp.Core.Queries;
 using ClearMeasure.Bootcamp.Core.Services;
 using ClearMeasure.Bootcamp.Core.Validation;
 using ClearMeasure.Bootcamp.Core.Services.Impl;
 using ClearMeasure.Bootcamp.DataAccess;
 using ClearMeasure.Bootcamp.DataAccess.FeatureFlags;
 using ClearMeasure.Bootcamp.DataAccess.Mappings;
+using ClearMeasure.Bootcamp.DataAccess.Teeing;
 using ClearMeasure.Bootcamp.LlmGateway;
 using ClearMeasure.Bootcamp.McpServer;
 using ClearMeasure.Bootcamp.UI.Api;
@@ -70,7 +72,9 @@ public class UiServiceRegistry : ServiceRegistry
             cfg.RegisterServicesFromAssemblyContaining<HealthCheck>();
             cfg.AddOpenBehavior(typeof(ValidationBehavior<,>));
             cfg.AddOpenBehavior(typeof(FeatureFlagBehavior<,>));
+            cfg.AddBehavior<IPipelineBehavior<WorkOrderCountByStatusQuery, Dictionary<string, int>>, StatusCountsTeeBehavior>();
         });
+        this.AddTransient<WorkOrderCountByStatusCandidate>();
         this.AddHttpContextAccessor();
         this.AddSingleton<IFeatureFlagUserAccessor, HttpRequestFeatureFlagUser>();
         this.AddSingleton<IFeatureFlagEvaluator, RuntimeFeatureFlagEvaluator>();
