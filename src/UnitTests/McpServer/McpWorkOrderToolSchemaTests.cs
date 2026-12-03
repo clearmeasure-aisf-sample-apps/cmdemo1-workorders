@@ -7,7 +7,7 @@ using Shouldly;
 namespace ClearMeasure.Bootcamp.UnitTests.McpServer;
 
 [TestFixture]
-public class McpWorkOrderToolSchemaTests
+public class WorkOrderToolsExtensionsTests
 {
     private static readonly string[] ExpectedToolNames =
     [

@@ -4,7 +4,7 @@ using Shouldly;
 namespace ClearMeasure.Bootcamp.UnitTests.McpServer;
 
 [TestFixture]
-public class McpWorkOrderToolDescriptionTests
+public class WorkOrderToolDescriptionBuilderTests
 {
     [Test]
     public void CreateWorkOrderToolDescription_ExactLiteral()
