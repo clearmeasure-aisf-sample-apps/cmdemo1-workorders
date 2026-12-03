@@ -7,7 +7,7 @@ public class RunbookLinkTests
 {
     private const string IndexPath = "docs/runbooks/README.md";
 
-    public static string IndexDirectory =>
+    private static string IndexDirectory =>
         Path.Combine(RepositoryCheckout.Current.Root, "docs", "runbooks");
 
     public static IReadOnlyList<string> RunbookFilePaths { get; } =
@@ -17,16 +17,16 @@ public class RunbookLinkTests
             .ToList();
 
     public static IReadOnlyList<string> RunbookFileNames { get; } =
-        RunbookFilePaths.Select(path => Path.GetFileName(path)!).ToList();
+        RunbookFilePaths.Select(path => Path.GetFileName(path)).ToList();
 
     public static IReadOnlyList<string> IndexRunbookLinks { get; } =
         RelativeLinks.Extract(RepositoryCheckout.Current.ReadText(IndexPath))
             .Where(IsRunbookTarget)
             .ToList();
 
-    public static IReadOnlyList<string> IndexLinkNames { get; } =
+    private static IReadOnlyList<string> IndexLinkNames { get; } =
         RelativeLinks.Extract(RepositoryCheckout.Current.ReadText(IndexPath))
-            .Select(link => Path.GetFileName(link)!)
+            .Select(link => Path.GetFileName(link))
             .ToList();
 
     public static IReadOnlyList<RunbookFileLink> RunbookFileLinks { get; } =
@@ -63,7 +63,7 @@ public class RunbookLinkTests
     {
         var section = TriageSection.Extract(File.ReadAllText(path));
         section.ShouldNotBeNullOrEmpty();
-        TriageSection.NumberedSteps(section!).ShouldBe(3);
+        TriageSection.NumberedSteps(section).ShouldBe(3);
     }
 
     [Test]
