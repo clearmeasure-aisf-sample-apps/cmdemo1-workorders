@@ -22,8 +22,8 @@ public class RumScriptTests
     [Test]
     public void IndexHtml_RumScript_ShouldBeReferencedAfterChatScript()
     {
-        _markup.IndexOf("js/chat.js").ShouldBeGreaterThan(-1);
-        _markup.IndexOf("js/rum.js").ShouldBeGreaterThan(_markup.IndexOf("js/chat.js"));
+        _markup.IndexOf("js/chat.js", StringComparison.Ordinal).ShouldBeGreaterThan(-1);
+        _markup.IndexOf("js/rum.js", StringComparison.Ordinal).ShouldBeGreaterThan(_markup.IndexOf("js/chat.js", StringComparison.Ordinal));
     }
 
     [TestCase("sendBeacon")]

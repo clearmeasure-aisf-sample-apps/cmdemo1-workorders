@@ -26,7 +26,7 @@ public class RumMetricsTests
 
         RumMetrics.Record(new RumBeacon { Route = "/x", TtfbMs = 1, DomContentLoadedMs = 2, LoadMs = 3, LcpMs = 4, Cls = 0.5 });
 
-        listener.Measurements.Select(m => m.Instrument).OrderBy(i => i).ShouldBe(
+        listener.Measurements.Select(m => m.Instrument).OrderBy(i => i, StringComparer.Ordinal).ShouldBe(
             ["rum.cls", "rum.dom_content_loaded", "rum.lcp", "rum.load", "rum.ttfb"]);
     }
 

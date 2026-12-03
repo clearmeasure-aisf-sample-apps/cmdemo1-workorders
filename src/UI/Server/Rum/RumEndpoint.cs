@@ -1,6 +1,5 @@
 using System.Text.Json;
 using ClearMeasure.Bootcamp.Core.FeatureFlags;
-using Microsoft.AspNetCore.Http;
 
 namespace ClearMeasure.Bootcamp.UI.Server.Rum;
 
