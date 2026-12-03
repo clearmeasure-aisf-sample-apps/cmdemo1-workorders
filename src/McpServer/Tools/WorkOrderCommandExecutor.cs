@@ -41,13 +41,8 @@ internal static class WorkOrderCommandExecutor
             return result.Error;
         }
 
-        if (result.Context is null)
-        {
-            throw new InvalidOperationException("LoadAsync returned neither an error nor a context.");
-        }
-
-        var error = await AssignWhenRequestedAsync(bus, request, result.Context.WorkOrder);
-        return error ?? await RunAsync(bus, request.CommandName, result.Context, reason.Text);
+        var error = await AssignWhenRequestedAsync(bus, request, result.Context?.WorkOrder);
+        return error ?? await RunAsync(bus, request.CommandName, result.Context!, reason.Text);
     }
 
     private static async Task<string?> AssignWhenRequestedAsync(IBus bus, WorkOrderCommandRequest request, WorkOrder? workOrder)
