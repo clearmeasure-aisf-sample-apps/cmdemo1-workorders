@@ -9,9 +9,14 @@
 # Prerequisite: the solution is already built in Release (dotnet build src/ChurchBulletin.sln -c Release).
 # This script builds nothing.
 #
-# Usage: pwsh scripts/perf/Run-PerfLocal.ps1
+# Usage: pwsh scripts/perf/Run-PerfLocal.ps1 [-Script <k6 script>] [-Duration <value>]
+#   -Script defaults to 'api-latency.js' (the latency-budget scenario); soak.js is the soak scenario.
+#   -Duration is passed through to the k6 run as the DURATION env var.
 # Exit code: k6's exit code (0 when every threshold passes).
-param()
+param(
+    [string]$Script = 'api-latency.js',
+    [string]$Duration
+)
 
 $ErrorActionPreference = 'Stop'
 
@@ -75,6 +80,10 @@ $env:ASPNETCORE_ENVIRONMENT = 'Development'
 $env:ConnectionStrings__SqlConnectionString = "Data Source=$DbPath"
 $env:ApiKeyAuthentication__Enabled = 'false'
 $env:DISABLE_AUTO_CANCEL_AGENT = 'true'
+# Keep the Development JSONL telemetry out of the repo bin folder; under load it grows by GBs.
+$TelemetryDir = Join-Path ([System.IO.Path]::GetTempPath()) 'perf-local-telemetry'
+Remove-Item -Recurse -Force $TelemetryDir -ErrorAction SilentlyContinue
+$env:LocalTelemetry__LogDirectory = $TelemetryDir
 $env:TestSupport__Enabled = 'true'
 $env:TestSupport__Secret = $TestSupportSecret
 $env:BASE_URL = $BaseUrl
@@ -85,7 +94,7 @@ $server = Start-Process -FilePath 'dotnet' `
     -RedirectStandardOutput $ServerStdoutLog `
     -RedirectStandardError $ServerStderrLog `
     -PassThru -NoNewWindow
-Write-Host "UI.Server started (dotnet run pid $($server.Id)) at $BaseUrl, SQLite: $DbPath; logs: $ResultsDir"
+Write-Host "UI.Server started (dotnet run pid $($server.Id)) at $BaseUrl, SQLite: $DbPath; logs: $ResultsDir; telemetry: $TelemetryDir"
 
 $k6Exit = 1
 try {
@@ -93,7 +102,10 @@ try {
     Seed-Data $BaseUrl $TestSupportSecret $EmployeeCount $WorkOrderCount
     Push-Location $RepoRoot
     try {
-        & $K6 run (Join-Path $PSScriptRoot 'k6/api-latency.js')
+        if ($Duration) {
+            $env:DURATION = $Duration
+        }
+        & $K6 run (Join-Path $PSScriptRoot (Join-Path 'k6' $Script))
         $k6Exit = $LASTEXITCODE
     }
     finally {
@@ -108,5 +120,7 @@ finally {
     }
     try { $server.WaitForExit(15000) | Out-Null } catch {}
     Write-Host "UI.Server stopped (pid $($server.Id))."
+    $telemetryMb = [math]::Round(((Get-ChildItem -Recurse -File $TelemetryDir -ErrorAction SilentlyContinue | Measure-Object Length -Sum).Sum) / 1MB, 1)
+    Write-Host "Local telemetry written during the run: $telemetryMb MB in $TelemetryDir (delete it when done)."
 }
 exit $k6Exit
