@@ -27,5 +27,4 @@ public static class AccessibilityAxeFlagSurfaces
 
     /// <summary>Status change history on the manage page after at least one UI status change (flag <c>status-history</c>).</summary>
     public const string StatusHistory = "status-history";
-
 }
