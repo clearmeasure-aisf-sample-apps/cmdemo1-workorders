@@ -305,7 +305,7 @@ public class RemotableRequestTests
         rehydratedChange.Reason.ShouldBe("Waiting on parts");
     }
 
-    public static object AssertRemotable(object theObject)
+    private static object AssertRemotable(object theObject)
     {
         var rehydratedQuery = SimulateRemoteObject(theObject);
 
