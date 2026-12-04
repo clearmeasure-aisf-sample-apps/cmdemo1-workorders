@@ -1,42 +1,88 @@
 @startuml
 !include <C4/C4_Container>
+!theme plain
 
-title Church Bulletin — C4 Container Diagram
+skinparam backgroundColor #0f172a
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam defaultFontColor #e2e8f0
+skinparam ranksep 40
+skinparam nodesep 30
 
-Person(user, "User", "Staff / Admin accessing the work order system")
+skinparam person {
+  BackgroundColor #1e293b
+  BorderColor #ef4444
+  FontColor #fca5a5
+}
+skinparam container {
+  BackgroundColor #1e293b
+  BorderColor #3b82f6
+  FontColor #93c5fd
+}
+skinparam boundary {
+  BackgroundColor #0f172a
+  BorderColor #475569
+  FontColor #e2e8f0
+}
+skinparam database {
+  BackgroundColor #1e293b
+  BorderColor #10b981
+  FontColor #6ee7b7
+}
+skinparam system {
+  BackgroundColor #1e293b
+  BorderColor #8b5cf6
+  FontColor #c4b5fd
+}
+skinparam system_ext {
+  BackgroundColor #1e293b
+  BorderColor #f59e0b
+  FontColor #fcd34d
+}
+skinparam arrow {
+  Color #94a3b8
+  FontColor #cbd5e1
+}
+
+title <size:22><b>Church Bulletin</b></size>\n<size:13>Work Order Management — C4 Container Diagram</size>\n\n<size:11><i>.NET 10 · EF Core 10 · MediatR · Lamar DI · Blazor · Aspire · Azure Container Apps</i></size>
+
+Person(user, "Staff / Admin", "Accesses work order system via browser")
 
 System_Boundary(hosting, "Hosting (Aspire → Azure Container Apps)") {
-    Container(uiServer, "UI Server", "ASP.NET Core / Blazor Server", "Hosts the API, gRPC, middleware pipeline, health checks, rate limiting")
     Container(uiClient, "UI Client", "Blazor WebAssembly", "Browser SPA — pages, publisher gateway, user session")
-    Container(worker, "Worker", "ASP.NET Core Worker Service", "Background sagas, messaging, work order reformat agent")
+    Container(uiServer, "UI Server", "ASP.NET Core / Blazor Server", "API, gRPC, middleware pipeline, health checks, rate limiting, output caching")
+    Container(worker, "Worker", "Worker Service", "Background sagas, distributed messaging, auto-reformat agent")
     Container(mcpServer, "MCP Server", ".NET MCP", "Exposes work order tools to LLM agents via Model Context Protocol")
 }
 
 System_Boundary(infra, "Infrastructure") {
     ContainerDb(sqlServer, "SQL Server", "Database", "Work orders, teams, vendors, employees, audit — EF Core 10 migrations")
-    Container(llmGateway, "LLM Gateway", ".NET", "ChatClient wrapper, TranslationGuard, health checks, tool planner")
-    System_Ext(llmApi, "LLM API", "External LLM endpoint (OpenAI-compatible)")
+    Container(llmGateway, "LLM Gateway", ".NET", "ChatClient wrapper, TranslationGuard, health checks, tool planner, tracing")
 }
 
-System_Boundary(core, "Core (Domain — no external deps)") {
-    Container(domainModel, "Domain Model", "C#", "WorkOrder, Team, Vendor, Employee, SLA, FieldRules, StateCommands")
-    Container(cqrs, "CQRS / IBus", "MediatR", "Queries → read models, Commands → state transitions")
+System_Ext(llmApi, "LLM API", "External LLM endpoint (OpenAI-compatible)")
+
+System_Boundary(core, "Core (Domain — zero external dependencies)") {
+    Container(domainModel, "Domain Model", "C#", "WorkOrder, WorkOrderStatus, Team, Vendor, Employee, SLA, FieldRules, StateCommands")
+    Container(cqrs, "CQRS / IBus", "MediatR", "Queries → read models · Commands → state transitions · IRemotableEvent/Request")
 }
 
+Rel(user, uiClient, "Browser (HTTPS)")
 Rel(uiClient, uiServer, "HTTP / SignalR", "Blazor WASM ↔ Server")
 Rel(uiServer, domainModel, "Depends on")
 Rel(uiServer, cqrs, "Depends on")
 Rel(uiServer, sqlServer, "EF Core 10", "SQL")
 Rel(uiServer, llmGateway, "Depends on")
-Rel(uiServer, mcpServer, "Hosts")
+Rel(uiServer, mcpServer, "Hosts (in-process)")
 Rel(mcpServer, domainModel, "Depends on")
 Rel(mcpServer, llmGateway, "Depends on")
+Rel(mcpServer, uiServer, "Loopback HTTP")
 Rel(worker, domainModel, "Depends on")
 Rel(worker, sqlServer, "EF Core 10", "SQL")
 Rel(worker, llmGateway, "Depends on")
-Rel(llmGateway, llmApi, "HTTP")
+Rel(worker, uiServer, "gRPC / Messaging")
+Rel(llmGateway, llmApi, "HTTP (chat completions)")
 Rel(cqrs, domainModel, "Depends on")
-Rel(user, uiClient, "Browser")
 
 ShowLegends()
 @enduml
