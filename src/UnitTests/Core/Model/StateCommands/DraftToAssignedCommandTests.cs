@@ -1,6 +1,8 @@
 using ClearMeasure.Bootcamp.Core.Model;
 using ClearMeasure.Bootcamp.Core.Model.StateCommands;
 using ClearMeasure.Bootcamp.Core.Services;
+using ClearMeasure.Bootcamp.UnitTests;
+using Shouldly;
 
 namespace ClearMeasure.Bootcamp.UnitTests.Core.Model.StateCommands;
 
@@ -58,7 +60,8 @@ public class DraftToAssignedCommandTests : StateCommandBaseTests
         {
             Number = "123",
             Status = WorkOrderStatus.Draft,
-            Creator = employee
+            Creator = employee,
+            Assignee = employee
         };
 
         var command = new DraftToAssignedCommand(order, employee);
@@ -66,6 +69,16 @@ public class DraftToAssignedCommandTests : StateCommandBaseTests
 
         Assert.That(order.Status, Is.EqualTo(WorkOrderStatus.Assigned));
         Assert.That(order.AssignedDate, Is.Not.Null);
+    }
+
+    [Test]
+    public void ShouldThrow_When_ExecutedWithNoAssignee()
+    {
+        var creator = ObjectMother.Creator();
+        var order = ObjectMother.DraftWorkOrder(creator);
+        var command = new DraftToAssignedCommand(order, creator);
+        Should.Throw<InvalidOperationException>(() => command.Execute(new StateCommandContext()))
+            .Message.ShouldBe("A draft cannot be assigned without an assignee.");
     }
 
     protected override StateCommandBase GetStateCommand(WorkOrder order, Employee employee)

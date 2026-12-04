@@ -45,6 +45,7 @@ running-locally.md
 status-history.md
 support.md
 testing-conventions.md
+verification
 vendors.md
 verification
 work-order-bulk-import.md

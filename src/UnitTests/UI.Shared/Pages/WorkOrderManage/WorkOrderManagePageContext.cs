@@ -33,6 +33,8 @@ public sealed class WorkOrderManagePageContext
     private bool _captureRemoveAttachment;
     private WorkOrderAttachment[] _attachments = [];
     private WorkOrderStatusChange[] _history = [];
+    private Employee[] _employees = [];
+    private readonly Dictionary<string, int> _openWorkload = new(StringComparer.Ordinal);
     private RemoveAttachmentResult _removeResult = RemoveAttachmentResult.Success;
     private readonly WorkOrderManageNewOrderSource _newOrder = new();
     private readonly WorkOrderManageTranslation _translation = new();
@@ -99,6 +101,20 @@ public sealed class WorkOrderManagePageContext
     public WorkOrderManagePageContext WithAttachments(params WorkOrderAttachment[] attachments)
     {
         _attachments = attachments;
+        return this;
+    }
+
+    /// <summary>Seeds employees returned by <see cref="ClearMeasure.Bootcamp.Core.Queries.EmployeeGetAllQuery"/> on the bus.</summary>
+    public WorkOrderManagePageContext WithEmployees(params Employee[] employees)
+    {
+        _employees = employees;
+        return this;
+    }
+
+    /// <summary>Seeds open work-order counts for the workload summary on the bus.</summary>
+    public WorkOrderManagePageContext WithOpenWorkload(string userName, int openCount)
+    {
+        _openWorkload[userName] = openCount;
         return this;
     }
 
@@ -201,7 +217,9 @@ public sealed class WorkOrderManagePageContext
             bus = bus.WithExisting(_editing);
         }
 
-        bus = bus.WithAttachments(_attachments).WithHistory(_history);
+        bus = bus.WithAttachments(_attachments).WithHistory(_history)
+            .WithEmployees(_employees)
+            .WithOpenWorkload(_openWorkload);
         bus.RemoveResult = _removeResult;
         if (_captureStateCommands)
         {
