@@ -13,7 +13,7 @@ public class RumRouteNormalizerTests
     [TestCase("/search?view=board#top", "/search")]
     [TestCase("/", "/")]
     [TestCase("/plain/path", "/plain/path")]
-    [TestCase("plain/path", "plain/path")]
+    [TestCase("plain/path", "/plain/path")]
     public void Normalize_Should_AnonymizeIdsAndStripQueryFragment(string input, string expected)
     {
         RumRouteNormalizer.Normalize(input).ShouldBe(expected);
