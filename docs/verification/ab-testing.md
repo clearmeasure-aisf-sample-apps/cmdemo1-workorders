@@ -119,5 +119,7 @@ DraftCannotBeAssignedWithoutAssignee: Failed
     should be False, but was True (assigned with no assignee)
 ```
 
-This PR fixes the UI path (the button is disabled). The command handler still accepts a null
-assignee; a server-side guard is left as a follow-up finding.
+This PR fixes the UI path (the button is disabled). `DraftToAssignedCommand.Execute` now throws
+`InvalidOperationException` before the status change, so a direct handler/API call also cannot persist
+Assigned with no assignee; covered by `DraftToAssignedCommandTests` and
+`StateCommandHandlerForAssignTests`.
