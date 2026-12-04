@@ -1,0 +1,183 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <linearGradient id="coreGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+    <linearGradient id="domainGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#10b981"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+    <linearGradient id="appGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3b82f6"/>
+      <stop offset="100%" stop-color="#2563eb"/>
+    </linearGradient>
+    <linearGradient id="infraGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#8b5cf6"/>
+      <stop offset="100%" stop-color="#7c3aed"/>
+    </linearGradient>
+    <linearGradient id="edgeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ef4444"/>
+      <stop offset="100%" stop-color="#dc2626"/>
+    </linearGradient>
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="3" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="softShadow">
+      <feDropShadow dx="0" dy="4" stdDeviation="8" flood-opacity="0.3"/>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1200" height="900" fill="url(#bg)" rx="12"/>
+
+  <!-- Title -->
+  <text x="600" y="45" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" font-size="28" font-weight="700" fill="#f8fafc">
+    Church Bulletin — Onion Architecture
+  </text>
+  <text x="600" y="72" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" font-size="14" fill="#94a3b8">
+    .NET 10 · EF Core 10 · MediatR · Lamar DI · Blazor · Aspire · Azure Container Apps
+  </text>
+
+  <!-- Concentric rings (outer to inner) -->
+  <!-- Edge / Hosting (outermost) -->
+  <circle cx="600" cy="490" r="370" fill="none" stroke="url(#edgeGrad)" stroke-width="3" opacity="0.6" filter="url(#glow)"/>
+  <circle cx="600" cy="490" r="310" fill="none" stroke="url(#infraGrad)" stroke-width="3" opacity="0.6" filter="url(#glow)"/>
+  <circle cx="600" cy="490" r="240" fill="none" stroke="url(#appGrad)" stroke-width="3" opacity="0.6" filter="url(#glow)"/>
+  <circle cx="600" cy="490" r="165" fill="none" stroke="url(#domainGrad)" stroke-width="3" opacity="0.6" filter="url(#glow)"/>
+
+  <!-- Ring fills (semi-transparent) -->
+  <circle cx="600" cy="490" r="370" fill="#ef4444" opacity="0.05"/>
+  <circle cx="600" cy="490" r="310" fill="#8b5cf6" opacity="0.05"/>
+  <circle cx="600" cy="490" r="240" fill="#3b82f6" opacity="0.05"/>
+  <circle cx="600" cy="490" r="165" fill="#10b981" opacity="0.05"/>
+
+  <!-- Core (innermost) -->
+  <circle cx="600" cy="490" r="95" fill="url(#coreGrad)" filter="url(#softShadow)"/>
+  <text x="600" y="475" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" font-size="16" font-weight="700" fill="#fff">
+    Core
+  </text>
+  <text x="600" y="495" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" font-size="11" fill="#fef3c7">
+    Domain Model
+  </text>
+  <text x="600" y="512" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" font-size="11" fill="#fef3c7">
+    WorkOrder · Team · Vendor
+  </text>
+
+  <!-- Domain / Application layer labels -->
+  <text x="600" y="345" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" font-size="13" font-weight="600" fill="#6ee7b7" opacity="0.9">
+    Domain Services &amp; CQRS
+  </text>
+  <text x="600" y="362" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" font-size="10" fill="#a7f3d0" opacity="0.7">
+    SlaCalculator · WorkOrderBuilder · StateCommands
+  </text>
+
+  <!-- Application / Infrastructure boundary labels -->
+  <text x="600" y="270" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" font-size="13" font-weight="600" fill="#93c5fd" opacity="0.9">
+    Infrastructure
+  </text>
+  <text x="600" y="287" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" font-size="10" fill="#bfdbfe" opacity="0.7">
+    EF Core 10 · SQL Server · MediatR Handlers
+  </text>
+
+  <!-- Edge / Hosting labels -->
+  <text x="600" y="155" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" font-size="13" font-weight="600" fill="#fca5a5" opacity="0.9">
+    Edge &amp; Hosting
+  </text>
+  <text x="600" y="172" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" font-size="10" fill="#fecaca" opacity="0.7">
+    Blazor WASM/Server · gRPC · MCP · Aspire
+  </text>
+
+  <!-- Dependency arrows (inner → outer, showing dependency direction) -->
+  <g stroke="#f8fafc" stroke-width="1.5" opacity="0.4" marker-end="url(#arrow)">
+    <defs>
+      <marker id="arrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+        <path d="M0,0 L8,3 L0,6 Z" fill="#f8fafc"/>
+      </marker>
+    </defs>
+  </g>
+  <!-- Arrows pointing outward from core -->
+  <line x1="600" y1="395" x2="600" y2="315" stroke="#f8fafc" stroke-width="1.5" opacity="0.35" marker-end="url(#arrow)"/>
+  <line x1="600" y1="315" x2="600" y2="255" stroke="#f8fafc" stroke-width="1.5" opacity="0.35" marker-end="url(#arrow)"/>
+  <line x1="600" y1="255" x2="600" y2="195" stroke="#f8fafc" stroke-width="1.5" opacity="0.35" marker-end="url(#arrow)"/>
+
+  <!-- Outer dependency direction label -->
+  <text x="600" y="205" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" font-size="9" fill="#94a3b8" opacity="0.7">
+    ← dependencies point inward (inner knows nothing of outer) →
+  </text>
+
+  <!-- Side panel: Project map -->
+  <rect x="40" y="100" width="260" height="420" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1" filter="url(#softShadow)"/>
+  <text x="170" y="130" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" font-size="14" font-weight="700" fill="#f8fafc">
+    Project Map
+  </text>
+
+  <!-- Core -->
+  <rect x="60" y="148" width="220" height="58" rx="6" fill="url(#coreGrad)" opacity="0.15" stroke="#f59e0b" stroke-width="1"/>
+  <text x="170" y="168" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" font-size="11" font-weight="600" fill="#fbbf24">Core</text>
+  <text x="170" y="184" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" font-size="9" fill="#fde68a">Model · Services · Queries</text>
+  <text x="170" y="198" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" font-size="9" fill="#fde68a">IBus · Validation · Import</text>
+
+  <!-- DataAccess -->
+  <rect x="60" y="214" width="220" height="58" rx="6" fill="url(#domainGrad)" opacity="0.15" stroke="#10b981" stroke-width="1"/>
+  <text x="170" y="234" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" font-size="11" font-weight="600" fill="#6ee7b7">DataAccess</text>
+  <text x="170" y="250" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" font-size="9" fill="#a7f3d0">EF Core Mappings · Handlers</text>
+  <text x="170" y="264" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" font-size="9" fill="#a7f3d0">Migrations · SqliteUpgrade</text>
+
+  <!-- LlmGateway -->
+  <rect x="60" y="280" width="220" height="58" rx="6" fill="url(#appGrad)" opacity="0.15" stroke="#3b82f6" stroke-width="1"/>
+  <text x="170" y="300" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" font-size="11" font-weight="600" fill="#93c5fd">LlmGateway</text>
+  <text x="170" y="316" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" font-size="9" fill="#bfdbfe">ChatClient · TranslationGuard</text>
+  <text x="170" y="330" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" font-size="9" fill="#bfdbfe">HealthCheck · ToolProvider</text>
+
+  <!-- McpServer -->
+  <rect x="60" y="346" width="220" height="58" rx="6" fill="url(#infraGrad)" opacity="0.15" stroke="#8b5cf6" stroke-width="1"/>
+  <text x="170" y="366" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" font-size="11" font-weight="600" fill="#c4b5fd">McpServer</text>
+  <text x="170" y="382" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" font-size="9" fill="#ddd6fe">ToolProvider · LoopbackHTTP</text>
+  <text x="170" y="396" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" font-size="9" fill="#ddd6fe">ServiceRegistry · FeatureFlags</text>
+
+  <!-- UI / Worker -->
+  <rect x="60" y="412" width="220" height="58" rx="6" fill="url(#edgeGrad)" opacity="0.15" stroke="#ef4444" stroke-width="1"/>
+  <text x="170" y="432" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" font-size="11" font-weight="600" fill="#fca5a5">UI · Worker · AppHost</text>
+  <text x="170" y="448" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" font-size="9" fill="#fecaca">Blazor WASM/Server · gRPC</text>
+  <text x="170" y="462" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" font-size="9" fill="#fecaca">Sagas · Messaging · Aspire</text>
+
+  <!-- Key concepts panel (right) -->
+  <rect x="900" y="100" width="260" height="420" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1" filter="url(#softShadow)"/>
+  <text x="1030" y="130" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" font-size="14" font-weight="700" fill="#f8fafc">
+    Key Patterns
+  </text>
+
+  <text x="920" y="160" font-family="Segoe UI, system-ui, sans-serif" font-size="10" font-weight="600" fill="#fbbf24">CQRS (MediatR IBus)</text>
+  <text x="920" y="176" font-family="Segoe UI, system-ui, sans-serif" font-size="9" fill="#94a3b8">Queries → Read models · Commands → State</text>
+
+  <text x="920" y="200" font-family="Segoe UI, system-ui, sans-serif" font-size="10" font-weight="600" fill="#6ee7b7">Domain Model</text>
+  <text x="920" y="216" font-family="Segoe UI, system-ui, sans-serif" font-size="9" fill="#94a3b8">WorkOrder · WorkOrderStatus · Team</text>
+  <text x="920" y="230" font-family="Segoe UI, system-ui, sans-serif" font-size="9" fill="#94a3b8">Vendor · Employee · SLA · FieldRules</text>
+
+  <text x="920" y="254" font-family="Segoe UI, system-ui, sans-serif" font-size="10" font-weight="600" fill="#93c5fd">Messaging</text>
+  <text x="920" y="270" font-family="Segoe UI, system-ui, sans-serif" font-size="9" fill="#94a3b8">IRemotableRequest/Event · IBus</text>
+  <text x="920" y="284" font-family="Segoe UI, system-ui, sans-serif" font-size="9" fill="#94a3b8">DistributedBus · Sagas (Worker)</text>
+
+  <text x="920" y="308" font-family="Segoe UI, system-ui, sans-serif" font-size="10" font-weight="600" fill="#c4b5fd">LLM Integration</text>
+  <text x="920" y="324" font-family="Segoe UI, system-ui, sans-serif" font-size="9" fill="#94a3b8">ChatClient · TranslationGuard</text>
+  <text x="920" y="338" font-family="Segoe UI, system-ui, sans-serif" font-size="9" fill="#94a3b8">MCP Tools · WorkOrderTool</text>
+
+  <text x="920" y="362" font-family="Segoe UI, system-ui, sans-serif" font-size="10" font-weight="600" fill="#fca5a5">Hosting</text>
+  <text x="920" y="378" font-family="Segoe UI, system-ui, sans-serif" font-size="9" fill="#94a3b8">Aspire → Azure Container Apps</text>
+  <text x="920" y="392" font-family="Segoe UI, system-ui, sans-serif" font-size="9" fill="#94a3b8">Blazor WASM + Server · gRPC</text>
+  <text x="920" y="406" font-family="Segoe UI, system-ui, sans-serif" font-size="9" fill="#94a3b8">API Key Auth · Rate Limiting</text>
+
+  <text x="920" y="430" font-family="Segoe UI, system-ui, sans-serif" font-size="10" font-weight="600" fill="#f8fafc">DI</text>
+  <text x="920" y="446" font-family="Segoe UI, system-ui, sans-serif" font-size="9" fill="#94a3b8">Lamar (AutoRegistration)</text>
+
+  <!-- Footer -->
+  <text x="600" y="870" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" font-size="10" fill="#64748b">
+    Dependency rule: inner layers never depend on outer. Outer layers depend on inner via interfaces.
+  </text>
+</svg>
