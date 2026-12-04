@@ -56,7 +56,7 @@
                                          class="form-control input-select">
                                 @foreach (var user in UserOptions)
                                 {
-                                    <option value="@user.Value">@user.Text</option>
+                                    <option value="@user.Value">@user.Text@(user.Suggested ? " (suggested)" : "")</option>
                                 }
                             </InputSelect>
                         }
@@ -224,7 +224,7 @@
                     {
                         var buttonTestId = Elements.CommandButton + command.TransitionVerbPresentTense;
                         var buttonClass = CommandButtons.CssClass(command);
-                        <button data-testid="@buttonTestId" id="@($"command-{command.TransitionVerbPresentTense.ToLowerInvariant()}")" type="submit" disabled="@_isSubmitting" @onclick="@(() => SelectedCommand = command.TransitionVerbPresentTense)" class="@buttonClass">
+                        <button data-testid="@buttonTestId" id="@($"command-{command.TransitionVerbPresentTense.ToLowerInvariant()}")" type="submit" disabled="@IsCommandDisabled(command)" @onclick="@(() => SelectedCommand = command.TransitionVerbPresentTense)" class="@buttonClass">
                             @command.TransitionVerbPresentTense
                         </button>
                     }

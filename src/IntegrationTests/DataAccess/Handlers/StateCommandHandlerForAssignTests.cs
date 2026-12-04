@@ -31,10 +31,13 @@ public class StateCommandHandlerForAssignTests : IntegratedTestBase
         var o = Faker<WorkOrder>();
         o.Id = Guid.Empty;
         var currentUser = Faker<Employee>();
+        var assignee = Faker<Employee>();
         o.Creator = currentUser;
+        o.Assignee = assignee;
         await using (var context = TestHost.GetRequiredService<DbContext>())
         {
             context.Add(currentUser);
+            context.Add(assignee);
             context.Add(o);
             await context.SaveChangesAsync();
         }
@@ -58,10 +61,13 @@ public class StateCommandHandlerForAssignTests : IntegratedTestBase
         var o = Faker<WorkOrder>();
         o.Id = Guid.Empty;
         var currentUser = Faker<Employee>();
+        var assignee = Faker<Employee>();
         o.Creator = currentUser;
+        o.Assignee = assignee;
         await using (var context = TestHost.GetRequiredService<DbContext>())
         {
             context.Add(currentUser);
+            context.Add(assignee);
             context.Add(o);
             await context.SaveChangesAsync();
         }
@@ -77,6 +83,33 @@ public class StateCommandHandlerForAssignTests : IntegratedTestBase
         order.Title.ShouldBe(order.Title);
         order.Description.ShouldBe(order.Description);
         order.Creator.ShouldBe(currentUser);
+    }
+
+    [Test]
+    public async Task ShouldRejectAssign_When_DraftHasNoAssignee()
+    {
+        var o = Faker<WorkOrder>();
+        o.Id = Guid.Empty;
+        o.Status = WorkOrderStatus.Draft;
+        var currentUser = Faker<Employee>();
+        o.Creator = currentUser;
+        o.Assignee = null;
+        await using (var context = TestHost.GetRequiredService<DbContext>())
+        {
+            context.Add(currentUser);
+            context.Add(o);
+            await context.SaveChangesAsync();
+        }
+
+        var handler = TestHost.GetRequiredService<StateCommandHandler>();
+        var thrown = await Should.ThrowAsync<InvalidOperationException>(
+            () => handler.Handle(new DraftToAssignedCommand(o, currentUser)));
+        thrown.Message.ShouldBe("A draft cannot be assigned without an assignee.");
+
+        var reloaded = await TestHost.GetRequiredService<DbContext>()
+            .Set<WorkOrder>().AsNoTracking().Include(x => x.Assignee).SingleAsync(x => x.Id == o.Id);
+        reloaded.Status.ShouldBe(WorkOrderStatus.Draft);
+        reloaded.Assignee.ShouldBeNull();
     }
 
     private static void ThenAssignedWithParties(Guid id, Employee currentUser, Employee assignee)
