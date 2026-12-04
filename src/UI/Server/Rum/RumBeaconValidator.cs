@@ -32,5 +32,5 @@ public static class RumBeaconValidator
 
     /// <summary>True when <paramref name="value"/> is null or lies within [0, <paramref name="max"/>].</summary>
     private static bool InRange(double? value, double max) =>
-        value is not { } number || Math.Clamp(number, 0, max) == number;
+        value is not { } number || Math.Abs(number - Math.Clamp(number, 0, max)) < 1e-9;
 }
