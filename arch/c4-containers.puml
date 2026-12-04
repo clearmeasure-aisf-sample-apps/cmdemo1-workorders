@@ -1,0 +1,42 @@
+@startuml
+!include <C4/C4_Container>
+
+title Church Bulletin — C4 Container Diagram
+
+Person(user, "User", "Staff / Admin accessing the work order system")
+
+System_Boundary(hosting, "Hosting (Aspire → Azure Container Apps)") {
+    Container(uiServer, "UI Server", "ASP.NET Core / Blazor Server", "Hosts the API, gRPC, middleware pipeline, health checks, rate limiting")
+    Container(uiClient, "UI Client", "Blazor WebAssembly", "Browser SPA — pages, publisher gateway, user session")
+    Container(worker, "Worker", "ASP.NET Core Worker Service", "Background sagas, messaging, work order reformat agent")
+    Container(mcpServer, "MCP Server", ".NET MCP", "Exposes work order tools to LLM agents via Model Context Protocol")
+}
+
+System_Boundary(infra, "Infrastructure") {
+    ContainerDb(sqlServer, "SQL Server", "Database", "Work orders, teams, vendors, employees, audit — EF Core 10 migrations")
+    Container(llmGateway, "LLM Gateway", ".NET", "ChatClient wrapper, TranslationGuard, health checks, tool planner")
+    System_Ext(llmApi, "LLM API", "External LLM endpoint (OpenAI-compatible)")
+}
+
+System_Boundary(core, "Core (Domain — no external deps)") {
+    Container(domainModel, "Domain Model", "C#", "WorkOrder, Team, Vendor, Employee, SLA, FieldRules, StateCommands")
+    Container(cqrs, "CQRS / IBus", "MediatR", "Queries → read models, Commands → state transitions")
+}
+
+Rel(uiClient, uiServer, "HTTP / SignalR", "Blazor WASM ↔ Server")
+Rel(uiServer, domainModel, "Depends on")
+Rel(uiServer, cqrs, "Depends on")
+Rel(uiServer, sqlServer, "EF Core 10", "SQL")
+Rel(uiServer, llmGateway, "Depends on")
+Rel(uiServer, mcpServer, "Hosts")
+Rel(mcpServer, domainModel, "Depends on")
+Rel(mcpServer, llmGateway, "Depends on")
+Rel(worker, domainModel, "Depends on")
+Rel(worker, sqlServer, "EF Core 10", "SQL")
+Rel(worker, llmGateway, "Depends on")
+Rel(llmGateway, llmApi, "HTTP")
+Rel(cqrs, domainModel, "Depends on")
+Rel(user, uiClient, "Browser")
+
+ShowLegends()
+@enduml
