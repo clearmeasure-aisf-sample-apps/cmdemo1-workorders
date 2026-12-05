@@ -62,6 +62,10 @@ public class UIClientServiceRegistry : ServiceRegistry
     private void AddClientServices()
     {
         this.AddSingleton<ChatClientFactory>();
+        this.AddSingleton<ILogger<TranslationService>>(provider =>
+            provider.GetRequiredService<ILoggerFactory>()
+                .CreateLogger<TranslationService>());
+        this.AddTransient<ITranslationService>();
         this.AddTransient<WorkOrderTool>();
         this.AddSingleton<ThemePreferenceService>();
         this.AddSingleton<WorkOrderSearchState>();

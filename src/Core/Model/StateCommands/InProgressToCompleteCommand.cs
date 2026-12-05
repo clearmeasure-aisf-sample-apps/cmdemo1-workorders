@@ -27,9 +27,9 @@ CurrentUser)
         return currentUser == WorkOrder.Assignee;
     }
 
-    public override void Execute(StateCommandContext context)
+    protected override void OnExecute(StateCommandContext context)
     {
         WorkOrder.CompletedDate = context.CurrentDateTime;
-        base.Execute(context);
+        base.OnExecute(context);
     }
 }
