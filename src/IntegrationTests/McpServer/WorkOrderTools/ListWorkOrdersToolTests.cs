@@ -1,4 +1,5 @@
 using ClearMeasure.Bootcamp.Core.Model;
+using ClearMeasure.Bootcamp.McpServer;
 using ClearMeasure.Bootcamp.UnitTests;
 using Shouldly;
 using ProductionWorkOrderTools = ClearMeasure.Bootcamp.McpServer.Tools.WorkOrderTools;
@@ -10,7 +11,7 @@ namespace ClearMeasure.Bootcamp.IntegrationTests.McpServer.WorkOrderTools;
 public class ListWorkOrdersToolTests
 {
     [Test]
-    public async Task ShouldListAllWorkOrders()
+    public async Task ShouldListTheCreatorsWorkOrders()
     {
         var employee = ObjectMother.Employee(TestData.UserName("user"), "John", "Doe");
         var number1 = TestData.Number("W");
@@ -20,7 +21,9 @@ public class ListWorkOrdersToolTests
             TestWorkOrderBuilder.Create().WithNumber(number1).WithTitle("Fix sink").CreatedBy(employee).Build(),
             TestWorkOrderBuilder.Create().WithNumber(number2).WithTitle("Paint wall").CreatedBy(employee).Build());
 
-        var result = await ProductionWorkOrderTools.ListWorkOrders(McpWorkOrderSteps.Bus());
+        // The unfiltered list is capped at one page (#2076); filter by this test's creator so the shared database's
+        // other work orders cannot push these two off the page.
+        var result = await ProductionWorkOrderTools.ListWorkOrders(McpWorkOrderSteps.Bus(), creatorUsername: employee.UserName);
 
         result.ShouldContain(number1);
         result.ShouldContain(number2);
@@ -41,7 +44,8 @@ public class ListWorkOrdersToolTests
             TestWorkOrderBuilder.Create().WithNumber(number2).WithTitle("Assigned order").CreatedBy(employee)
                 .WithStatus(WorkOrderStatus.Assigned).Build());
 
-        var result = await ProductionWorkOrderTools.ListWorkOrders(McpWorkOrderSteps.Bus(), "Assigned");
+        var result = await ProductionWorkOrderTools.ListWorkOrders(
+            McpWorkOrderSteps.Bus(), "Assigned", creatorUsername: employee.UserName);
 
         result.ShouldContain(number2);
         result.ShouldNotContain(number1);
@@ -130,8 +134,11 @@ public class ListWorkOrdersToolTests
         var blank = McpWorkOrderSteps.ExtractNumbers(
             await ProductionWorkOrderTools.ListWorkOrders(bus, " ", string.Empty, "   "));
 
-        omitted.Where(seed.AllNumbers.Contains).ShouldBeSet(seed.AllNumbers);
+        omitted.Count().ShouldBeLessThanOrEqualTo(PaginationCapGuard.DefaultMaxPageSize);
         blank.ShouldBeSet(omitted);
+        McpWorkOrderSteps.ExtractNumbers(await ProductionWorkOrderTools.ListWorkOrders(
+                bus, " ", seed.CreatorUserName, "   "))
+            .ShouldBeSet(seed["LJDRAFT"], seed["LJWA"], seed["LJWIP"], seed["LJCOMP"]);
     }
 
     [Test]
@@ -198,7 +205,7 @@ public class ListWorkOrdersToolTests
                 .InBuilding("East Wing")
                 .Build());
 
-        var result = await ProductionWorkOrderTools.ListWorkOrders(McpWorkOrderSteps.Bus());
+        var result = await ProductionWorkOrderTools.ListWorkOrders(McpWorkOrderSteps.Bus(), creatorUsername: creator.UserName);
 
         McpWorkOrderSteps.ReadListItemString(result, number, "Priority").ShouldBe("High");
         McpWorkOrderSteps.ReadListItemString(result, number, "Building").ShouldBe("East Wing");

@@ -33,7 +33,4 @@ public sealed class PaginationCapGuard
         query.Take = PageSize(query.Take);
         return query;
     }
-
-    /// <summary>At most <see cref="MaxPageSize"/> of <paramref name="items"/>, in order.</summary>
-    public T[] Cap<T>(IEnumerable<T> items) => items.Take(MaxPageSize).ToArray();
 }

@@ -1,10 +1,7 @@
-using ClearMeasure.Bootcamp.Core.Model;
 using ClearMeasure.Bootcamp.Core.Queries;
 using ClearMeasure.Bootcamp.McpServer;
 using ClearMeasure.Bootcamp.UnitTests.McpServer.Tools;
-using ClearMeasure.Bootcamp.UnitTests.TestSupport;
 using Shouldly;
-using ProductionEmployeeTools = ClearMeasure.Bootcamp.McpServer.Tools.EmployeeTools;
 using ProductionWorkOrderTools = ClearMeasure.Bootcamp.McpServer.Tools.WorkOrderTools;
 
 namespace ClearMeasure.Bootcamp.UnitTests.McpServer;
@@ -61,18 +58,6 @@ public class PaginationCapGuardTests
     }
 
     [Test]
-    public void Cap_KeepsTheFirstPageInOrder()
-    {
-        new PaginationCapGuard(3).Cap(Enumerable.Range(1, 10)).ShouldBe([1, 2, 3]);
-    }
-
-    [Test]
-    public void Cap_ReturnsEverything_When_UnderTheCap()
-    {
-        new PaginationCapGuard(3).Cap([1, 2]).ShouldBe([1, 2]);
-    }
-
-    [Test]
     public async Task ListWorkOrders_SendsAQueryLimitedToTheDefaultCap()
     {
         var bus = new StubToolBus();
@@ -81,28 +66,5 @@ public class PaginationCapGuardTests
 
         bus.SentRequests.OfType<WorkOrderSpecificationQuery>().Single().Take
             .ShouldBe(PaginationCapGuard.DefaultMaxPageSize);
-    }
-
-    [Test]
-    public async Task ListEmployees_ReturnsAtMostTheDefaultCap()
-    {
-        var bus = new EmployeeListBus(Enumerable.Range(0, PaginationCapGuard.DefaultMaxPageSize + 5)
-            .Select(i => EmployeeBuilder.Create($"user{i}").Build())
-            .ToArray());
-
-        var json = await ProductionEmployeeTools.ListEmployees(bus);
-
-        System.Text.Json.JsonDocument.Parse(json).RootElement.GetArrayLength()
-            .ShouldBe(PaginationCapGuard.DefaultMaxPageSize);
-    }
-
-    private sealed class EmployeeListBus(Employee[] employees) : ClearMeasure.Bootcamp.Core.IBus
-    {
-        public Task<TResponse> Send<TResponse>(MediatR.IRequest<TResponse> request) =>
-            Task.FromResult((TResponse)(object)employees);
-
-        public Task<object?> Send(object request) => throw new NotSupportedException();
-
-        public Task Publish(MediatR.INotification notification) => Task.CompletedTask;
     }
 }

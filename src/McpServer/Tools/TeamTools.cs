@@ -15,7 +15,7 @@ public class TeamTools
     public static async Task<string> ListTeams(IBus bus)
     {
         var teams = await bus.Send(new TeamsQuery());
-        return JsonSerializer.Serialize(PaginationCapGuard.Default.Cap(teams).Select(FormatTeam).ToArray(),
+        return JsonSerializer.Serialize(teams.Select(FormatTeam).ToArray(),
             new JsonSerializerOptions { WriteIndented = true });
     }
 

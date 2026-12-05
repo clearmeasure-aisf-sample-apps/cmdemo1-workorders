@@ -14,7 +14,7 @@ public class EmployeeTools
     public static async Task<string> ListEmployees(IBus bus)
     {
         var employees = await bus.Send(new EmployeeGetAllQuery());
-        return JsonSerializer.Serialize(PaginationCapGuard.Default.Cap(employees).Select(FormatEmployee).ToArray(),
+        return JsonSerializer.Serialize(employees.Select(FormatEmployee).ToArray(),
             new JsonSerializerOptions { WriteIndented = true });
     }
 
