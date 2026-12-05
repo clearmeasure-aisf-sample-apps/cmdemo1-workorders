@@ -134,7 +134,7 @@ public class ListWorkOrdersToolTests
         var blank = McpWorkOrderSteps.ExtractNumbers(
             await ProductionWorkOrderTools.ListWorkOrders(bus, " ", string.Empty, "   "));
 
-        omitted.Count().ShouldBeLessThanOrEqualTo(PaginationCapGuard.DefaultMaxPageSize);
+        omitted.Length.ShouldBeLessThanOrEqualTo(PaginationCapGuard.DefaultMaxPageSize);
         blank.ShouldBeSet(omitted);
         McpWorkOrderSteps.ExtractNumbers(await ProductionWorkOrderTools.ListWorkOrders(
                 bus, " ", seed.CreatorUserName, "   "))
