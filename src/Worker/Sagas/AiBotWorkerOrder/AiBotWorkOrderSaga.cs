@@ -62,10 +62,20 @@ public class AiBotWorkOrderSaga(IBus bus, ChatClientFactory chatClientFactory, I
 
     public async Task Handle(AiBotStartedWorkOrderEvent @event, IMessageHandlerContext context)
     {
-        if (!await TryRestoreWorkOrderAsync())
+        // Bug #5 fix: Guard against null WorkOrder on crash recovery
+        if (Data.WorkOrder is null)
         {
-            MarkAsComplete();
-            return;
+            logger?.LogWarning("Saga resumed with missing WorkOrder state; reloaded from DB");
+            var reloaded = await LoadWorkOrderIfBotEnabledAsync(Data.WorkOrderNumber);
+
+            if (reloaded is null)
+            {
+                logger?.LogWarning("Saga resumed with missing WorkOrder state; reload failed, marking as complete");
+                MarkAsComplete();
+                return;
+            }
+
+            Data.WorkOrder = reloaded;
         }
 
         var workOrder = Data.WorkOrder;
@@ -86,28 +96,6 @@ public class AiBotWorkOrderSaga(IBus bus, ChatClientFactory chatClientFactory, I
 
         await context.Publish(new AiBotUpdatedWorkerOrderEvent(Data.SagaId));
     }
-
-    /// <summary>
-    /// Crash recovery (bug #5): saga state can come back from persistence without its work order, even though
-    /// the property is declared non-null. Reloads it by number; false when it cannot be reloaded.
-    /// </summary>
-    private async Task<bool> TryRestoreWorkOrderAsync()
-    {
-        if (HasWorkOrderState())
-        {
-            return true;
-        }
-
-        Data.WorkOrder = (await LoadWorkOrderIfBotEnabledAsync(Data.WorkOrderNumber))!;
-        var restored = HasWorkOrderState();
-        logger?.LogWarning("Saga resumed with missing WorkOrder state; reload {Outcome}", RestoreOutcome(restored));
-        return restored;
-    }
-
-    // ReSharper disable once ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract -- persisted saga state can be null despite the annotation
-    private bool HasWorkOrderState() => Data.WorkOrder is not null;
-
-    private static string RestoreOutcome(bool restored) => restored ? "succeeded" : "failed, marking as complete";
 
     private static string BuildPrompt(WorkOrder workOrder) => $"""
         You are a work order assistant. Review the work order details and provide a brief summary of the issue and any recommendations.
