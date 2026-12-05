@@ -7,6 +7,7 @@ using ClearMeasure.Bootcamp.UI.Server.Grpc;
 using ClearMeasure.Bootcamp.UI.Server.LiveTelemetry;
 using ClearMeasure.Bootcamp.UI.Server.Middleware;
 using ClearMeasure.Bootcamp.UI.Server.Notifications;
+using ClearMeasure.Bootcamp.UI.Server.Rum;
 using ClearMeasure.Bootcamp.UI.Server.RateLimiting;
 using ClearMeasure.Bootcamp.UI.Server.Testing;
 using ClearMeasure.Bootcamp.UI.Server.TestSupport;
@@ -134,6 +135,7 @@ public static class ServerPipeline
             .CacheOutput(OutputCachePolicyNames.VersionMetadata);
         app.MapLiveTelemetry();
         app.MapBuildFacts();
+        app.MapRumEndpoint();
         app.MapHealthChecks("_healthcheck", new HealthCheckOptions
         {
             ResponseWriter = HealthCheckPlainTextResponseWriter.WriteAsync
