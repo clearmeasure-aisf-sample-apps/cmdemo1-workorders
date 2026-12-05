@@ -1,0 +1,10 @@
+// Golden signal: saturation. Process CPU over the last 10 minutes, excluding nothing (performanceCounters has
+// no request names, so /_healthcheck and /_telemetry never enter it).
+// UseAzureMonitor (Azure.Monitor.OpenTelemetry.AspNetCore 1.6, src/ChurchBulletin.ServiceDefaults/Extensions.cs)
+// exports "% Processor Time Normalized" (process CPU divided by logical processor count) to performanceCounters.
+// Fires when it averages over 85 percent.
+performanceCounters
+| where timestamp > ago(10m)
+| where name == '% Processor Time Normalized'
+| summarize avg = avg(value)
+| where avg > 85
