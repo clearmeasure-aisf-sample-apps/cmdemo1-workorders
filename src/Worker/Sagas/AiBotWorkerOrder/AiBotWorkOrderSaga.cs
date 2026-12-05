@@ -65,18 +65,7 @@ public class AiBotWorkOrderSaga(IBus bus, ChatClientFactory chatClientFactory, I
     public async Task Handle(AiBotStartedWorkOrderEvent @event, IMessageHandlerContext context)
     {
         var workOrder = Data.WorkOrder;
-
-        var prompt = $"""
-            You are a work order assistant. Review the work order details and provide a brief summary of the issue and any recommendations.
-
-            Work Order Number: {workOrder.Number}
-            Title: {workOrder.Title}
-            Description: {workOrder.Description}
-            Assignee: {workOrder.Assignee?.DisplayName ?? "unassigned"}
-
-            Provide a concise summary of the issue and any recommendations for resolution.
-            """;
-
+        var prompt = BuildPrompt(workOrder);
         logger?.LogInformation("AI Bot prompt: {Prompt}", prompt);
 
         var chatMessages = new List<ChatMessage>()
@@ -86,15 +75,24 @@ public class AiBotWorkOrderSaga(IBus bus, ChatClientFactory chatClientFactory, I
 
         var chatClient = await chatClientFactory.GetChatClient();
         var chatResponse = await chatClient.GetResponseAsync(chatMessages, cancellationToken: context.CancellationToken);
-
         logger?.LogInformation("AI Bot response: {Response}", chatResponse.Messages.Last().Text);
 
-        var combinedDescription = $"{workOrder.Description}{Environment.NewLine}{Environment.NewLine}AI Bot: {chatResponse.Messages.Last().Text}";
-        Data.WorkOrder.Description = WorkOrder.TruncateDescription(combinedDescription);
+        Data.WorkOrder.Description = WorkOrder.TruncateDescription(
+            $"{workOrder.Description}{Environment.NewLine}{Environment.NewLine}AI Bot: {chatResponse.Messages.Last().Text}");
 
-        var updatedEvent = new AiBotUpdatedWorkerOrderEvent(Data.SagaId);
-        await context.Publish(updatedEvent);
+        await context.Publish(new AiBotUpdatedWorkerOrderEvent(Data.SagaId));
     }
+
+    private static string BuildPrompt(WorkOrder workOrder) => $"""
+        You are a work order assistant. Review the work order details and provide a brief summary of the issue and any recommendations.
+
+        Work Order Number: {workOrder.Number}
+        Title: {workOrder.Title}
+        Description: {workOrder.Description}
+        Assignee: {workOrder.Assignee?.DisplayName ?? "unassigned"}
+
+        Provide a concise summary of the issue and any recommendations for resolution.
+        """;
 
     public async Task Handle(AiBotUpdatedWorkerOrderEvent @event, IMessageHandlerContext context)
     {
