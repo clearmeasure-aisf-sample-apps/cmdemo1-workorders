@@ -1,9 +1,11 @@
 using ClearMeasure.Bootcamp.Core;
 using ClearMeasure.Bootcamp.Core.FeatureFlags;
+using ClearMeasure.Bootcamp.Core.Queries;
 using ClearMeasure.Bootcamp.Core.Services;
 using ClearMeasure.Bootcamp.Core.Validation;
 using ClearMeasure.Bootcamp.DataAccess.FeatureFlags;
 using ClearMeasure.Bootcamp.DataAccess.Mappings;
+using ClearMeasure.Bootcamp.DataAccess.Teeing;
 using ClearMeasure.Bootcamp.UI.Shared;
 using FluentValidation;
 using Lamar;
@@ -41,8 +43,10 @@ public class McpServiceRegistry : ServiceRegistry
             cfg.RegisterServicesFromAssemblyContaining<McpServiceRegistry>();
             cfg.AddOpenBehavior(typeof(ValidationBehavior<,>));
             cfg.AddOpenBehavior(typeof(FeatureFlagBehavior<,>));
+            cfg.AddBehavior<IPipelineBehavior<WorkOrderCountByStatusQuery, Dictionary<string, int>>, StatusCountsTeeBehavior>();
         });
         this.AddMediatR(cfg => cfg.RegisterServicesFromAssemblyContaining<DataContext>());
+        this.AddTransient<WorkOrderCountByStatusCandidate>();
         this.AddTransient<IBus>(provider => new Bus(provider.GetRequiredService<IMediator>()));
     }
 
