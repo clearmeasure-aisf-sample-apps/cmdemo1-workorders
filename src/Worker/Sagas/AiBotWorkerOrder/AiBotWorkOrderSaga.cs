@@ -10,7 +10,7 @@ using Worker.Sagas.AiBotWorkerOrder.Events;
 
 namespace Worker.Sagas.AiBotWorkerOrder;
 
-public class AiBotWorkOrderSaga(IBus bus, ChatClientFactory chatClientFactory, ILogger<AiBotWorkOrderSaga>? logger) :
+public class AiBotWorkOrderSaga(IBus bus, ChatClientFactory chatClientFactory, ILogger<AiBotWorkOrderSaga>? logger = null) :
     Saga<AiBotWorkOrderSagaState>,
     IAmStartedByMessages<StartAiBotWorkOrderSagaCommand>,
     IHandleMessages<AiBotStartedWorkOrderEvent>,
@@ -67,6 +67,20 @@ public class AiBotWorkOrderSaga(IBus bus, ChatClientFactory chatClientFactory, I
 
             Data.WorkOrder = workOrder;
         }
+
+        var chatMessages = new List<ChatMessage>()
+        {
+            new(ChatRole.User, $"Work Order {Data.WorkOrder.Number}: {Data.WorkOrder.Title}. Description: {Data.WorkOrder.Description}")
+        };
+
+        var chatClient = await chatClientFactory.GetChatClient();
+        var chatResponse = await chatClient.GetResponseAsync(chatMessages, cancellationToken: context.CancellationToken);
+
+        var combinedDescription = $"{Data.WorkOrder.Description}{Environment.NewLine}{Environment.NewLine}AI Bot: {chatResponse.Messages.Last().Text}";
+        Data.WorkOrder.Description = WorkOrder.TruncateDescription(combinedDescription);
+
+        var updatedEvent = new AiBotUpdatedWorkerOrderEvent(Data.SagaId);
+        await context.Publish(updatedEvent);
     }
 
     private async Task<WorkOrder?> LoadWorkOrderIfBotEnabledAsync(string workOrderNumber) =>
@@ -96,3 +110,4 @@ public class AiBotWorkOrderSaga(IBus bus, ChatClientFactory chatClientFactory, I
         return Task.CompletedTask;
     }
 }
+

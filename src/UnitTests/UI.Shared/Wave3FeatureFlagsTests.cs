@@ -220,7 +220,7 @@ public class Wave3FeatureFlagsTests
         var map = FeatureFlagCatalog.All.ToDictionary(k => k, FeatureFlagCatalog.GetDefault, StringComparer.Ordinal);
         map[disabledKey] = value;
         var bus = new SagaStubBus(map);
-        var saga = new AiBotWorkOrderSaga(bus, new CountingChatClientFactory()) { Data = new AiBotWorkOrderSagaState() };
+        var saga = new AiBotWorkOrderSaga(bus, new CountingChatClientFactory(), logger: NullLogger<AiBotWorkOrderSaga>.Instance) { Data = new AiBotWorkOrderSagaState() };
         var stub = StubMessageHandlerContext.Create();
 
         await saga.Handle(new StartAiBotWorkOrderSagaCommand(Guid.NewGuid(), "WO-920"), stub.Context);
