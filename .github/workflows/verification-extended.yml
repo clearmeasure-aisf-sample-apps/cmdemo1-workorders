@@ -102,3 +102,22 @@ jobs:
           path: TestResults/chaos/
           retention-days: 7
           if-no-files-found: ignore
+
+  tap-compare:
+    name: Tap compare (two local servers, same requests)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: Cache NuGet packages
+        uses: actions/cache@v6
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('src/**/*.csproj', 'src/Directory.Packages.props') }}
+          restore-keys: |
+            nuget-${{ runner.os }}-${{ runner.arch }}-
+      - name: Build UI.Server (Release)
+        run: dotnet build src/UI/Server -c Release -nologo
+      - name: Start both servers and compare responses
+        shell: pwsh
+        run: ./scripts/tapcompare/Start-TapComparePair.ps1

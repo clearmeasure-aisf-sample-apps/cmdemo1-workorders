@@ -118,6 +118,10 @@ public static class FeatureFlagNames
     /// <c>X-Chaos-Fault</c> header. Never enabled in production configuration; default off.</summary>
     public const string ChaosFaultInjection = "chaos-fault-injection";
 
+    // Wave 5: Verification (RUM)
+    /// <summary>When enabled, the RUM beacon endpoint (<c>/_rum</c>) and the browser RUM script are active.</summary>
+    public const string RumBeacon = "rum-beacon";
+
     /// <summary>Every catalog key, in the order the flags endpoint reports them.</summary>
     public static IReadOnlyList<string> All => FeatureFlagCatalog.All;
 }
