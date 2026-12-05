@@ -12,16 +12,23 @@ namespace ClearMeasure.Bootcamp.UI.Server;
 public static class ApiRateLimitingExtensions
 {
     /// <summary>
-    /// Binds <see cref="ApiRateLimitingOptions"/> and registers the shared <see cref="PartitionedRateLimiter{TResource}"/> for API routes,
-    /// plus the stricter chat-only <see cref="LlmRequestThrottleGuard"/> bound to <see cref="LlmRequestThrottleOptions"/>.
+    /// Binds <see cref="ApiRateLimitingOptions"/> and <see cref="LlmRequestThrottleOptions"/>, validates both at startup,
+    /// registers the shared <see cref="PartitionedRateLimiter{TResource}"/> for API routes,
+    /// plus the stricter chat-only <see cref="LlmRequestThrottleGuard"/>.
     /// </summary>
     public static IServiceCollection AddApiRateLimiting(this IServiceCollection services, IConfiguration configuration)
     {
-        services.Configure<ApiRateLimitingOptions>(configuration.GetSection(ApiRateLimitingOptions.SectionName));
+        services.AddOptions<ApiRateLimitingOptions>()
+            .Bind(configuration.GetSection(ApiRateLimitingOptions.SectionName))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
         // Qualified with the type name on purpose: extension-method call sites never name this class, and the
         // TestOnlyReferenceScan gate reads a type named only by tests as production code kept for tests only.
         services.AddSingleton(sp => ApiRateLimitPartitioner.CreateLimiter(sp.GetRequiredService<IOptionsMonitor<ApiRateLimitingOptions>>()));
-        services.Configure<LlmRequestThrottleOptions>(configuration.GetSection(LlmRequestThrottleOptions.SectionName));
+        services.AddOptions<LlmRequestThrottleOptions>()
+            .Bind(configuration.GetSection(LlmRequestThrottleOptions.SectionName))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
         services.AddSingleton(sp => new LlmRequestThrottleGuard(sp.GetRequiredService<IOptions<LlmRequestThrottleOptions>>()));
         return services;
     }
