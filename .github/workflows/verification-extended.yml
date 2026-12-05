@@ -267,3 +267,32 @@ jobs:
           path: scripts/perf/k6/results/
           retention-days: 14
           if-no-files-found: ignore
+
+  perf-profile:
+    name: CPU profile under k6 load (EventPipe)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: Cache NuGet packages
+        uses: actions/cache@v6
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('src/**/*.csproj', 'src/Directory.Packages.props') }}
+          restore-keys: |
+            nuget-${{ runner.os }}-${{ runner.arch }}-
+      - uses: grafana/setup-k6-action@v1
+      - name: Build UI.Server (Release)
+        run: dotnet build src/UI/Server -c Release -nologo
+      - name: Run the latency scenario with an EventPipe CPU trace
+        shell: pwsh
+        run: ./scripts/perf/Run-PerfLocal.ps1 -Profile
+      - name: Upload trace and k6 results
+        if: always()
+        uses: actions/upload-artifact@v7
+        timeout-minutes: 5
+        with:
+          name: perf-profile-trace
+          path: scripts/perf/k6/results/
+          retention-days: 7
+          if-no-files-found: ignore
