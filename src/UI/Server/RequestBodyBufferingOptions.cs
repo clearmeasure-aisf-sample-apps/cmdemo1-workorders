@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace ClearMeasure.Bootcamp.UI.Server;
 
 /// <summary>
@@ -18,5 +20,6 @@ public sealed class RequestBodyBufferingOptions
     /// Values above <see cref="int.MaxValue"/> are clamped. Values below 1 are treated as 1. Body read limit uses <c>long.MaxValue</c>.
     /// </summary>
     // ReSharper disable once AutoPropertyCanBeMadeGetOnly.Global -- required for IOptions<T> configuration binding
+    [Range(1, long.MaxValue)]
     public long BufferThreshold { get; set; } = 1024 * 1024;
 }
