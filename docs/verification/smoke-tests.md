@@ -88,3 +88,7 @@ The in-process integration run hosts UI.Server with
   the test host does not publish the UI.Client `wwwroot` content
   (the WASM host page). The check is kept as-is for the deployed app, where
   `/` serves `index.html`.
+
+## Where it runs
+- **Pull requests:** `SmokeChecksFileTests` runs in the unit-test step and validates `scripts/smoke/smoke-checks.json`.
+- **On demand against a deployed app:** start the **Verification (extended)** workflow (`.github/workflows/verification-extended.yml`) with `base_url` set. Its `Post-deploy smoke checks` job runs `Invoke-PostDeploySmokeTests.ps1` against that URL. With no URL, the job is skipped. It is never a required pull-request check.
