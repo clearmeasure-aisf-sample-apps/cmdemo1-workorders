@@ -47,3 +47,6 @@ Conclusion: no steady growth, so no leak found in 10 minutes. Not a bug.
 - Contention caveat: an earlier run on a heavily loaded box reached p95 895 ms with 6,950 dropped iterations, which was box load, not the app. Run soak tests on a quiet machine.
 
 PASS
+
+## Where it runs
+Nightly and on demand, in the `k6 soak with resource sampling (short)` job of **Verification (extended)** (`.github/workflows/verification-extended.yml`). The job builds UI.Server, installs k6 and runs `Run-PerfLocal.ps1 -Script soak.js -Duration 5m`; the job fails when a threshold fails. It also runs on pull requests that change that workflow. It is never a required pull-request check. The full 30-minute (or longer) soak stays a manual step.

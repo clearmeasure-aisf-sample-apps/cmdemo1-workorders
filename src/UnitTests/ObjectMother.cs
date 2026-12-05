@@ -63,6 +63,60 @@ public static class ObjectMother
             .Build();
 
     /// <summary>
+    /// A status history row from <paramref name="fromStatus"/> to <paramref name="toStatus"/>. A null
+    /// <paramref name="changedBy"/> leaves <c>ChangedById</c> empty (the "missing actor" audit case); an
+    /// unset <paramref name="changedDate"/> defaults to a fixed UTC instant.
+    /// </summary>
+    public static WorkOrderStatusChange StatusChange(
+        WorkOrderStatus fromStatus,
+        WorkOrderStatus toStatus,
+        Employee? changedBy = null,
+        DateTime? changedDate = null)
+    {
+        var changedById = ResolveChangedById(changedBy);
+        return new WorkOrderStatusChange
+        {
+            Id = Guid.NewGuid(),
+            WorkOrderId = Guid.NewGuid(),
+            FromStatus = fromStatus,
+            ToStatus = toStatus,
+            ChangedById = changedById,
+            ChangedBy = changedBy,
+            ChangedDate = changedDate ?? new DateTime(2025, 1, 1, 12, 0, 0, DateTimeKind.Utc)
+        };
+    }
+
+    /// <summary>
+    /// A status history row for <paramref name="workOrder"/> from <paramref name="fromStatus"/> to
+    /// <paramref name="toStatus"/> at <paramref name="changedDate"/>; the acting employee is the work order's creator.
+    /// </summary>
+    public static WorkOrderStatusChange StatusChangeFor(
+        WorkOrder workOrder,
+        WorkOrderStatus fromStatus,
+        WorkOrderStatus toStatus,
+        DateTime changedDate)
+    {
+        var actorId = ResolveChangedById(workOrder.Creator);
+        return new WorkOrderStatusChange
+        {
+            Id = Guid.NewGuid(),
+            WorkOrderId = workOrder.Id,
+            FromStatus = fromStatus,
+            ToStatus = toStatus,
+            ChangedById = actorId,
+            ChangedBy = workOrder.Creator,
+            ChangedDate = changedDate
+        };
+    }
+
+    private static Guid ResolveChangedById(Employee? changedBy) =>
+        changedBy is null
+            ? Guid.Empty
+            : changedBy.Id == Guid.Empty
+                ? Guid.NewGuid()
+                : changedBy.Id;
+
+    /// <summary>
     /// A separate (non-canonical) <see cref="WorkOrderStatus"/> instance built through the internal
     /// 4-arg constructor; used by tests that need a distinct instance sharing a canonical status's identity.
     /// </summary>
@@ -72,6 +126,17 @@ public static class ObjectMother
         string friendlyName,
         byte sortBy) =>
         new(code, key, friendlyName, sortBy);
+
+    /// <summary>
+    /// An employee with the <c>Bot</c> role and no create/fulfill permissions.
+    /// </summary>
+    public static Employee Bot(string userName = "bot") =>
+        EmployeeBuilder.Create(userName)
+            .WithFirstName("Bot")
+            .WithLastName("Bot")
+            .WithEmail("${userName}@example.test")
+            .WithRole("Bot", canCreate: false, canFulfill: false)
+            .Build();
 
 
     private static void ConfigureBogus()

@@ -42,6 +42,12 @@ public class SavedSearchViewTests
     }
 
     [Test]
+    public void ValidateNew_QueryOfExactly1000Characters_IsAccepted()
+    {
+        SavedSearchView.ValidateNew("Long", "Q=" + new string('x', 998), NoViews).ShouldBeNull();
+    }
+
+    [Test]
     public void ValidateNew_DuplicateName_IsRejected()
     {
         SavedSearchView.ValidateNew("Mine", "", ["Mine"]).ShouldBe("A view named 'Mine' already exists.");

@@ -1,0 +1,596 @@
+[
+  {
+    "TypeName": "ClearMeasure.Bootcamp.Core.HealthCheckRemotableRequest, ClearMeasure.Bootcamp.Core",
+    "Properties": [
+      {
+        "Name": "Status",
+        "TypeName": "Microsoft.Extensions.Diagnostics.HealthChecks.HealthStatus, Microsoft.Extensions.Diagnostics.HealthChecks.Abstractions"
+      }
+    ],
+    "IsRequest": true,
+    "IsEvent": false
+  },
+  {
+    "TypeName": "ClearMeasure.Bootcamp.Core.Model.Events.UserLoggedInEvent, ClearMeasure.Bootcamp.Core",
+    "Properties": [
+      {
+        "Name": "UserName",
+        "TypeName": "System.String, System.Private.CoreLib"
+      }
+    ],
+    "IsRequest": false,
+    "IsEvent": true
+  },
+  {
+    "TypeName": "ClearMeasure.Bootcamp.Core.Model.StateCommands.AssignedToCancelledCommand, ClearMeasure.Bootcamp.Core",
+    "Properties": [
+      {
+        "Name": "CurrentUser",
+        "TypeName": "ClearMeasure.Bootcamp.Core.Model.Employee, ClearMeasure.Bootcamp.Core"
+      },
+      {
+        "Name": "WorkOrder",
+        "TypeName": "ClearMeasure.Bootcamp.Core.Model.WorkOrder, ClearMeasure.Bootcamp.Core"
+      }
+    ],
+    "IsRequest": true,
+    "IsEvent": false
+  },
+  {
+    "TypeName": "ClearMeasure.Bootcamp.Core.Model.StateCommands.AssignedToInProgressCommand, ClearMeasure.Bootcamp.Core",
+    "Properties": [
+      {
+        "Name": "CurrentUser",
+        "TypeName": "ClearMeasure.Bootcamp.Core.Model.Employee, ClearMeasure.Bootcamp.Core"
+      },
+      {
+        "Name": "WorkOrder",
+        "TypeName": "ClearMeasure.Bootcamp.Core.Model.WorkOrder, ClearMeasure.Bootcamp.Core"
+      }
+    ],
+    "IsRequest": true,
+    "IsEvent": false
+  },
+  {
+    "TypeName": "ClearMeasure.Bootcamp.Core.Model.StateCommands.CreateDatedWorkOrdersCommand, ClearMeasure.Bootcamp.Core",
+    "Properties": [
+      {
+        "Name": "AssigneeUsername",
+        "TypeName": "System.String, System.Private.CoreLib"
+      },
+      {
+        "Name": "CreatorUsername",
+        "TypeName": "System.String, System.Private.CoreLib"
+      },
+      {
+        "Name": "Description",
+        "TypeName": "System.String, System.Private.CoreLib"
+      },
+      {
+        "Name": "DueDates",
+        "TypeName": "System.Collections.Generic.IReadOnlyList\u00601[[System.DateOnly, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]], System.Private.CoreLib"
+      },
+      {
+        "Name": "Title",
+        "TypeName": "System.String, System.Private.CoreLib"
+      }
+    ],
+    "IsRequest": true,
+    "IsEvent": false
+  },
+  {
+    "TypeName": "ClearMeasure.Bootcamp.Core.Model.StateCommands.DeleteSearchViewCommand, ClearMeasure.Bootcamp.Core",
+    "Properties": [
+      {
+        "Name": "Id",
+        "TypeName": "System.Guid, System.Private.CoreLib"
+      },
+      {
+        "Name": "UserName",
+        "TypeName": "System.String, System.Private.CoreLib"
+      }
+    ],
+    "IsRequest": true,
+    "IsEvent": false
+  },
+  {
+    "TypeName": "ClearMeasure.Bootcamp.Core.Model.StateCommands.DraftToAssignedCommand, ClearMeasure.Bootcamp.Core",
+    "Properties": [
+      {
+        "Name": "CurrentUser",
+        "TypeName": "ClearMeasure.Bootcamp.Core.Model.Employee, ClearMeasure.Bootcamp.Core"
+      },
+      {
+        "Name": "WorkOrder",
+        "TypeName": "ClearMeasure.Bootcamp.Core.Model.WorkOrder, ClearMeasure.Bootcamp.Core"
+      }
+    ],
+    "IsRequest": true,
+    "IsEvent": false
+  },
+  {
+    "TypeName": "ClearMeasure.Bootcamp.Core.Model.StateCommands.InProgressToAssignedCommand, ClearMeasure.Bootcamp.Core",
+    "Properties": [
+      {
+        "Name": "CurrentUser",
+        "TypeName": "ClearMeasure.Bootcamp.Core.Model.Employee, ClearMeasure.Bootcamp.Core"
+      },
+      {
+        "Name": "Reason",
+        "TypeName": "System.String, System.Private.CoreLib"
+      },
+      {
+        "Name": "WorkOrder",
+        "TypeName": "ClearMeasure.Bootcamp.Core.Model.WorkOrder, ClearMeasure.Bootcamp.Core"
+      }
+    ],
+    "IsRequest": true,
+    "IsEvent": false
+  },
+  {
+    "TypeName": "ClearMeasure.Bootcamp.Core.Model.StateCommands.InProgressToCancelledCommand, ClearMeasure.Bootcamp.Core",
+    "Properties": [
+      {
+        "Name": "CurrentUser",
+        "TypeName": "ClearMeasure.Bootcamp.Core.Model.Employee, ClearMeasure.Bootcamp.Core"
+      },
+      {
+        "Name": "WorkOrder",
+        "TypeName": "ClearMeasure.Bootcamp.Core.Model.WorkOrder, ClearMeasure.Bootcamp.Core"
+      }
+    ],
+    "IsRequest": true,
+    "IsEvent": false
+  },
+  {
+    "TypeName": "ClearMeasure.Bootcamp.Core.Model.StateCommands.InProgressToCompleteCommand, ClearMeasure.Bootcamp.Core",
+    "Properties": [
+      {
+        "Name": "CurrentUser",
+        "TypeName": "ClearMeasure.Bootcamp.Core.Model.Employee, ClearMeasure.Bootcamp.Core"
+      },
+      {
+        "Name": "WorkOrder",
+        "TypeName": "ClearMeasure.Bootcamp.Core.Model.WorkOrder, ClearMeasure.Bootcamp.Core"
+      }
+    ],
+    "IsRequest": true,
+    "IsEvent": false
+  },
+  {
+    "TypeName": "ClearMeasure.Bootcamp.Core.Model.StateCommands.InProgressToWaitingOnVendorCommand, ClearMeasure.Bootcamp.Core",
+    "Properties": [
+      {
+        "Name": "CurrentUser",
+        "TypeName": "ClearMeasure.Bootcamp.Core.Model.Employee, ClearMeasure.Bootcamp.Core"
+      },
+      {
+        "Name": "WorkOrder",
+        "TypeName": "ClearMeasure.Bootcamp.Core.Model.WorkOrder, ClearMeasure.Bootcamp.Core"
+      }
+    ],
+    "IsRequest": true,
+    "IsEvent": false
+  },
+  {
+    "TypeName": "ClearMeasure.Bootcamp.Core.Model.StateCommands.RemoveAttachmentCommand, ClearMeasure.Bootcamp.Core",
+    "Properties": [
+      {
+        "Name": "AttachmentId",
+        "TypeName": "System.Guid, System.Private.CoreLib"
+      },
+      {
+        "Name": "UserName",
+        "TypeName": "System.String, System.Private.CoreLib"
+      },
+      {
+        "Name": "WorkOrderId",
+        "TypeName": "System.Guid, System.Private.CoreLib"
+      }
+    ],
+    "IsRequest": true,
+    "IsEvent": false
+  },
+  {
+    "TypeName": "ClearMeasure.Bootcamp.Core.Model.StateCommands.SaveDraftCommand, ClearMeasure.Bootcamp.Core",
+    "Properties": [
+      {
+        "Name": "CurrentUser",
+        "TypeName": "ClearMeasure.Bootcamp.Core.Model.Employee, ClearMeasure.Bootcamp.Core"
+      },
+      {
+        "Name": "PreviousDueDate",
+        "TypeName": "System.Nullable\u00601[[System.DateOnly, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]], System.Private.CoreLib"
+      },
+      {
+        "Name": "PreviousRoomNumber",
+        "TypeName": "System.String, System.Private.CoreLib"
+      },
+      {
+        "Name": "WorkOrder",
+        "TypeName": "ClearMeasure.Bootcamp.Core.Model.WorkOrder, ClearMeasure.Bootcamp.Core"
+      }
+    ],
+    "IsRequest": true,
+    "IsEvent": false
+  },
+  {
+    "TypeName": "ClearMeasure.Bootcamp.Core.Model.StateCommands.SaveSearchViewCommand, ClearMeasure.Bootcamp.Core",
+    "Properties": [
+      {
+        "Name": "Name",
+        "TypeName": "System.String, System.Private.CoreLib"
+      },
+      {
+        "Name": "Query",
+        "TypeName": "System.String, System.Private.CoreLib"
+      },
+      {
+        "Name": "UserName",
+        "TypeName": "System.String, System.Private.CoreLib"
+      }
+    ],
+    "IsRequest": true,
+    "IsEvent": false
+  },
+  {
+    "TypeName": "ClearMeasure.Bootcamp.Core.Model.StateCommands.WaitingOnVendorToCancelledCommand, ClearMeasure.Bootcamp.Core",
+    "Properties": [
+      {
+        "Name": "CurrentUser",
+        "TypeName": "ClearMeasure.Bootcamp.Core.Model.Employee, ClearMeasure.Bootcamp.Core"
+      },
+      {
+        "Name": "WorkOrder",
+        "TypeName": "ClearMeasure.Bootcamp.Core.Model.WorkOrder, ClearMeasure.Bootcamp.Core"
+      }
+    ],
+    "IsRequest": true,
+    "IsEvent": false
+  },
+  {
+    "TypeName": "ClearMeasure.Bootcamp.Core.Model.StateCommands.WaitingOnVendorToInProgressCommand, ClearMeasure.Bootcamp.Core",
+    "Properties": [
+      {
+        "Name": "CurrentUser",
+        "TypeName": "ClearMeasure.Bootcamp.Core.Model.Employee, ClearMeasure.Bootcamp.Core"
+      },
+      {
+        "Name": "WorkOrder",
+        "TypeName": "ClearMeasure.Bootcamp.Core.Model.WorkOrder, ClearMeasure.Bootcamp.Core"
+      }
+    ],
+    "IsRequest": true,
+    "IsEvent": false
+  },
+  {
+    "TypeName": "ClearMeasure.Bootcamp.Core.Queries.ApplicationChatQuery, ClearMeasure.Bootcamp.Core",
+    "Properties": [
+      {
+        "Name": "ChatHistory",
+        "TypeName": "System.Collections.Generic.List\u00601[[ClearMeasure.Bootcamp.Core.Queries.ChatHistoryMessage, ClearMeasure.Bootcamp.Core, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], System.Private.CoreLib"
+      },
+      {
+        "Name": "CurrentUsername",
+        "TypeName": "System.String, System.Private.CoreLib"
+      },
+      {
+        "Name": "Prompt",
+        "TypeName": "System.String, System.Private.CoreLib"
+      }
+    ],
+    "IsRequest": true,
+    "IsEvent": false
+  },
+  {
+    "TypeName": "ClearMeasure.Bootcamp.Core.Queries.BuildingRoomSummaryQuery, ClearMeasure.Bootcamp.Core",
+    "Properties": [],
+    "IsRequest": true,
+    "IsEvent": false
+  },
+  {
+    "TypeName": "ClearMeasure.Bootcamp.Core.Queries.CreateTeamCommand, ClearMeasure.Bootcamp.Core",
+    "Properties": [
+      {
+        "Name": "Description",
+        "TypeName": "System.String, System.Private.CoreLib"
+      },
+      {
+        "Name": "MemberUserNames",
+        "TypeName": "System.Collections.Generic.IReadOnlyList\u00601[[System.String, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]], System.Private.CoreLib"
+      },
+      {
+        "Name": "Name",
+        "TypeName": "System.String, System.Private.CoreLib"
+      }
+    ],
+    "IsRequest": true,
+    "IsEvent": false
+  },
+  {
+    "TypeName": "ClearMeasure.Bootcamp.Core.Queries.CreateVendorCommand, ClearMeasure.Bootcamp.Core",
+    "Properties": [
+      {
+        "Name": "ContactName",
+        "TypeName": "System.String, System.Private.CoreLib"
+      },
+      {
+        "Name": "EmailAddress",
+        "TypeName": "System.String, System.Private.CoreLib"
+      },
+      {
+        "Name": "IsActive",
+        "TypeName": "System.Boolean, System.Private.CoreLib"
+      },
+      {
+        "Name": "Name",
+        "TypeName": "System.String, System.Private.CoreLib"
+      },
+      {
+        "Name": "PhoneNumber",
+        "TypeName": "System.String, System.Private.CoreLib"
+      },
+      {
+        "Name": "Trade",
+        "TypeName": "System.String, System.Private.CoreLib"
+      }
+    ],
+    "IsRequest": true,
+    "IsEvent": false
+  },
+  {
+    "TypeName": "ClearMeasure.Bootcamp.Core.Queries.DeploymentIdentityQuery, ClearMeasure.Bootcamp.Core",
+    "Properties": [],
+    "IsRequest": true,
+    "IsEvent": false
+  },
+  {
+    "TypeName": "ClearMeasure.Bootcamp.Core.Queries.EmployeeByUserNameQuery, ClearMeasure.Bootcamp.Core",
+    "Properties": [
+      {
+        "Name": "Username",
+        "TypeName": "System.String, System.Private.CoreLib"
+      }
+    ],
+    "IsRequest": true,
+    "IsEvent": false
+  },
+  {
+    "TypeName": "ClearMeasure.Bootcamp.Core.Queries.EmployeeGetAllQuery, ClearMeasure.Bootcamp.Core",
+    "Properties": [
+      {
+        "Name": "Skip",
+        "TypeName": "System.Int32, System.Private.CoreLib"
+      },
+      {
+        "Name": "Take",
+        "TypeName": "System.Int32, System.Private.CoreLib"
+      }
+    ],
+    "IsRequest": true,
+    "IsEvent": false
+  },
+  {
+    "TypeName": "ClearMeasure.Bootcamp.Core.Queries.EmployeeWorkLoadQuery, ClearMeasure.Bootcamp.Core",
+    "Properties": [
+      {
+        "Name": "EmployeeUserName",
+        "TypeName": "System.String, System.Private.CoreLib"
+      }
+    ],
+    "IsRequest": true,
+    "IsEvent": false
+  },
+  {
+    "TypeName": "ClearMeasure.Bootcamp.Core.Queries.EmployeeWorkLoadSummaryQuery, ClearMeasure.Bootcamp.Core",
+    "Properties": [],
+    "IsRequest": true,
+    "IsEvent": false
+  },
+  {
+    "TypeName": "ClearMeasure.Bootcamp.Core.Queries.FeatureFlagsQuery, ClearMeasure.Bootcamp.Core",
+    "Properties": [
+      {
+        "Name": "UserName",
+        "TypeName": "System.String, System.Private.CoreLib"
+      }
+    ],
+    "IsRequest": true,
+    "IsEvent": false
+  },
+  {
+    "TypeName": "ClearMeasure.Bootcamp.Core.Queries.NotificationsPanelQuery, ClearMeasure.Bootcamp.Core",
+    "Properties": [
+      {
+        "Name": "UserName",
+        "TypeName": "System.String, System.Private.CoreLib"
+      }
+    ],
+    "IsRequest": true,
+    "IsEvent": false
+  },
+  {
+    "TypeName": "ClearMeasure.Bootcamp.Core.Queries.RecentWorkOrdersQuery, ClearMeasure.Bootcamp.Core",
+    "Properties": [
+      {
+        "Name": "Count",
+        "TypeName": "System.Int32, System.Private.CoreLib"
+      }
+    ],
+    "IsRequest": true,
+    "IsEvent": false
+  },
+  {
+    "TypeName": "ClearMeasure.Bootcamp.Core.Queries.SavedSearchViewsQuery, ClearMeasure.Bootcamp.Core",
+    "Properties": [
+      {
+        "Name": "UserName",
+        "TypeName": "System.String, System.Private.CoreLib"
+      }
+    ],
+    "IsRequest": true,
+    "IsEvent": false
+  },
+  {
+    "TypeName": "ClearMeasure.Bootcamp.Core.Queries.SlaHealthQuery, ClearMeasure.Bootcamp.Core",
+    "Properties": [],
+    "IsRequest": true,
+    "IsEvent": false
+  },
+  {
+    "TypeName": "ClearMeasure.Bootcamp.Core.Queries.TeamsQuery, ClearMeasure.Bootcamp.Core",
+    "Properties": [],
+    "IsRequest": true,
+    "IsEvent": false
+  },
+  {
+    "TypeName": "ClearMeasure.Bootcamp.Core.Queries.VendorsQuery, ClearMeasure.Bootcamp.Core",
+    "Properties": [],
+    "IsRequest": true,
+    "IsEvent": false
+  },
+  {
+    "TypeName": "ClearMeasure.Bootcamp.Core.Queries.WorkOrderAttachmentsQuery, ClearMeasure.Bootcamp.Core",
+    "Properties": [
+      {
+        "Name": "WorkOrderId",
+        "TypeName": "System.Guid, System.Private.CoreLib"
+      }
+    ],
+    "IsRequest": true,
+    "IsEvent": false
+  },
+  {
+    "TypeName": "ClearMeasure.Bootcamp.Core.Queries.WorkOrderBuildingsQuery, ClearMeasure.Bootcamp.Core",
+    "Properties": [],
+    "IsRequest": true,
+    "IsEvent": false
+  },
+  {
+    "TypeName": "ClearMeasure.Bootcamp.Core.Queries.WorkOrderByNumberQuery, ClearMeasure.Bootcamp.Core",
+    "Properties": [
+      {
+        "Name": "Number",
+        "TypeName": "System.String, System.Private.CoreLib"
+      }
+    ],
+    "IsRequest": true,
+    "IsEvent": false
+  },
+  {
+    "TypeName": "ClearMeasure.Bootcamp.Core.Queries.WorkOrderCountByStatusQuery, ClearMeasure.Bootcamp.Core",
+    "Properties": [],
+    "IsRequest": true,
+    "IsEvent": false
+  },
+  {
+    "TypeName": "ClearMeasure.Bootcamp.Core.Queries.WorkOrderReportsQuery, ClearMeasure.Bootcamp.Core",
+    "Properties": [],
+    "IsRequest": true,
+    "IsEvent": false
+  },
+  {
+    "TypeName": "ClearMeasure.Bootcamp.Core.Queries.WorkOrderSearchSummaryQuery, ClearMeasure.Bootcamp.Core",
+    "Properties": [
+      {
+        "Name": "UserName",
+        "TypeName": "System.String, System.Private.CoreLib"
+      }
+    ],
+    "IsRequest": true,
+    "IsEvent": false
+  },
+  {
+    "TypeName": "ClearMeasure.Bootcamp.Core.Queries.WorkOrderSpecificationQuery, ClearMeasure.Bootcamp.Core",
+    "Properties": [
+      {
+        "Name": "Assignee",
+        "TypeName": "ClearMeasure.Bootcamp.Core.Model.Employee, ClearMeasure.Bootcamp.Core"
+      },
+      {
+        "Name": "Building",
+        "TypeName": "System.String, System.Private.CoreLib"
+      },
+      {
+        "Name": "CompletedWithinDays",
+        "TypeName": "System.Nullable\u00601[[System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]], System.Private.CoreLib"
+      },
+      {
+        "Name": "Creator",
+        "TypeName": "ClearMeasure.Bootcamp.Core.Model.Employee, ClearMeasure.Bootcamp.Core"
+      },
+      {
+        "Name": "DueDateDescending",
+        "TypeName": "System.Boolean, System.Private.CoreLib"
+      },
+      {
+        "Name": "DueThisWeekOnly",
+        "TypeName": "System.Boolean, System.Private.CoreLib"
+      },
+      {
+        "Name": "NoBuilding",
+        "TypeName": "System.Boolean, System.Private.CoreLib"
+      },
+      {
+        "Name": "NoRoom",
+        "TypeName": "System.Boolean, System.Private.CoreLib"
+      },
+      {
+        "Name": "OpenOnly",
+        "TypeName": "System.Boolean, System.Private.CoreLib"
+      },
+      {
+        "Name": "OrderByDueDate",
+        "TypeName": "System.Boolean, System.Private.CoreLib"
+      },
+      {
+        "Name": "OverdueOnly",
+        "TypeName": "System.Boolean, System.Private.CoreLib"
+      },
+      {
+        "Name": "Priority",
+        "TypeName": "System.Nullable\u00601[[ClearMeasure.Bootcamp.Core.Model.WorkOrderPriority, ClearMeasure.Bootcamp.Core, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], System.Private.CoreLib"
+      },
+      {
+        "Name": "Room",
+        "TypeName": "System.String, System.Private.CoreLib"
+      },
+      {
+        "Name": "SearchText",
+        "TypeName": "System.String, System.Private.CoreLib"
+      },
+      {
+        "Name": "StatusKey",
+        "TypeName": "System.String, System.Private.CoreLib"
+      },
+      {
+        "Name": "WaitingOnVendorOnly",
+        "TypeName": "System.Boolean, System.Private.CoreLib"
+      }
+    ],
+    "IsRequest": true,
+    "IsEvent": false
+  },
+  {
+    "TypeName": "ClearMeasure.Bootcamp.Core.Queries.WorkOrderStatusHistoryQuery, ClearMeasure.Bootcamp.Core",
+    "Properties": [
+      {
+        "Name": "WorkOrderId",
+        "TypeName": "System.Guid, System.Private.CoreLib"
+      }
+    ],
+    "IsRequest": true,
+    "IsEvent": false
+  },
+  {
+    "TypeName": "ClearMeasure.Bootcamp.Core.Queries.WorkOrdersByNumbersQuery, ClearMeasure.Bootcamp.Core",
+    "Properties": [
+      {
+        "Name": "Numbers",
+        "TypeName": "System.String[], System.Private.CoreLib"
+      }
+    ],
+    "IsRequest": true,
+    "IsEvent": false
+  }
+]

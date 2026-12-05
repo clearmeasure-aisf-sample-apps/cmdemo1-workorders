@@ -8,7 +8,8 @@ namespace ClearMeasure.Bootcamp.UnitTests.McpServer.Tools;
 
 /// <summary>
 /// An <see cref="IBus"/> for the MCP tool fixtures: answers work-order and employee lookups from what was added
-/// (an unknown username throws, like the real handler), saves drafts, and records every request.
+/// (an unknown username throws, like the real handler), saves drafts, lists every added work order for a
+/// specification query, and records every request.
 /// </summary>
 public sealed class StubToolBus : IBus
 {
@@ -39,6 +40,7 @@ public sealed class StubToolBus : IBus
                 ? employee
                 : throw new InvalidOperationException($"No employee '{query.Username}'."),
             SaveDraftCommand command => new StateCommandResult(command.WorkOrder),
+            WorkOrderSpecificationQuery => _workOrders.Values.ToArray(),
             _ => throw new NotSupportedException(request.GetType().Name)
         };
         return Task.FromResult((TResponse)response!);
