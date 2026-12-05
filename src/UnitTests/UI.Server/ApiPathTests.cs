@@ -17,7 +17,7 @@ public class ApiPathTests
     [TestCase("/api/tools/due-date-check", "tools/due-date-check", true)]
     [TestCase("/api/work-orders/status-counts", "work-orders/status-counts", true)]
     [TestCase("/api/health", "health", true)]
-    [TestCase("/api/health/detailed", "health/detailed", true)]
+    [TestCase("/api/health/detailed", "health/detailed", false)]
     [TestCase("/api/HEALTH", "HEALTH", true)]
     [TestCase("/api/workorders", "workorders", false)]
     [TestCase("/api/status/environment", "status/environment", false)]
@@ -36,9 +36,9 @@ public class ApiPathTests
     [TestCase("/api/time", true)]
     [TestCase("/api/v1.0/ping", true)]
     [TestCase("/api/health", true)]
-    [TestCase("/api/health/detailed", true)]
+    [TestCase("/api/health/detailed", false)]
     [TestCase("/api/v1.0/health", true)]
-    [TestCase("/api/v1.0/health/detailed", true)]
+    [TestCase("/api/v1.0/health/detailed", false)]
     [TestCase("/api/work-orders/status-counts", true)]
     [TestCase("/api/v1.0/work-orders/status-counts", true)]
     [TestCase("/api/work-orders/bulk-import", false)]
@@ -80,10 +80,8 @@ public class ApiPathTests
     }
 
     [TestCase("/api/health")]
-    [TestCase("/api/health/detailed")]
     [TestCase("/api/v1.0/health")]
-    [TestCase("/api/v1.0/health/detailed")]
-    public void Should_SkipValidation_When_PathIsDetailedHealth(string path)
+    public void Should_SkipValidation_When_PathIsSimpleHealth(string path)
     {
         var options = ApiKeyAuthenticationOptionsMother.Enabled();
 

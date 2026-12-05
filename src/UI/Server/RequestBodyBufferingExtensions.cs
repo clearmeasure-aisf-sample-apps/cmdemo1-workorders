@@ -32,7 +32,8 @@ internal static class RequestBodyBufferingPipeline
         {
             var threshold = RequestBodyBufferingRules.ClampBufferThreshold(opts.BufferThreshold);
             var thresholdInt = threshold > int.MaxValue ? int.MaxValue : (int)threshold;
-            context.Request.EnableBuffering(thresholdInt, long.MaxValue);
+            var sizeOptions = context.RequestServices.GetRequiredService<IOptions<RequestBodySizeGuardOptions>>().Value;
+            context.Request.EnableBuffering(thresholdInt, RequestBodySizeGuard.MaxFor(context.Request.Path, sizeOptions));
             if (context.Request.Body.CanSeek)
             {
                 context.Request.Body.Position = 0;

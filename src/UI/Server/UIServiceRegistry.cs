@@ -9,6 +9,7 @@ using ClearMeasure.Bootcamp.DataAccess.Mappings;
 using ClearMeasure.Bootcamp.LlmGateway;
 using ClearMeasure.Bootcamp.McpServer;
 using ClearMeasure.Bootcamp.UI.Api;
+using ClearMeasure.Bootcamp.UI.Server.Chaos;
 using ClearMeasure.Bootcamp.UI.Server.Notifications;
 using ClearMeasure.Bootcamp.UI.Shared;
 using FluentValidation;
@@ -33,8 +34,16 @@ public class UiServiceRegistry : ServiceRegistry
         AddRealtimeBus();
         this.AddTransient<IWorkOrderNumberGenerator, WorkOrderNumberGenerator>();
         this.AddTransient<WorkOrderReformatAgent>();
-        this.AddSingleton<IOptions<AutoReformatOptions>>(sp =>
-            Options.Create(new AutoReformatOptions(sp.GetRequiredService<IConfiguration>())));
+        this.AddOptions<AutoReformatOptions>()
+            .PostConfigure<IConfiguration>((options, configuration) =>
+            {
+                options.Disabled = AutoReformatAgentService.IsDisabled(configuration);
+                var section = configuration.GetSection(AutoReformatOptions.SectionName);
+                options.PollInterval = TimeSpan.FromSeconds(section.GetValue("PollIntervalSeconds", 5));
+                options.ErrorRetryDelay = TimeSpan.FromSeconds(section.GetValue("ErrorRetryDelaySeconds", 30));
+            })
+            .ValidateOnStart();
+        this.AddSingleton<IValidateOptions<AutoReformatOptions>, AutoReformatOptionsValidator>();
         this.AddHostedService<AutoReformatAgentService>();
         ScanForHandlersAndHealthChecks();
         this.AddScoped<DatabaseMigrationVersionReader>();
@@ -59,9 +68,10 @@ public class UiServiceRegistry : ServiceRegistry
         where TValidator : class =>
         (TValidator)ActivatorUtilities.CreateInstance(services, typeof(TValidator));
 
-    /// <summary>MediatR with validation and feature-flag behaviors, behind an <see cref="IBus"/> that also notifies realtime clients.</summary>
+    /// <summary>MediatR with validation, feature-flag and chaos-fault behaviors, behind an <see cref="IBus"/> that also notifies realtime clients.</summary>
     private void AddRealtimeBus()
     {
+        this.AddScoped<ChaosFaultState>();
         this.AddSingleton<RealtimeNotificationHub>();
         this.AddSingleton<IRealtimeNotificationHub>(sp => sp.GetRequiredService<RealtimeNotificationHub>());
         this.AddMediatR(cfg =>
@@ -70,6 +80,7 @@ public class UiServiceRegistry : ServiceRegistry
             cfg.RegisterServicesFromAssemblyContaining<HealthCheck>();
             cfg.AddOpenBehavior(typeof(ValidationBehavior<,>));
             cfg.AddOpenBehavior(typeof(FeatureFlagBehavior<,>));
+            cfg.AddOpenBehavior(typeof(ChaosFaultBehavior<,>));
         });
         this.AddHttpContextAccessor();
         this.AddSingleton<IFeatureFlagUserAccessor, HttpRequestFeatureFlagUser>();

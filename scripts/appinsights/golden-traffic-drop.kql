@@ -1,0 +1,11 @@
+// Golden signal: traffic drop. Requests in the last 15 minutes compared with the same 15 minutes one day earlier,
+// excluding /_healthcheck and /_telemetry.
+// Fires when the current count is under 20% of the previous count, and only when the previous count was at least 50.
+requests
+| where name !contains '/_healthcheck'
+| where name !contains '/_telemetry'
+| summarize
+    currentCount = countif(timestamp > ago(15m)),
+    previousCount = countif(timestamp > ago(1d + 15m) and timestamp <= ago(1d))
+| where previousCount >= 50
+| where currentCount < previousCount * 0.2

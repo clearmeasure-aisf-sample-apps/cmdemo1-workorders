@@ -217,6 +217,14 @@ public class EmployeeTests
     }
 
     [Test]
+    public void CompareTo_WithNullOther_ShouldReturnOne()
+    {
+        var employee = ObjectMother.Employee("employee", "1", "1");
+
+        Assert.That(employee.CompareTo(null), Is.EqualTo(1));
+    }
+
+    [Test]
     public void ShouldImplementEquality()
     {
         var employee1 = new Employee();

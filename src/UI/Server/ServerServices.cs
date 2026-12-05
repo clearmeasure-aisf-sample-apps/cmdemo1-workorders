@@ -16,6 +16,7 @@ using ClearMeasure.Bootcamp.UI.Server.Testing;
 using ClearMeasure.Bootcamp.UI.Server.TestSupport;
 using ChurchBulletin.ServiceDefaults;
 using Microsoft.AspNetCore.ResponseCompression;
+using Microsoft.Extensions.Options;
 
 namespace ClearMeasure.Bootcamp.UI.Server;
 
@@ -57,30 +58,50 @@ public static class ServerServices
         builder.Services.AddMemoryCache();
         builder.Services.AddSingleton<GrpcFeatureFlagInterceptor>();
         builder.Services.AddGrpc(options => options.Interceptors.Add<GrpcFeatureFlagInterceptor>());
-        builder.Services.Configure<LlmHealthCheckOptions>(builder.Configuration.GetSection("LlmHealthCheck"));
+        builder.Services.AddOptions<LlmHealthCheckOptions>()
+            .Bind(builder.Configuration.GetSection("LlmHealthCheck"))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+        builder.Services.AddSingleton<IValidateOptions<LlmHealthCheckOptions>, LlmHealthCheckOptionsValidator>();
     }
 
-    /// <summary>Idempotency, rate limits, timeouts, API keys, body buffering, decompression, CORS and the CSV import row cap.</summary>
+    /// <summary>Idempotency, rate limits, timeouts, API keys, body size, body buffering, decompression, CORS and the CSV import row cap.
+    /// All bound options are validated at startup so an invalid value fails fast instead of on a live request.</summary>
     private static void AddRequestProtections(IServiceCollection services, IConfiguration configuration)
     {
-        services.Configure<IdempotencyOptions>(configuration.GetSection(IdempotencyOptions.SectionName));
+        services.AddOptions<IdempotencyOptions>()
+            .Bind(configuration.GetSection(IdempotencyOptions.SectionName))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
         services.AddSingleton<IdempotencyProbeState>();
         services.AddApiRateLimiting(configuration);
         services.AddApiRequestTimeouts(configuration);
-        services.Configure<ApiKeyAuthenticationOptions>(configuration.GetSection(ApiKeyAuthenticationOptions.SectionName));
+        services.AddOptions<ApiKeyAuthenticationOptions>()
+            .Bind(configuration.GetSection(ApiKeyAuthenticationOptions.SectionName))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
         services.AddTestSupport();
         services.AddRequestDecompressionBombGuard(configuration);
-        services.Configure<RequestBodyBufferingOptions>(configuration.GetSection(RequestBodyBufferingOptions.SectionName));
+        services.AddOptions<RequestBodyBufferingOptions>()
+            .Bind(configuration.GetSection(RequestBodyBufferingOptions.SectionName))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+        services.AddOptions<RequestBodySizeGuardOptions>()
+            .Bind(configuration.GetSection(RequestBodySizeGuardOptions.SectionName))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
         services.AddServerCors(configuration);
         AddCsvImportRowLimit(services, configuration);
     }
 
-    /// <summary>Binds <see cref="CsvImportRowLimitOptions"/> and registers the bulk-import <see cref="CsvImportRowLimitGuard"/>.</summary>
+    /// <summary>Binds <see cref="CsvImportRowLimitOptions"/>, validates it at startup, and registers the bulk-import <see cref="CsvImportRowLimitGuard"/>.</summary>
     private static void AddCsvImportRowLimit(IServiceCollection services, IConfiguration configuration)
     {
-        var options = configuration.GetSection(CsvImportRowLimitOptions.SectionName).Get<CsvImportRowLimitOptions>()
-                      ?? new CsvImportRowLimitOptions();
-        services.AddSingleton(new CsvImportRowLimitGuard(options.MaxRows));
+        services.AddOptions<CsvImportRowLimitOptions>()
+            .Bind(configuration.GetSection(CsvImportRowLimitOptions.SectionName))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+        services.AddSingleton(sp => new CsvImportRowLimitGuard(sp.GetRequiredService<IOptions<CsvImportRowLimitOptions>>().Value.MaxRows));
     }
 
     private static void AddResponseCaching(IServiceCollection services)
@@ -103,6 +124,7 @@ public static class ServerServices
             .WithHttpTransport()
             .WithRequestFilters(filters => filters.AddCallToolFilter(FeatureDisabledToolFilter.Create))
             .WithTools<WorkOrderTools>()
+            .WithTools<HistoryAuditTools>()
             .WithTools<EmployeeTools>()
             .WithTools<TeamTools>()
             .WithTools<VendorTools>()

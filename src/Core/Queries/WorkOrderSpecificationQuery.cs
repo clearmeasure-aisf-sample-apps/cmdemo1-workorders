@@ -147,5 +147,11 @@ public record WorkOrderSpecificationQuery : IRequest<WorkOrder[]>, IRemotableReq
     /// <summary>When <see cref="OrderByDueDate"/> is true, latest due date first. Undated work orders stay last.</summary>
     public bool DueDateDescending { get; set; }
 
+    /// <summary>
+    /// Most work orders to return, applied at the database after ordering; null returns every match. Set by
+    /// list callers that must stay bounded, such as the MCP <c>list-work-orders</c> tool.
+    /// </summary>
+    public int? Take { get; set; }
+
     public WorkOrderStatus? Status => StatusKey != null ? WorkOrderStatus.FromKey(StatusKey) : null;
 }

@@ -9,7 +9,7 @@ namespace ClearMeasure.Bootcamp.DataAccess.Handlers;
 
 /// <summary>
 /// Runs a <see cref="WorkOrderSpecificationQuery"/>. The default order is newest first, then by number.
-/// Due-date order, when requested, keeps work orders with no due date last.
+/// Due-date order, when requested, keeps work orders with no due date last. A set Take limits the ordered result.
 /// </summary>
 public class WorkOrderSearchHandler(DataContext context, TimeProvider time, ChurchCalendar calendar) : IRequestHandler<WorkOrderSpecificationQuery, WorkOrder[]>
 {
@@ -17,8 +17,11 @@ public class WorkOrderSearchHandler(DataContext context, TimeProvider time, Chur
         CancellationToken cancellationToken = default)
     {
         var filtered = WorkOrderQueryFilters.Apply(context.Set<WorkOrder>(), specification, time, calendar);
-        return await ApplyOrder(filtered, specification).ToArrayAsync(cancellationToken);
+        return await ApplyTake(ApplyOrder(filtered, specification), specification.Take).ToArrayAsync(cancellationToken);
     }
+
+    private static IQueryable<WorkOrder> ApplyTake(IQueryable<WorkOrder> ordered, int? take) =>
+        take is { } count ? ordered.Take(count) : ordered;
 
     private static IQueryable<WorkOrder> ApplyOrder(IQueryable<WorkOrder> query, WorkOrderSpecificationQuery specification)
     {

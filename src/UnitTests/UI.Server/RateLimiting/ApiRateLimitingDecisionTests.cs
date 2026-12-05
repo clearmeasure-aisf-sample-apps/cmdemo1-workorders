@@ -13,26 +13,6 @@ public class ApiRateLimitingDecisionTests
 {
     private const string ApiPath = "/api/work-orders";
 
-    [Test]
-    public void ShouldApply_WhenTheEndpointUsesTheApiPolicy()
-    {
-        var context = ContextWithEndpoint(new EnableRateLimitingAttribute(ApiRateLimiting.PolicyName));
-
-        var applies = ApiRateLimitingDecision.EndpointUsesApiPolicy(context);
-
-        applies.ShouldBeTrue();
-    }
-
-    [Test]
-    public void ShouldNotApply_WhenTheEndpointUsesAnotherPolicy()
-    {
-        var context = ContextWithEndpoint(new EnableRateLimitingAttribute("other"));
-
-        var applies = ApiRateLimitingDecision.EndpointUsesApiPolicy(context);
-
-        applies.ShouldBeFalse();
-    }
-
     [TestCase(true)]
     [TestCase(false)]
     public void IsEnabled_ReflectsTheOption_WhenSet(bool enabled)
@@ -41,6 +21,7 @@ public class ApiRateLimitingDecisionTests
     }
 
     [TestCase(ApiPath, true)]
+    [TestCase("/mcp", true)]
     [TestCase("/index.html", false)]
     public void IsRateLimitedPath_ReturnsExpected_WhenPathGiven(string path, bool expected)
     {
@@ -58,36 +39,38 @@ public class ApiRateLimitingDecisionTests
     }
 
     [Test]
-    public void AppliesTo_ReturnsFalse_WhenOnlyTheMetadataTermFails()
+    public void AppliesTo_ReturnsTrue_WhenTheEndpointHasNoRateLimitAttribute()
     {
         var context = new DefaultHttpContext { Request = { Path = ApiPath } };
-        var options = new ApiRateLimitingOptions { Enabled = true };
 
-        ApiRateLimitingDecision.LimiterAppliesTo(context, options).ShouldBeTrue();
-        ApiRateLimitingDecision.AppliesTo(context, options).ShouldBeFalse();
+        ApiRateLimitingDecision.AppliesTo(context, new ApiRateLimitingOptions { Enabled = true }).ShouldBeTrue();
+    }
+
+    [Test]
+    public void AppliesTo_ReturnsTrue_WhenTheEndpointUsesAnotherPolicy()
+    {
+        var context = ContextWithEndpoint(new EnableRateLimitingAttribute("other"), ApiPath);
+
+        ApiRateLimitingDecision.AppliesTo(context, new ApiRateLimitingOptions { Enabled = true }).ShouldBeTrue();
     }
 
     [Test]
     public void AppliesTo_ReturnsFalse_WhenOnlyTheEnabledTermFails()
     {
         var context = ContextWithEndpoint(new EnableRateLimitingAttribute(ApiRateLimiting.PolicyName), ApiPath);
-        var options = new ApiRateLimitingOptions { Enabled = false };
 
-        ApiRateLimitingDecision.LimiterAppliesTo(context, options).ShouldBeFalse();
-        ApiRateLimitingDecision.AppliesTo(context, options).ShouldBeFalse();
+        ApiRateLimitingDecision.AppliesTo(context, new ApiRateLimitingOptions { Enabled = false }).ShouldBeFalse();
     }
 
     [Test]
     public void AppliesTo_ReturnsFalse_WhenOnlyThePathTermFails()
     {
         var context = ContextWithEndpoint(new EnableRateLimitingAttribute(ApiRateLimiting.PolicyName), "/index.html");
-        var options = new ApiRateLimitingOptions { Enabled = true };
 
-        ApiRateLimitingDecision.LimiterAppliesTo(context, options).ShouldBeFalse();
-        ApiRateLimitingDecision.AppliesTo(context, options).ShouldBeFalse();
+        ApiRateLimitingDecision.AppliesTo(context, new ApiRateLimitingOptions { Enabled = true }).ShouldBeFalse();
     }
 
-    private static DefaultHttpContext ContextWithEndpoint(EnableRateLimitingAttribute attribute, string path = "")
+    private static DefaultHttpContext ContextWithEndpoint(EnableRateLimitingAttribute attribute, string path)
     {
         var context = new DefaultHttpContext { Request = { Path = path } };
         context.SetEndpoint(new HttpEndpoint(_ => Task.CompletedTask, new EndpointMetadataCollection(attribute), "probe"));
