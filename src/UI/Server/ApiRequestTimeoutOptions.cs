@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace ClearMeasure.Bootcamp.UI.Server;
 
 /// <summary>
@@ -11,7 +13,8 @@ public sealed class ApiRequestTimeoutOptions
     // ReSharper disable once AutoPropertyCanBeMadeGetOnly.Global -- required for IOptions<T> configuration binding
     public bool Enabled { get; set; } = true;
 
-    /// <summary>Timeout duration for API requests when <see cref="Enabled"/> is true. Must be positive.</summary>
+    /// <summary>Timeout duration for API requests when <see cref="Enabled"/> is true. Zero means no timeout policy is added.</summary>
+    [Range(0, int.MaxValue)]
     // ReSharper disable once AutoPropertyCanBeMadeGetOnly.Global -- required for IOptions<T> configuration binding
     public int TimeoutSeconds { get; set; } = 120;
 }

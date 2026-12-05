@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using ClearMeasure.Bootcamp.UI.Server.RateLimiting;
 using ClearMeasure.Bootcamp.UI.Shared;
 
@@ -22,23 +23,27 @@ public sealed class ApiRateLimitingOptions
     public bool Enabled { get; set; } = true;
 
     /// <summary>
-    /// Maximum requests allowed per client per window when limiting is enabled.
+    /// Maximum requests allowed per client per window when limiting is enabled. Must be at least 1.
     /// </summary>
+    [Range(1, int.MaxValue)]
     public int PermitLimit { get; set; } = 100;
 
     /// <summary>
-    /// Sliding window length.
+    /// Sliding window length in seconds. Must be at least 1.
     /// </summary>
+    [Range(1, int.MaxValue)]
     public int WindowSeconds { get; set; } = 60;
 
     /// <summary>
-    /// Number of segments the window is divided into (higher = smoother sliding).
+    /// Number of segments the window is divided into (higher = smoother sliding). Must be at least 1.
     /// </summary>
+    [Range(1, int.MaxValue)]
     public int SegmentsPerWindow { get; set; } = 4;
 
     /// <summary>
-    /// Queued permits when the window is full; 0 means fail immediately.
+    /// Queued permits when the window is full; 0 means fail immediately. 0 is valid (fail immediately).
     /// </summary>
+    [Range(0, int.MaxValue)]
     public int QueueLimit { get; set; }
 
     /// <summary>
