@@ -1,0 +1,12 @@
+// Top 20 exception problemIds by count over the last 24 hours, with the request names they happened in.
+// operation_Id is the W3C trace id the Azure Monitor exporter writes on both requests and exceptions.
+exceptions
+| where timestamp > ago(24h)
+| where isnotempty(operation_Id)
+| join kind=leftouter (
+    requests
+    | where timestamp > ago(24h)
+    | project operation_Id, requestName = name
+) on operation_Id
+| summarize count = count(), requests = make_set(requestName, 5) by problemId
+| top 20 by count desc

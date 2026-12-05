@@ -40,6 +40,34 @@ public class ApiRateLimitingWebTests
     }
 
     [Test]
+    public async Task Should_Return429_When_SingleApiPostsExceedPermitLimit()
+    {
+        await using var factory = new RateLimitedApiWebApplicationFactory();
+        using var client = factory.CreateClient();
+        client.Timeout = TestServerClientTimeout.Value;
+
+        var first = await client.PostAsync("/" + WebServiceApiRoutes.LegacyRelativeUrl, new StringContent("{}", System.Text.Encoding.UTF8, "application/json"));
+        first.StatusCode.ShouldNotBe(HttpStatusCode.TooManyRequests);
+        first.Headers.Contains(RateLimitingMiddleware.HeaderLimit).ShouldBeTrue();
+
+        var limited = await client.PostAsync("/" + WebServiceApiRoutes.LegacyRelativeUrl, new StringContent("{}", System.Text.Encoding.UTF8, "application/json"));
+        limited.StatusCode.ShouldBe(HttpStatusCode.TooManyRequests);
+    }
+
+    [Test]
+    public async Task Should_Return429_When_McpPostsExceedPermitLimit()
+    {
+        await using var factory = new RateLimitedApiWebApplicationFactory();
+        using var client = factory.CreateClient();
+        client.Timeout = TestServerClientTimeout.Value;
+
+        (await client.PostAsync("/mcp", new StringContent("{}", System.Text.Encoding.UTF8, "application/json"))).StatusCode
+            .ShouldNotBe(HttpStatusCode.TooManyRequests);
+        (await client.PostAsync("/mcp", new StringContent("{}", System.Text.Encoding.UTF8, "application/json"))).StatusCode
+            .ShouldBe(HttpStatusCode.TooManyRequests);
+    }
+
+    [Test]
     public async Task Should_NotRateLimit_When_PathIsNotApi()
     {
         await using var factory = new RateLimitedApiWebApplicationFactory();

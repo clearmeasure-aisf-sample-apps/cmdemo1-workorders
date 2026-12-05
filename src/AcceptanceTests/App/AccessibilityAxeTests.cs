@@ -1,5 +1,4 @@
 using ClearMeasure.Bootcamp.AcceptanceTests.Builders;
-using Deque.AxeCore.Commons;
 using Deque.AxeCore.Playwright;
 using System.Collections;
 
@@ -120,46 +119,6 @@ public class AccessibilityAxeTests : AppAcceptanceTestBase
         var actual = await Page.EvaluateAsync<string>(
             "() => document.documentElement.getAttribute('data-theme')");
         actual.ShouldBe(theme, $"theme for {url}");
-        CollectSeriousOrCritical(await Page.RunAxe(), theme, url, failures);
-    }
-
-    private static void CollectSeriousOrCritical(AxeResult result, string theme, string url, List<string> failures)
-    {
-        if (result.Violations == null)
-        {
-            return;
-        }
-
-        foreach (var violation in result.Violations)
-        {
-            AppendIfSeriousOrCritical(violation, theme, url, failures);
-        }
-    }
-
-    private static void AppendIfSeriousOrCritical(
-        AxeResultItem violation,
-        string theme,
-        string url,
-        List<string> failures)
-    {
-        var impact = violation.Impact ?? string.Empty;
-        if (!impact.Equals("serious", StringComparison.OrdinalIgnoreCase)
-            && !impact.Equals("critical", StringComparison.OrdinalIgnoreCase))
-        {
-            return;
-        }
-
-        var nodes = violation.Nodes;
-        if (nodes == null || !nodes.Any())
-        {
-            failures.Add($"{theme} {url} {violation.Id} {impact}");
-            return;
-        }
-
-        foreach (var node in nodes)
-        {
-            var target = node.Target == null ? string.Empty : string.Join(" ", node.Target);
-            failures.Add($"{theme} {url} {violation.Id} {impact} {target}");
-        }
+        AxeSeriousOrCritical.Collect(await Page.RunAxe(), theme, url, failures);
     }
 }

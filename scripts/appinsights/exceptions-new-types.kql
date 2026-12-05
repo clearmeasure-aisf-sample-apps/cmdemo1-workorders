@@ -1,0 +1,12 @@
+// Exception types first seen in the last 24 hours that were not seen in the 7 days before (8 days ago .. 24 hours ago).
+// type is the exception type the Azure Monitor exporter writes; problemId groups occurrences; outerMessage is truncated to 120 characters.
+exceptions
+| where timestamp > ago(24h)
+| where isnotempty(type)
+| join kind=leftanti (
+    exceptions
+    | where timestamp between (ago(8d) .. ago(24h))
+    | distinct type
+) on type
+| summarize count = count(), firstSeen = min(timestamp), outerMessage = take_any(substring(tostring(outerMessage), 0, 120)) by type, problemId
+| order by count desc, firstSeen desc
