@@ -62,25 +62,15 @@ public class AiBotWorkOrderSaga(IBus bus, ChatClientFactory chatClientFactory, I
 
     public async Task Handle(AiBotStartedWorkOrderEvent @event, IMessageHandlerContext context)
     {
-        // Bug #5 fix: Guard against null WorkOrder on crash recovery
-        if (Data.WorkOrder is null)
+        if (!await HasWorkOrderStateAsync())
         {
-            logger?.LogWarning("Saga resumed with missing WorkOrder state; reloaded from DB");
-            var reloaded = await LoadWorkOrderIfBotEnabledAsync(Data.WorkOrderNumber);
-
-            if (reloaded is null)
-            {
-                logger?.LogWarning("Saga resumed with missing WorkOrder state; reload failed, marking as complete");
-                MarkAsComplete();
-                return;
-            }
-
-            Data.WorkOrder = reloaded;
+            MarkAsComplete();
+            return;
         }
 
         var workOrder = Data.WorkOrder;
         var prompt = BuildPrompt(workOrder);
-        logger?.LogInformation("AI Bot prompt: {Prompt}", prompt);
+        LogPrompt(prompt);
 
         var chatMessages = new List<ChatMessage>()
         {
@@ -89,13 +79,43 @@ public class AiBotWorkOrderSaga(IBus bus, ChatClientFactory chatClientFactory, I
 
         var chatClient = await chatClientFactory.GetChatClient();
         var chatResponse = await chatClient.GetResponseAsync(chatMessages, cancellationToken: context.CancellationToken);
-        logger?.LogInformation("AI Bot response: {Response}", chatResponse.Messages.Last().Text);
+        LogResponse(chatResponse.Messages.Last().Text);
 
         Data.WorkOrder.Description = WorkOrder.TruncateDescription(
             $"{workOrder.Description}{Environment.NewLine}{Environment.NewLine}AI Bot: {chatResponse.Messages.Last().Text}");
 
         await context.Publish(new AiBotUpdatedWorkerOrderEvent(Data.SagaId));
     }
+
+    /// <summary>
+    /// Bug #5: a saga resumed after a crash can have lost its work order. Reload it by number; when that fails
+    /// (bot disabled or the work order is gone) the caller completes the saga instead of crashing.
+    /// </summary>
+    private async Task<bool> HasWorkOrderStateAsync() =>
+        IsPresent(Data.WorkOrder) || await TryReloadWorkOrderAsync();
+
+    private static bool IsPresent(WorkOrder? workOrder) => workOrder is not null;
+
+    private async Task<bool> TryReloadWorkOrderAsync()
+    {
+        var reloaded = await LoadWorkOrderIfBotEnabledAsync(Data.WorkOrderNumber);
+        if (reloaded is null)
+        {
+            LogMissingState("reload failed, marking as complete");
+            return false;
+        }
+
+        LogMissingState("reloaded from DB");
+        Data.WorkOrder = reloaded;
+        return true;
+    }
+
+    private void LogPrompt(string prompt) => logger?.LogInformation("AI Bot prompt: {Prompt}", prompt);
+
+    private void LogResponse(string response) => logger?.LogInformation("AI Bot response: {Response}", response);
+
+    private void LogMissingState(string outcome) =>
+        logger?.LogWarning("Saga resumed with missing WorkOrder state; {Outcome}", outcome);
 
     private static string BuildPrompt(WorkOrder workOrder) => $"""
         You are a work order assistant. Review the work order details and provide a brief summary of the issue and any recommendations.
