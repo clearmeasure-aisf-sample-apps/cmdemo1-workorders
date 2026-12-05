@@ -100,6 +100,7 @@ public static class ServerPipeline
         // Spend the rate-limit permit before the body is buffered or validated, so a flood of malformed
         // single-API posts is limited too (#2071).
         app.UseMiddleware<RateLimitingMiddleware>();
+        app.UseMiddleware<RequestBodySizeMiddleware>();
         app.UseRequestBodyBuffering();
         app.UseMiddleware<IdempotencyMiddleware>();
         app.UseMiddleware<WebServiceMessageValidationMiddleware>();

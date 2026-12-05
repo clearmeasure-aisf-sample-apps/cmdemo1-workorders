@@ -65,7 +65,7 @@ public static class ServerServices
         builder.Services.AddSingleton<IValidateOptions<LlmHealthCheckOptions>, LlmHealthCheckOptionsValidator>();
     }
 
-    /// <summary>Idempotency, rate limits, timeouts, API keys, body buffering, decompression, CORS and the CSV import row cap.
+    /// <summary>Idempotency, rate limits, timeouts, API keys, body size, body buffering, decompression, CORS and the CSV import row cap.
     /// All bound options are validated at startup so an invalid value fails fast instead of on a live request.</summary>
     private static void AddRequestProtections(IServiceCollection services, IConfiguration configuration)
     {
@@ -84,6 +84,10 @@ public static class ServerServices
         services.AddRequestDecompressionBombGuard(configuration);
         services.AddOptions<RequestBodyBufferingOptions>()
             .Bind(configuration.GetSection(RequestBodyBufferingOptions.SectionName))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+        services.AddOptions<RequestBodySizeGuardOptions>()
+            .Bind(configuration.GetSection(RequestBodySizeGuardOptions.SectionName))
             .ValidateDataAnnotations()
             .ValidateOnStart();
         services.AddServerCors(configuration);
