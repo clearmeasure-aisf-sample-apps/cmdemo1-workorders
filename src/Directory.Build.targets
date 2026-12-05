@@ -8,6 +8,15 @@
     <_OnionAllowedProjectReferences Condition="'$(MSBuildProjectName)' == 'DataAccess'">;Core;</_OnionAllowedProjectReferences>
   </PropertyGroup>
 
+  <!-- BenchmarkDotNet builds the benchmark assembly with a global ArtifactsPath property, which makes
+       @(IntermediateAssembly) an absolute path. The NServiceBus.Persistence.Sql
+       SqlPersistenceScriptBuilderTask (imported transitively through DataAccess) prefixes $(ProjectDir)
+       onto that path and fails with a non-existent assembly, so script generation is skipped whenever
+       ArtifactsPath is set (it could not succeed there anyway). Normal builds leave ArtifactsPath empty. -->
+  <PropertyGroup Condition="'$(ArtifactsPath)' != ''">
+    <SqlPersistenceGenerateScripts>false</SqlPersistenceGenerateScripts>
+  </PropertyGroup>
+
   <Target Name="GuardOnionProjectReferences"
           BeforeTargets="ResolveProjectReferences;ResolveAssemblyReferences"
           Condition="'$(_OnionAllowedProjectReferences)' != ''">
