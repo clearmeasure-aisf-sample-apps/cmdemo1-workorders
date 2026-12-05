@@ -62,6 +62,7 @@ public static class ServerPipeline
 
     private static void UseTransportAndStaticFiles(WebApplication app)
     {
+        app.UseMiddleware<SecurityHeadersMiddleware>();
         if (!app.Environment.IsEnvironment("Testing"))
         {
             app.UseHttpsRedirection();

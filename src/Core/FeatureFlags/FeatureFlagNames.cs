@@ -108,6 +108,11 @@ public static class FeatureFlagNames
     /// <summary>When enabled, the <c>/api/work-orders/status-counts</c> read API endpoint is available.</summary>
     public const string StatusCountsApi = "status-counts-api";
 
+    // Wave 5: Verification (A/B experiments)
+    /// <summary>When enabled, the work-order assignee picker runs the A/B experiment: variant B lists
+    /// fulfil-capable employees ordered by open workload with a suggested marker; variant A is the legacy list.</summary>
+    public const string AbAssignPicker = "ab-assign-picker";
+
     /// <summary>Every catalog key, in the order the flags endpoint reports them.</summary>
     public static IReadOnlyList<string> All => FeatureFlagCatalog.All;
 }
