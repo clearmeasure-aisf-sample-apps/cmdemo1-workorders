@@ -68,20 +68,19 @@ public class AiBotWorkOrderSaga(IBus bus, ChatClientFactory chatClientFactory, I
             Data.WorkOrder = workOrder;
         }
 
-        var chatMessages = new List<ChatMessage>()
-        {
-            new(ChatRole.User, $"Work Order {Data.WorkOrder.Number}: {Data.WorkOrder.Title}. Description: {Data.WorkOrder.Description}")
-        };
-
+        var prompt = BuildPrompt(Data.WorkOrder);
+        var chatMessages = new List<ChatMessage>() { new(ChatRole.User, prompt) };
         var chatClient = await chatClientFactory.GetChatClient();
         var chatResponse = await chatClient.GetResponseAsync(chatMessages, cancellationToken: context.CancellationToken);
 
-        var combinedDescription = $"{Data.WorkOrder.Description}{Environment.NewLine}{Environment.NewLine}AI Bot: {chatResponse.Messages.Last().Text}";
-        Data.WorkOrder.Description = WorkOrder.TruncateDescription(combinedDescription);
+        Data.WorkOrder.Description = WorkOrder.TruncateDescription(
+            $"{Data.WorkOrder.Description}{Environment.NewLine}{Environment.NewLine}AI Bot: {chatResponse.Messages.Last().Text}");
 
-        var updatedEvent = new AiBotUpdatedWorkerOrderEvent(Data.SagaId);
-        await context.Publish(updatedEvent);
+        await context.Publish(new AiBotUpdatedWorkerOrderEvent(Data.SagaId));
     }
+
+    private static string BuildPrompt(WorkOrder workOrder) =>
+        $"Work Order {workOrder.Number}: {workOrder.Title}. Description: {workOrder.Description}";
 
     private async Task<WorkOrder?> LoadWorkOrderIfBotEnabledAsync(string workOrderNumber) =>
         await IsBotEnabledAsync()
