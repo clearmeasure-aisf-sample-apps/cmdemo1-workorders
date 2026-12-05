@@ -11,11 +11,15 @@ namespace ClearMeasure.Bootcamp.UI.Server;
 public static class CorsExtensions
 {
     /// <summary>
-    /// Adds CORS services and a policy named <see cref="ServerCorsOptions.PolicyName"/> when origins are configured.
+    /// Binds <see cref="ServerCorsOptions"/> (validated at startup) and adds a CORS policy named
+    /// <see cref="ServerCorsOptions.PolicyName"/> when origins are configured.
     /// </summary>
     public static IServiceCollection AddServerCors(this IServiceCollection services, IConfiguration configuration)
     {
-        services.Configure<ServerCorsOptions>(configuration.GetSection(ServerCorsOptions.SectionName));
+        services.AddOptions<ServerCorsOptions>()
+            .Bind(configuration.GetSection(ServerCorsOptions.SectionName))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
 
         var snapshot = configuration.GetSection(ServerCorsOptions.SectionName).Get<ServerCorsOptions>() ?? new ServerCorsOptions();
         if (!snapshot.Enabled || snapshot.AllowedOrigins.Length == 0)

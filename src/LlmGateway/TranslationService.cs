@@ -1,12 +1,14 @@
 using ClearMeasure.Bootcamp.Core.FeatureFlags;
 using ClearMeasure.Bootcamp.Core.Services;
 using Microsoft.Extensions.AI;
+using Microsoft.Extensions.Logging;
 
 namespace ClearMeasure.Bootcamp.LlmGateway;
 
 public class TranslationService(
     ChatClientFactory chatClientFactory,
-    IFeatureFlagEvaluator? featureFlags = null) : ITranslationService
+    IFeatureFlagEvaluator? featureFlags = null,
+    ILogger<TranslationService>? logger = null) : ITranslationService
 {
     public async Task<string> TranslateAsync(string text, string targetLanguageCode)
     {
@@ -31,8 +33,9 @@ public class TranslationService(
         {
             return await chatClientFactory.GetChatClient();
         }
-        catch
+        catch (Exception ex)
         {
+            logger?.LogWarning(ex, "Failed to fetch chat client");
             return null;
         }
     }

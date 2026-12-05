@@ -2,6 +2,7 @@ using System.IO.Pipelines;
 using ClearMeasure.Bootcamp.UI.Server;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using Shouldly;
 
 namespace ClearMeasure.Bootcamp.UnitTests.UI.Server;
@@ -29,6 +30,28 @@ public class RequestBodyBufferingPipelineTests
         await RequestBodyBufferingPipeline.InvokeAsync(context, _ => Task.CompletedTask);
 
         context.Request.Body.CanSeek.ShouldBeTrue();
+    }
+
+    [Test]
+    public async Task Should_FailReadingPastTheSizeGuardCap_When_BodyIsLargerThanTheCap()
+    {
+        var sizeOptions = new RequestBodySizeGuardOptions { MaxRequestBodyBytes = RequestBodySizeGuard.MinBytes };
+        var context = new DefaultHttpContext
+        {
+            RequestServices = new ServiceCollection()
+                .Configure<RequestBodyBufferingOptions>(options => options.BufferThreshold = 16)
+                .AddSingleton(Options.Create(sizeOptions))
+                .BuildServiceProvider(),
+            Request =
+            {
+                Method = HttpMethods.Post,
+                Path = "/api/work-orders",
+                Body = PipeReader.Create(new MemoryStream(new byte[RequestBodySizeGuard.MinBytes + 10])).AsStream()
+            }
+        };
+
+        await RequestBodyBufferingPipeline.InvokeAsync(context, async buffered =>
+            await Should.ThrowAsync<IOException>(() => buffered.Request.Body.CopyToAsync(Stream.Null)));
     }
 
     [Test]
