@@ -47,6 +47,7 @@ public class StateCommandHandlerForCancelTests : IntegratedTestBase
     {
         var o = Faker<WorkOrder>();
         o.Id = Guid.Empty;
+        o.Status = WorkOrderStatus.Assigned;
         var currentUser = Faker<Employee>();
         o.Creator = currentUser;
         await using (var context = TestHost.GetRequiredService<DbContext>())
@@ -74,6 +75,7 @@ public class StateCommandHandlerForCancelTests : IntegratedTestBase
     {
         var o = Faker<WorkOrder>();
         o.Id = Guid.Empty;
+        o.Status = WorkOrderStatus.Assigned;
         var currentUser = Faker<Employee>();
         o.Creator = currentUser;
         await using (var context = TestHost.GetRequiredService<DbContext>())
