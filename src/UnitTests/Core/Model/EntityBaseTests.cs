@@ -80,6 +80,24 @@ public class EntityBaseTests
         entity.ToString().ShouldContain(id.ToString());
     }
 
+    [Test]
+    public void ToStringShouldReturnTypeNameDashIdExactly()
+    {
+        var id = Guid.NewGuid();
+        var entity = new TestEntity { Id = id };
+
+        entity.ToString().ShouldBe($"{entity.GetType().FullName}-{id}");
+    }
+
+    [Test]
+    public void GetHashCodeShouldMatchIdHash()
+    {
+        var id = Guid.NewGuid();
+        var entity = new TestEntity { Id = id };
+
+        entity.GetHashCode().ShouldBe(id.GetHashCode());
+    }
+
     private sealed class TestEntity : EntityBase<TestEntity>
     {
         public override Guid Id { get; set; }

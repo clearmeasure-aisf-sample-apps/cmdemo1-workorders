@@ -36,4 +36,32 @@ public class CreateDatedWorkOrdersResultTests
             new CreatedDatedWorkOrder("WO-2", new DateOnly(2026, 11, 21))
         ]);
     }
+
+    [Test]
+    public void FindRuleViolations_WhenTenDueDates_ReturnsNoViolations()
+    {
+        var command = new CreateDatedWorkOrdersCommand(
+            "creator", "assignee", "Title", "Description",
+            Enumerable.Range(1, 10).Select(i => new DateOnly(2026, 1, i + 1)).ToList());
+
+        command.FindRuleViolations().ShouldBeEmpty();
+    }
+
+    [Test]
+    public void FindRuleViolations_WhenElevenDueDates_ReturnsBatchCannotExceed()
+    {
+        var command = new CreateDatedWorkOrdersCommand(
+            "creator", "assignee", "Title", "Description",
+            Enumerable.Range(1, 11).Select(i => new DateOnly(2026, 1, i + 1)).ToList());
+
+        command.FindRuleViolations().ShouldBe([CreateDatedWorkOrdersCommand.BatchCannotExceed]);
+    }
+
+    [Test]
+    public void FindRuleViolations_WhenNoDueDates_ReturnsAtLeastOneDueDateRequired()
+    {
+        var command = new CreateDatedWorkOrdersCommand("creator", "assignee", "Title", "Description", []);
+
+        command.FindRuleViolations().ShouldBe([CreateDatedWorkOrdersCommand.AtLeastOneDueDateRequired]);
+    }
 }
