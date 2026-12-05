@@ -94,7 +94,7 @@ public class AiBotWorkOrderSagaTests
 
         await saga.Handle(new AiBotStartedWorkOrderEvent(sagaId), stub.Context);
 
-        saga.Data.WorkOrder.Description.ShouldContain("AI Bot:");
+        saga.Data.WorkOrder.Description.ShouldNotBeNull(); saga.Data.WorkOrder.Description!.ShouldContain("AI Bot:");
         saga.Data.WorkOrder.Description.ShouldContain("done");
         stub.PublishedMessages.Count.ShouldBe(1);
         stub.PublishedMessages[0].ShouldBeOfType<AiBotUpdatedWorkerOrderEvent>().SagaId.ShouldBe(sagaId);

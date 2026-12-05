@@ -10,7 +10,7 @@ using Worker.Sagas.AiBotWorkerOrder.Events;
 
 namespace Worker.Sagas.AiBotWorkerOrder;
 
-public class AiBotWorkOrderSaga(IBus bus, ChatClientFactory chatClientFactory) :
+public class AiBotWorkOrderSaga(IBus bus, ChatClientFactory chatClientFactory, ILogger<AiBotWorkOrderSaga>? logger = null) :
     Saga<AiBotWorkOrderSagaState>,
     IAmStartedByMessages<StartAiBotWorkOrderSagaCommand>,
     IHandleMessages<AiBotStartedWorkOrderEvent>,
@@ -50,6 +50,38 @@ public class AiBotWorkOrderSaga(IBus bus, ChatClientFactory chatClientFactory) :
         await context.Publish(@event);
     }
 
+    public async Task Handle(AiBotStartedWorkOrderEvent @event, IMessageHandlerContext context)
+    {
+        // Bug #5 fix: Guard against null WorkOrder on crash recovery
+        if (Data.WorkOrder is null)
+        {
+            logger?.LogWarning("Saga resumed with missing WorkOrder state; reloaded from DB");
+            var workOrder = await LoadWorkOrderIfBotEnabledAsync(Data.WorkOrderNumber);
+
+            if (workOrder is null)
+            {
+                logger?.LogWarning("Saga resumed with missing WorkOrder state; reload failed, marking as complete");
+                MarkAsComplete();
+                return;
+            }
+
+            Data.WorkOrder = workOrder;
+        }
+
+        var prompt = BuildPrompt(Data.WorkOrder);
+        var chatMessages = new List<ChatMessage>() { new(ChatRole.User, prompt) };
+        var chatClient = await chatClientFactory.GetChatClient();
+        var chatResponse = await chatClient.GetResponseAsync(chatMessages, cancellationToken: context.CancellationToken);
+
+        Data.WorkOrder.Description = WorkOrder.TruncateDescription(
+            $"{Data.WorkOrder.Description}{Environment.NewLine}{Environment.NewLine}AI Bot: {chatResponse.Messages.Last().Text}");
+
+        await context.Publish(new AiBotUpdatedWorkerOrderEvent(Data.SagaId));
+    }
+
+    private static string BuildPrompt(WorkOrder workOrder) =>
+        $"Work Order {workOrder.Number}: {workOrder.Title}. Description: {workOrder.Description}";
+
     private async Task<WorkOrder?> LoadWorkOrderIfBotEnabledAsync(string workOrderNumber) =>
         await IsBotEnabledAsync()
             ? await bus.Send(new WorkOrderByNumberQuery(workOrderNumber))
@@ -59,23 +91,6 @@ public class AiBotWorkOrderSaga(IBus bus, ChatClientFactory chatClientFactory) :
     {
         var result = await bus.Send(new FeatureFlagsQuery());
         return FeatureFlagCatalog.IsEnabledInMap(result.Flags, FeatureFlagNames.AiBotWorker);
-    }
-
-    public async Task Handle(AiBotStartedWorkOrderEvent @event, IMessageHandlerContext context)
-    {
-        var chatMessages = new List<ChatMessage>()
-        {
-            new(ChatRole.User, "Hello, world!")
-        };
-
-        var chatClient = await chatClientFactory.GetChatClient();
-        var chatResponse = await chatClient.GetResponseAsync(chatMessages, cancellationToken: context.CancellationToken);
-
-        var combinedDescription = $"{Data.WorkOrder.Description}{Environment.NewLine}{Environment.NewLine}AI Bot: {chatResponse.Messages.Last()}";
-        Data.WorkOrder.Description = WorkOrder.TruncateDescription(combinedDescription);
-
-        var updatedEvent = new AiBotUpdatedWorkerOrderEvent(Data.SagaId);
-        await context.Publish(updatedEvent);
     }
 
     public async Task Handle(AiBotUpdatedWorkerOrderEvent @event, IMessageHandlerContext context)
@@ -94,3 +109,4 @@ public class AiBotWorkOrderSaga(IBus bus, ChatClientFactory chatClientFactory) :
         return Task.CompletedTask;
     }
 }
+
