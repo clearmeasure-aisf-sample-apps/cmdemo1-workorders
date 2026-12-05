@@ -7,7 +7,6 @@ using ClearMeasure.Bootcamp.Core.Queries;
 using ClearMeasure.Bootcamp.LlmGateway;
 using MediatR;
 using Microsoft.Extensions.AI;
-using Microsoft.Extensions.Logging;
 using Shouldly;
 using Worker.Sagas.AiBotWorkerOrder;
 using Worker.Sagas.AiBotWorkerOrder.Commands;
@@ -27,8 +26,7 @@ public class AiBotWorkOrderSagaTests
     {
         var bus = new StubBus();
         bus.SetResponse<WorkOrderByNumberQuery, WorkOrder?>(new WorkOrder { Number = "WO-1", Assignee = null });
-        var logger = new TestLogger<AiBotWorkOrderSaga>();
-        var saga = new AiBotWorkOrderSaga(bus, new StubChatClientFactory(bus), logger)
+        var saga = new AiBotWorkOrderSaga(bus, new StubChatClientFactory(bus))
         {
             Data = new AiBotWorkOrderSagaState()
         };
@@ -56,8 +54,7 @@ public class AiBotWorkOrderSagaTests
         bus.SetResponse<WorkOrderByNumberQuery, WorkOrder?>(workOrder);
         bus.SetResponse<AssignedToInProgressCommand, StateCommandResult>(
             new StateCommandResult(workOrder));
-        var logger = new TestLogger<AiBotWorkOrderSaga>();
-        var saga = new AiBotWorkOrderSaga(bus, new StubChatClientFactory(bus), logger)
+        var saga = new AiBotWorkOrderSaga(bus, new StubChatClientFactory(bus))
         {
             Data = new AiBotWorkOrderSagaState()
         };
@@ -84,8 +81,7 @@ public class AiBotWorkOrderSagaTests
             Description = "Base"
         };
         var bus = new StubBus();
-        var logger = new TestLogger<AiBotWorkOrderSaga>();
-        var saga = new AiBotWorkOrderSaga(bus, new StubChatClientFactory(bus, "done"), logger)
+        var saga = new AiBotWorkOrderSaga(bus, new StubChatClientFactory(bus, "done"))
         {
             Data = new AiBotWorkOrderSagaState
             {
@@ -124,8 +120,7 @@ public class AiBotWorkOrderSagaTests
         var bus = new StubBus();
         bus.SetResponse<InProgressToCompleteCommand, StateCommandResult>(
             new StateCommandResult(completed));
-        var logger = new TestLogger<AiBotWorkOrderSaga>();
-        var saga = new AiBotWorkOrderSaga(bus, new StubChatClientFactory(bus), logger)
+        var saga = new AiBotWorkOrderSaga(bus, new StubChatClientFactory(bus))
         {
             Data = new AiBotWorkOrderSagaState
             {
@@ -145,8 +140,7 @@ public class AiBotWorkOrderSagaTests
     [Test]
     public async Task Handle_Completed_ShouldMarkSagaComplete()
     {
-        var logger = new TestLogger<AiBotWorkOrderSaga>();
-        var saga = new AiBotWorkOrderSaga(new StubBus(), new StubChatClientFactory(new StubBus()), logger)
+        var saga = new AiBotWorkOrderSaga(new StubBus(), new StubChatClientFactory(new StubBus()))
         {
             Data = new AiBotWorkOrderSagaState { SagaId = Guid.NewGuid() }
         };
@@ -159,57 +153,33 @@ public class AiBotWorkOrderSagaTests
     }
 
     [Test]
-    public async Task Handle_Started_WhenWorkOrderIsNull_ShouldReloadAndProcess()
+    public async Task Handle_Started_ShouldTruncateDescriptionOver4000()
     {
         var sagaId = Guid.NewGuid();
-        var assignee = new Employee("bot", "AI", "Bot", "bot@test.com");
+        var longBaseDescription = new string('b', WorkOrder.DescriptionMaxLength - 100);
         var workOrder = new WorkOrder
         {
-            Number = "WO-7",
-            Assignee = assignee,
-            Description = "Reloaded from DB"
+            Number = "WO-6",
+            Assignee = new Employee("bot", "AI", "Bot", "bot@test.com"),
+            Description = longBaseDescription
         };
+        var longAiResponse = new string('a', 500);
         var bus = new StubBus();
-        bus.SetResponse<WorkOrderByNumberQuery, WorkOrder?>(workOrder);
-        var logger = new TestLogger<AiBotWorkOrderSaga>();
-        var saga = new AiBotWorkOrderSaga(bus, new StubChatClientFactory(bus, "ai response"), logger)
+        var saga = new AiBotWorkOrderSaga(bus, new StubChatClientFactory(bus, longAiResponse))
         {
             Data = new AiBotWorkOrderSagaState
             {
                 SagaId = sagaId,
-                WorkOrderNumber = "WO-7"
+                WorkOrderNumber = "WO-6",
+                WorkOrder = workOrder
             }
         };
         var stub = StubMessageHandlerContext.Create();
 
         await saga.Handle(new AiBotStartedWorkOrderEvent(sagaId), stub.Context);
 
-        saga.Data.WorkOrder.ShouldBe(workOrder);
-        saga.Data.WorkOrder.Description.ShouldContain("AI Bot:");
-        stub.PublishedMessages.Count.ShouldBe(1);
-        stub.PublishedMessages[0].ShouldBeOfType<AiBotUpdatedWorkerOrderEvent>().SagaId.ShouldBe(sagaId);
-    }
-
-    [Test]
-    public async Task Handle_Started_WhenWorkOrderIsNullAndReloadFails_ShouldMarkComplete()
-    {
-        var sagaId = Guid.NewGuid();
-        var bus = new StubBus();
-        var logger = new TestLogger<AiBotWorkOrderSaga>();
-        var saga = new AiBotWorkOrderSaga(bus, new StubChatClientFactory(bus), logger)
-        {
-            Data = new AiBotWorkOrderSagaState
-            {
-                SagaId = sagaId,
-                WorkOrderNumber = "WO-8"
-            }
-        };
-        var stub = StubMessageHandlerContext.Create();
-
-        await saga.Handle(new AiBotStartedWorkOrderEvent(sagaId), stub.Context);
-
-        IsComplete(saga).ShouldBeTrue();
-        stub.PublishedMessages.ShouldBeEmpty();
+        saga.Data.WorkOrder.Description.ShouldNotBeNull();
+        saga.Data.WorkOrder.Description.Length.ShouldBe(WorkOrder.DescriptionMaxLength);
     }
 
     private static bool IsComplete(AiBotWorkOrderSaga saga) =>
@@ -270,30 +240,4 @@ public class AiBotWorkOrderSagaTests
 
         public Task Publish(INotification notification) => Task.CompletedTask;
     }
-
-    private sealed class TestLogger<T> : ILogger<T>
-        where T : class
-    {
-        public IDisposable BeginScope<TState>(TState state) => NullScope.Instance;
-        public bool IsEnabled(LogLevel logLevel) => true;
-        public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
-        {
-        }
-
-        private sealed class NullScope    private sealed class TestLogger<T> : ILogger<T>
-        where T : class
-    {
-        public IDisposable BeginScope(object? state) => NullScope.Instance;
-        public bool IsEnabled(LogLevel logLevel) => true;
-        public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
-        {
-        }
-
-        private sealed class NullScope : IDisposable
-        {
-            public static readonly NullScope Instance = new();
-            public void Dispose() { }
-        }
-    }
 }
-
