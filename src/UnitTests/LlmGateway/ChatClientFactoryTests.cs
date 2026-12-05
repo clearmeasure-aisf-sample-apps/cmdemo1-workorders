@@ -37,7 +37,7 @@ public class ChatClientFactoryTests
     {
         var factory = new ChatClientFactory(new ConfigBus(Config(null, null, null)));
 
-        var ex = await Should.ThrowAsync<InvalidOperationException>(() => factory.GetChatClient());
+        var ex = await Should.ThrowAsync<InvalidOperationException>(factory.GetChatClient);
 
         ex.Message.ShouldContain("AI_OpenAI_ApiKey");
     }
