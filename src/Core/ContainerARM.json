@@ -57,6 +57,16 @@
     "uamiRGName": {
       "defaultValue": "appId",
       "type": "string"
+    },
+    "canaryWeight": {
+      "defaultValue": 0,
+      "minValue": 0,
+      "maxValue": 100,
+      "type": "int"
+    },
+    "stableRevisionName": {
+      "defaultValue": "",
+      "type": "string"
     }
   },
   "variables": {
@@ -79,6 +89,7 @@
       "properties": {
         "managedEnvironmentId": "[resourceId('Microsoft.App/managedEnvironments', parameters('environment_name'))]",
         "configuration": {
+          "activeRevisionsMode": "[if(greater(parameters('canaryWeight'), 0), 'Multiple', 'Single')]",
           "secrets": [
             {
               "name": "registrypassword",
@@ -89,12 +100,7 @@
             "external": true,
             "targetPort": "[parameters('http_port')]",
             "allowInsecure": false,
-            "traffic": [
-              {
-                "latestRevision": true,
-                "weight": 100
-              }
-            ]
+            "traffic": "[if(greater(parameters('canaryWeight'), 0), createArray(createObject('revisionName', parameters('stableRevisionName'), 'weight', sub(100, parameters('canaryWeight'))), createObject('latestRevision', true(), 'weight', parameters('canaryWeight'))), createArray(createObject('latestRevision', true(), 'weight', 100)))]"
           },
           "registries": [
             {

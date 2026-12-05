@@ -31,4 +31,13 @@ public class WorkOrderAttachmentTests
 
         attachment.UploadedDate.ShouldBe(expectedDate);
     }
+
+    [Test]
+    public void Defaults_ShouldBeEmptyStringsForFileNameAndContentType()
+    {
+        var attachment = new WorkOrderAttachment();
+
+        attachment.FileName.ShouldBe(string.Empty);
+        attachment.ContentType.ShouldBe(string.Empty);
+    }
 }

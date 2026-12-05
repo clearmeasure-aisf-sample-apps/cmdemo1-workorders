@@ -128,3 +128,6 @@ within ~0.3 ms, as expected for two identical builds on the same machine.
   bug, not a product bug.
 
 No production code change was required; both findings were in the new k6 scenario itself.
+
+## Where it runs
+Nightly and on demand, in the `Shadow traffic` job of **Verification (extended)** (`.github/workflows/verification-extended.yml`). The job builds UI.Server, installs k6 and runs `Start-ShadowPair.ps1` as a self-shadow sanity run (60 s at 20 req/s); the job fails when a threshold fails. It also runs on pull requests that change that workflow. It is never a required pull-request check. Shadowing a real PR build against another worktree stays a manual step (see above).

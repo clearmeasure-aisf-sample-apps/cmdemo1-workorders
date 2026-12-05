@@ -1,0 +1,66 @@
+[
+  {
+    "Name": "Ping",
+    "Method": "GET",
+    "Url": "/api/ping"
+  },
+  {
+    "Name": "WorkOrderStatusCounts",
+    "Method": "GET",
+    "Url": "/api/work-orders/status-counts"
+  },
+  {
+    "Name": "EmployeeGetAllQuery",
+    "Method": "POST",
+    "Url": "/api/blazor-wasm-single-api",
+    "Body": {
+      "Body": "{}",
+      "TypeName": "ClearMeasure.Bootcamp.Core.Queries.EmployeeGetAllQuery, ClearMeasure.Bootcamp.Core"
+    }
+  },
+  {
+    "Name": "EmployeeGetAllQueryPage2",
+    "Method": "POST",
+    "Url": "/api/blazor-wasm-single-api",
+    "Body": {
+      "Body": "{\"Skip\": 3, \"Take\": 50}",
+      "TypeName": "ClearMeasure.Bootcamp.Core.Queries.EmployeeGetAllQuery, ClearMeasure.Bootcamp.Core"
+    }
+  },
+  {
+    "Name": "WorkOrderSpecificationQueryAll",
+    "Method": "POST",
+    "Url": "/api/blazor-wasm-single-api",
+    "Body": {
+      "Body": "{}",
+      "TypeName": "ClearMeasure.Bootcamp.Core.Queries.WorkOrderSpecificationQuery, ClearMeasure.Bootcamp.Core"
+    }
+  },
+  {
+    "Name": "WorkOrderSpecificationQueryOpenOnly",
+    "Method": "POST",
+    "Url": "/api/blazor-wasm-single-api",
+    "Body": {
+      "Body": "{\"OpenOnly\": true}",
+      "TypeName": "ClearMeasure.Bootcamp.Core.Queries.WorkOrderSpecificationQuery, ClearMeasure.Bootcamp.Core"
+    }
+  },
+  {
+    "Name": "WorkOrderSpecificationQueryDueDateOrder",
+    "Method": "POST",
+    "Url": "/api/blazor-wasm-single-api",
+    "Body": {
+      "Body": "{\"OrderByDueDate\": true, \"DueDateDescending\": true}",
+      "TypeName": "ClearMeasure.Bootcamp.Core.Queries.WorkOrderSpecificationQuery, ClearMeasure.Bootcamp.Core"
+    }
+  },
+  {
+    "Name": "WorkOrderSpecificationQuerySearch",
+    "Method": "POST",
+    "Url": "/api/blazor-wasm-single-api",
+    "Body": {
+      "Body": "{\"SearchText\": \"tap\"}",
+      "TypeName": "ClearMeasure.Bootcamp.Core.Queries.WorkOrderSpecificationQuery, ClearMeasure.Bootcamp.Core"
+    }
+  }
+]

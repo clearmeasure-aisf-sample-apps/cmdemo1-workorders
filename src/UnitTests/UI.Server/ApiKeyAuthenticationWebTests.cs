@@ -9,7 +9,7 @@ namespace ClearMeasure.Bootcamp.UnitTests.UI.Server;
 public class ApiKeyAuthenticationWebTests
 {
     [Test]
-    public async Task Should_Return200_When_ApiHealthCalledWithoutKey()
+    public async Task Should_Return200ForSimpleAnd401ForDetailed_When_ApiHealthCalledWithoutKey()
     {
         await using var factory = new ApiKeyProtectedWebApplicationFactory();
         using var client = factory.CreateClient();
@@ -18,10 +18,10 @@ public class ApiKeyAuthenticationWebTests
         simple.StatusCode.ShouldBe(HttpStatusCode.OK);
 
         var detailed = await client.GetAsync("/api/health/detailed");
-        detailed.StatusCode.ShouldBe(HttpStatusCode.OK);
+        detailed.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
 
         var versioned = await client.GetAsync("/api/v1.0/health/detailed");
-        versioned.StatusCode.ShouldBe(HttpStatusCode.OK);
+        versioned.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
     }
 
     [Test]

@@ -51,6 +51,24 @@ public static class WorkOrderManageSteps
             .WithRole("fulfiller", canCreate: false, canFulfill: true)
             .Build();
 
+    /// <summary>Fulfil-capable employee with a display name derived from the user name (A/B picker tests).</summary>
+    public static Employee DistinctFulfiller(string userName) =>
+        EmployeeBuilder.Create(userName)
+            .WithFirstName(userName)
+            .WithLastName("Ful")
+            .WithEmail($"{userName}@example.test")
+            .WithRole("fulfiller", canCreate: false, canFulfill: true)
+            .Build();
+
+    /// <summary>Employee who can create but not fulfil, with a derived display name (A/B picker tests).</summary>
+    public static Employee NonFulfillingViewer(string userName) =>
+        EmployeeBuilder.Create(userName)
+            .WithFirstName(userName)
+            .WithLastName("View")
+            .WithEmail($"{userName}@example.test")
+            .WithRole("viewer", canCreate: true, canFulfill: false)
+            .Build();
+
     /// <summary>Timothy Lovejoy assignee for attachment RBAC tests.</summary>
     public static Employee Lovejoy() =>
         EmployeeBuilder.Create("tlovejoy")

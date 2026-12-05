@@ -10,6 +10,7 @@
 
 .bob # owner decision pending
 .claude # owner decision pending
+.config # local dotnet tool restore for mutation runs
 .cursor # owner decision pending
 .cursorrules # owner decision pending
 .githooks
