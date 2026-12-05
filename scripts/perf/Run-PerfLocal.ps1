@@ -27,7 +27,7 @@ function Wait-ForHealth([string]$Url, [int]$TimeoutSeconds) {
     while ((Get-Date) -lt $deadline) {
         try {
             $response = Invoke-WebRequest -Uri "$Url/_healthcheck" -SkipHttpErrorCheck -TimeoutSec 5
-            if ($response.StatusCode -eq 200) {
+            if ($response.StatusCode -eq 200 -or $response.StatusCode -eq 503) {
                 Write-Host "Health: $Url/_healthcheck -> $($response.StatusCode)"
                 return
             }

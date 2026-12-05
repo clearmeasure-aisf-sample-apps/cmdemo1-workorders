@@ -42,13 +42,13 @@ StateCommandBase(WorkOrder, CurrentUser)
 
     public override string TransitionVerbPastTense => "Saved";
 
-    public override void Execute(StateCommandContext context)
+    protected override void OnExecute(StateCommandContext context)
     {
         if (WorkOrder.CreatedDate.Equals(null))
         {
             WorkOrder.CreatedDate = context.CurrentDateTime;
         }
 
-        base.Execute(context);
+        base.OnExecute(context);
     }
 }

@@ -30,10 +30,10 @@ public record WaitingOnVendorToInProgressCommand(WorkOrder WorkOrder, Employee C
 
     protected override bool IsAllowedInCurrentState() => WorkOrder.WaitingOnVendorSince != null;
 
-    public override void Execute(StateCommandContext context)
+    protected override void OnExecute(StateCommandContext context)
     {
         WorkOrder.WaitingOnVendorSince = null;
-        base.Execute(context);
+        base.OnExecute(context);
     }
 
     public override string TransitionVerbPresentTense => Name;

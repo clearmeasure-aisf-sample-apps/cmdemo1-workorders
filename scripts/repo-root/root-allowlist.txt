@@ -10,6 +10,7 @@
 
 .bob # owner decision pending
 .claude # owner decision pending
+.config # local dotnet tool restore for mutation runs
 .cursor # owner decision pending
 .cursorrules # owner decision pending
 .githooks
@@ -20,6 +21,7 @@
 .vscode
 AGENTS.md # owner decision pending
 AcceptanceTests.ps1
+BenchmarkDotNet.Artifacts # benchmark artifacts from src/Benchmarks runs (gitignored)
 BuildFunctions.ps1
 CLAUDE.md # owner decision pending
 CONTRIBUTING.md

@@ -8,3 +8,5 @@ If you encounter a problem with this application, follow these steps to report i
 4. State the date and time at which the problem occurred in UTC, in ISO-8601 form, for example `2026-10-13T14:05Z`.
 
 Open a GitHub issue in this repository and the AI Factory will pick it up.
+
+For on-call recovery, follow the runbooks index: [docs/runbooks/README.md](runbooks/README.md).

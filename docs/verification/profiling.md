@@ -192,3 +192,6 @@ sampling overhead, not a regression. No production code change was required. The
 note (a hardening, not a code bug) is that `dotnet run` forwards the EventPipe variables to the
 app child, so **two** `.nettrace` files are written — open the larger one (the app process, not
 the `dotnet run` wrapper).
+
+## Where it runs
+Nightly and on demand, in the `CPU profile under k6 load` job of **Verification (extended)** (`.github/workflows/verification-extended.yml`). The job builds UI.Server, installs k6, runs `Run-PerfLocal.ps1 -Profile` and uploads the `.nettrace` file as the `perf-profile-trace` artifact. Open it in PerfView, Visual Studio or `dotnet-trace convert` / speedscope. It also runs on pull requests that change that workflow. It is never a required pull-request check. Reading the trace stays a manual step.

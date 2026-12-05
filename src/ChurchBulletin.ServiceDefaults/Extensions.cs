@@ -74,7 +74,8 @@ public static class Extensions
         metrics.AddAspNetCoreInstrumentation()
             .AddHttpClientInstrumentation()
             .AddRuntimeInstrumentation()
-            .AddMeter("ChurchBulletin.Application");
+            .AddMeter("ChurchBulletin.Application")
+            .AddMeter("ClearMeasure.Bootcamp.Rum");
 
     /// <summary>The application's own sources, NServiceBus, and the ASP.NET Core, HTTP, SQL and EF Core instrumentation.</summary>
     private static void AddApplicationTracing(TracerProviderBuilder tracing, string applicationName) =>

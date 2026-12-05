@@ -2,10 +2,12 @@ using System.Reflection;
 using ClearMeasure.Bootcamp.McpServer;
 using ClearMeasure.Bootcamp.UI.Api;
 using ClearMeasure.Bootcamp.UI.Server.BuildFacts;
+using ClearMeasure.Bootcamp.UI.Server.Chaos;
 using ClearMeasure.Bootcamp.UI.Server.Grpc;
 using ClearMeasure.Bootcamp.UI.Server.LiveTelemetry;
 using ClearMeasure.Bootcamp.UI.Server.Middleware;
 using ClearMeasure.Bootcamp.UI.Server.Notifications;
+using ClearMeasure.Bootcamp.UI.Server.Rum;
 using ClearMeasure.Bootcamp.UI.Server.RateLimiting;
 using ClearMeasure.Bootcamp.UI.Server.Testing;
 using ClearMeasure.Bootcamp.UI.Server.TestSupport;
@@ -62,6 +64,7 @@ public static class ServerPipeline
 
     private static void UseTransportAndStaticFiles(WebApplication app)
     {
+        app.UseMiddleware<SecurityHeadersMiddleware>();
         if (!app.Environment.IsEnvironment("Testing"))
         {
             app.UseHttpsRedirection();
@@ -79,8 +82,10 @@ public static class ServerPipeline
         app.UseWhen(
             context => ApiRoutePolicy.IsRateLimitedPath(context.Request.Path),
             branch => branch.UseRequestTimeouts());
+        app.UseMiddleware<ChaosFaultInjectionMiddleware>();
         app.UseMiddleware<ApiKeyAuthenticationMiddleware>();
         app.UseMiddleware<DiagnosticEndpointAccessMiddleware>();
+        app.UseMiddleware<DetailedHealthAuthMiddleware>();
         app.UseTestSupport();
         app.UseMachineClientStatusCodeProblemDetails();
         if (app.Services.IsServerCorsActive())
@@ -95,10 +100,13 @@ public static class ServerPipeline
         app.UseMiddleware<RealtimeNotificationWebSocketMiddleware>();
         app.UseMcpFeatureGate();
         app.MapTestingEndpoints();
+        // Spend the rate-limit permit before the body is buffered or validated, so a flood of malformed
+        // single-API posts is limited too (#2071).
+        app.UseMiddleware<RateLimitingMiddleware>();
+        app.UseMiddleware<RequestBodySizeMiddleware>();
         app.UseRequestBodyBuffering();
         app.UseMiddleware<IdempotencyMiddleware>();
         app.UseMiddleware<WebServiceMessageValidationMiddleware>();
-        app.UseMiddleware<RateLimitingMiddleware>();
         app.UseMiddleware<LlmRequestThrottleMiddleware>();
         app.UseOutputCache();
     }
@@ -127,6 +135,7 @@ public static class ServerPipeline
             .CacheOutput(OutputCachePolicyNames.VersionMetadata);
         app.MapLiveTelemetry();
         app.MapBuildFacts();
+        app.MapRumEndpoint();
         app.MapHealthChecks("_healthcheck", new HealthCheckOptions
         {
             ResponseWriter = HealthCheckPlainTextResponseWriter.WriteAsync

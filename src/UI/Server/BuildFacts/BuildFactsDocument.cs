@@ -38,11 +38,17 @@ internal static class BuildFactsDocument
             return null;
         }
 
+        // JsonNode.Parse throws JsonException on malformed JSON and ArgumentException when the text cannot be
+        // transcoded to UTF-8 (e.g. it contains a lone surrogate); both mean the input is not usable JSON.
         try
         {
             return JsonNode.Parse(json) as JsonObject;
         }
         catch (JsonException)
+        {
+            return null;
+        }
+        catch (ArgumentException)
         {
             return null;
         }

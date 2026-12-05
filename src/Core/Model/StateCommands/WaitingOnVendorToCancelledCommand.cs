@@ -29,10 +29,10 @@ public record WaitingOnVendorToCancelledCommand(WorkOrder WorkOrder, Employee Cu
 
     protected override bool IsAllowedInCurrentState() => WorkOrder.WaitingOnVendorSince != null;
 
-    public override void Execute(StateCommandContext context)
+    protected override void OnExecute(StateCommandContext context)
     {
         WorkOrder.AssignedDate = null;
         WorkOrder.Assignee = null;
-        base.Execute(context);
+        base.OnExecute(context);
     }
 }
