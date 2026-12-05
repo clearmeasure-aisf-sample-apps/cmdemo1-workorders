@@ -72,6 +72,19 @@ pwsh -NoProfile -File ./scripts/appinsights/Register-SqlDependencyBudgetAlert.ps
 
 That command prints `SQL dependency budget alert was not applied` and exits 0. CI never runs it with `-Apply`.
 
+## Exception tracking
+
+The Azure Monitor exporter writes unhandled request exceptions to the `exceptions` table, each row carrying `operation_Id` (the correlation id) and a W3C `traceId`. ASP.NET Core's problem-details writer already adds `traceId` to the 500 body, so no production change is needed.
+
+- `exceptions-new-types.kql` — exception types (`type`, `problemId`, `outerMessage` truncated to 120 chars) seen in the last 24h that were not seen in the 7 days before, with count and first seen.
+- `exceptions-by-operation.kql` — top 20 `problemId` by count over 24h, joined to `requests` on `operation_Id` to show the request name.
+
+To find one exception from a `traceId`, the W3C format is `00-<traceid>-<spanid>-01` and `operation_Id` is the middle part:
+
+```kql
+exceptions | where operation_Id == "<trace id part of traceId>"
+```
+
 ## Manual steps before this is live in tdd
 
 Nothing in this folder is applied to Azure by the pull request.
@@ -87,3 +100,24 @@ pwsh -NoProfile -File ./scripts/appinsights/Register-SqlDependencyBudgetAlert.ps
 ```
 
 `-Location` is the component's region from the portal overview. The script does not guess it. Add `-ActionGroupId` with a `Microsoft.Insights/actionGroups` resource id to notify someone. Without it the rule exists and fires in Azure Monitor with no action group.
+
+## Golden signals
+
+The four golden signals as Application Insights scheduled-query alerts: `golden-signals-alerts.bicep` creates four `Microsoft.Insights/scheduledQueryRules` rules, each loading one KQL file from this folder with `loadTextContent`.
+
+| Rule | KQL | Fires when | Severity |
+| --- | --- | --- | --- |
+| `golden-error-rate` | `golden-error-rate.kql` | Failed requests over 5% of all requests in the last 5 minutes, with at least 20 requests (excluding `/_healthcheck` and `/_telemetry`) | 1 |
+| `golden-latency-p95` | `golden-latency-p95.kql` | p95 request duration over 1500 ms in the last 5 minutes, with at least 20 requests (same exclusions) | 2 |
+| `golden-traffic-drop` | `golden-traffic-drop.kql` | Requests in the last 15 minutes under 20% of the same 15 minutes one day earlier, only when yesterday had at least 50 | 2 |
+| `golden-saturation` | `golden-saturation.kql` | Process CPU (`performanceCounters` `% Processor Time Normalized`, exported by `UseAzureMonitor`) averages over 85% in the last 10 minutes | 3 |
+
+The Bicep parameters are `appInsightsId` (the component resource id), `actionGroupId` (empty deploys with no notifications), `location`, and `enabled` (default `false`). Deploying the template with the default `enabled=false` changes nothing until someone turns it on. Nothing in this PR deploys anything to Azure.
+
+To deploy and enable, from an identity that may deploy to the component's resource group:
+
+```powershell
+az deployment group create --name golden-signals-alerts --resource-group <component resource group> --subscription <subscription id> --template-file ./scripts/appinsights/golden-signals-alerts.bicep --parameters "appInsightsId=/subscriptions/<subscription id>/resourceGroups/<rg>/providers/Microsoft.Insights/components/<component>" "location=<component region>" "enabled=true"
+```
+
+To notify someone, add `"actionGroupId=<action group resource id>"` to `--parameters`. Without it the rules exist and fire in Azure Monitor with no action group.

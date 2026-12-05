@@ -5,7 +5,8 @@ using Microsoft.Extensions.Options;
 namespace ClearMeasure.Bootcamp.UI.Server.RateLimiting;
 
 /// <summary>
-/// Enforces sliding-window limits for endpoints marked with <see cref="EnableRateLimitingAttribute"/>.
+/// Enforces sliding-window limits on every path <see cref="PathBasedRateLimitGate"/> covers, with or without
+/// <see cref="EnableRateLimitingAttribute"/> on the endpoint.
 /// </summary>
 public sealed class RateLimitingMiddleware(
     RequestDelegate next,

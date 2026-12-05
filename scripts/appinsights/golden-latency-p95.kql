@@ -1,0 +1,9 @@
+// Golden signal: latency p95. Requests in the last 5 minutes, excluding /_healthcheck and /_telemetry.
+// Fires when the p95 request duration is over 1500 ms, with at least 20 requests in the window.
+requests
+| where timestamp > ago(5m)
+| where name !contains '/_healthcheck'
+| where name !contains '/_telemetry'
+| summarize p95 = percentile(duration, 95), total = count()
+| where p95 > 1500
+| where total >= 20

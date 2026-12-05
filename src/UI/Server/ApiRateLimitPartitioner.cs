@@ -19,7 +19,7 @@ internal static class ApiRateLimitPartitioner
         PartitionedRateLimiter.Create<HttpContext, string>(httpContext =>
         {
             var opts = optionsMonitor.CurrentValue;
-            if (!ApiRateLimitingDecision.LimiterAppliesTo(httpContext, opts))
+            if (!ApiRateLimitingDecision.AppliesTo(httpContext, opts))
             {
                 return RateLimitPartition.GetNoLimiter(string.Empty);
             }
