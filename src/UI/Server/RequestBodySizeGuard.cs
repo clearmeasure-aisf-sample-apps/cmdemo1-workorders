@@ -23,7 +23,7 @@ public static class RequestBodySizeGuard
     private const string BulkImportLeaf = "work-orders/bulk-import";
 
     /// <summary>Binds <see cref="RequestBodySizeGuardOptions"/> from configuration, defaults when the section is absent.</summary>
-    public static RequestBodySizeGuardOptions Bind(IConfiguration configuration) =>
+    private static RequestBodySizeGuardOptions Bind(IConfiguration configuration) =>
         configuration.GetSection(RequestBodySizeGuardOptions.SectionName).Get<RequestBodySizeGuardOptions>()
         ?? new RequestBodySizeGuardOptions();
 
@@ -39,7 +39,7 @@ public static class RequestBodySizeGuard
         Clamp(IsBulkImportPath(path) ? options.BulkImportMaxRequestBodyBytes : options.MaxRequestBodyBytes);
 
     /// <summary>True for <c>api/work-orders/bulk-import</c>, versioned or not.</summary>
-    internal static bool IsBulkImportPath(PathString path) =>
+    private static bool IsBulkImportPath(PathString path) =>
         string.Equals(ApiPath.Parse(path.Value).Leaf, BulkImportLeaf, StringComparison.OrdinalIgnoreCase);
 
     /// <summary>True when the request declares a body longer than <paramref name="maxBytes"/>.</summary>
