@@ -10,7 +10,7 @@ using Worker.Sagas.AiBotWorkerOrder.Events;
 
 namespace Worker.Sagas.AiBotWorkerOrder;
 
-public class AiBotWorkOrderSaga(IBus bus, ChatClientFactory chatClientFactory, ILogger<AiBotWorkOrderSaga> logger) :
+public class AiBotWorkOrderSaga(IBus bus, ChatClientFactory chatClientFactory, ILogger<AiBotWorkOrderSaga>? logger) :
     Saga<AiBotWorkOrderSagaState>,
     IAmStartedByMessages<StartAiBotWorkOrderSagaCommand>,
     IHandleMessages<AiBotStartedWorkOrderEvent>,
@@ -52,35 +52,21 @@ public class AiBotWorkOrderSaga(IBus bus, ChatClientFactory chatClientFactory, I
 
     public async Task Handle(AiBotStartedWorkOrderEvent @event, IMessageHandlerContext context)
     {
-        var workOrder = Data.WorkOrder;
-
         // Bug #5 fix: Guard against null WorkOrder on crash recovery
-        if (workOrder is null)
+        if (Data.WorkOrder is null)
         {
-            logger.LogWarning("WorkOrder is null for saga {SagaId}, work order number {WorkOrderNumber}. Reloading from database.", Data.SagaId, Data.WorkOrderNumber);
-            workOrder = await LoadWorkOrderIfBotEnabledAsync(Data.WorkOrderNumber);
+            logger?.LogWarning("Saga resumed with missing WorkOrder state; reloaded from DB");
+            var workOrder = await LoadWorkOrderIfBotEnabledAsync(Data.WorkOrderNumber);
 
             if (workOrder is null)
             {
-                logger.LogWarning("WorkOrder is still null after reload for saga {SagaId}. Marking saga as complete.", Data.SagaId);
+                logger?.LogWarning("Saga resumed with missing WorkOrder state; reload failed, marking as complete");
                 MarkAsComplete();
                 return;
             }
+
+            Data.WorkOrder = workOrder;
         }
-
-        var chatMessages = new List<ChatMessage>()
-        {
-            new(ChatRole.User, "Hello, world!")
-        };
-
-        var chatClient = await chatClientFactory.GetChatClient();
-        var chatResponse = await chatClient.GetResponseAsync(chatMessages, cancellationToken: context.CancellationToken);
-
-        var combinedDescription = $"{workOrder.Description}{Environment.NewLine}{Environment.NewLine}AI Bot: {chatResponse.Messages.Last()}";
-        workOrder.Description = WorkOrder.TruncateDescription(combinedDescription);
-
-        var updatedEvent = new AiBotUpdatedWorkerOrderEvent(Data.SagaId);
-        await context.Publish(updatedEvent);
     }
 
     private async Task<WorkOrder?> LoadWorkOrderIfBotEnabledAsync(string workOrderNumber) =>
