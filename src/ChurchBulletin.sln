@@ -70,6 +70,10 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Analyzers", "Analyzers", "{
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ClearMeasure.NpoAnalyzers", "Analyzers\ClearMeasure.NpoAnalyzers\ClearMeasure.NpoAnalyzers.csproj", "{70BE2379-B4CC-4895-8AFB-053136955A99}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Tests", "Tests", "{0AB3BF05-4346-4AA6-1389-037BE0695223}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ClearMeasure.Bootcamp.Benchmarks", "Benchmarks\ClearMeasure.Bootcamp.Benchmarks.csproj", "{889596FA-2775-48A8-B663-271848761720}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -569,12 +573,43 @@ Global
 		{70BE2379-B4CC-4895-8AFB-053136955A99}.Release|x64.Build.0 = Release|Any CPU
 		{70BE2379-B4CC-4895-8AFB-053136955A99}.Release|x86.ActiveCfg = Release|Any CPU
 		{70BE2379-B4CC-4895-8AFB-053136955A99}.Release|x86.Build.0 = Release|Any CPU
+		{889596FA-2775-48A8-B663-271848761720}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{889596FA-2775-48A8-B663-271848761720}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{889596FA-2775-48A8-B663-271848761720}.Debug|ARM.ActiveCfg = Debug|Any CPU
+		{889596FA-2775-48A8-B663-271848761720}.Debug|ARM.Build.0 = Debug|Any CPU
+		{889596FA-2775-48A8-B663-271848761720}.Debug|ARM64.ActiveCfg = Debug|Any CPU
+		{889596FA-2775-48A8-B663-271848761720}.Debug|ARM64.Build.0 = Debug|Any CPU
+		{889596FA-2775-48A8-B663-271848761720}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{889596FA-2775-48A8-B663-271848761720}.Debug|x64.Build.0 = Debug|Any CPU
+		{889596FA-2775-48A8-B663-271848761720}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{889596FA-2775-48A8-B663-271848761720}.Debug|x86.Build.0 = Debug|Any CPU
+		{889596FA-2775-48A8-B663-271848761720}.exclude-maui.slnf|Any CPU.ActiveCfg = exclude-maui.slnf|Any CPU
+		{889596FA-2775-48A8-B663-271848761720}.exclude-maui.slnf|Any CPU.Build.0 = exclude-maui.slnf|Any CPU
+		{889596FA-2775-48A8-B663-271848761720}.exclude-maui.slnf|ARM.ActiveCfg = exclude-maui.slnf|Any CPU
+		{889596FA-2775-48A8-B663-271848761720}.exclude-maui.slnf|ARM.Build.0 = exclude-maui.slnf|Any CPU
+		{889596FA-2775-48A8-B663-271848761720}.exclude-maui.slnf|ARM64.ActiveCfg = exclude-maui.slnf|Any CPU
+		{889596FA-2775-48A8-B663-271848761720}.exclude-maui.slnf|ARM64.Build.0 = exclude-maui.slnf|Any CPU
+		{889596FA-2775-48A8-B663-271848761720}.exclude-maui.slnf|x64.ActiveCfg = exclude-maui.slnf|Any CPU
+		{889596FA-2775-48A8-B663-271848761720}.exclude-maui.slnf|x64.Build.0 = exclude-maui.slnf|Any CPU
+		{889596FA-2775-48A8-B663-271848761720}.exclude-maui.slnf|x86.ActiveCfg = exclude-maui.slnf|Any CPU
+		{889596FA-2775-48A8-B663-271848761720}.exclude-maui.slnf|x86.Build.0 = exclude-maui.slnf|Any CPU
+		{889596FA-2775-48A8-B663-271848761720}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{889596FA-2775-48A8-B663-271848761720}.Release|Any CPU.Build.0 = Release|Any CPU
+		{889596FA-2775-48A8-B663-271848761720}.Release|ARM.ActiveCfg = Release|Any CPU
+		{889596FA-2775-48A8-B663-271848761720}.Release|ARM.Build.0 = Release|Any CPU
+		{889596FA-2775-48A8-B663-271848761720}.Release|ARM64.ActiveCfg = Release|Any CPU
+		{889596FA-2775-48A8-B663-271848761720}.Release|ARM64.Build.0 = Release|Any CPU
+		{889596FA-2775-48A8-B663-271848761720}.Release|x64.ActiveCfg = Release|Any CPU
+		{889596FA-2775-48A8-B663-271848761720}.Release|x64.Build.0 = Release|Any CPU
+		{889596FA-2775-48A8-B663-271848761720}.Release|x86.ActiveCfg = Release|Any CPU
+		{889596FA-2775-48A8-B663-271848761720}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
 		{70BE2379-B4CC-4895-8AFB-053136955A99} = {F883AD26-E2D9-0064-49F2-B333EF800629}
+		{889596FA-2775-48A8-B663-271848761720} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {80E6D3CD-1834-4E2A-B181-6FE21C60C60C}
