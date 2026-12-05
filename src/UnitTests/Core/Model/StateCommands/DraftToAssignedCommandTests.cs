@@ -114,6 +114,75 @@ public class DraftToAssignedCommandTests : StateCommandBaseTests
             .Message.ShouldBe("A draft cannot be assigned without an assignee.");
     }
 
+    [Test]
+    public void TransitionVerbPastTenseShouldBeAssigned()
+    {
+        var employee = ObjectMother.Fulfiller();
+        var order = WorkOrderBuilder.Create().WithStatus(WorkOrderStatus.Draft).CreatedBy(employee).Build();
+        var command = new DraftToAssignedCommand(order, employee);
+
+        command.TransitionVerbPastTense.ShouldBe("Assigned");
+    }
+
+    [Test]
+    public void Execute_WhenAssigneeHasBotRole_ShouldRaiseWorkOrderAssignedToBotEvent()
+    {
+        var bot = ObjectMother.Bot();
+        var command = BuildDraftToAssignedCommand(assignee: bot);
+
+        command.Execute(new StateCommandContext());
+
+        AssertBotEvent(command, bot);
+    }
+
+    [Test]
+    public void Execute_WhenAssigneeHasBotPlusOtherRoles_ShouldRaiseWorkOrderAssignedToBotEvent()
+    {
+        var bot = EmployeeBuilder.Create("bot")
+            .WithFirstName("Bot")
+            .WithLastName("Bot")
+            .WithEmail("b@x.com")
+            .WithRole("Bot", canCreate: false, canFulfill: false)
+            .WithRole("viewer", canCreate: false, canFulfill: false)
+            .Build();
+        var command = BuildDraftToAssignedCommand(assignee: bot);
+
+        command.Execute(new StateCommandContext());
+
+        AssertBotEvent(command, bot);
+    }
+
+    [Test]
+    public void Execute_WhenAssigneeHasNoRoles_ShouldNotRaiseBotEvent()
+    {
+        var command = BuildDraftToAssignedCommand(
+            assignee: ObjectMother.Employee("bot", "Bot", "Bot", "b@x.com"));
+
+        command.Execute(new StateCommandContext());
+
+        command.StateTransitionEvent.ShouldBe(null);
+    }
+
+    private static DraftToAssignedCommand BuildDraftToAssignedCommand(Employee? assignee)
+    {
+        var creator = ObjectMother.Creator();
+        var order = WorkOrderBuilder.Create()
+            .WithNumber("WO-42")
+            .WithStatus(WorkOrderStatus.Draft)
+            .CreatedBy(creator)
+            .AssignedTo(assignee)
+            .Build();
+        return new DraftToAssignedCommand(order, creator);
+    }
+
+    private static void AssertBotEvent(DraftToAssignedCommand command, Employee bot)
+    {
+        var botEvent = command.StateTransitionEvent as WorkOrderAssignedToBotEvent;
+        botEvent.ShouldNotBeNull();
+        botEvent.WorkOrderNumber.ShouldBe("WO-42");
+        botEvent.BotUserId.ShouldBe(bot.Id);
+    }
+
     protected override StateCommandBase GetStateCommand(WorkOrder order, Employee employee)
     {
         return new DraftToAssignedCommand(order, employee);

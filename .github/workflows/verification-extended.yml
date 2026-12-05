@@ -121,3 +121,27 @@ jobs:
       - name: Start both servers and compare responses
         shell: pwsh
         run: ./scripts/tapcompare/Start-TapComparePair.ps1
+
+  mutation:
+    name: Mutation testing (Stryker.NET, Core model)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - name: Cache NuGet packages
+        uses: actions/cache@v6
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('src/**/*.csproj', 'src/Directory.Packages.props') }}
+          restore-keys: |
+            nuget-${{ runner.os }}-${{ runner.arch }}-
+      - name: Run Stryker
+        run: bash scripts/mutation/run-mutation.sh
+      - name: Upload mutation report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: mutation-report
+          path: TestResults/**/reports/
+          retention-days: 7
+          if-no-files-found: ignore

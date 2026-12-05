@@ -78,7 +78,6 @@ Employee src/UnitTests/Core/Model/EmployeeTests.cs#6
 Employee src/UnitTests/Core/Model/EmployeeTests.cs#7
 Employee src/UnitTests/Core/Model/EmployeeTests.cs#8
 Employee src/UnitTests/Core/Model/EmployeeTests.cs#9
-Employee src/UnitTests/Core/Model/StateCommands/AddAttachmentMetadataCommandTests.cs#1
 Employee src/UnitTests/Core/Model/StateCommands/WorkOrderStatusTransitionTests.cs#1
 Employee src/UnitTests/Core/Model/StateCommands/WorkOrderStatusTransitionTests.cs#2
 Employee src/UnitTests/Core/Model/StateCommands/WorkOrderStatusTransitionTests.cs#3
@@ -238,7 +237,6 @@ WorkOrder src/IntegrationTests/ZDataLoader.cs#5
 WorkOrder src/IntegrationTests/ZDataLoader.cs#6
 WorkOrder src/UnitTests/Api/WebServiceMessageValidationMiddlewareWebTests.cs#1
 WorkOrder src/UnitTests/Core/Handlers/WorkOrderCountByStatusQueryHandlerTests.cs#1
-WorkOrder src/UnitTests/Core/Model/StateCommands/AddAttachmentMetadataCommandTests.cs#1
 WorkOrder src/UnitTests/Core/Model/StateCommands/AssignedToCancelledCommandTests.cs#1
 WorkOrder src/UnitTests/Core/Model/StateCommands/AssignedToCancelledCommandTests.cs#2
 WorkOrder src/UnitTests/Core/Model/StateCommands/AssignedToCancelledCommandTests.cs#3
