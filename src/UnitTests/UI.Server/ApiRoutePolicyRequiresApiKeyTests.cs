@@ -11,9 +11,9 @@ namespace ClearMeasure.Bootcamp.UnitTests.UI.Server;
 public class ApiRoutePolicyRequiresApiKeyTests
 {
     [TestCase("/api/health", false)]
-    [TestCase("/api/health/detailed", false)]
+    [TestCase("/api/health/detailed", true)]
     [TestCase("/api/v1.0/health", false)]
-    [TestCase("/api/v1.0/health/detailed", false)]
+    [TestCase("/api/v1.0/health/detailed", true)]
     [TestCase("/api/diagnostics", true)]
     [TestCase("/api/v1.0/diagnostics", true)]
     [TestCase("/api/version", false)]
