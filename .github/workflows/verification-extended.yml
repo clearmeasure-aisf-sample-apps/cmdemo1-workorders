@@ -1,0 +1,209 @@
+name: Verification (extended)
+# Slow or environment-bound verification techniques (docs/verification/). They run nightly and
+# on demand, never as required pull-request checks, so pull-request verification stays at
+# 10 minutes or less. Every job is independent and runs in parallel. A pull request that
+# changes this file runs it once so a new job is proven before it merges.
+on:
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: 'Deployed app URL for the post-deploy smoke checks (leave empty to skip them)'
+        required: false
+        default: ''
+  schedule:
+    - cron: '0 8 * * *' # 2 AM US Central (standard time)
+  pull_request:
+    paths:
+      - '.github/workflows/verification-extended.yml'
+      - 'docs/verification/formal/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verification-extended-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  BUILD_CONFIGURATION: Release
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+
+jobs:
+  smoke:
+    name: Post-deploy smoke checks
+    # Needs a deployed app, so it runs only when a base_url is supplied to a manual run.
+    if: github.event_name == 'workflow_dispatch' && inputs.base_url != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Run smoke checks
+        shell: pwsh
+        env:
+          SMOKE_BASE_URL: ${{ inputs.base_url }}
+        run: ./scripts/smoke/Invoke-PostDeploySmokeTests.ps1 -BaseUrl $env:SMOKE_BASE_URL
+
+  tla-model-check:
+    name: TLA+ model check (work-order lifecycle)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: docs/verification/formal
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Download TLC (tla2tools 1.8.0)
+        run: curl -fsSL -o "$RUNNER_TEMP/tla2tools.jar" https://github.com/tlaplus/tlaplus/releases/download/v1.8.0/tla2tools.jar
+      - name: Safety invariants hold (WorkOrderLifecycle.cfg)
+        run: java -XX:+UseParallelGC -cp "$RUNNER_TEMP/tla2tools.jar" tlc2.TLC -deadlock -workers auto -metadir "$RUNNER_TEMP/tlc-main" WorkOrderLifecycle
+      - name: Complete and Cancelled are reachable (WorkOrderLifecycleReach.cfg must be violated)
+        run: |
+          set +e
+          java -XX:+UseParallelGC -cp "$RUNNER_TEMP/tla2tools.jar" tlc2.TLC -deadlock -workers auto -metadir "$RUNNER_TEMP/tlc-reach" -config WorkOrderLifecycleReach.cfg WorkOrderLifecycle > "$RUNNER_TEMP/reach.txt" 2>&1
+          code=$?
+          set -e
+          tail -20 "$RUNNER_TEMP/reach.txt"
+          if [ "$code" -eq 0 ] || ! grep -q "is violated" "$RUNNER_TEMP/reach.txt"; then
+            echo "::error::Expected TLC to find a trace reaching a terminal status (reachability invariants violated)."
+            exit 1
+          fi
+
+  chaos:
+    name: Chaos fault-injection experiments (in-process host)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DATABASE_ENGINE: SQLite
+      ConnectionStrings__SqlConnectionString: 'Data Source=ChurchBulletin.db'
+    steps:
+      - uses: actions/checkout@v7
+      - name: Cache NuGet packages
+        uses: actions/cache@v6
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('src/**/*.csproj', 'src/Directory.Packages.props') }}
+          restore-keys: |
+            nuget-${{ runner.os }}-${{ runner.arch }}-
+      - name: Build integration tests
+        run: dotnet build src/IntegrationTests -c Release -nologo
+      - name: Run the [Explicit] chaos experiments
+        # Explicit NUnit fixtures run only when selected by name. The chaos-fault-injection flag stays off by default.
+        run: dotnet test src/IntegrationTests -c Release --no-build -nologo --filter "FullyQualifiedName~ChaosFaultInjectionTests" --logger "trx;LogFileName=chaos.trx" --results-directory TestResults/chaos
+      - name: Upload chaos results
+        if: always()
+        uses: actions/upload-artifact@v7
+        timeout-minutes: 3
+        with:
+          name: chaos-results
+          path: TestResults/chaos/
+          retention-days: 7
+          if-no-files-found: ignore
+
+  tap-compare:
+    name: Tap compare (two local servers, same requests)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: Cache NuGet packages
+        uses: actions/cache@v6
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('src/**/*.csproj', 'src/Directory.Packages.props') }}
+          restore-keys: |
+            nuget-${{ runner.os }}-${{ runner.arch }}-
+      - name: Build UI.Server (Release)
+        run: dotnet build src/UI/Server -c Release -nologo
+      - name: Start both servers and compare responses
+        shell: pwsh
+        run: ./scripts/tapcompare/Start-TapComparePair.ps1
+
+  mutation:
+    name: Mutation testing (Stryker.NET, Core model)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - name: Cache NuGet packages
+        uses: actions/cache@v6
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('src/**/*.csproj', 'src/Directory.Packages.props') }}
+          restore-keys: |
+            nuget-${{ runner.os }}-${{ runner.arch }}-
+      - name: Run Stryker
+        run: bash scripts/mutation/run-mutation.sh
+      - name: Upload mutation report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: mutation-report
+          path: TestResults/**/reports/
+          retention-days: 7
+          if-no-files-found: ignore
+
+  perf-latency:
+    name: k6 latency budgets (local server, SQLite)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: Cache NuGet packages
+        uses: actions/cache@v6
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('src/**/*.csproj', 'src/Directory.Packages.props') }}
+          restore-keys: |
+            nuget-${{ runner.os }}-${{ runner.arch }}-
+      - uses: grafana/setup-k6-action@v1
+      - name: Build UI.Server (Release)
+        run: dotnet build src/UI/Server -c Release -nologo
+      - name: Run the latency-budget scenario
+        shell: pwsh
+        run: ./scripts/perf/Run-PerfLocal.ps1
+      - name: Upload k6 results
+        if: always()
+        uses: actions/upload-artifact@v7
+        timeout-minutes: 3
+        with:
+          name: perf-latency-results
+          path: scripts/perf/k6/results/
+          retention-days: 14
+          if-no-files-found: ignore
+
+  perf-load:
+    name: k6 load ramp (local server, SQLite)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: Cache NuGet packages
+        uses: actions/cache@v6
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('src/**/*.csproj', 'src/Directory.Packages.props') }}
+          restore-keys: |
+            nuget-${{ runner.os }}-${{ runner.arch }}-
+      - uses: grafana/setup-k6-action@v1
+      - name: Build UI.Server (Release)
+        run: dotnet build src/UI/Server -c Release -nologo
+      - name: Run the load-ramp scenario
+        shell: pwsh
+        # A 2-core hosted runner is smaller than the box the 600 req/s peak was sized on; ramp to 200 req/s.
+        env:
+          PEAK: '200'
+          STAGE: '20s'
+        run: ./scripts/perf/Run-PerfLocal.ps1 -Script load-ramp.js
+      - name: Upload k6 results
+        if: always()
+        uses: actions/upload-artifact@v7
+        timeout-minutes: 3
+        with:
+          name: perf-load-results
+          path: scripts/perf/k6/results/
+          retention-days: 14
+          if-no-files-found: ignore

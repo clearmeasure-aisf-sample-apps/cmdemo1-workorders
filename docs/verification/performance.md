@@ -98,3 +98,6 @@ still inside every budget, with search closest to its 500 ms budget.
 None. All budgets passed on the first real run; no production code change was required.
 No N+1, missing `AsNoTracking`, synchronous I/O, or rate-limiter 429s were observed at 5 VUs
 (rate limiter is off in the Development environment used locally, see note above).
+
+## Where it runs
+Nightly and on demand, in the `k6 latency budgets` job of **Verification (extended)** (`.github/workflows/verification-extended.yml`). The job builds UI.Server, installs k6 and runs `Run-PerfLocal.ps1`; the job fails when a budget fails. It also runs on pull requests that change that workflow. It is never a required pull-request check.

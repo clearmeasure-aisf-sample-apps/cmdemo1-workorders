@@ -1,0 +1,32 @@
+[
+  {
+    "name": "health",
+    "path": "/_healthcheck",
+    "expectStatus": 200,
+    "expectFirstLine": "Healthy"
+  },
+  {
+    "name": "ping",
+    "path": "/api/ping",
+    "expectStatus": 200,
+    "expectFirstLine": "pong"
+  },
+  {
+    "name": "version",
+    "path": "/_version",
+    "expectStatus": 200,
+    "expectJsonProperty": "version"
+  },
+  {
+    "name": "build",
+    "path": "/_build",
+    "expectStatus": 200,
+    "expectJsonProperty": "version"
+  },
+  {
+    "name": "home",
+    "path": "/",
+    "expectStatus": 200,
+    "expectBodyContains": "_framework/blazor.webassembly.js"
+  }
+]

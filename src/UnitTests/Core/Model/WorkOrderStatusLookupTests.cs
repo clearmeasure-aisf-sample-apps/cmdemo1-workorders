@@ -66,6 +66,14 @@ public class WorkOrderStatusLookupTests
     }
 
     [Test]
+    public void FromCode_ShouldThrowWithExactMessage_WhenCodeIsUnknown()
+    {
+        var ex = Should.Throw<ArgumentOutOfRangeException>(() => WorkOrderStatus.FromCode("BAD"));
+
+        ex.Message.ShouldBe("CODE 'BAD' is not a valid code for WorkOrderStatus (Parameter 'code')");
+    }
+
+    [Test]
     public void FromCode_ShouldThrow_WhenCodeIsNull()
     {
         var ex = Should.Throw<ArgumentNullException>(() => WorkOrderStatus.FromCode(null!));

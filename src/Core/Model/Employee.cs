@@ -38,16 +38,13 @@ public class Employee : EntityBase<Employee>, IComparable<Employee>
 
     public ISet<Role> Roles { get; init; } = new HashSet<Role>();
 
-    public int CompareTo(Employee? other)
-    {
-        var compareResult = string.Compare(LastName, other!.LastName, StringComparison.Ordinal);
-        if (compareResult == 0)
-        {
-            compareResult = string.Compare(FirstName, other.FirstName, StringComparison.Ordinal);
-        }
+    public int CompareTo(Employee? other) => other is null ? 1 : CompareNames(other);
 
-        return compareResult;
-    }
+    private int CompareNames(Employee other) =>
+        FirstNameWhenTied(string.Compare(LastName, other.LastName, StringComparison.Ordinal), other);
+
+    private int FirstNameWhenTied(int lastNameResult, Employee other) =>
+        lastNameResult != 0 ? lastNameResult : string.Compare(FirstName, other.FirstName, StringComparison.Ordinal);
 
     public string GetFullName()
     {
@@ -98,6 +95,11 @@ public class Employee : EntityBase<Employee>, IComparable<Employee>
     {
         return GetFullName();
     }
+
+    /// <summary>
+    /// Returns whether this employee has the bot role.
+    /// </summary>
+    public bool IsBot() => Roles.Any(role => role.Name == Constants.Roles.Bot);
 
     public bool CanCreateWorkOrder() => Roles.Any(role => role.CanCreateWorkOrder);
 

@@ -83,3 +83,6 @@ None. The run exercises **unmodified production code** and nothing failed (0 err
 
 - Single-process capacity on SQLite is about 300 req/s for this mix (box numbers, not production sizing). The deployed container (maxReplicas 1, see `canarying.md`) has one replica, so this ceiling matters there too, on SQL Server instead of SQLite.
 - No 429s locally, because the rate limiter is off in Development. Against a deployed environment, the per-client limiter caps a single k6 client at 100 req/60 s.
+
+## Where it runs
+Nightly and on demand, in the `k6 load ramp` job of **Verification (extended)** (`.github/workflows/verification-extended.yml`). The job builds UI.Server, installs k6 and runs `Run-PerfLocal.ps1 -Script load-ramp.js` with `PEAK=200` and `STAGE=20s`, because a hosted runner is smaller than the box the 600 req/s peak was sized on. The job fails when a threshold fails. It also runs on pull requests that change that workflow. It is never a required pull-request check. Full-peak runs stay a manual step.
