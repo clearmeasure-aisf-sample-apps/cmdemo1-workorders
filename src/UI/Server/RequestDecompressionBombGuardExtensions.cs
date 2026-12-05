@@ -7,14 +7,16 @@ namespace ClearMeasure.Bootcamp.UI.Server;
 public static class RequestDecompressionBombGuardExtensions
 {
     /// <summary>
-    /// Calls <c>AddRequestDecompression</c>, binds <see cref="RequestDecompressionBombGuardOptions"/> and wraps the
-    /// registered <see cref="IRequestDecompressionProvider"/> so decompressed bodies cannot exceed the configured cap.
+    /// Calls <c>AddRequestDecompression</c>, binds <see cref="RequestDecompressionBombGuardOptions"/> (validated at startup)
+    /// and wraps the registered <see cref="IRequestDecompressionProvider"/> so decompressed bodies cannot exceed the configured cap.
     /// </summary>
     public static void AddRequestDecompressionBombGuard(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddRequestDecompression();
-        services.Configure<RequestDecompressionBombGuardOptions>(
-            configuration.GetSection(RequestDecompressionBombGuardOptions.SectionName));
+        services.AddOptions<RequestDecompressionBombGuardOptions>()
+            .Bind(configuration.GetSection(RequestDecompressionBombGuardOptions.SectionName))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
         var framework = services.Last(descriptor => descriptor.ServiceType == typeof(IRequestDecompressionProvider));
         services.Remove(framework);
         services.AddSingleton<IRequestDecompressionProvider>(provider => new RequestDecompressionBombGuard(

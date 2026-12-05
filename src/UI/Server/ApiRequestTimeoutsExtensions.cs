@@ -14,11 +14,15 @@ public static class ApiRequestTimeoutsExtensions
     public const string ApiControllersPolicyName = "ApiControllers";
 
     /// <summary>
-    /// Adds request timeout services and an API policy when <see cref="ApiRequestTimeoutOptions"/> is enabled with a positive timeout.
+    /// Binds <see cref="ApiRequestTimeoutOptions"/>, validates it at startup, and adds request timeout services
+    /// plus an API policy when it is enabled with a positive timeout.
     /// </summary>
     public static IServiceCollection AddApiRequestTimeouts(this IServiceCollection services, IConfiguration configuration)
     {
-        services.Configure<ApiRequestTimeoutOptions>(configuration.GetSection(ApiRequestTimeoutOptions.SectionName));
+        services.AddOptions<ApiRequestTimeoutOptions>()
+            .Bind(configuration.GetSection(ApiRequestTimeoutOptions.SectionName))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
         services.AddRequestTimeouts();
         services.AddSingleton<IConfigureOptions<RequestTimeoutOptions>, ConfigureApiRequestTimeoutPolicyOptions>();
         return services;

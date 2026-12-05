@@ -102,3 +102,7 @@ This writes the current `{FullName: Mean}` map (sorted keys, indent 2) to
 - The in-memory WorkOrderQueryFilters benchmarks cost about 1 ms whether the list has 1,000 or 10,000 work orders: the time is dominated by compiling the LINQ expression tree on each call (EnumerableQuery), not by scanning. In production the same filters are translated by EF Core to SQL, so this benchmark guards the filter-building code, not database time.
 - One WebServiceMessage envelope of 100 work orders allocates about 0.55 MB and 10,000 work orders about 55 MB (round trip about 92 MB, 160 ms): the body is serialized JSON stored as a string inside a second JSON document, so it is escaped twice. A large search result is the main payload cost; a follow-up could page results or send the body as raw JSON.
 - No production bug was found by this technique.
+
+## Where it runs
+- **Nightly and on demand:** the `Benchmarks` job of **Verification (extended)** (`.github/workflows/verification-extended.yml`) runs `run-benchmarks.sh --job short`, then `compare-baseline.py`. It uploads the results as the `benchmark-results` artifact. The stored baseline was measured on different hardware than a hosted runner, so a regression there is reported as a **warning**. For a hard gate, run the same compare on the baseline machine.
+- It is never a required pull-request check.
