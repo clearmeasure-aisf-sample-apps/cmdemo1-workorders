@@ -113,6 +113,11 @@ public static class FeatureFlagNames
     /// fulfil-capable employees ordered by open workload with a suggested marker; variant A is the legacy list.</summary>
     public const string AbAssignPicker = "ab-assign-picker";
 
+    // Wave 5: Verification (chaos)
+    /// <summary>When enabled, chaos fault injection (latency, error, db) is active for requests carrying the
+    /// <c>X-Chaos-Fault</c> header. Never enabled in production configuration; default off.</summary>
+    public const string ChaosFaultInjection = "chaos-fault-injection";
+
     /// <summary>Every catalog key, in the order the flags endpoint reports them.</summary>
     public static IReadOnlyList<string> All => FeatureFlagCatalog.All;
 }

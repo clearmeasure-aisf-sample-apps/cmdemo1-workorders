@@ -100,6 +100,20 @@
       ]
     },
     {
+      "class": "ClearMeasure.Bootcamp.AcceptanceTests.App.DynamicExplorationTests",
+      "pages": [
+        "src/UI.Shared/Pages/Index.razor",
+        "src/UI.Shared/Pages/WorkOrderSearch.razor",
+        "src/UI.Shared/Pages/WorkOrderManage.razor",
+        "src/UI.Shared/Pages/Login.razor",
+        "src/UI.Shared/Pages/TeamsAndVendors.razor",
+        "src/UI.Shared/Pages/Buildings.razor",
+        "src/UI.Shared/Pages/Reports.razor",
+        "src/UI.Shared/Pages/ApplicationChat.razor",
+        "src/UI.Shared/Pages/Settings.razor"
+      ]
+    },
+    {
       "class": "ClearMeasure.Bootcamp.AcceptanceTests.App.InterFontTests",
       "pages": [
         "src/UI.Shared/Pages/Index.razor",

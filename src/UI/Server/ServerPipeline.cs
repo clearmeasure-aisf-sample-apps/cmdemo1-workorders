@@ -2,6 +2,7 @@ using System.Reflection;
 using ClearMeasure.Bootcamp.McpServer;
 using ClearMeasure.Bootcamp.UI.Api;
 using ClearMeasure.Bootcamp.UI.Server.BuildFacts;
+using ClearMeasure.Bootcamp.UI.Server.Chaos;
 using ClearMeasure.Bootcamp.UI.Server.Grpc;
 using ClearMeasure.Bootcamp.UI.Server.LiveTelemetry;
 using ClearMeasure.Bootcamp.UI.Server.Middleware;
@@ -80,6 +81,7 @@ public static class ServerPipeline
         app.UseWhen(
             context => ApiRoutePolicy.IsRateLimitedPath(context.Request.Path),
             branch => branch.UseRequestTimeouts());
+        app.UseMiddleware<ChaosFaultInjectionMiddleware>();
         app.UseMiddleware<ApiKeyAuthenticationMiddleware>();
         app.UseMiddleware<DiagnosticEndpointAccessMiddleware>();
         app.UseMiddleware<DetailedHealthAuthMiddleware>();
