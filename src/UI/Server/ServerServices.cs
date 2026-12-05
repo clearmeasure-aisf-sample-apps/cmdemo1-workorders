@@ -60,7 +60,7 @@ public static class ServerServices
         builder.Services.Configure<LlmHealthCheckOptions>(builder.Configuration.GetSection("LlmHealthCheck"));
     }
 
-    /// <summary>Idempotency, rate limits, timeouts, API keys, body buffering, decompression, CORS and the CSV import row cap.</summary>
+    /// <summary>Idempotency, rate limits, timeouts, API keys, body size, body buffering, decompression, CORS and the CSV import row cap.</summary>
     private static void AddRequestProtections(IServiceCollection services, IConfiguration configuration)
     {
         services.Configure<IdempotencyOptions>(configuration.GetSection(IdempotencyOptions.SectionName));
@@ -71,6 +71,7 @@ public static class ServerServices
         services.AddTestSupport();
         services.AddRequestDecompressionBombGuard(configuration);
         services.Configure<RequestBodyBufferingOptions>(configuration.GetSection(RequestBodyBufferingOptions.SectionName));
+        services.Configure<RequestBodySizeGuardOptions>(configuration.GetSection(RequestBodySizeGuardOptions.SectionName));
         services.AddServerCors(configuration);
         AddCsvImportRowLimit(services, configuration);
     }

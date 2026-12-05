@@ -96,6 +96,7 @@ public static class ServerPipeline
         app.UseMiddleware<RealtimeNotificationWebSocketMiddleware>();
         app.UseMcpFeatureGate();
         app.MapTestingEndpoints();
+        app.UseMiddleware<RequestBodySizeMiddleware>();
         app.UseRequestBodyBuffering();
         app.UseMiddleware<IdempotencyMiddleware>();
         app.UseMiddleware<WebServiceMessageValidationMiddleware>();
