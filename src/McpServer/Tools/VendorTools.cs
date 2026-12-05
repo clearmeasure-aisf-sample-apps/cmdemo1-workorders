@@ -15,7 +15,7 @@ public class VendorTools
     public static async Task<string> ListVendors(IBus bus)
     {
         var vendors = await bus.Send(new VendorsQuery());
-        return JsonSerializer.Serialize(vendors.Select(FormatVendor).ToArray(),
+        return JsonSerializer.Serialize(PaginationCapGuard.Default.Cap(vendors).Select(FormatVendor).ToArray(),
             new JsonSerializerOptions { WriteIndented = true });
     }
 
