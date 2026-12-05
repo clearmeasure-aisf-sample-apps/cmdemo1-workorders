@@ -64,6 +64,22 @@ public class AiBotWorkOrderSaga(IBus bus, ChatClientFactory chatClientFactory, I
 
     public async Task Handle(AiBotStartedWorkOrderEvent @event, IMessageHandlerContext context)
     {
+        // Bug #5 fix: Guard against null WorkOrder on crash recovery
+        if (Data.WorkOrder is null)
+        {
+            logger?.LogWarning("Saga resumed with missing WorkOrder state; reloaded from DB");
+            var reloaded = await LoadWorkOrderIfBotEnabledAsync(Data.WorkOrderNumber);
+
+            if (reloaded is null)
+            {
+                logger?.LogWarning("Saga resumed with missing WorkOrder state; reload failed, marking as complete");
+                MarkAsComplete();
+                return;
+            }
+
+            Data.WorkOrder = reloaded;
+        }
+
         var workOrder = Data.WorkOrder;
         var prompt = BuildPrompt(workOrder);
         logger?.LogInformation("AI Bot prompt: {Prompt}", prompt);
