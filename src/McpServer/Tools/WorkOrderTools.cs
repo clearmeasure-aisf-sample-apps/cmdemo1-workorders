@@ -14,11 +14,12 @@ namespace ClearMeasure.Bootcamp.McpServer.Tools;
 /// <summary>
 /// The work-order MCP tools. Each tool's parameters are its MCP input schema; the tool turns them into an argument
 /// object, sends the request through <see cref="IBus"/> and answers with <see cref="WorkOrderJson"/> or a message.
+/// The list tool returns at most one <see cref="PaginationCapGuard"/> page, newest first.
 /// </summary>
 [McpServerToolType]
 public class WorkOrderTools
 {
-    [McpServerTool(Name = "list-work-orders"), Description("Lists all work orders, optionally filtered by status, creator username, and assignee username. Valid statuses: Draft, Assigned, InProgress, Complete.")]
+    [McpServerTool(Name = "list-work-orders"), Description("Lists work orders newest first, at most 100, optionally filtered by status, creator username, and assignee username. Valid statuses: Draft, Assigned, InProgress, Complete.")]
     public static async Task<string> ListWorkOrders(
         IBus bus,
         [Description("Optional status filter (Draft, Assigned, InProgress, Complete)")] string? status = null,
@@ -26,7 +27,7 @@ public class WorkOrderTools
         [Description("Optional assignee username filter")] string? assigneeUsername = null)
     {
         var query = await new WorkOrderListFilter(status, creatorUsername, assigneeUsername).ToQueryAsync(bus);
-        return query == null ? "[]" : WorkOrderJson.Summaries(await bus.Send(query));
+        return query == null ? "[]" : WorkOrderJson.Summaries(await bus.Send(PaginationCapGuard.Default.Limit(query)));
     }
 
     [McpServerTool(Name = "get-work-order"), Description("Retrieves a single work order by its number, including full details.")]
