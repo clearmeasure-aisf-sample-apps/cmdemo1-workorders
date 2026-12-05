@@ -72,6 +72,19 @@ pwsh -NoProfile -File ./scripts/appinsights/Register-SqlDependencyBudgetAlert.ps
 
 That command prints `SQL dependency budget alert was not applied` and exits 0. CI never runs it with `-Apply`.
 
+## Exception tracking
+
+The Azure Monitor exporter writes unhandled request exceptions to the `exceptions` table, each row carrying `operation_Id` (the correlation id) and a W3C `traceId`. ASP.NET Core's problem-details writer already adds `traceId` to the 500 body, so no production change is needed.
+
+- `exceptions-new-types.kql` — exception types (`type`, `problemId`, `outerMessage` truncated to 120 chars) seen in the last 24h that were not seen in the 7 days before, with count and first seen.
+- `exceptions-by-operation.kql` — top 20 `problemId` by count over 24h, joined to `requests` on `operation_Id` to show the request name.
+
+To find one exception from a `traceId`, the W3C format is `00-<traceid>-<spanid>-01` and `operation_Id` is the middle part:
+
+```kql
+exceptions | where operation_Id == "<trace id part of traceId>"
+```
+
 ## Manual steps before this is live in tdd
 
 Nothing in this folder is applied to Azure by the pull request.
