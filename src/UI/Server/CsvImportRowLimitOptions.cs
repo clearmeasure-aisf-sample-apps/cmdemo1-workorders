@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using ClearMeasure.Bootcamp.Core.Import;
 
 namespace ClearMeasure.Bootcamp.UI.Server;
@@ -11,5 +12,7 @@ public sealed class CsvImportRowLimitOptions
     public const string SectionName = "CsvImportRowLimit";
 
     /// <summary>The most data rows (header excluded) one import may contain. Values below 1 are treated as 1.</summary>
+    [Range(1, int.MaxValue)]
+    // ReSharper disable once AutoPropertyCanBeMadeGetOnly.Global -- required for IOptions<T> configuration binding
     public int MaxRows { get; init; } = CsvImportRowLimitGuard.DefaultMaxRows;
 }
