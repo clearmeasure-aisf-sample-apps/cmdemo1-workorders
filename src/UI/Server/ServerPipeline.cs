@@ -96,10 +96,12 @@ public static class ServerPipeline
         app.UseMiddleware<RealtimeNotificationWebSocketMiddleware>();
         app.UseMcpFeatureGate();
         app.MapTestingEndpoints();
+        // Spend the rate-limit permit before the body is buffered or validated, so a flood of malformed
+        // single-API posts is limited too (#2071).
+        app.UseMiddleware<RateLimitingMiddleware>();
         app.UseRequestBodyBuffering();
         app.UseMiddleware<IdempotencyMiddleware>();
         app.UseMiddleware<WebServiceMessageValidationMiddleware>();
-        app.UseMiddleware<RateLimitingMiddleware>();
         app.UseMiddleware<LlmRequestThrottleMiddleware>();
         app.UseOutputCache();
     }
