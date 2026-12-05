@@ -1,0 +1,38 @@
+# OWASP ZAP Automation Framework plan: baseline scan (spider + passive scan only).
+# ${TARGET} and ${REPORT_DIR} are substituted by ZAP from the process environment.
+env:
+  contexts:
+    - name: zap-baseline
+      urls:
+        - ${TARGET}
+      includePaths:
+        - "${TARGET}.*"
+  parameters:
+    failOnError: true
+    failOnWarning: false
+    progressToStdout: true
+jobs:
+  - type: requestor
+    requests:
+      - url: ${TARGET}/api/ping
+        method: GET
+      - url: ${TARGET}/_healthcheck
+        method: GET
+  - type: spider
+    parameters:
+      context: zap-baseline
+      url: ${TARGET}
+      maxDuration: 2
+  - type: passiveScan-wait
+    parameters:
+      maxDuration: 3
+  - type: report
+    parameters:
+      template: traditional-json
+      reportDir: ${REPORT_DIR}
+      reportFile: zap-baseline.json
+  - type: report
+    parameters:
+      template: traditional-md
+      reportDir: ${REPORT_DIR}
+      reportFile: zap-baseline.md
