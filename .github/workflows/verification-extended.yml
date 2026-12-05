@@ -72,6 +72,56 @@ jobs:
             exit 1
           fi
 
+  chaos:
+    name: Chaos fault-injection experiments (in-process host)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DATABASE_ENGINE: SQLite
+      ConnectionStrings__SqlConnectionString: 'Data Source=ChurchBulletin.db'
+    steps:
+      - uses: actions/checkout@v7
+      - name: Cache NuGet packages
+        uses: actions/cache@v6
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('src/**/*.csproj', 'src/Directory.Packages.props') }}
+          restore-keys: |
+            nuget-${{ runner.os }}-${{ runner.arch }}-
+      - name: Build integration tests
+        run: dotnet build src/IntegrationTests -c Release -nologo
+      - name: Run the [Explicit] chaos experiments
+        # Explicit NUnit fixtures run only when selected by name. The chaos-fault-injection flag stays off by default.
+        run: dotnet test src/IntegrationTests -c Release --no-build -nologo --filter "FullyQualifiedName~ChaosFaultInjectionTests" --logger "trx;LogFileName=chaos.trx" --results-directory TestResults/chaos
+      - name: Upload chaos results
+        if: always()
+        uses: actions/upload-artifact@v7
+        timeout-minutes: 3
+        with:
+          name: chaos-results
+          path: TestResults/chaos/
+          retention-days: 7
+          if-no-files-found: ignore
+
+  tap-compare:
+    name: Tap compare (two local servers, same requests)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: Cache NuGet packages
+        uses: actions/cache@v6
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('src/**/*.csproj', 'src/Directory.Packages.props') }}
+          restore-keys: |
+            nuget-${{ runner.os }}-${{ runner.arch }}-
+      - name: Build UI.Server (Release)
+        run: dotnet build src/UI/Server -c Release -nologo
+      - name: Start both servers and compare responses
+        shell: pwsh
+        run: ./scripts/tapcompare/Start-TapComparePair.ps1
+
   mutation:
     name: Mutation testing (Stryker.NET, Core model)
     runs-on: ubuntu-latest
