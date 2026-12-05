@@ -280,14 +280,7 @@ public class AiBotWorkOrderSagaTests
         {
         }
 
-        private sealed class NullScope : IDisposable
-        {
-            public static readonly NullScope Instance = new();
-            public void Dispose() { }
-        }
-    }
-
-    private sealed class TestLogger<T> : ILogger<T>
+        private sealed class NullScope    private sealed class TestLogger<T> : ILogger<T>
         where T : class
     {
         public IDisposable BeginScope(object? state) => NullScope.Instance;
@@ -303,3 +296,4 @@ public class AiBotWorkOrderSagaTests
         }
     }
 }
+
