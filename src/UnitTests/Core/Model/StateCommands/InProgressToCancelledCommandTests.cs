@@ -57,6 +57,7 @@ public class InProgressToCancelledCommandTests : StateCommandBaseTests
         {
             Number = "123",
             Status = WorkOrderStatus.InProgress,
+            Creator = employee,
             Assignee = employee
         };
 
