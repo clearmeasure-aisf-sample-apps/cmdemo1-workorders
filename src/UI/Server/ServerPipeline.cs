@@ -82,6 +82,7 @@ public static class ServerPipeline
             branch => branch.UseRequestTimeouts());
         app.UseMiddleware<ApiKeyAuthenticationMiddleware>();
         app.UseMiddleware<DiagnosticEndpointAccessMiddleware>();
+        app.UseMiddleware<DetailedHealthAuthMiddleware>();
         app.UseTestSupport();
         app.UseMachineClientStatusCodeProblemDetails();
         if (app.Services.IsServerCorsActive())
