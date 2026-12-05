@@ -61,6 +61,27 @@ public class CreatorRolesAndSortTests
     }
 
     [Test]
+    public async Task ShouldReturnOnlyTheNewestPage_WhenTakeIsSet()
+    {
+        var creator = EmployeeBuilder.Create(TestData.UserName("take"))
+            .WithFirstName("Take").WithLastName("Creator").WithEmail("take@example.com").Build();
+        var numbers = TestData.NumberSeries(3);
+        var oldest = WorkOrderBuilder.For(creator, WorkOrderStatus.Draft)
+            .WithNumber(numbers[2]).CreatedAt(new DateTime(2026, 1, 1)).Build();
+        var middle = WorkOrderBuilder.For(creator, WorkOrderStatus.Draft)
+            .WithNumber(numbers[1]).CreatedAt(new DateTime(2026, 2, 1)).Build();
+        var newest = WorkOrderBuilder.For(creator, WorkOrderStatus.Draft)
+            .WithNumber(numbers[0]).CreatedAt(new DateTime(2026, 3, 1)).Build();
+        await WorkOrderQuerySteps.SaveOrdersAsync(creator, oldest, middle, newest);
+
+        var specification = new WorkOrderSpecificationQuery { Take = 2 };
+        specification.MatchCreator(creator);
+        var orders = await WorkOrderQuerySteps.SearchAsync(specification);
+
+        orders.Select(o => o.Number).ShouldBe([newest.Number, middle.Number]);
+    }
+
+    [Test]
     public async Task ShouldOrderByDueDateAscendingWithNullsLast()
     {
         var creator = EmployeeBuilder.Create(TestData.UserName("dueasc"))
