@@ -32,6 +32,20 @@ public class WorkOrderSpecificationQueryValidatorTests
         _validator.TestValidate(query).IsValid.ShouldBeTrue();
     }
 
+    [TestCase(0)]
+    [TestCase(-1)]
+    public void ShouldFail_WhenTakeIsNotPositive(int take)
+    {
+        _validator.TestValidate(new WorkOrderSpecificationQuery { Take = take })
+            .ShouldHaveValidationErrorFor(x => x.Take);
+    }
+
+    [Test]
+    public void ShouldPass_WhenTakeIsPositive()
+    {
+        _validator.TestValidate(new WorkOrderSpecificationQuery { Take = 1 }).IsValid.ShouldBeTrue();
+    }
+
     [Test]
     public void ShouldFail_WhenSearchTextTooLong()
     {

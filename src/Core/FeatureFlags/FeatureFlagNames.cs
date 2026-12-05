@@ -108,7 +108,12 @@ public static class FeatureFlagNames
     /// <summary>When enabled, the <c>/api/work-orders/status-counts</c> read API endpoint is available.</summary>
     public const string StatusCountsApi = "status-counts-api";
 
-    // Wave 5: Verification
+    // Wave 5: Verification (A/B experiments)
+    /// <summary>When enabled, the work-order assignee picker runs the A/B experiment: variant B lists
+    /// fulfil-capable employees ordered by open workload with a suggested marker; variant A is the legacy list.</summary>
+    public const string AbAssignPicker = "ab-assign-picker";
+
+    // Wave 5: Verification (chaos)
     /// <summary>When enabled, chaos fault injection (latency, error, db) is active for requests carrying the
     /// <c>X-Chaos-Fault</c> header. Never enabled in production configuration; default off.</summary>
     public const string ChaosFaultInjection = "chaos-fault-injection";

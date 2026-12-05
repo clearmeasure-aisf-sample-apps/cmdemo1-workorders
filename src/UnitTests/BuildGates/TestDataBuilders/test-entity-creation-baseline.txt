@@ -247,10 +247,6 @@ WorkOrder src/UnitTests/Core/Model/StateCommands/AssignedToInProgressCommandTest
 WorkOrder src/UnitTests/Core/Model/StateCommands/AssignedToInProgressCommandTests.cs#2
 WorkOrder src/UnitTests/Core/Model/StateCommands/AssignedToInProgressCommandTests.cs#3
 WorkOrder src/UnitTests/Core/Model/StateCommands/AssignedToInProgressCommandTests.cs#4
-WorkOrder src/UnitTests/Core/Model/StateCommands/DraftToAssignedCommandTests.cs#1
-WorkOrder src/UnitTests/Core/Model/StateCommands/DraftToAssignedCommandTests.cs#2
-WorkOrder src/UnitTests/Core/Model/StateCommands/DraftToAssignedCommandTests.cs#3
-WorkOrder src/UnitTests/Core/Model/StateCommands/DraftToAssignedCommandTests.cs#4
 WorkOrder src/UnitTests/Core/Model/StateCommands/InProgressToAssignedCommandTests.cs#1
 WorkOrder src/UnitTests/Core/Model/StateCommands/InProgressToAssignedCommandTests.cs#10
 WorkOrder src/UnitTests/Core/Model/StateCommands/InProgressToAssignedCommandTests.cs#11

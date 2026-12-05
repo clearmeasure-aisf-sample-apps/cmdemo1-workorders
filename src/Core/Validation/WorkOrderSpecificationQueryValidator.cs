@@ -28,5 +28,6 @@ public sealed class WorkOrderSpecificationQueryValidator : AbstractValidator<Wor
         RuleFor(x => x.CompletedWithinDays)
             .InclusiveBetween(1, CompletedWithinDaysMax)
             .When(x => x.CompletedWithinDays.HasValue);
+        RuleFor(x => x.Take).GreaterThan(0).When(x => x.Take.HasValue);
     }
 }

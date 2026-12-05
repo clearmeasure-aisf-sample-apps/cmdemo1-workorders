@@ -40,7 +40,10 @@ The centralized catalog of kebab-case flag keys, defaults, and parent dependenci
 | `realtime-notifications` | Realtime Notifications | 4 (Integrations) | `true` | None | `/ws/notifications` WebSocket upgrades (`RealtimeNotificationWebSocketMiddleware`) and `ServerRealtimeBus` event broadcasts. |
 | `api-tools` | API Tools | 4 (Integrations) | `true` | None | `/api/tools/due-date-check` and `/api/tools/work-order-statuses` (`ToolsDueDateCheckController`, `ToolsWorkOrderStatusesController`). |
 | `status-counts-api` | Status Counts API | 4 (Integrations) | `true` | None | `/api/work-orders/status-counts` (`WorkOrderStatusCountsController`), leaving Core Dashboard `WorkOrderCountByStatusQuery` enabled. |
+| `ab-assign-picker` | A/B Assign Picker | 5 (Verification) | `false` | None | A/B experiment on the `WorkOrderManage` assignee picker: bucketed users get variant B (fulfil-capable employees ordered by open workload, first marked "suggested"), everyone else gets variant A (the legacy picker). Logs `ExperimentExposure` / `ExperimentConversion` events. |
 | `chaos-fault-injection` | Chaos Fault Injection | 5 (Verification) | `false` | None | Chaos fault injection middleware (`ChaosFaultInjectionMiddleware`): when on, requests carrying the `X-Chaos-Fault` header inject latency, error, or db faults. Never enabled in `appsettings*.json`; default off everywhere. No Octopus Feature Flags entry exists yet, so every environment uses the code default (off). |
+
+> **Note:** No Octopus Feature Flags entry exists for `ab-assign-picker` yet, so every environment uses the code default (**off**). Until an Octopus flag (or a `FeatureFlags` configuration entry) is created, the picker always renders variant A.
 
 ## Core always-on surface (unflagged)
 
@@ -85,6 +88,7 @@ To start a new tenant deployment with minimal capabilities and progressively rol
     "realtime-notifications": false,
     "api-tools": false,
     "status-counts-api": false,
+    "ab-assign-picker": false,
     "chaos-fault-injection": false
   }
 }
@@ -173,6 +177,7 @@ A child flag also needs its parent on for that user, so the `ai-assistant` rule 
 | `realtime-notifications` | Flag Realtime Notifications | `realtime-notifications` |
 | `api-tools` | Flag Api Tools | `api-tools` |
 | `status-counts-api` | Flag Status Counts Api | `status-counts-api` |
+| `ab-assign-picker` | Flag Ab Assign Picker | `ab-assign-picker` |
 | `chaos-fault-injection` | Flag Chaos Fault Injection | `chaos-fault-injection` |
 
 **Sample users reach UAT** through the deployment step "Seed demo employees", which runs `DemoEmployeeSeeder.SeedDemoEmployees` against the environment database after each deploy. It only inserts: existing users and links are untouched.

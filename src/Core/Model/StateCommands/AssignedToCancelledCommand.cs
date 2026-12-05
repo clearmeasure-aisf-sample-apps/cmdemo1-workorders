@@ -25,10 +25,10 @@ public record AssignedToCancelledCommand(WorkOrder WorkOrder, Employee CurrentUs
         return currentUser == WorkOrder.Creator;
     }
 
-    public override void Execute(StateCommandContext context)
+    protected override void OnExecute(StateCommandContext context)
     {
         WorkOrder.AssignedDate = null;
         WorkOrder.Assignee = null;
-        base.Execute(context);
+        base.OnExecute(context);
     }
 }

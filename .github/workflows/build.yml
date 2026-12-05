@@ -619,9 +619,9 @@ jobs:
           AI_OpenAI_Url: ${{ vars.AI_OPENAI_URL }}
           AI_OpenAI_Model: ${{ vars.AI_OPENAI_MODEL }}
         run: |
-          Write-Host "Running Private Build with Windows LocalDB"
+          Write-Host "Running Private Build with Windows LocalDB (integration tests; unit tests run in the parallel Unit Tests (Windows) job)"
           . ./build.ps1
-          Build
+          Build -Part Integration
 
       - name: Test Reporter
         uses: dorny/test-reporter@v3.2.0
@@ -637,6 +637,67 @@ jobs:
         if: always()
         with:
           name: test-results-windows
+          path: build/test/**/*.trx
+          retention-days: 2
+
+  build-windows-unit:
+    name: Unit Tests (Windows)
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: windows-latest
+    concurrency:
+      group: build-windows-unit-${{ github.ref }}-${{ github.sha }}
+      cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
+    permissions:
+      contents: read
+      packages: read
+    env:
+      BUILD_CONFIGURATION: Release
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Cache NuGet packages
+        uses: actions/cache@v6
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('src/**/*.csproj', 'src/Directory.Packages.props') }}
+          restore-keys: |
+            nuget-${{ runner.os }}-${{ runner.arch }}-
+
+      - name: Set Version
+        shell: pwsh
+        run: |
+          $version = "${{ env.MAJOR_VERSION }}.${{ env.MINOR_VERSION }}.${{ github.run_number }}"
+          "BUILD_BUILDNUMBER=$version" >> $env:GITHUB_ENV
+
+      - name: Run Unit Tests (Windows)
+        shell: pwsh
+        env:
+          BUILD_BUILDNUMBER: ${{ env.BUILD_BUILDNUMBER }}
+          AI_OpenAI_ApiKey: ${{ secrets.AI_OPENAI_APIKEY }}
+          AI_OpenAI_Url: ${{ vars.AI_OPENAI_URL }}
+          AI_OpenAI_Model: ${{ vars.AI_OPENAI_MODEL }}
+        run: |
+          Write-Host "Running unit tests on Windows (parallel to the Windows LocalDB integration build)"
+          . ./build.ps1
+          Build -Part Unit
+
+      - name: Test Reporter
+        uses: dorny/test-reporter@v3.2.0
+        if: always()
+        with:
+          name: Windows Unit Test Results
+          path: 'build/test/**/*.trx'
+          reporter: dotnet-trx
+
+      - name: Upload Test Results
+        uses: actions/upload-artifact@v7
+        timeout-minutes: 3
+        if: always()
+        with:
+          name: test-results-windows-unit
           path: build/test/**/*.trx
           retention-days: 2
 
@@ -962,6 +1023,7 @@ jobs:
       - qodana
       - codeql
       - build-windows
+      - build-windows-unit
       - acceptance-tests
       - acceptance-tests-arm
       - acceptance-tests-coverage-check
@@ -979,6 +1041,7 @@ jobs:
           QODANA: ${{ needs.qodana.result }}
           CODEQL: ${{ needs.codeql.result }}
           WINDOWS: ${{ needs.build-windows.result }}
+          WINDOWS_UNIT: ${{ needs.build-windows-unit.result }}
           ACCEPTANCE: ${{ needs.acceptance-tests.result }}
           ACCEPTANCE_ARM: ${{ needs.acceptance-tests-arm.result }}
           COVERAGE_CHECK: ${{ needs.acceptance-tests-coverage-check.result }}
@@ -1010,6 +1073,7 @@ jobs:
           check "Qodana (Community .NET)" "${QODANA}"
           check "CodeQL" "${CODEQL}"
           check "Integration Build (Windows LocalDB)" "${WINDOWS}"
+          check "Unit Tests (Windows)" "${WINDOWS_UNIT}"
           check "Acceptance Tests" "${ACCEPTANCE}"
           check "Acceptance Tests (ARM SQLite)" "${ACCEPTANCE_ARM}"
           check "Acceptance Tests Coverage Check" "${COVERAGE_CHECK}"

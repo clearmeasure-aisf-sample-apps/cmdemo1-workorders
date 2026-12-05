@@ -223,7 +223,12 @@ Function Build {
 		[string]$databaseName = "",
 
 		[Parameter(Mandatory = $false)]
-		[switch]$UseSqlite
+		[switch]$UseSqlite,
+
+		# All (default) runs unit then integration tests. CI can run Unit and Integration as parallel jobs.
+		[Parameter(Mandatory = $false)]
+		[ValidateSet('All', 'Unit', 'Integration')]
+		[string]$Part = 'All'
 	)
 
 	if ($UseSqlite) {
@@ -243,9 +248,13 @@ Function Build {
 
 	Init
 	Compile
-	UnitTests
-	Setup-DatabaseForBuild
-	IntegrationTest
+	if ($Part -ne 'Integration') {
+		UnitTests
+	}
+	if ($Part -ne 'Unit') {
+		Setup-DatabaseForBuild
+		IntegrationTest
+	}
 
 	$script:buildStopwatch.Stop()
 	$elapsed = $script:buildStopwatch.Elapsed.ToString()
@@ -259,7 +268,7 @@ Function Build {
 	# The private build says which command it is, for the build facts of what the integration build releases
 	# (the kit's .github/private-build/add-private-build.ps1 reads it; build.yml keeps the file as an artifact).
 	# Only the command as a developer types it says so: a variant (-UseSqlite, a named database) does not.
-	if ($env:GITHUB_ACTIONS -eq 'true' -and -not $UseSqlite -and [string]::IsNullOrEmpty($databaseServer) -and [string]::IsNullOrEmpty($databaseName)) {
+	if ($env:GITHUB_ACTIONS -eq 'true' -and -not $UseSqlite -and $Part -eq 'All' -and [string]::IsNullOrEmpty($databaseServer) -and [string]::IsNullOrEmpty($databaseName)) {
 		@{ command = '. ./build.ps1 ; Build' } | ConvertTo-Json -Compress | Set-Content -LiteralPath (Join-Path $PSScriptRoot 'private-build.json') -Encoding utf8
 	}
 }
@@ -275,9 +284,13 @@ Function Invoke-CIBuild {
 
 	Init
 	Compile
-	UnitTests
-	Setup-DatabaseForBuild
-	IntegrationTest
+	if ($Part -ne 'Integration') {
+		UnitTests
+	}
+	if ($Part -ne 'Unit') {
+		Setup-DatabaseForBuild
+		IntegrationTest
+	}
 
 	$script:buildStopwatch.Stop()
 	$elapsed = $script:buildStopwatch.Elapsed.ToString()
