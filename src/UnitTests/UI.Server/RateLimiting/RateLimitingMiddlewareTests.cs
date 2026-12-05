@@ -15,14 +15,27 @@ public class RateLimitingMiddlewareTests
     private const string ApiPath = "/api/work-orders";
 
     [Test]
-    public async Task InvokeAsync_CallsNext_WhenEndpointHasNoRateLimitAttribute()
+    public async Task InvokeAsync_Answers429_WhenEndpointHasNoRateLimitAttributeButPathIsLimited()
     {
-        var context = new DefaultHttpContext { Request = { Path = ApiPath } };
+        var context = new DefaultHttpContext { Request = { Path = ApiPath }, Response = { Body = new MemoryStream() } };
 
         var called = await InvokeAsync(context, enabled: true, RefusingLimiter());
 
-        called.ShouldBeTrue();
-        context.Response.StatusCode.ShouldBe(StatusCodes.Status200OK);
+        called.ShouldBeFalse();
+        context.Response.StatusCode.ShouldBe(StatusCodes.Status429TooManyRequests);
+    }
+
+    [TestCase("/api/blazor-wasm-single-api")]
+    [TestCase("/mcp")]
+    public async Task InvokeAsync_Answers429_WhenSingleApiOrMcpPermitIsRefused(string path)
+    {
+        var context = new DefaultHttpContext { Request = { Path = path }, Response = { Body = new MemoryStream() } };
+
+        var called = await InvokeAsync(context, enabled: true, RefusingLimiter());
+
+        called.ShouldBeFalse();
+        context.Response.StatusCode.ShouldBe(StatusCodes.Status429TooManyRequests);
+        context.Response.Headers.ContainsKey(RateLimitingMiddleware.HeaderLimit).ShouldBeTrue();
     }
 
     [Test]
@@ -70,12 +83,6 @@ public class RateLimitingMiddlewareTests
 
         called.ShouldBeTrue();
         context.Response.Headers.ContainsKey(RateLimitingMiddleware.HeaderLimit).ShouldBeTrue();
-    }
-
-    [Test]
-    public void ShouldApply_ReturnsFalse_WhenEndpointMissing()
-    {
-        ApiRateLimitingDecision.EndpointUsesApiPolicy(new DefaultHttpContext()).ShouldBeFalse();
     }
 
     private static async Task<bool> InvokeAsync(

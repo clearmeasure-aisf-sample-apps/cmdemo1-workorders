@@ -13,13 +13,13 @@ public sealed class AutoReformatOptions
     public const string SectionName = "AutoReformat";
 
     /// <summary>When true, <see cref="AutoReformatAgentService"/> exits without polling.</summary>
-    public bool Disabled { get; }
+    public bool Disabled { get; set; }
 
-    /// <summary>Delay after a successful cycle (default 5 seconds).</summary>
-    public TimeSpan PollInterval { get; }
+    /// <summary>Delay after a successful cycle (default 5 seconds). Must be a positive duration.</summary>
+    public TimeSpan PollInterval { get; set; }
 
-    /// <summary>Delay after a cycle-level exception (default 30 seconds).</summary>
-    public TimeSpan ErrorRetryDelay { get; }
+    /// <summary>Delay after a cycle-level exception (default 30 seconds). Must be a positive duration.</summary>
+    public TimeSpan ErrorRetryDelay { get; set; }
 
     /// <summary>Creates options from the host configuration.</summary>
     public AutoReformatOptions(IConfiguration configuration)
