@@ -135,19 +135,25 @@ public class WorkOrder : EntityBase<WorkOrder>
     /// Sets title and description from an AI reformat, truncating the description to
     /// <see cref="DescriptionMaxLength"/>.
     /// </summary>
-    public void ApplyReformat(string title, string description)
+    public void ApplyReformat(string? title, string? description)
     {
-        Title = title;
-        Description = TruncateDescription(description);
+        Title = title ?? string.Empty;
+        Description = TruncateDescription(description ?? string.Empty);
     }
 
     /// <summary>
     /// Truncates <paramref name="description"/> to <see cref="DescriptionMaxLength"/>.
     /// </summary>
-    public static string TruncateDescription(string description) =>
-        description.Length <= DescriptionMaxLength
+    public static string TruncateDescription(string? description)
+    {
+        if (description == null)
+        {
+            return string.Empty;
+        }
+        return description.Length <= DescriptionMaxLength
             ? description
             : description[..DescriptionMaxLength];
+    }
 
     private string GetTruncatedString(string? value)
     {

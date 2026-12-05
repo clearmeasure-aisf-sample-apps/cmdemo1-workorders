@@ -21,6 +21,7 @@ public class AcceptanceTestsGateDecouplingTests
     [TestCase("code-analysis", "ANALYSIS")]
     [TestCase("qodana", "QODANA")]
     [TestCase("build-windows", "WINDOWS")]
+    [TestCase("build-windows-unit", "WINDOWS_UNIT")]
     [TestCase("acceptance-tests", "ACCEPTANCE")]
     [TestCase("acceptance-tests-arm", "ACCEPTANCE_ARM")]
     public void BuildWorkflow_BuildResultJob_NeedsAndChecksEveryGatedJob(string gatedJob, string envVar)
