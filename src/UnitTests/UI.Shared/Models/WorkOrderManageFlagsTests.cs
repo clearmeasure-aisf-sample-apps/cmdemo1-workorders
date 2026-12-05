@@ -22,7 +22,8 @@ public class WorkOrderManageFlagsTests
             .With(FeatureFlagNames.VoiceDictation, false)
             .With(FeatureFlagNames.SpeechReadAloud, false)
             .With(FeatureFlagNames.WaitingOnVendor, false)
-            .With(FeatureFlagNames.WorkOrderChat, false);
+            .With(FeatureFlagNames.WorkOrderChat, false)
+            .With(FeatureFlagNames.AbAssignPicker, true);
 
         var loaded = await WorkOrderManageFlags.LoadAsync(stub);
 
@@ -33,6 +34,15 @@ public class WorkOrderManageFlagsTests
         loaded.SpeechReadAloud.ShouldBeFalse();
         loaded.WaitingOnVendor.ShouldBeFalse();
         loaded.WorkOrderChat.ShouldBeFalse();
+        loaded.AbAssignPicker.ShouldBeTrue();
+    }
+
+    [Test]
+    public async Task LoadAsync_Should_DefaultAbAssignPickerToFalse()
+    {
+        var loaded = await WorkOrderManageFlags.LoadAsync(new StubFeatureFlags());
+
+        loaded.AbAssignPicker.ShouldBeFalse();
     }
 
     [Test]
