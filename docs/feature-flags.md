@@ -40,7 +40,11 @@ The centralized catalog of kebab-case flag keys, defaults, and parent dependenci
 | `realtime-notifications` | Realtime Notifications | 4 (Integrations) | `true` | None | `/ws/notifications` WebSocket upgrades (`RealtimeNotificationWebSocketMiddleware`) and `ServerRealtimeBus` event broadcasts. |
 | `api-tools` | API Tools | 4 (Integrations) | `true` | None | `/api/tools/due-date-check` and `/api/tools/work-order-statuses` (`ToolsDueDateCheckController`, `ToolsWorkOrderStatusesController`). |
 | `status-counts-api` | Status Counts API | 4 (Integrations) | `true` | None | `/api/work-orders/status-counts` (`WorkOrderStatusCountsController`), leaving Core Dashboard `WorkOrderCountByStatusQuery` enabled. |
+| `ab-assign-picker` | A/B Assign Picker | 5 (Verification) | `false` | None | A/B experiment on the `WorkOrderManage` assignee picker: bucketed users get variant B (fulfil-capable employees ordered by open workload, first marked "suggested"), everyone else gets variant A (the legacy picker). Logs `ExperimentExposure` / `ExperimentConversion` events. |
+| `chaos-fault-injection` | Chaos Fault Injection | 5 (Verification) | `false` | None | Chaos fault injection middleware (`ChaosFaultInjectionMiddleware`): when on, requests carrying the `X-Chaos-Fault` header inject latency, error, or db faults. Never enabled in `appsettings*.json`; default off everywhere. No Octopus Feature Flags entry exists yet, so every environment uses the code default (off). |
 | `rum-beacon` | RUM Beacon | 5 (Verification) | `false` | None | `POST /_rum` beacon endpoint and the browser RUM script. |
+
+> **Note:** No Octopus Feature Flags entry exists for `ab-assign-picker` yet, so every environment uses the code default (**off**). Until an Octopus flag (or a `FeatureFlags` configuration entry) is created, the picker always renders variant A.
 
 > **Note:** No Octopus Feature Flags entry exists for `rum-beacon` yet, so every environment uses the code default (**off**).
 
@@ -87,6 +91,8 @@ To start a new tenant deployment with minimal capabilities and progressively rol
     "realtime-notifications": false,
     "api-tools": false,
     "status-counts-api": false,
+    "ab-assign-picker": false,
+    "chaos-fault-injection": false,
     "rum-beacon": false
   }
 }
@@ -175,8 +181,36 @@ A child flag also needs its parent on for that user, so the `ai-assistant` rule 
 | `realtime-notifications` | Flag Realtime Notifications | `realtime-notifications` |
 | `api-tools` | Flag Api Tools | `api-tools` |
 | `status-counts-api` | Flag Status Counts Api | `status-counts-api` |
+| `ab-assign-picker` | Flag Ab Assign Picker | `ab-assign-picker` |
+| `chaos-fault-injection` | Flag Chaos Fault Injection | `chaos-fault-injection` |
 | `rum-beacon` | Flag Rum Beacon | `rum-beacon` |
 
 **Sample users reach UAT** through the deployment step "Seed demo employees", which runs `DemoEmployeeSeeder.SeedDemoEmployees` against the environment database after each deploy. It only inserts: existing users and links are untouched.
 
 **Sign in as a flag user.** Open the UAT site, go to `/login`, choose the user in **Select Church Member** (for example `FLAG BOARD VIEW`), and select **Enter the Portal**. The page loads that user's flags on sign-in; sign out and pick another user to switch.
+
+## Phased rollout demo in tdd (`EarlyAccessBanner`, #1637)
+
+Octopus [phased rollouts](https://octopus.com/docs/feature-flags/phased-rollouts) and a [rollout group](https://octopus.com/docs/feature-flags/rollout-groups) on one flag, shown with two seeded users and no new image.
+
+**Live setup** (cmdemo1-ui, `Projects-981`, space `Spaces-355`):
+
+- Flag `EarlyAccessBanner`, slug `earlyaccessbanner`, default off, in the rollout group **Early access**.
+- The `tdd` environment is switched on, with three manual phases (no date or delay triggers). Octopus only lets a phase be on when the phases before it are on.
+  1. **Lovejoy**, on: context attribute `username` is one of `tlovejoy`.
+  2. **Wider**, off: 10% by targeting key.
+  3. **Everyone**, off: 100% by targeting key.
+- `uat` uses the per-user pattern above (`early-access-banner`). `prod` has no row, so it gets the flag default (off).
+
+**Demo**
+
+1. Sign in to tdd as Timothy Lovejoy with the **Log in as Timothy Lovejoy** shortcut and open Work Order Search. The banner "Early access: you are seeing a feature that is not yet available to everyone." is shown. The client's `FeatureFlagsQuery` carries `UserName: "tlovejoy"`.
+2. Sign out, then sign in as Groundskeeper Willie (`gwillie`). The banner is hidden.
+3. In Octopus, open the flag, then **tdd**. Turn on **Wider**, then **Everyone**, and save. Within about a minute, reload Work Order Search as `gwillie`: the banner is shown.
+4. Turn **Everyone** off, then **Wider** off, and save. `gwillie` loses the banner and Lovejoy keeps it.
+
+This was verified on Dec 5 2026 at 12:53 AM CT (all phases on: both users see the banner) and 12:55 AM CT (phase 1 only: Lovejoy yes, `gwillie` no).
+
+The tdd login list loads the first 1,000 employees by last name, and tdd has more employees than that, so `gwillie` may be missing from the list. When he is, sign in the way the acceptance harness does: set local storage `bootcamp.userSession.username` to `gwillie` and reload.
+
+Unit tests cover phase 1 (Lovejoy on, Willie off) and the widened phase: `RuntimeFeatureFlagEvaluatorUserTargetingTests` and `WorkOrderSearchEarlyAccessBannerTests`. The ensure script in cmdemo1-system does not yet manage this flag's group and phases (cmdemo1-system#956). Until it does, never run it with `-ResetDefaults` against `EarlyAccessBanner`.

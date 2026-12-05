@@ -41,6 +41,8 @@ public static class FeatureFlagCatalog
         new(FeatureFlagNames.RealtimeNotifications, DefaultEnabled: true),
         new(FeatureFlagNames.ApiTools, DefaultEnabled: true),
         new(FeatureFlagNames.StatusCountsApi, DefaultEnabled: true),
+        new(FeatureFlagNames.AbAssignPicker, DefaultEnabled: false),
+        new(FeatureFlagNames.ChaosFaultInjection, DefaultEnabled: false),
         new(FeatureFlagNames.RumBeacon, DefaultEnabled: false)
     ];
 
