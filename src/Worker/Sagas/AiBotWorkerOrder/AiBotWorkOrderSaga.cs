@@ -12,7 +12,7 @@ using Worker.Sagas.AiBotWorkerOrder.Events;
 
 namespace Worker.Sagas.AiBotWorkerOrder;
 
-public class AiBotWorkOrderSaga(IBus bus, ChatClientFactory chatClientFactory, ILogger<AiBotWorkOrderSaga> logger) : Saga<AiBotWorkOrderSagaState>,
+public class AiBotWorkOrderSaga(IBus bus, ChatClientFactory chatClientFactory, ILogger<AiBotWorkOrderSaga>? logger = null) : Saga<AiBotWorkOrderSagaState>,
     IAmStartedByMessages<StartAiBotWorkOrderSagaCommand>,
     IHandleMessages<AiBotStartedWorkOrderEvent>,
     IHandleMessages<AiBotUpdatedWorkerOrderEvent>,
@@ -77,7 +77,7 @@ public class AiBotWorkOrderSaga(IBus bus, ChatClientFactory chatClientFactory, I
             Provide a concise summary of the issue and any recommendations for resolution.
             """;
 
-        logger.LogInformation("AI Bot prompt: {Prompt}", prompt);
+        logger?.LogInformation("AI Bot prompt: {Prompt}", prompt);
 
         var chatMessages = new List<ChatMessage>()
         {
@@ -87,7 +87,7 @@ public class AiBotWorkOrderSaga(IBus bus, ChatClientFactory chatClientFactory, I
         var chatClient = await chatClientFactory.GetChatClient();
         var chatResponse = await chatClient.GetResponseAsync(chatMessages, cancellationToken: context.CancellationToken);
 
-        logger.LogInformation("AI Bot response: {Response}", chatResponse.Messages.Last().Text);
+        logger?.LogInformation("AI Bot response: {Response}", chatResponse.Messages.Last().Text);
 
         var combinedDescription = $"{workOrder.Description}{Environment.NewLine}{Environment.NewLine}AI Bot: {chatResponse.Messages.Last().Text}";
         Data.WorkOrder.Description = WorkOrder.TruncateDescription(combinedDescription);
@@ -112,4 +112,6 @@ public class AiBotWorkOrderSaga(IBus bus, ChatClientFactory chatClientFactory, I
         return Task.CompletedTask;
     }
 }
+
+
 
