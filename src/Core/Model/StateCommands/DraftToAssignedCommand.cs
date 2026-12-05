@@ -26,6 +26,7 @@ public record DraftToAssignedCommand(WorkOrder WorkOrder, Employee CurrentUser)
 
     protected override void OnExecute(StateCommandContext context)
     {
+        EnsureAssigneePresent();
         WorkOrder.AssignedDate = context.CurrentDateTime;
         base.OnExecute(context);
 
@@ -43,5 +44,14 @@ public record DraftToAssignedCommand(WorkOrder WorkOrder, Employee CurrentUser)
     protected override bool UserCanExecute(Employee currentUser)
     {
         return currentUser == WorkOrder.Creator;
+    }
+
+    /// <summary>Rejects Assign when the work order has no assignee.</summary>
+    private void EnsureAssigneePresent()
+    {
+        if (WorkOrder.Assignee is null)
+        {
+            throw new InvalidOperationException("A draft cannot be assigned without an assignee.");
+        }
     }
 }

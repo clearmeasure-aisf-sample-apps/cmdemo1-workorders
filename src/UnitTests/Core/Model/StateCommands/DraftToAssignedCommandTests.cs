@@ -103,17 +103,15 @@ public class DraftToAssignedCommandTests : StateCommandBaseTests
         command.StateTransitionEvent.ShouldBeNull();
     }
 
+
     [Test]
-    public void WhenAssigneeIsNull_ThenNoBotEventAndAssignedDateSet()
+    public void ShouldThrow_When_ExecutedWithNoAssignee()
     {
-        var creator = EmployeeBuilder.Create("creator").WithRole("Creator", canCreate: true, canFulfill: false).Build();
-        var order = WorkOrderBuilder.For(creator, WorkOrderStatus.Draft).AssignedTo(null).Build();
-
+        var creator = ObjectMother.Creator();
+        var order = ObjectMother.DraftWorkOrder(creator);
         var command = new DraftToAssignedCommand(order, creator);
-        command.Execute(new StateCommandContext());
-
-        command.StateTransitionEvent.ShouldBeNull();
-        order.AssignedDate.ShouldNotBeNull();
+        Should.Throw<InvalidOperationException>(() => command.Execute(new StateCommandContext()))
+            .Message.ShouldBe("A draft cannot be assigned without an assignee.");
     }
 
     protected override StateCommandBase GetStateCommand(WorkOrder order, Employee employee)
