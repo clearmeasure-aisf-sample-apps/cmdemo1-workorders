@@ -95,3 +95,6 @@ two real gaps left as follow-ups: `SaveDraftCommand.TransitionVerbPastTense` tex
 No production bug was found; the technique exposed weak tests.
 
 Next step: raise `thresholds.break` to 80 once the follow-ups land.
+
+## Where it runs
+Nightly and on demand, in the `Mutation testing (Stryker.NET, Core model)` job of **Verification (extended)** (`.github/workflows/verification-extended.yml`). It also runs on pull requests that change that workflow. It is never a required pull-request check, and the HTML report is uploaded as the `mutation-report` artifact.
