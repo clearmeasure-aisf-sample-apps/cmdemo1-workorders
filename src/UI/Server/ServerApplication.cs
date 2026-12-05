@@ -36,5 +36,6 @@ public static class ServerApplication
     {
         options.ConfigureEndpointDefaults(listenOptions => listenOptions.Protocols = HttpProtocols.Http1AndHttp2);
         KestrelSlowlorisGuard.Apply(options.Limits, context.Configuration);
+        RequestBodySizeGuard.Apply(options.Limits, context.Configuration);
     }
 }

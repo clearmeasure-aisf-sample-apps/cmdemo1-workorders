@@ -23,7 +23,7 @@ public class WorkOrderChatHandler(ChatClientFactory factory, WorkOrderTool workO
         string prompt = request.Prompt;
         var chatMessages = new List<ChatMessage>()
         {
-            new(ChatRole.System, "You help user's do the work specified in the WorkOrder"),
+            new(ChatRole.System, "You help users do the work specified in the WorkOrder"),
             new(ChatRole.System, $"Work Order number is {request.CurrentWorkOrder.Number}"),
             new(ChatRole.System, "Limit answer to 3 sentences unless listing data. When listing items, include ALL items from the tool response. Be brief otherwise."),
             new(ChatRole.User, prompt)

@@ -1,0 +1,43 @@
+name: Verification (extended)
+# Slow or environment-bound verification techniques (docs/verification/). They run nightly and
+# on demand, never as required pull-request checks, so pull-request verification stays at
+# 10 minutes or less. Every job is independent and runs in parallel. A pull request that
+# changes this file runs it once so a new job is proven before it merges.
+on:
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: 'Deployed app URL for the post-deploy smoke checks (leave empty to skip them)'
+        required: false
+        default: ''
+  schedule:
+    - cron: '0 8 * * *' # 2 AM US Central (standard time)
+  pull_request:
+    paths:
+      - '.github/workflows/verification-extended.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verification-extended-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  BUILD_CONFIGURATION: Release
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+
+jobs:
+  smoke:
+    name: Post-deploy smoke checks
+    # Needs a deployed app, so it runs only when a base_url is supplied to a manual run.
+    if: github.event_name == 'workflow_dispatch' && inputs.base_url != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Run smoke checks
+        shell: pwsh
+        env:
+          SMOKE_BASE_URL: ${{ inputs.base_url }}
+        run: ./scripts/smoke/Invoke-PostDeploySmokeTests.ps1 -BaseUrl $env:SMOKE_BASE_URL
