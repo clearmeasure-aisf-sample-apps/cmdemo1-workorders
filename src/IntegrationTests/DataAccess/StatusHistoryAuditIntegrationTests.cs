@@ -62,18 +62,19 @@ internal class StatusHistoryAuditIntegrationTests : StatusHistoryAuditSqliteFixt
     [SetUp]
     public async Task SeedDraftOrderAsync()
     {
+        // The assignee drafts and assigns the order to themselves: Assign is the creator's command, and every
+        // later move is the assignee's, so one actor runs the whole lifecycle.
         _assignee = ObjectMother.Employee("assignee", "Groundskeeper", "Willie");
-        var creator = ObjectMother.Employee("creator");
         _order = WorkOrderBuilder.Create()
             .WithId(Guid.NewGuid())
             .WithTitle("Audited order")
             .WithDescription("Full lifecycle")
-            .CreatedBy(creator)
+            .CreatedBy(_assignee)
             .AssignedTo(_assignee)
             .WithStatus(WorkOrderStatus.Draft)
             .CreatedAt(new DateTime(2025, 1, 1, 8, 0, 0, DateTimeKind.Utc))
             .Build();
-        Context.AddRange(creator, _assignee, _order);
+        Context.AddRange(_assignee, _order);
         await Context.SaveChangesAsync();
 
         _handler = new StateCommandHandler(Context, TimeProvider.System, new NoOpDistributedBus(),
