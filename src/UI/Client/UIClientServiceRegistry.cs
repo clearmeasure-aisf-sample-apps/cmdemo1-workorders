@@ -8,6 +8,7 @@ using ClearMeasure.Bootcamp.UI.Shared.Services;
 using Lamar;
 using MediatR;
 using Microsoft.AspNetCore.Components.Authorization;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Palermo.BlazorMvc;
 
@@ -62,6 +63,10 @@ public class UIClientServiceRegistry : ServiceRegistry
     private void AddClientServices()
     {
         this.AddSingleton<ChatClientFactory>();
+        this.AddSingleton<ILogger<TranslationService>>(provider =>
+            provider.GetRequiredService<ILoggerFactory>()
+                .CreateLogger<TranslationService>());
+        this.AddTransient<ITranslationService>();
         this.AddTransient<WorkOrderTool>();
         this.AddSingleton<ThemePreferenceService>();
         this.AddSingleton<WorkOrderSearchState>();
