@@ -54,9 +54,9 @@ From the spec directory:
 ```bash
 cd docs/verification/formal
 # Main invariants (expected: "No error has been found.")
-/home/box/tools/tlc -deadlock -workers 4 WorkOrderLifecycle
+java -cp tla2tools.jar tlc2.TLC -deadlock -workers 4 WorkOrderLifecycle
 # Reachability probes (expected: both invariants VIOLATED)
-/home/box/tools/tlc -deadlock -workers 4 -config WorkOrderLifecycleReach.cfg WorkOrderLifecycle
+java -cp tla2tools.jar tlc2.TLC -deadlock -workers 4 -config WorkOrderLifecycleReach.cfg WorkOrderLifecycle
 ```
 
 ## TLC run result (main config)
@@ -98,3 +98,7 @@ the TLA+ spec.
 
 None found. The TLA+ model is consistent with the C# state commands: the main config model
 check reports no error, and the reachability probes confirm both terminal states are reachable.
+
+## Where it runs
+- **Pull requests:** `LifecycleModelConformanceTests` runs in the unit-test step and checks that the C# state commands match `transitions.json`, the transition table the spec models.
+- **Nightly and on demand:** the `TLA+ model check` job in **Verification (extended)** (`.github/workflows/verification-extended.yml`) runs TLC on both configs. The main config must pass; the reach config must be violated. The job also runs on any pull request that changes `docs/verification/formal/**`, but it is not a required check.
