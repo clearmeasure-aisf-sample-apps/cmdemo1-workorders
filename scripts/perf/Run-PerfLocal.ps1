@@ -17,10 +17,13 @@
 #   pwsh scripts/perf/Run-PerfLocal.ps1                       (default: api-latency.js)
 #   pwsh scripts/perf/Run-PerfLocal.ps1 -Script load-ramp.js
 #   pwsh scripts/perf/Run-PerfLocal.ps1 -Profile              (EventPipe CPU trace of the server)
+#   pwsh scripts/perf/Run-PerfLocal.ps1 -Script soak.js -Duration 30m
+#   -Duration is passed through to the k6 run as the DURATION env var.
 # Exit code: k6's exit code (0 when every threshold passes).
 param(
     [string]$Script = 'api-latency.js',
-    [switch]$Profile
+    [switch]$Profile,
+    [string]$Duration
 )
 
 $ErrorActionPreference = 'Stop'
@@ -88,6 +91,10 @@ $env:ASPNETCORE_ENVIRONMENT = 'Development'
 $env:ConnectionStrings__SqlConnectionString = "Data Source=$DbPath"
 $env:ApiKeyAuthentication__Enabled = 'false'
 $env:DISABLE_AUTO_CANCEL_AGENT = 'true'
+# Keep the Development JSONL telemetry out of the repo bin folder; under load it grows by GBs.
+$TelemetryDir = Join-Path ([System.IO.Path]::GetTempPath()) 'perf-local-telemetry'
+Remove-Item -Recurse -Force $TelemetryDir -ErrorAction SilentlyContinue
+$env:LocalTelemetry__LogDirectory = $TelemetryDir
 $env:TestSupport__Enabled = 'true'
 $env:TestSupport__Secret = $TestSupportSecret
 $env:BASE_URL = $BaseUrl
@@ -110,7 +117,7 @@ $server = Start-Process -FilePath 'dotnet' `
     -RedirectStandardOutput $ServerStdoutLog `
     -RedirectStandardError $ServerStderrLog `
     -PassThru -NoNewWindow
-Write-Host "UI.Server started (dotnet run pid $($server.Id)) at $BaseUrl, SQLite: $DbPath; logs: $ResultsDir"
+Write-Host "UI.Server started (dotnet run pid $($server.Id)) at $BaseUrl, SQLite: $DbPath; logs: $ResultsDir; telemetry: $TelemetryDir"
 
 $k6Exit = 1
 try {
@@ -118,6 +125,9 @@ try {
     Seed-Data $BaseUrl $TestSupportSecret $EmployeeCount $WorkOrderCount
     Push-Location $RepoRoot
     try {
+        if ($Duration) {
+            $env:DURATION = $Duration
+        }
         & $K6 run (Join-Path $PSScriptRoot ('k6/' + $Script))
         $k6Exit = $LASTEXITCODE
     }
@@ -133,6 +143,8 @@ finally {
     }
     try { $server.WaitForExit(15000) | Out-Null } catch {}
     Write-Host "UI.Server stopped (pid $($server.Id))."
+    $telemetryMb = [math]::Round(((Get-ChildItem -Recurse -File $TelemetryDir -ErrorAction SilentlyContinue | Measure-Object Length -Sum).Sum) / 1MB, 1)
+    Write-Host "Local telemetry written during the run: $telemetryMb MB in $TelemetryDir (delete it when done)."
     if ($Profile) {
         $traces = Get-ChildItem -Path $ResultsDir -Filter 'trace-*.nettrace' -ErrorAction SilentlyContinue
         foreach ($trace in $traces) {
