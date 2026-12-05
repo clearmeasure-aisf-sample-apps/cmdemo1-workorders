@@ -1,10 +1,10 @@
 #!/usr/bin/env pwsh
-# Runs a k6 scenario (default scripts/perf/k6/api-latency.js) against a locally
-# started UI.Server on SQLite, mirroring how src/AcceptanceTests/ServerFixture.cs starts the
-# server: dotnet run --no-build in Release, ASPNETCORE_ENVIRONMENT=Development, a SQLite
-# "Data Source=" connection string (the server creates and migrates the schema itself via
-# TestingDatabaseStartupFilter), API key auth off, auto-cancel agent off. Data is seeded
-# through the /api/test-support surface so the query endpoints run against real rows.
+# Runs a k6 scenario against a locally started UI.Server on SQLite, mirroring how
+# src/AcceptanceTests/ServerFixture.cs starts the server: dotnet run --no-build in Release,
+# ASPNETCORE_ENVIRONMENT=Development, a SQLite "Data Source=" connection string (the server
+# creates and migrates the schema itself via TestingDatabaseStartupFilter), API key auth off,
+# auto-cancel agent off. Data is seeded through the /api/test-support surface so the query
+# endpoints run against real rows.
 #
 # -Profile: capture a CPU sampling trace (EventPipe) of the server only, via runtime
 # environment variables (no dotnet-trace install needed). The trace is written to
@@ -13,7 +13,10 @@
 # Prerequisite: the solution is already built in Release (dotnet build src/ChurchBulletin.sln -c Release).
 # This script builds nothing.
 #
-# Usage: pwsh scripts/perf/Run-PerfLocal.ps1 [-Script k6/api-latency.js] [-Profile]
+# Usage:
+#   pwsh scripts/perf/Run-PerfLocal.ps1                       (default: api-latency.js)
+#   pwsh scripts/perf/Run-PerfLocal.ps1 -Script load-ramp.js
+#   pwsh scripts/perf/Run-PerfLocal.ps1 -Profile              (EventPipe CPU trace of the server)
 # Exit code: k6's exit code (0 when every threshold passes).
 param(
     [string]$Script = 'api-latency.js',
@@ -115,7 +118,7 @@ try {
     Seed-Data $BaseUrl $TestSupportSecret $EmployeeCount $WorkOrderCount
     Push-Location $RepoRoot
     try {
-        & $K6 run (Join-Path $PSScriptRoot "k6/$Script")
+        & $K6 run (Join-Path $PSScriptRoot ('k6/' + $Script))
         $k6Exit = $LASTEXITCODE
     }
     finally {
