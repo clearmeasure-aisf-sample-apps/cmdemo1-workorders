@@ -83,6 +83,17 @@ public class AiBotWorkOrderSaga(IBus bus, ChatClientFactory chatClientFactory, I
         await context.Publish(updatedEvent);
     }
 
+    private async Task<WorkOrder?> LoadWorkOrderIfBotEnabledAsync(string workOrderNumber) =>
+        await IsBotEnabledAsync()
+            ? await bus.Send(new WorkOrderByNumberQuery(workOrderNumber))
+            : null;
+
+    private async Task<bool> IsBotEnabledAsync()
+    {
+        var result = await bus.Send(new FeatureFlagsQuery());
+        return FeatureFlagCatalog.IsEnabledInMap(result.Flags, FeatureFlagNames.AiBotWorker);
+    }
+
     public async Task Handle(AiBotUpdatedWorkerOrderEvent @event, IMessageHandlerContext context)
     {
         var command = new InProgressToCompleteCommand(Data.WorkOrder, Data.WorkOrder.Assignee!);
