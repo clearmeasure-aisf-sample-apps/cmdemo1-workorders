@@ -36,7 +36,10 @@ internal static class DetailedHealthAuthGuard
     }
 
     private static bool IsAllowedWithoutApiKey(HttpContext context, IHostEnvironment environment) =>
-        context.User.Identity?.IsAuthenticated == true || environment.IsDevelopment();
+        IsAuthenticated(context) || environment.IsDevelopment();
+
+    private static bool IsAuthenticated(HttpContext context) =>
+        context.User.Identities.Any(identity => identity.IsAuthenticated);
 }
 
 /// <summary>Runs <see cref="DetailedHealthAuthGuard"/> in the API guard part of the pipeline.</summary>
