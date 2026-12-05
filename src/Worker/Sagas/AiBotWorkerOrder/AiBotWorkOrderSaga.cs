@@ -87,10 +87,14 @@ public class AiBotWorkOrderSaga(IBus bus, ChatClientFactory chatClientFactory, I
         Work Order Number: {workOrder.Number}
         Title: {workOrder.Title}
         Description: {workOrder.Description}
-        Assignee: {workOrder.Assignee?.DisplayName ?? "unassigned"}
+        Assignee: {OrUnassigned(DisplayNameOf(workOrder.Assignee))}
 
         Provide a concise summary of the issue and any recommendations for resolution.
         """;
+
+    private static string? DisplayNameOf(Employee? assignee) => assignee?.DisplayName;
+
+    private static string OrUnassigned(string? displayName) => displayName ?? "unassigned";
 
     public async Task Handle(AiBotUpdatedWorkerOrderEvent @event, IMessageHandlerContext context)
     {
