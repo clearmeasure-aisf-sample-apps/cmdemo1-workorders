@@ -5,8 +5,6 @@ using ClearMeasure.Bootcamp.Core.Model.StateCommands;
 using ClearMeasure.Bootcamp.Core.Queries;
 using ClearMeasure.Bootcamp.LlmGateway;
 using Microsoft.Extensions.AI;
-using Microsoft.Extensions.Logging;
-using NServiceBus;
 using Worker.Sagas.AiBotWorkerOrder.Commands;
 using Worker.Sagas.AiBotWorkerOrder.Events;
 

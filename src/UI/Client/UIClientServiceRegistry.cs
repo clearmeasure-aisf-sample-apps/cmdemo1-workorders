@@ -8,7 +8,6 @@ using ClearMeasure.Bootcamp.UI.Shared.Services;
 using Lamar;
 using MediatR;
 using Microsoft.AspNetCore.Components.Authorization;
-using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Palermo.BlazorMvc;
 
