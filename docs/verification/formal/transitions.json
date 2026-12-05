@@ -1,0 +1,12 @@
+[
+  { "command": "AssignedToCancelledCommand", "from": "Assigned", "to": "Cancelled" },
+  { "command": "AssignedToInProgressCommand", "from": "Assigned", "to": "InProgress" },
+  { "command": "DraftToAssignedCommand", "from": "Draft", "to": "Assigned" },
+  { "command": "InProgressToAssignedCommand", "from": "InProgress", "to": "Assigned" },
+  { "command": "InProgressToCancelledCommand", "from": "InProgress", "to": "Cancelled" },
+  { "command": "InProgressToCompleteCommand", "from": "InProgress", "to": "Complete" },
+  { "command": "InProgressToWaitingOnVendorCommand", "from": "InProgress", "to": "InProgress" },
+  { "command": "SaveDraftCommand", "from": "Draft", "to": "Draft" },
+  { "command": "WaitingOnVendorToCancelledCommand", "from": "InProgress", "to": "Cancelled" },
+  { "command": "WaitingOnVendorToInProgressCommand", "from": "InProgress", "to": "InProgress" }
+]
