@@ -38,18 +38,13 @@ public class Employee : EntityBase<Employee>, IComparable<Employee>
 
     public ISet<Role> Roles { get; init; } = new HashSet<Role>();
 
-    public int CompareTo(Employee? other)
-    {
-        if (other is null) return 1;
+    public int CompareTo(Employee? other) => other is null ? 1 : CompareNames(other);
 
-        var compareResult = string.Compare(LastName, other.LastName, StringComparison.Ordinal);
-        if (compareResult == 0)
-        {
-            compareResult = string.Compare(FirstName, other.FirstName, StringComparison.Ordinal);
-        }
+    private int CompareNames(Employee other) =>
+        FirstNameWhenTied(string.Compare(LastName, other.LastName, StringComparison.Ordinal), other);
 
-        return compareResult;
-    }
+    private int FirstNameWhenTied(int lastNameResult, Employee other) =>
+        lastNameResult != 0 ? lastNameResult : string.Compare(FirstName, other.FirstName, StringComparison.Ordinal);
 
     public string GetFullName()
     {
