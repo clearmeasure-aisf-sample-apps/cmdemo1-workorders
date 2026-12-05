@@ -9,6 +9,7 @@ internal sealed class ApiPath
 {
     /// <summary>
     /// The anonymous API leaves: open diagnostics and read-only tools that never require an <c>X-Api-Key</c>.
+    /// <c>health/detailed</c> is not one of them: it runs every health check, so <see cref="DetailedHealthAuthGuard"/> guards it (#2080).
     /// </summary>
     private static readonly HashSet<string> PublicLeaves = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -18,8 +19,7 @@ internal sealed class ApiPath
         "tools/work-order-statuses",
         "tools/due-date-check",
         "work-orders/status-counts",
-        "health",
-        "health/detailed"
+        "health"
     };
 
     private static readonly ApiPath NotApi = new();
