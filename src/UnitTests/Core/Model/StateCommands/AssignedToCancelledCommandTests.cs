@@ -57,6 +57,7 @@ public class AssignedToCancelledCommandTests : StateCommandBaseTests
         {
             Number = "123",
             Status = WorkOrderStatus.Assigned,
+            Creator = employee,
             Assignee = employee
         };
 

@@ -35,8 +35,16 @@ public class UiServiceRegistry : ServiceRegistry
         AddRealtimeBus();
         this.AddTransient<IWorkOrderNumberGenerator, WorkOrderNumberGenerator>();
         this.AddTransient<WorkOrderReformatAgent>();
-        this.AddSingleton<IOptions<AutoReformatOptions>>(sp =>
-            Options.Create(new AutoReformatOptions(sp.GetRequiredService<IConfiguration>())));
+        this.AddOptions<AutoReformatOptions>()
+            .PostConfigure<IConfiguration>((options, configuration) =>
+            {
+                options.Disabled = AutoReformatAgentService.IsDisabled(configuration);
+                var section = configuration.GetSection(AutoReformatOptions.SectionName);
+                options.PollInterval = TimeSpan.FromSeconds(section.GetValue("PollIntervalSeconds", 5));
+                options.ErrorRetryDelay = TimeSpan.FromSeconds(section.GetValue("ErrorRetryDelaySeconds", 30));
+            })
+            .ValidateOnStart();
+        this.AddSingleton<IValidateOptions<AutoReformatOptions>, AutoReformatOptionsValidator>();
         this.AddHostedService<AutoReformatAgentService>();
         ScanForHandlersAndHealthChecks();
         this.AddScoped<DatabaseMigrationVersionReader>();
