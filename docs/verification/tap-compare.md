@@ -117,3 +117,6 @@ Because the diffs reduce to generated `Id` GUIDs (a property the API does not co
 fix), there is no code change to reproduce against `origin/master`; the non-determinism is
 inherent to `Guid.NewGuid()` at entity creation and reproduces on any build, including the
 original. It is therefore classified as a **finding**, not a bug.
+
+## Where it runs
+Nightly and on demand, in the `Tap compare` job of **Verification (extended)** (`.github/workflows/verification-extended.yml`). The job builds UI.Server in Release and runs `scripts/tapcompare/Start-TapComparePair.ps1`. It also runs on pull requests that change that workflow. It is never a required pull-request check.
