@@ -5,6 +5,7 @@ using ClearMeasure.Bootcamp.Core.Model;
 using ClearMeasure.Bootcamp.Core.Model.StateCommands;
 using ClearMeasure.Bootcamp.Core.Queries;
 using ClearMeasure.Bootcamp.LlmGateway;
+using ClearMeasure.Bootcamp.UnitTests.TestSupport;
 using MediatR;
 using Microsoft.Extensions.AI;
 using Shouldly;
@@ -180,6 +181,48 @@ public class AiBotWorkOrderSagaTests
 
         saga.Data.WorkOrder.Description.ShouldNotBeNull();
         saga.Data.WorkOrder.Description.Length.ShouldBe(WorkOrder.DescriptionMaxLength);
+    }
+
+    [Test]
+    public async Task Handle_Started_WhenStateLostWorkOrder_ShouldReloadItAndContinue()
+    {
+        var sagaId = Guid.NewGuid();
+        var workOrder = WorkOrderBuilder.Create()
+            .WithNumber("WO-7")
+            .WithDescription("Reloaded")
+            .AssignedTo(ObjectMother.Employee("bot"))
+            .Build();
+        var bus = new StubBus();
+        bus.SetResponse<WorkOrderByNumberQuery, WorkOrder?>(workOrder);
+        var saga = new AiBotWorkOrderSaga(bus, new StubChatClientFactory(bus, "recovered"))
+        {
+            Data = new AiBotWorkOrderSagaState { SagaId = sagaId, WorkOrderNumber = "WO-7", WorkOrder = null! }
+        };
+        var stub = StubMessageHandlerContext.Create();
+
+        await saga.Handle(new AiBotStartedWorkOrderEvent(sagaId), stub.Context);
+
+        saga.Data.WorkOrder.ShouldBe(workOrder);
+        saga.Data.WorkOrder.Description!.ShouldContain("recovered");
+        stub.PublishedMessages.Single().ShouldBeOfType<AiBotUpdatedWorkerOrderEvent>();
+        IsComplete(saga).ShouldBeFalse();
+    }
+
+    [Test]
+    public async Task Handle_Started_WhenStateLostWorkOrderAndReloadFails_ShouldMarkComplete()
+    {
+        var bus = new StubBus();
+        bus.SetResponse<WorkOrderByNumberQuery, WorkOrder?>(null);
+        var saga = new AiBotWorkOrderSaga(bus, new StubChatClientFactory(bus))
+        {
+            Data = new AiBotWorkOrderSagaState { SagaId = Guid.NewGuid(), WorkOrderNumber = "WO-8", WorkOrder = null! }
+        };
+        var stub = StubMessageHandlerContext.Create();
+
+        await saga.Handle(new AiBotStartedWorkOrderEvent(saga.Data.SagaId), stub.Context);
+
+        IsComplete(saga).ShouldBeTrue();
+        stub.PublishedMessages.ShouldBeEmpty();
     }
 
     private static bool IsComplete(AiBotWorkOrderSaga saga) =>
