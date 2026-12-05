@@ -39,7 +39,26 @@ public abstract record StateCommandBase(WorkOrder WorkOrder, Employee CurrentUse
         return TransitionVerbPresentTense == commandName;
     }
 
-    public virtual void Execute(StateCommandContext context)
+    /// <summary>
+    /// Runs the command: rejects it with <see cref="InvalidOperationException"/> when
+    /// <see cref="IsValid"/> is false, otherwise delegates to <see cref="OnExecute"/>. Non-virtual so a
+    /// command deserialized from the client cannot bypass the validity guard.
+    /// </summary>
+    public void Execute(StateCommandContext context)
+    {
+        if (!IsValid())
+        {
+            throw new InvalidOperationException(
+                $"Command '{TransitionVerbPresentTense}' is not valid for work order {WorkOrder.Number} in status {WorkOrder.Status}.");
+        }
+
+        OnExecute(context);
+    }
+
+    /// <summary>
+    /// Performs the state transition after the validity guard in <see cref="Execute"/> has passed.
+    /// </summary>
+    protected virtual void OnExecute(StateCommandContext context)
     {
         WorkOrder.ChangeStatus(GetEndStatus());
     }
