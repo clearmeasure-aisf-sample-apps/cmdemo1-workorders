@@ -5,17 +5,13 @@ using ClearMeasure.Bootcamp.Core.Model.StateCommands;
 using ClearMeasure.Bootcamp.Core.Queries;
 using ClearMeasure.Bootcamp.LlmGateway;
 using Microsoft.Extensions.AI;
+using Microsoft.Extensions.Logging;
 using Worker.Sagas.AiBotWorkerOrder.Commands;
 using Worker.Sagas.AiBotWorkerOrder.Events;
 
 namespace Worker.Sagas.AiBotWorkerOrder;
 
-public class AiBotWorkOrderSaga(IBus bus, ChatClientFactory chatClientFactory) :
-    Saga<AiBotWorkOrderSagaState>,
-    IAmStartedByMessages<StartAiBotWorkOrderSagaCommand>,
-    IHandleMessages<AiBotStartedWorkOrderEvent>,
-    IHandleMessages<AiBotUpdatedWorkerOrderEvent>,
-    IHandleMessages<AiBotCompletedWorkOrderEvent>
+public class AiBotWorkOrderSaga(IBus bus, ChatClientFactory chatClientFactory, ILogger<AiBotWorkOrderSaga> logger)
 {
 
     protected override void ConfigureHowToFindSaga(SagaPropertyMapper<AiBotWorkOrderSagaState> mapper)
@@ -63,15 +59,32 @@ public class AiBotWorkOrderSaga(IBus bus, ChatClientFactory chatClientFactory) :
 
     public async Task Handle(AiBotStartedWorkOrderEvent @event, IMessageHandlerContext context)
     {
+        var workOrder = Data.WorkOrder;
+
+        var prompt = $"""
+            You are a work order assistant. Review the work order details and provide a brief summary of the issue and any recommendations.
+
+            Work Order Number: {workOrder.WorkOrderNumber}
+            Title: {workOrder.Title}
+            Description: {workOrder.Description}
+            Assignee: {workOrder.Assignee}
+
+            Provide a concise summary of the issue and any recommendations for resolution.
+            """;
+
+        logger.LogInformation("AI Bot prompt: {Prompt}", prompt);
+
         var chatMessages = new List<ChatMessage>()
         {
-            new(ChatRole.User, "Hello, world!")
+            new(ChatRole.User, prompt)
         };
 
         var chatClient = await chatClientFactory.GetChatClient();
         var chatResponse = await chatClient.GetResponseAsync(chatMessages, cancellationToken: context.CancellationToken);
 
-        var combinedDescription = $"{Data.WorkOrder.Description}{Environment.NewLine}{Environment.NewLine}AI Bot: {chatResponse.Messages.Last()}";
+        logger.LogInformation("AI Bot response: {Response}", chatResponse.Messages.Last().Content);
+
+        var combinedDescription = $"{workOrder.Description}{Environment.NewLine}{Environment.NewLine}AI Bot: {chatResponse.Messages.Last().Content}";
         Data.WorkOrder.Description = WorkOrder.TruncateDescription(combinedDescription);
 
         var updatedEvent = new AiBotUpdatedWorkerOrderEvent(Data.SagaId);
