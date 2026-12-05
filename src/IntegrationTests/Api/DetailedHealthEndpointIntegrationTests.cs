@@ -3,6 +3,7 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using ClearMeasure.Bootcamp.UI.Api;
+using ClearMeasure.Bootcamp.UI.Shared;
 using Microsoft.Extensions.DependencyInjection;
 using Shouldly;
 
@@ -20,6 +21,8 @@ public class DetailedHealthEndpointIntegrationTests
     {
         _factory = new DetailedHealthWebApplicationFactory();
         _client = _factory.CreateClient();
+        // #2080: detailed health needs the API key the factory configures; anonymous callers get 401.
+        _client.DefaultRequestHeaders.Add(ApiKeyConstants.HeaderName, DetailedHealthWebApplicationFactory.IntegrationApiKey);
     }
 
     [OneTimeTearDown]
@@ -114,11 +117,14 @@ public class DetailedHealthEndpointIntegrationTests
     }
 
     [Test]
-    public async Task Should_AllowAnonymousAccess_When_NoAuthHeaders()
+    public async Task Should_Return401ForDetailedAnd200ForSimple_When_NoAuthHeaders()
     {
         using var anonymous = _factory!.CreateClient();
-        var response = await anonymous.GetAsync("/api/health/detailed");
-        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        var detailed = await anonymous.GetAsync("/api/health/detailed");
+        detailed.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
+
+        var simple = await anonymous.GetAsync("/api/health");
+        simple.StatusCode.ShouldBe(HttpStatusCode.OK);
     }
 
     [Test]

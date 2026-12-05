@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json.Nodes;
+using ClearMeasure.Bootcamp.UI.Server;
 using Shouldly;
 
 namespace ClearMeasure.Bootcamp.UnitTests.UI.Server;
@@ -25,6 +26,19 @@ public class RequestBodyBufferingWebTests
         node.ShouldNotBeNull();
         node["first"]!.GetValue<string>().ShouldBe(payload);
         node["second"]!.GetValue<string>().ShouldBe(payload);
+    }
+
+    [Test]
+    public async Task Should_Return413_When_ApiPostExceedsTheRequestBodySizeCap()
+    {
+        await using var factory = new ApiVersioningRoutingWebApplicationFactory();
+        var client = factory.CreateClient();
+        var payload = new ByteArrayContent(new byte[RequestBodySizeGuardOptions.DefaultMaxRequestBodyBytes + 1]);
+        payload.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("application/json");
+
+        var response = await client.PostAsync("/api/blazor-wasm-single-api", payload);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.RequestEntityTooLarge);
     }
 
     [Test]
