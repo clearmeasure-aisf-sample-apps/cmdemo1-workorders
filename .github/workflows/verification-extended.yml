@@ -174,3 +174,34 @@ jobs:
           path: scripts/perf/k6/results/
           retention-days: 14
           if-no-files-found: ignore
+
+  benchmarks:
+    name: Benchmarks (BenchmarkDotNet hot paths)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: Cache NuGet packages
+        uses: actions/cache@v6
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('src/**/*.csproj', 'src/Directory.Packages.props') }}
+          restore-keys: |
+            nuget-${{ runner.os }}-${{ runner.arch }}-
+      - name: Run benchmarks (short job)
+        run: bash scripts/benchmarks/run-benchmarks.sh --job short
+      - name: Compare with the stored baseline
+        # The baseline was measured on different hardware than a hosted runner, so a regression is a warning here.
+        # Gate locally with the same script on the machine that wrote the baseline.
+        run: |
+          python3 scripts/benchmarks/compare-baseline.py --threshold 0.20 \
+            || echo "::warning::Benchmark means are more than 20% over docs/verification/benchmark-baseline.json (hosted-runner hardware differs from the baseline machine)."
+      - name: Upload benchmark results
+        if: always()
+        uses: actions/upload-artifact@v7
+        timeout-minutes: 3
+        with:
+          name: benchmark-results
+          path: BenchmarkDotNet.Artifacts/results/
+          retention-days: 14
+          if-no-files-found: ignore

@@ -1,0 +1,14 @@
+{
+  "ClearMeasure.Bootcamp.Benchmarks.StateCommandBenchmarks.FromCode": 8.626267726222673,
+  "ClearMeasure.Bootcamp.Benchmarks.StateCommandBenchmarks.GetValidCommands": 446.4523884455363,
+  "ClearMeasure.Bootcamp.Benchmarks.WorkOrderFilterBenchmarks.FilterByAssigneeAndStatus(Count: 1000)": 1887526.0729166667,
+  "ClearMeasure.Bootcamp.Benchmarks.WorkOrderFilterBenchmarks.FilterByAssigneeAndStatus(Count: 10000)": 1358159.4173177083,
+  "ClearMeasure.Bootcamp.Benchmarks.WorkOrderFilterBenchmarks.FilterByStatus(Count: 1000)": 901698.396484375,
+  "ClearMeasure.Bootcamp.Benchmarks.WorkOrderFilterBenchmarks.FilterByStatus(Count: 10000)": 862540.3059895834,
+  "ClearMeasure.Bootcamp.Benchmarks.WorkOrderFilterBenchmarks.FilterOverdueOnly(Count: 1000)": 1280580.5302734375,
+  "ClearMeasure.Bootcamp.Benchmarks.WorkOrderFilterBenchmarks.FilterOverdueOnly(Count: 10000)": 1741021.349609375,
+  "ClearMeasure.Bootcamp.Benchmarks.WorkOrderSerializationBenchmarks.EnvelopeRoundTrip(Count: 100)": 1270757.1380208333,
+  "ClearMeasure.Bootcamp.Benchmarks.WorkOrderSerializationBenchmarks.EnvelopeRoundTrip(Count: 10000)": 162111162.66666666,
+  "ClearMeasure.Bootcamp.Benchmarks.WorkOrderSerializationBenchmarks.SerializeEnvelope(Count: 100)": 492716.921875,
+  "ClearMeasure.Bootcamp.Benchmarks.WorkOrderSerializationBenchmarks.SerializeEnvelope(Count: 10000)": 92167427.41666667
+}
