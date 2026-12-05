@@ -30,14 +30,13 @@ public class WorkOrderCountByStatusCandidateTests
     {
         var creator = EmployeeBuilder.Create(TestData.UserName("wocbscand"))
             .WithFirstName("First").WithLastName("Last").Build();
-        await WorkOrderQuerySteps.SaveOrdersAsync(creator,
-            WorkOrderBuilder.For(creator, WorkOrderStatus.Draft).Build(),
-            WorkOrderBuilder.For(creator, WorkOrderStatus.Draft).Build(),
-            WorkOrderBuilder.For(creator, WorkOrderStatus.Assigned).Build(),
-            WorkOrderBuilder.For(creator, WorkOrderStatus.InProgress).Build(),
-            WorkOrderBuilder.For(creator, WorkOrderStatus.Complete).Build(),
-            WorkOrderBuilder.For(creator, WorkOrderStatus.Cancelled).Build(),
-            WorkOrderBuilder.For(creator, WorkOrderStatus.Cancelled).Build());
+        WorkOrderStatus[] statuses =
+        [
+            WorkOrderStatus.Draft, WorkOrderStatus.Draft, WorkOrderStatus.Assigned, WorkOrderStatus.InProgress,
+            WorkOrderStatus.Complete, WorkOrderStatus.Cancelled, WorkOrderStatus.Cancelled
+        ];
+        var orders = statuses.Select(status => WorkOrderBuilder.For(creator, status).Build()).ToArray();
+        await WorkOrderQuerySteps.SaveOrdersAsync(creator, orders);
     }
 
     private static async Task<Dictionary<string, int>> CandidateCountsAsync()
