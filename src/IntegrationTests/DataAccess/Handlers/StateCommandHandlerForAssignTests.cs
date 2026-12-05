@@ -30,6 +30,7 @@ public class StateCommandHandlerForAssignTests : IntegratedTestBase
     {
         var o = Faker<WorkOrder>();
         o.Id = Guid.Empty;
+        o.Status = WorkOrderStatus.Draft;
         var currentUser = Faker<Employee>();
         var assignee = Faker<Employee>();
         o.Creator = currentUser;
@@ -60,6 +61,7 @@ public class StateCommandHandlerForAssignTests : IntegratedTestBase
     {
         var o = Faker<WorkOrder>();
         o.Id = Guid.Empty;
+        o.Status = WorkOrderStatus.Draft;
         var currentUser = Faker<Employee>();
         var assignee = Faker<Employee>();
         o.Creator = currentUser;
