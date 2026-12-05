@@ -51,3 +51,8 @@ _None. All five hypotheses held on the original code before any fix was needed._
 - **Header-gated.** Even when the flag is on, no fault is injected unless the request carries the `X-Chaos-Fault` header. Normal traffic is unaffected.
 - **Bounded latency.** `latency:<ms>` is clamped to 10 000 ms (10 s) to prevent a misconfigured experiment from holding connections indefinitely.
 - **Scoped state.** `IChaosFaultState` is registered as scoped (per-request). The fault state is never shared across requests.
+
+## Where it runs
+- **Pull requests:** the chaos unit tests (`ChaosFaultBehaviorTests`, `ChaosFaultInjectionMiddlewareTests`, `ChaosFaultStateTests`, `ChaosInjectedExceptionTests`) run in the unit-test step and take seconds.
+- **Nightly and on demand:** the `[Explicit]` full-host experiments in `ChaosFaultInjectionTests` run in the `Chaos fault-injection experiments` job of **Verification (extended)** (`.github/workflows/verification-extended.yml`). It is not a required pull-request check.
+- The `chaos-fault-injection` flag stays **off** by default in every environment.
