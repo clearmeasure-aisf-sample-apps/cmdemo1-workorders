@@ -177,8 +177,7 @@ public class AiBotWorkOrderSagaTests
             Data = new AiBotWorkOrderSagaState
             {
                 SagaId = sagaId,
-                WorkOrderNumber = "WO-7",
-                WorkOrder = null
+                WorkOrderNumber = "WO-7"
             }
         };
         var stub = StubMessageHandlerContext.Create();
@@ -202,8 +201,7 @@ public class AiBotWorkOrderSagaTests
             Data = new AiBotWorkOrderSagaState
             {
                 SagaId = sagaId,
-                WorkOrderNumber = "WO-8",
-                WorkOrder = null
+                WorkOrderNumber = "WO-8"
             }
         };
         var stub = StubMessageHandlerContext.Create();
@@ -277,6 +275,22 @@ public class AiBotWorkOrderSagaTests
         where T : class
     {
         public IDisposable BeginScope<TState>(TState state) => NullScope.Instance;
+        public bool IsEnabled(LogLevel logLevel) => true;
+        public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
+        {
+        }
+
+        private sealed class NullScope : IDisposable
+        {
+            public static readonly NullScope Instance = new();
+            public void Dispose() { }
+        }
+    }
+
+    private sealed class TestLogger<T> : ILogger<T>
+        where T : class
+    {
+        public IDisposable BeginScope(object? state) => NullScope.Instance;
         public bool IsEnabled(LogLevel logLevel) => true;
         public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
         {
