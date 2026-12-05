@@ -87,9 +87,9 @@ public class AiBotWorkOrderSaga(IBus bus, ChatClientFactory chatClientFactory, I
         var chatClient = await chatClientFactory.GetChatClient();
         var chatResponse = await chatClient.GetResponseAsync(chatMessages, cancellationToken: context.CancellationToken);
 
-        logger.LogInformation("AI Bot response: {Response}", chatResponse.Messages.Last().Content);
+        logger.LogInformation("AI Bot response: {Response}", chatResponse.Messages.Last().Text);
 
-        var combinedDescription = $"{workOrder.Description}{Environment.NewLine}{Environment.NewLine}AI Bot: {chatResponse.Messages.Last().Content}";
+        var combinedDescription = $"{workOrder.Description}{Environment.NewLine}{Environment.NewLine}AI Bot: {chatResponse.Messages.Last().Text}";
         Data.WorkOrder.Description = WorkOrder.TruncateDescription(combinedDescription);
 
         var updatedEvent = new AiBotUpdatedWorkerOrderEvent(Data.SagaId);
@@ -112,3 +112,4 @@ public class AiBotWorkOrderSaga(IBus bus, ChatClientFactory chatClientFactory, I
         return Task.CompletedTask;
     }
 }
+
