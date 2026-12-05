@@ -14,7 +14,7 @@ namespace ClearMeasure.Bootcamp.UnitTests.UI.Server;
 public class RumEndpointTests
 {
     [Test]
-    public async Task Should_ReturnNotFound_WhenFlagIsOff()
+    public async Task Should_ReturnNoContent_WhenFlagIsOff()
     {
         await using var factory = new RumFlagWebApplicationFactory(enabled: false);
         using var client = factory.CreateClient();
@@ -22,7 +22,7 @@ public class RumEndpointTests
 
         var response = await client.PostAsJsonAsync("/_rum", beacon);
 
-        response.StatusCode.ShouldBe(HttpStatusCode.NotFound);
+        response.StatusCode.ShouldBe(HttpStatusCode.NoContent);
     }
 
     [Test]
@@ -81,23 +81,22 @@ public class RumEndpointTests
 
     private sealed class RumFlagWebApplicationFactory(bool enabled) : WebApplicationFactory<UiServerWebApplicationMarker>
     {
-        protected override void ConfigureWebHost(IWebHostBuilder builder)
+        private const string InMemoryDatabase = "Data Source=:memory:";
+
+        protected override void ConfigureWebHost(IWebHostBuilder builder) =>
+            builder.UseEnvironment("Testing")
+                .UseSetting("ConnectionStrings:SqlConnectionString", InMemoryDatabase)
+                .ConfigureAppConfiguration((_, config) => config.AddInMemoryCollection(Settings(enabled)));
+
+        private static Dictionary<string, string?> Settings(bool rumEnabled) => new()
         {
-            builder.UseEnvironment("Testing");
-            builder.UseSetting("ConnectionStrings:SqlConnectionString", "Data Source=:memory:");
-            builder.ConfigureAppConfiguration((_, config) =>
-            {
-                config.AddInMemoryCollection(new Dictionary<string, string?>
-                {
-                    ["ConnectionStrings:SqlConnectionString"] = "Data Source=:memory:",
-                    ["AI_OpenAI_ApiKey"] = "",
-                    ["AI_OpenAI_Url"] = "",
-                    ["AI_OpenAI_Model"] = "",
-                    ["ApiKeyAuthentication:Enabled"] = "false",
-                    ["ApiKeyAuthentication:ValidationKey"] = "",
-                    [$"FeatureFlags:{FeatureFlagNames.RumBeacon}"] = enabled ? "true" : "false"
-                });
-            });
-        }
+            [$"FeatureFlags:{FeatureFlagNames.RumBeacon}"] = rumEnabled ? "true" : "false",
+            ["ApiKeyAuthentication:Enabled"] = "false",
+            ["ApiKeyAuthentication:ValidationKey"] = "",
+            ["ConnectionStrings:SqlConnectionString"] = InMemoryDatabase,
+            ["AI_OpenAI_Model"] = "",
+            ["AI_OpenAI_Url"] = "",
+            ["AI_OpenAI_ApiKey"] = ""
+        };
     }
 }

@@ -25,8 +25,9 @@ Any metric the browser could not measure is sent as `null`.
 
 1. `src/UI/Client/wwwroot/js/rum.js` (loaded from `index.html`) waits for `window load` plus 3
    seconds, then reads the performance entries and posts the beacon.
-2. The beacon is sent with `navigator.sendBeacon('/_rum', ...)` — `sendBeacon` never logs console
-   errors even when the endpoint answers 404 (flag off), and no fetch/XHR is used.
+2. The beacon is sent with `navigator.sendBeacon('/_rum', ...)` — no fetch/XHR is used. While the
+   flag is off the endpoint drops the beacon with 204 (not 404), so browsers log no console error
+   and the acceptance crawler stays clean.
 3. `POST /_rum` is only recorded while the feature flag `rum-beacon` is enabled; it is **off by
    default**. The server records OpenTelemetry histograms `rum.ttfb`, `rum.dom_content_loaded`,
    `rum.load`, `rum.lcp` and `rum.cls`, tagged with a *normalized* route (numeric ids replaced by

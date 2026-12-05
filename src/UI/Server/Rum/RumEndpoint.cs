@@ -15,13 +15,13 @@ public static class RumEndpoint
     /// <summary>Invalid sentinel beacon (empty route) used when the body cannot be parsed.</summary>
     private static readonly RumBeacon Invalid = new() { Route = "" };
 
-    /// <summary>Maps <c>POST /_rum</c>: 404 when the <c>rum-beacon</c> flag is off, 413 for large bodies, 400 for invalid payloads.</summary>
+    /// <summary>Maps <c>POST /_rum</c>: 204 (dropped) when the <c>rum-beacon</c> flag is off, 413 for large bodies, 400 for invalid payloads.</summary>
     public static void MapRumEndpoint(this WebApplication app) =>
         app.MapPost("/_rum", HandleAsync);
 
-    /// <summary>Returns 404 when the <c>rum-beacon</c> flag is off, otherwise records the beacon.</summary>
+    /// <summary>Drops the beacon with 204 when the <c>rum-beacon</c> flag is off (so browsers log no 404), otherwise records it.</summary>
     private static async Task<IResult> HandleAsync(HttpRequest request, IFeatureFlagEvaluator flags) =>
-        await flags.IsEnabledAsync(FeatureFlagNames.RumBeacon) ? await ReadAndRecordAsync(request) : Results.NotFound();
+        await flags.IsEnabledAsync(FeatureFlagNames.RumBeacon) ? await ReadAndRecordAsync(request) : Results.NoContent();
 
     /// <summary>Returns 413 for oversized bodies, otherwise reads and records the beacon.</summary>
     private static async Task<IResult> ReadAndRecordAsync(HttpRequest request) =>
