@@ -15,6 +15,8 @@ namespace ClearMeasure.Bootcamp.UnitTests.UI.Shared.Pages.WorkOrderManage;
 public sealed class WorkOrderManageBus : Bus
 {
     private readonly List<WorkOrderAttachment> _attachments = [];
+    private readonly List<Employee> _employees = [];
+    private readonly Dictionary<string, int> _openWorkload = new(StringComparer.Ordinal);
     private WorkOrderStatusChange[] _history = [];
     private WorkOrder? _existing;
     private Task? _commandGate;
@@ -56,6 +58,25 @@ public sealed class WorkOrderManageBus : Bus
     {
         _attachments.Clear();
         _attachments.AddRange(attachments);
+        return this;
+    }
+
+    /// <summary>Seeds employees returned by <see cref="EmployeeGetAllQuery"/>.</summary>
+    public WorkOrderManageBus WithEmployees(params Employee[] employees)
+    {
+        _employees.Clear();
+        _employees.AddRange(employees);
+        return this;
+    }
+
+    /// <summary>Seeds open work-order counts returned by <see cref="EmployeeWorkLoadSummaryQuery"/>.</summary>
+    public WorkOrderManageBus WithOpenWorkload(IReadOnlyDictionary<string, int> openWorkloadByUser)
+    {
+        foreach (var pair in openWorkloadByUser)
+        {
+            _openWorkload[pair.Key] = pair.Value;
+        }
+
         return this;
     }
 
@@ -111,7 +132,10 @@ public sealed class WorkOrderManageBus : Bus
         switch (request)
         {
             case EmployeeGetAllQuery:
-                response = (TResponse)(object)Array.Empty<Employee>();
+                response = (TResponse)(object)_employees.ToArray();
+                return true;
+            case EmployeeWorkLoadSummaryQuery:
+                response = (TResponse)(object)WorkloadSummaries();
                 return true;
             case WorkOrderAttachmentsQuery:
                 response = (TResponse)(object)_attachments.ToArray();
@@ -130,6 +154,18 @@ public sealed class WorkOrderManageBus : Bus
                 return false;
         }
     }
+
+    private EmployeeWorkLoadSummary[] WorkloadSummaries() =>
+        _employees
+            .Where(employee => employee.CanFulfillWorkOrder())
+            .Select(employee => new EmployeeWorkLoadSummary
+            {
+                Employee = employee,
+                Load = new EmployeeWorkLoad { AssignedAndOpen = OpenWorkload(employee.UserName) }
+            })
+            .ToArray();
+
+    private int OpenWorkload(string userName) => _openWorkload.TryGetValue(userName, out var open) ? open : 0;
 
     private Employee ResolveEmployee(EmployeeByUserNameQuery byUser)
     {

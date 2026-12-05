@@ -14,7 +14,4 @@ public sealed class ListWorkOrderFilterSeed(
 
     /// <summary>Number for a filter-role key such as <c>LJWIP</c>.</summary>
     public string this[string key] => numbers[key];
-
-    /// <summary>Every seeded work-order number.</summary>
-    public string[] AllNumbers => numbers.Values.ToArray();
 }

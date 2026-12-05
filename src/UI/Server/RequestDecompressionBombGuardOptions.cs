@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace ClearMeasure.Bootcamp.UI.Server;
 
 /// <summary>
@@ -18,5 +20,6 @@ public sealed class RequestDecompressionBombGuardOptions
     /// The most decompressed bytes one request body may produce. Reading past it fails the request with 413.
     /// Values below 1 are treated as 1.
     /// </summary>
+    [Range(1, long.MaxValue)]
     public long MaxDecompressedBytes { get; init; } = DefaultMaxDecompressedBytes;
 }
