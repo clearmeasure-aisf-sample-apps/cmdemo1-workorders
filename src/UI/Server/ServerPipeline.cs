@@ -64,6 +64,7 @@ public static class ServerPipeline
 
     private static void UseTransportAndStaticFiles(WebApplication app)
     {
+        ForwardedClientAddress.Use(app);
         app.UseMiddleware<SecurityHeadersMiddleware>();
         if (!app.Environment.IsEnvironment("Testing"))
         {

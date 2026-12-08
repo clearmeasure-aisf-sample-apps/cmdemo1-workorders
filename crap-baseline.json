@@ -140,7 +140,6 @@
     "ClearMeasure.Bootcamp.UI.Client.Pages.ClientHealthCheck::GetStatusCssClass(Microsoft.Extensions.Diagnostics.HealthChecks.HealthStatus)": 20.0,
     "ClearMeasure.Bootcamp.UI.Client.Pages.DetailedClientHealthCheck::BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder)": 156.0,
     "ClearMeasure.Bootcamp.UI.Client.Pages.DetailedClientHealthCheck::GetStatusCssClass(Microsoft.Extensions.Diagnostics.HealthChecks.HealthStatus)": 20.0,
-    "ClearMeasure.Bootcamp.UI.Client.PublisherGateway/<SendToTopic>d__N::MoveNext()": 42.0,
     "ClearMeasure.Bootcamp.UI.Client.RemotableBus/<Send>d__N`1::MoveNext()": 42.0,
     "ClearMeasure.Bootcamp.UI.Client.UserSession/<GetCurrentUserAsync>d__N::MoveNext()": 42.0,
     "ClearMeasure.Bootcamp.UI.Client.UserSession/<GetCurrentUserNameAsync>d__N::MoveNext()": 20.0,
