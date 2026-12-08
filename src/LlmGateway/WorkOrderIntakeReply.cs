@@ -15,43 +15,38 @@ public static class WorkOrderIntakeReply
     /// <summary>
     /// The draft, or <c>null</c> when the reply is not a JSON object with a title and a description.
     /// </summary>
-    public static WorkOrderIntakeDraft? Parse(string? reply, DateOnly today)
-    {
-        var json = ReadJson(reply);
-        if (json is null || string.IsNullOrWhiteSpace(json.Title) || string.IsNullOrWhiteSpace(json.Description))
-        {
-            return null;
-        }
+    public static WorkOrderIntakeDraft? Parse(string? reply, DateOnly today) =>
+        ReadJson(JsonObjectText(reply ?? "")) is { IsDraft: true } json ? ToDraft(json, today) : null;
 
-        return new WorkOrderIntakeDraft
-        {
-            Title = json.Title.Trim(),
-            Description = json.Description.Trim(),
-            RoomNumber = BlankToNull(json.RoomNumber),
-            DueDate = IntakeDueDate.From(json.DueDate, today),
-            AssigneeUserName = BlankToNull(json.AssigneeUserName),
-            Category = BlankToNull(json.Category) ?? DefaultCategory
-        };
+    private static string JsonObjectText(string reply)
+    {
+        var start = reply.IndexOf('{');
+        var length = reply.LastIndexOf('}') - start + 1;
+        return start >= 0 && length > 0 ? reply.Substring(start, length) : "";
     }
 
-    private static ReplyJson? ReadJson(string? reply)
+    private static ReplyJson? ReadJson(string json)
     {
-        var start = reply?.IndexOf('{') ?? -1;
-        var end = reply?.LastIndexOf('}') ?? -1;
-        if (start < 0 || end <= start)
-        {
-            return null;
-        }
-
         try
         {
-            return JsonSerializer.Deserialize<ReplyJson>(reply![start..(end + 1)]);
+            return JsonSerializer.Deserialize<ReplyJson>(json);
         }
         catch (JsonException)
         {
             return null;
         }
     }
+
+    private static WorkOrderIntakeDraft ToDraft(ReplyJson json, DateOnly today) =>
+        new()
+        {
+            Title = json.Title!.Trim(),
+            Description = json.Description!.Trim(),
+            RoomNumber = BlankToNull(json.RoomNumber),
+            DueDate = IntakeDueDate.From(json.DueDate, today),
+            AssigneeUserName = BlankToNull(json.AssigneeUserName),
+            Category = BlankToNull(json.Category) ?? DefaultCategory
+        };
 
     private static string? BlankToNull(string? text) => string.IsNullOrWhiteSpace(text) ? null : text.Trim();
 
@@ -63,5 +58,7 @@ public static class WorkOrderIntakeReply
         [JsonPropertyName("dueDate")] public string? DueDate { get; init; }
         [JsonPropertyName("assigneeUserName")] public string? AssigneeUserName { get; init; }
         [JsonPropertyName("category")] public string? Category { get; init; }
+
+        public bool IsDraft => !string.IsNullOrWhiteSpace(Title) && !string.IsNullOrWhiteSpace(Description);
     }
 }

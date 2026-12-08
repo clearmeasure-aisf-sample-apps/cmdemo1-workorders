@@ -40,17 +40,17 @@ public class ChatClientFactory(IBus bus)
     public virtual async Task<IChatClient?> GetIntakeChatClient()
     {
         var config = await bus.Send(new ChatClientConfigQuery());
-        return string.IsNullOrWhiteSpace(config.AiIntakeUrl) || string.IsNullOrWhiteSpace(config.AiIntakeApiKey)
-            ? null
-            : new TracingChatClient(BuildIntakeChatClient(config.AiIntakeUrl, config.AiIntakeApiKey, config.AiIntakeModel));
+        return IsIntakeConfigured(config) ? new TracingChatClient(BuildIntakeChatClient(config)) : null;
     }
 
-    private static IChatClient BuildIntakeChatClient(string url, string apiKey, string? model)
+    private static bool IsIntakeConfigured(ChatClientConfig config) =>
+        !string.IsNullOrWhiteSpace(config.AiIntakeUrl) && !string.IsNullOrWhiteSpace(config.AiIntakeApiKey);
+
+    private static IChatClient BuildIntakeChatClient(ChatClientConfig config)
     {
-        var options = new OpenAIClientOptions { Endpoint = new Uri($"{url.TrimEnd('/')}/v1") };
-        var chatClient = new ChatClient(
-            string.IsNullOrWhiteSpace(model) ? DefaultIntakeModel : model, new ApiKeyCredential(apiKey), options);
-        return chatClient.AsIChatClient();
+        var options = new OpenAIClientOptions { Endpoint = new Uri($"{config.AiIntakeUrl!.TrimEnd('/')}/v1") };
+        var model = string.IsNullOrWhiteSpace(config.AiIntakeModel) ? DefaultIntakeModel : config.AiIntakeModel;
+        return new ChatClient(model, new ApiKeyCredential(config.AiIntakeApiKey!), options).AsIChatClient();
     }
 
     private static IChatClient BuildInnerClient(ChatClientConfig config)

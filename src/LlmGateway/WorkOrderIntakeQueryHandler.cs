@@ -1,6 +1,6 @@
+using System.ClientModel;
 using ClearMeasure.Bootcamp.Core.Model.Intake;
 using ClearMeasure.Bootcamp.Core.Services;
-using System.ClientModel;
 using MediatR;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Logging;
@@ -19,19 +19,16 @@ public class WorkOrderIntakeQueryHandler(
     /// <inheritdoc />
     public async Task<WorkOrderIntakeDraft?> Handle(WorkOrderIntakeQuery request, CancellationToken cancellationToken)
     {
-        if (string.IsNullOrWhiteSpace(request.Request) || await factory.GetIntakeChatClient() is not { } client)
-        {
-            return null;
-        }
+        var client = string.IsNullOrWhiteSpace(request.Request) ? null : await factory.GetIntakeChatClient();
+        return client is null ? null : await ParseAsync(client, request.Request, cancellationToken);
+    }
 
+    private async Task<WorkOrderIntakeDraft?> ParseAsync(IChatClient client, string text, CancellationToken cancellationToken)
+    {
         var today = ChurchTimeZone.Today(timeProvider);
-        var reply = await AskAsync(client, WorkOrderIntakePrompt.Messages(request.Request, today), cancellationToken);
+        var reply = await AskAsync(client, WorkOrderIntakePrompt.Messages(text, today), cancellationToken);
         var draft = WorkOrderIntakeReply.Parse(reply, today);
-        if (draft is null)
-        {
-            logger.LogWarning("The intake parser's reply was not a draft work order");
-        }
-
+        LogWhenNotADraft(draft);
         return draft;
     }
 
@@ -46,6 +43,14 @@ public class WorkOrderIntakeQueryHandler(
         {
             logger.LogWarning(ex, "The intake parser model server did not answer");
             return null;
+        }
+    }
+
+    private void LogWhenNotADraft(WorkOrderIntakeDraft? draft)
+    {
+        if (draft is null)
+        {
+            logger.LogWarning("The intake parser's reply was not a draft work order");
         }
     }
 }
