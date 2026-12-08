@@ -19,7 +19,7 @@ public class DashboardTests : AppAcceptanceTestBase
     {
         await OpenDashboardAsync();
 
-        await Expect(Page.Locator(".page-heading h1")).ToHaveTextAsync(".NET Conf Work Orders");
+        await Expect(Page.Locator(".page-heading h1")).ToHaveTextAsync(".NET AI Bootcamp");
         foreach (var card in Enum.GetNames<WorkOrderSummaryCards.Elements>())
         {
             await Expect(Page.GetByTestId(card)).ToBeVisibleAsync();

@@ -18,7 +18,7 @@ public class MainLayoutChromeTests
         var layout = RenderLayout(ctx);
 
         var brandText = layout.Find(".brand-text");
-        brandText.QuerySelector("h4")!.TextContent.Trim().ShouldBe(".NET Conf Work Orders");
+        brandText.QuerySelector("h4")!.TextContent.Trim().ShouldBe(".NET AI Bootcamp");
         brandText.TextContent.ShouldNotContain("SoundPhysicians");
         layout.Markup.ShouldNotContain("Church Bulletin");
         brandText.TextContent.ShouldNotContain("First Church");
