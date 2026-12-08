@@ -31,12 +31,12 @@ public class PublisherGatewayRateLimitIntegrationTests
         _onePermit = _factory.WithWebHostBuilder(builder => builder.ConfigureAppConfiguration((_, config) =>
             config.AddInMemoryCollection(new Dictionary<string, string?>
             {
+                ["ApiKeyAuthentication:Enabled"] = "false",
                 ["ApiRateLimiting:PermitLimit"] = "1",
                 ["ApiRateLimiting:WindowSeconds"] = "1",
                 ["ApiRateLimiting:SegmentsPerWindow"] = "1"
             })));
         _client = _onePermit.CreateClient();
-        _client.DefaultRequestHeaders.Add(ApiKeyConstants.HeaderName, DetailedHealthWebApplicationFactory.IntegrationApiKey);
     }
 
     [OneTimeTearDown]
@@ -46,6 +46,10 @@ public class PublisherGatewayRateLimitIntegrationTests
         _onePermit?.Dispose();
         _factory?.Dispose();
     }
+
+    /// <summary>The factory's limiter allows one request a second and the fixture's tests share it: start each in a fresh window.</summary>
+    [SetUp]
+    public async Task SetUp() => await Task.Delay(TimeSpan.FromSeconds(1.2));
 
     [Test]
     public async Task SendToTopic_When_TheLimiterRefusesTheFirstPost_AnswersAfterTheWait()
@@ -57,6 +61,26 @@ public class PublisherGatewayRateLimitIntegrationTests
         var answer = await gateway.SendToTopic(Ping());
 
         answer.ShouldNotBeNull().GetBodyObject().ShouldBeOfType<HealthStatus>();
+    }
+
+    [Test]
+    public async Task Post_When_TwoSignedInUsersShareAnAddress_LimitsEachUserOnItsOwn()
+    {
+        var jane = await StatusOfPostAs("jane");
+        var joe = await StatusOfPostAs("joe");
+        var janeAgain = await StatusOfPostAs("jane");
+
+        (jane, joe, janeAgain).ShouldBe((HttpStatusCode.OK, HttpStatusCode.OK, HttpStatusCode.TooManyRequests));
+    }
+
+    private async Task<HttpStatusCode> StatusOfPostAs(string userName)
+    {
+        // Construct then assign Content so a Content factory throw cannot skip Dispose.
+        using var request = new HttpRequestMessage(HttpMethod.Post, PublisherGateway.ApiRelativeUrl);
+        request.Content = JsonContent.Create(Ping());
+        request.Headers.Add(FeatureFlagUserHeader.Name, FeatureFlagUserHeader.Encode(userName));
+        using var response = await _client!.SendAsync(request);
+        return response.StatusCode;
     }
 
     private static WebServiceMessage Ping() => new(new HealthCheckRemotableRequest());

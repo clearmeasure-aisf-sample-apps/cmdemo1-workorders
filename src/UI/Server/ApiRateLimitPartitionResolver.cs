@@ -1,3 +1,4 @@
+using ClearMeasure.Bootcamp.UI.Shared;
 
 namespace ClearMeasure.Bootcamp.UI.Server;
 
@@ -13,6 +14,11 @@ internal static class ApiRateLimitPartitionResolver
         if (TryGetUserPartition(httpContext, out var userPartition))
         {
             return userPartition;
+        }
+
+        if (TryGetSignedInUserPartition(httpContext, out var signedInPartition))
+        {
+            return signedInPartition;
         }
 
         return TryGetIpPartition(httpContext, out var ipPartition) ? ipPartition : "anonymous";
@@ -47,6 +53,25 @@ internal static class ApiRateLimitPartitionResolver
         }
 
         partition = "user:" + userName;
+        return true;
+    }
+
+    /// <summary>
+    /// The browser client names its signed-in user in the <see cref="FeatureFlagUserHeader"/> on every single-API post, and
+    /// the picker sign-in has no server identity. Counting each such user apart keeps a team that shares one address (an
+    /// office, a test runner) from spending one 100-a-minute allowance between them; the address stays in the key so the
+    /// same name from two addresses is two callers. The header is as trusted here as it is for feature flags.
+    /// </summary>
+    private static bool TryGetSignedInUserPartition(HttpContext httpContext, out string partition)
+    {
+        partition = string.Empty;
+        var userName = FeatureFlagUserHeader.Decode(httpContext.Request.Headers[FeatureFlagUserHeader.Name].ToString());
+        if (userName is null)
+        {
+            return false;
+        }
+
+        partition = $"ip:{httpContext.Connection.RemoteIpAddress}|signed-in:{userName}";
         return true;
     }
 
