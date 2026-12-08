@@ -115,13 +115,19 @@ public static class ServerServices
         });
     }
 
-    private static void AddEmbeddedMcpServer(IServiceCollection services) =>
+    /// <summary>
+    /// The MCP endpoint is stateless: every request carries all it needs, so any replica or revision of the app can
+    /// answer it. A stateful session lives in one process's memory, and a client whose next request reaches another
+    /// replica (the app scales out under load) or a new revision (an update swaps them) gets "Session not found". The
+    /// tools and resources here never call back into the client, so nothing is lost.
+    /// </summary>
+    internal static void AddEmbeddedMcpServer(IServiceCollection services) =>
         services
             .AddMcpServer(options =>
             {
                 options.ServerInfo = new() { Name = "ChurchBulletin", Version = "1.0.0" };
             })
-            .WithHttpTransport()
+            .WithHttpTransport(options => options.Stateless = true)
             .WithRequestFilters(filters => filters.AddCallToolFilter(FeatureDisabledToolFilter.Create))
             .WithTools<WorkOrderTools>()
             .WithTools<HistoryAuditTools>()
