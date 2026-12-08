@@ -50,7 +50,10 @@ public class ChatClientConfigQueryHandler(IConfiguration configuration, ILogger<
             AiOpenAiApiKey = apiKey,
             AiOpenAiUrl = openAiUrl,
             AiOpenAiModel = openAiModel,
-            UseStubChatClient = false
+            UseStubChatClient = false,
+            AiIntakeUrl = configuration.GetValue<string>("AI_Intake_Url"),
+            AiIntakeApiKey = configuration.GetValue<string>("AI_Intake_ApiKey"),
+            AiIntakeModel = configuration.GetValue<string>("AI_Intake_Model")
         };
     }
 }

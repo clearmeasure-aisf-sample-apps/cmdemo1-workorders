@@ -33,6 +33,26 @@ public class ChatClientConfigQueryHandlerTests
     }
 
     [Test]
+    public async Task Handle_ShouldReturnIntakeParserSettings()
+    {
+        var configuration = new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["AI_Intake_Url"] = "https://llm.example.test",
+                ["AI_Intake_ApiKey"] = "intake-key",
+                ["AI_Intake_Model"] = "workorder-intake-270m"
+            })
+            .Build();
+        var handler = new ChatClientConfigQueryHandler(configuration, NullLogger<ChatClientConfigQueryHandler>.Instance);
+
+        var result = await handler.Handle(new ChatClientConfigQuery(), CancellationToken.None);
+
+        result.AiIntakeUrl.ShouldBe("https://llm.example.test");
+        result.AiIntakeApiKey.ShouldBe("intake-key");
+        result.AiIntakeModel.ShouldBe("workorder-intake-270m");
+    }
+
+    [Test]
     public async Task Handle_ShouldReturnUseStubChatClient_WhenConfiguredExplicitly()
     {
         var configuration = new ConfigurationBuilder()
