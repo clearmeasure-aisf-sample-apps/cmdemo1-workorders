@@ -121,7 +121,7 @@ public static class ServerServices
             {
                 options.ServerInfo = new() { Name = "ChurchBulletin", Version = "1.0.0" };
             })
-            .WithHttpTransport()
+            .WithHttpTransport(McpTransportSettings.Apply)
             .WithRequestFilters(filters => filters.AddCallToolFilter(FeatureDisabledToolFilter.Create))
             .WithTools<WorkOrderTools>()
             .WithTools<HistoryAuditTools>()
