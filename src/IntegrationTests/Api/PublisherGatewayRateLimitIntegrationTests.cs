@@ -75,10 +75,9 @@ public class PublisherGatewayRateLimitIntegrationTests
 
     private async Task<HttpStatusCode> StatusOfPostAs(string userName)
     {
-        using var request = new HttpRequestMessage(HttpMethod.Post, PublisherGateway.ApiRelativeUrl)
-        {
-            Content = JsonContent.Create(Ping())
-        };
+        // Construct then assign Content so a Content factory throw cannot skip Dispose.
+        using var request = new HttpRequestMessage(HttpMethod.Post, PublisherGateway.ApiRelativeUrl);
+        request.Content = JsonContent.Create(Ping());
         request.Headers.Add(FeatureFlagUserHeader.Name, FeatureFlagUserHeader.Encode(userName));
         using var response = await _client!.SendAsync(request);
         return response.StatusCode;
