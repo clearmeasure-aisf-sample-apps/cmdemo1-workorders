@@ -36,11 +36,7 @@ public class WorkOrderSaveDraftTests : WorkOrderAcceptanceTestBase
         await workOrderLink.WaitForAsync(new LocatorWaitForOptions { State = WaitForSelectorState.Visible, Timeout = 30_000 });
         await TakeScreenshotAsync(4, "WorkOrderLinkVisible");
 
-        await ClickWorkOrderNumberFromSearchPage(order);
-        await Expect(Page).ToHaveURLAsync(new Regex($"/workorder/manage/{Regex.Escape(orderNumber)}\\?mode=Edit"));
-        await TakeScreenshotAsync(5, "WorkOrderManagePage");
-
-        var workOrderNumber = Page.GetByTestId(nameof(WorkOrderManage.Elements.WorkOrderNumber));
+        var workOrderNumber = await OpenWorkOrderFromSearchAsync(workOrderLink, orderNumber);
         await Expect(workOrderNumber).ToHaveTextAsync(orderNumber);
 
         var titleField = Page.GetByTestId(nameof(WorkOrderManage.Elements.Title));
@@ -188,5 +184,20 @@ public class WorkOrderSaveDraftTests : WorkOrderAcceptanceTestBase
         await Expect(Page.GetByText("Instructions cannot exceed 4000 characters.")).ToBeVisibleAsync(
             new LocatorAssertionsToBeVisibleOptions { Timeout = 30_000 });
         await Page.WaitForURLAsync("**/workorder/manage?mode=New");
+    }
+
+    /// <summary>
+    /// Opens the work order from its link on the search page and waits until the manage page has loaded it. The number
+    /// is empty until the page has loaded the work order, its pickers, attachments and history, which takes longer on a
+    /// shared environment than on a pool slot: wait as long as the search page wait does.
+    /// </summary>
+    private async Task<ILocator> OpenWorkOrderFromSearchAsync(ILocator workOrderLink, string orderNumber)
+    {
+        await workOrderLink.ClickAsync();
+        await Expect(Page).ToHaveURLAsync(new Regex($"/workorder/manage/{Regex.Escape(orderNumber)}\\?mode=Edit"));
+        var workOrderNumber = Page.GetByTestId(nameof(WorkOrderManage.Elements.WorkOrderNumber));
+        await workOrderNumber.WaitForAsync(new LocatorWaitForOptions { State = WaitForSelectorState.Visible, Timeout = 90_000 });
+        await TakeScreenshotAsync(5, "WorkOrderManagePage");
+        return workOrderNumber;
     }
 }

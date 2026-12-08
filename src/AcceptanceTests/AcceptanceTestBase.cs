@@ -417,12 +417,10 @@ public abstract class AcceptanceTestBase
         await WaitForWorkOrderLinkAsync(order.Number!, linkTestId);
         await Click(linkTestId);
         var woNumberLocator = Page.GetByTestId(nameof(WorkOrderManage.Elements.WorkOrderNumber));
-        // The number is empty until the page has loaded the work order, its pickers, attachments and history, which
-        // takes longer on a shared environment than on a pool slot: the same 90 s as the search page wait above.
         await woNumberLocator.WaitForAsync(new LocatorWaitForOptions
         {
             State = WaitForSelectorState.Visible,
-            Timeout = 90_000
+            Timeout = 30_000
         });
         await Expect(woNumberLocator).ToHaveTextAsync(order.Number!);
         return order;
