@@ -66,7 +66,7 @@ public class WorkOrderIntakeBoxTests
         var bus = new IntakeBus();
         WorkOrderIntakeDraft? received = null;
         using var ctx = CreateContext(bus);
-        var component = ctx.Render<WorkOrderIntakeBox>(p => p.Add(c => c.OnDraft, (WorkOrderIntakeDraft d) => received = d));
+        var component = ctx.Render<WorkOrderIntakeBox>(p => p.Add(c => c.OnDraft, d => received = d));
         component.Find(Id(WorkOrderIntakeBox.Elements.IntakeInput)).Input("The sink in room 12 leaks");
 
         component.Find(Id(WorkOrderIntakeBox.Elements.IntakeButton)).Click();
@@ -83,7 +83,7 @@ public class WorkOrderIntakeBoxTests
         var bus = new IntakeBus { Draft = null };
         var called = false;
         using var ctx = CreateContext(bus);
-        var component = ctx.Render<WorkOrderIntakeBox>(p => p.Add(c => c.OnDraft, (WorkOrderIntakeDraft _) => called = true));
+        var component = ctx.Render<WorkOrderIntakeBox>(p => p.Add(c => c.OnDraft, _ => called = true));
         component.Find(Id(WorkOrderIntakeBox.Elements.IntakeInput)).Input("zzz");
 
         component.Find(Id(WorkOrderIntakeBox.Elements.IntakeButton)).Click();
@@ -138,7 +138,7 @@ public class WorkOrderIntakeBoxTests
                     : Task.FromResult((TResponse)(object)Available);
             }
 
-            var query = (WorkOrderIntakeQuery)(object)request;
+            var query = (WorkOrderIntakeQuery)request;
             LastText = query.Request;
             return FailParse
                 ? throw new InvalidOperationException("model down")

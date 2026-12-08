@@ -59,14 +59,11 @@ public class WorkOrderManageModel : IValidatableObject
     /// </summary>
     public void ApplyIntake(WorkOrderIntakeDraft draft, IEnumerable<string> assigneeUserNames)
     {
-        Title = draft.Title.Length > WorkOrderTitleRule.MaxLength ? draft.Title[..WorkOrderTitleRule.MaxLength] : draft.Title;
+        Title = draft.TitleWithin(WorkOrderTitleRule.MaxLength);
         Description = draft.Description;
-        RoomNumber = draft.RoomNumber ?? RoomNumber;
-        DueDateInput = draft.DueDate.Value ?? DueDateInput;
-        AssignedToUserName = !string.IsNullOrWhiteSpace(draft.AssigneeUserName)
-                             && assigneeUserNames.Contains(draft.AssigneeUserName, StringComparer.OrdinalIgnoreCase)
-            ? draft.AssigneeUserName
-            : AssignedToUserName;
+        RoomNumber = draft.RoomOr(RoomNumber);
+        DueDateInput = draft.DueDate.Or(DueDateInput);
+        AssignedToUserName = draft.AssigneeIn(assigneeUserNames, AssignedToUserName);
     }
 
     public WorkOrder? WorkOrder { get; private set; }

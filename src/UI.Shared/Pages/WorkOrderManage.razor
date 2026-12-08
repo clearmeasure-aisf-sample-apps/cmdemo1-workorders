@@ -37,7 +37,7 @@
         <ValidationSummary/>
 
         <div class="form-container token-card">
-            @if (Model.Mode == EditMode.New && !Model.IsReadOnly)
+            @if (Model is { Mode: EditMode.New, IsReadOnly: false })
             {
                 <WorkOrderIntakeBox OnDraft="@(draft => Model.ApplyIntake(draft, UserOptions.Select(o => o.Value)))" />
             }

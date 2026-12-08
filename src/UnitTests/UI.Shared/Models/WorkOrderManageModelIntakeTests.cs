@@ -36,7 +36,7 @@ public class WorkOrderManageModelIntakeTests
         model.DueDateInput.ShouldBe(new DateOnly(2026, 1, 2));
     }
 
-    [TestCase("NICK", "NICK")]
+    [TestCase("NICK", "nick")]
     [TestCase("stranger", "jpalermo")]
     [TestCase(null, "jpalermo")]
     public void ApplyIntake_SelectsOnlyAnAssigneeFromTheList(string? fromDraft, string expected)

@@ -690,6 +690,12 @@
       ]
     },
     {
+      "path": "src/UI.Shared/Components/WorkOrderIntakeEntry.razor",
+      "pages": [
+        "src/UI.Shared/Pages/WorkOrderManage.razor"
+      ]
+    },
+    {
       "path": "src/UI.Shared/Components/WorkOrderStatusHistory.razor",
       "pages": [
         "src/UI.Shared/Pages/WorkOrderManage.razor"
