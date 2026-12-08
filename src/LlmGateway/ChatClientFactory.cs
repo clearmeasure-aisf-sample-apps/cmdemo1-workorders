@@ -2,12 +2,16 @@ using Azure;
 using Azure.AI.OpenAI;
 using ClearMeasure.Bootcamp.Core;
 using Microsoft.Extensions.AI;
+using OpenAI;
 using OpenAI.Chat;
+using System.ClientModel;
 
 namespace ClearMeasure.Bootcamp.LlmGateway;
 
 public class ChatClientFactory(IBus bus)
 {
+    private const string DefaultIntakeModel = "workorder-intake-270m";
+
     /// <summary>
     /// Returns whether chat client configuration is present and usable.
     /// Virtual for unit-test stubs of dependent health checks.
@@ -26,6 +30,27 @@ public class ChatClientFactory(IBus bus)
     {
         var config = await bus.Send(new ChatClientConfigQuery());
         return new TracingChatClient(BuildInnerClient(config));
+    }
+
+    /// <summary>
+    /// Builds a tracing-wrapped client for the intake parser's model server, or <c>null</c> when
+    /// <c>AI_Intake_Url</c> or <c>AI_Intake_ApiKey</c> is not configured.
+    /// Virtual for unit-test stubs of the intake query handler.
+    /// </summary>
+    public virtual async Task<IChatClient?> GetIntakeChatClient()
+    {
+        var config = await bus.Send(new ChatClientConfigQuery());
+        return string.IsNullOrWhiteSpace(config.AiIntakeUrl) || string.IsNullOrWhiteSpace(config.AiIntakeApiKey)
+            ? null
+            : new TracingChatClient(BuildIntakeChatClient(config.AiIntakeUrl, config.AiIntakeApiKey, config.AiIntakeModel));
+    }
+
+    private static IChatClient BuildIntakeChatClient(string url, string apiKey, string? model)
+    {
+        var options = new OpenAIClientOptions { Endpoint = new Uri($"{url.TrimEnd('/')}/v1") };
+        var chatClient = new ChatClient(
+            string.IsNullOrWhiteSpace(model) ? DefaultIntakeModel : model, new ApiKeyCredential(apiKey), options);
+        return chatClient.AsIChatClient();
     }
 
     private static IChatClient BuildInnerClient(ChatClientConfig config)
