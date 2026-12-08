@@ -9,19 +9,32 @@ namespace ClearMeasure.Bootcamp.LlmGateway;
 
 /// <summary>
 /// Sends the request to the intake parser model (the post-trained Gemma 3 270M on the llama.cpp model server) and
-/// reads its reply into a draft, resolved against today's church date.
+/// reads its reply into a draft, resolved against today's church date. Also says whether the parser is configured.
 /// </summary>
 public class WorkOrderIntakeQueryHandler(
     ChatClientFactory factory,
     TimeProvider timeProvider,
-    ILogger<WorkOrderIntakeQueryHandler> logger) : IRequestHandler<WorkOrderIntakeQuery, WorkOrderIntakeDraft?>
+    ILogger<WorkOrderIntakeQueryHandler> logger) : IRequestHandler<WorkOrderIntakeQuery, WorkOrderIntakeResult>,
+    IRequestHandler<WorkOrderIntakeAvailableQuery, bool>
 {
     /// <inheritdoc />
-    public async Task<WorkOrderIntakeDraft?> Handle(WorkOrderIntakeQuery request, CancellationToken cancellationToken)
+    public async Task<bool> Handle(WorkOrderIntakeAvailableQuery request, CancellationToken cancellationToken) =>
+        await factory.GetIntakeChatClient() is not null;
+
+    /// <summary>The longest request text read; longer text is not sent to the model.</summary>
+    public const int MaxRequestChars = 1000;
+
+    /// <inheritdoc />
+    public async Task<WorkOrderIntakeResult> Handle(WorkOrderIntakeQuery request, CancellationToken cancellationToken) =>
+        new(await DraftAsync(request.Request, cancellationToken));
+
+    private async Task<WorkOrderIntakeDraft?> DraftAsync(string? text, CancellationToken cancellationToken)
     {
-        var client = string.IsNullOrWhiteSpace(request.Request) ? null : await factory.GetIntakeChatClient();
-        return client is null ? null : await ParseAsync(client, request.Request, cancellationToken);
+        var client = IsReadable(text) ? await factory.GetIntakeChatClient() : null;
+        return client is null ? null : await ParseAsync(client, text!, cancellationToken);
     }
+
+    private static bool IsReadable(string? text) => !string.IsNullOrWhiteSpace(text) && text.Length <= MaxRequestChars;
 
     private async Task<WorkOrderIntakeDraft?> ParseAsync(IChatClient client, string text, CancellationToken cancellationToken)
     {

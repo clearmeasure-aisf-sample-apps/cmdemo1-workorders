@@ -13,6 +13,9 @@ public readonly record struct IntakeDueDate(DateOnly? Value, bool NeedsReview)
 {
     private const int HorizonDays = 366;
 
+    /// <summary>The checked date when there is one, otherwise <paramref name="current"/>.</summary>
+    public DateOnly? Or(DateOnly? current) => Value ?? current;
+
     /// <summary>Checks the due date text a parser returned against <paramref name="today"/> (church calendar).</summary>
     public static IntakeDueDate From(string? text, DateOnly today) =>
         string.IsNullOrWhiteSpace(text) ? new IntakeDueDate(null, false) : Checked(text.Trim(), today);

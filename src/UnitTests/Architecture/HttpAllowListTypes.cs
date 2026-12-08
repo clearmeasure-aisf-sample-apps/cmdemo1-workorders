@@ -5,7 +5,7 @@ using ClearMeasure.Bootcamp.UI.Client.HealthChecks;
 namespace ClearMeasure.Bootcamp.UnitTests.Architecture;
 
 /// <summary>
-/// Master's HTTP single-API allow-list: the 43 payload types that had a FluentValidation
+/// Master's HTTP single-API allow-list: the 43 payload types plus the two intake-parser queries (the server holds the model key) that had a FluentValidation
 /// <c>IValidator&lt;T&gt;</c> registered (excluding the <c>WebServiceMessage</c> envelope).
 /// </summary>
 internal static class HttpAllowListTypes
@@ -49,6 +49,8 @@ internal static class HttpAllowListTypes
         "WorkOrderBuildingsQuery",
         "WorkOrderByNumberQuery",
         "WorkOrderCountByStatusQuery",
+        "WorkOrderIntakeAvailableQuery",
+        "WorkOrderIntakeQuery",
         "WorkOrderReportsQuery",
         "WorkOrderSearchSummaryQuery",
         "WorkOrderSpecificationQuery",

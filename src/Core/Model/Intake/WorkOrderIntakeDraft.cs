@@ -23,4 +23,17 @@ public record WorkOrderIntakeDraft
 
     /// <summary>The suggested category, e.g. "Plumbing".</summary>
     public required string Category { get; init; }
+
+    /// <summary>The title cut to <paramref name="maxLength"/> characters when it is longer.</summary>
+    public string TitleWithin(int maxLength) => Title[..Math.Min(Title.Length, maxLength)];
+
+    /// <summary>The draft's room or place when it has one, otherwise <paramref name="current"/>.</summary>
+    public string? RoomOr(string? current) => RoomNumber ?? current;
+
+    /// <summary>
+    /// The entry of <paramref name="userNames"/> that is the assignee the requester asked for (case-insensitive), or
+    /// <paramref name="current"/> when the draft names nobody or nobody in the list.
+    /// </summary>
+    public string? AssigneeIn(IEnumerable<string> userNames, string? current) =>
+        userNames.FirstOrDefault(n => n.Length > 0 && string.Equals(n, AssigneeUserName, StringComparison.OrdinalIgnoreCase)) ?? current;
 }

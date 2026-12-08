@@ -76,4 +76,14 @@ public class IntakeDueDateTests
         dueDate.Value.ShouldBeNull();
         dueDate.NeedsReview.ShouldBeTrue();
     }
+
+    [Test]
+    public void Or_ReturnsTheCheckedDateWhenThereIsOneOtherwiseTheCurrentValue()
+    {
+        var current = new DateOnly(2026, 1, 2);
+
+        new IntakeDueDate(new DateOnly(2026, 12, 11), false).Or(current).ShouldBe(new DateOnly(2026, 12, 11));
+        new IntakeDueDate(null, true).Or(current).ShouldBe(current);
+        new IntakeDueDate(null, false).Or(null).ShouldBeNull();
+    }
 }

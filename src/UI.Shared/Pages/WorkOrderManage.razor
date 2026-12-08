@@ -37,6 +37,10 @@
         <ValidationSummary/>
 
         <div class="form-container token-card">
+            @if (Model is { Mode: EditMode.New, IsReadOnly: false })
+            {
+                <WorkOrderIntakeBox OnDraft="@(draft => Model.ApplyIntake(draft, UserOptions.Select(o => o.Value)))" />
+            }
             <div class="form-grid">
                 <div class="form-group">
                     <label class="form-label">Creator</label>
