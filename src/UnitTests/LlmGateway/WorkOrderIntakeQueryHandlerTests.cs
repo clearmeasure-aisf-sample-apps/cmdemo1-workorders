@@ -1,4 +1,6 @@
 using ClearMeasure.Bootcamp.LlmGateway;
+using ClearMeasure.Bootcamp.Core.Messaging;
+using MediatR;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Logging.Abstractions;
 using Shouldly;
@@ -17,7 +19,7 @@ public class WorkOrderIntakeQueryHandlerTests
         var model = new StubIntakeModel(ModelReply);
         var handler = NewHandler(new StubIntakeChatClientFactory(model));
 
-        var draft = await handler.Handle(new WorkOrderIntakeQuery("Sink in room 12 leaks, fix by Friday"), CancellationToken.None);
+        var draft = (await handler.Handle(new WorkOrderIntakeQuery("Sink in room 12 leaks, fix by Friday"), CancellationToken.None)).Draft;
 
         draft.ShouldNotBeNull();
         draft.Title.ShouldBe("Repair Leaking Sink");
@@ -27,11 +29,35 @@ public class WorkOrderIntakeQueryHandlerTests
     }
 
     [Test]
+    public async Task Handle_AvailableQuery_WhenTheParserIsConfigured_ReturnsTrue()
+    {
+        var handler = NewHandler(new StubIntakeChatClientFactory(new StubIntakeModel(ModelReply)));
+
+        var available = await Available(handler);
+
+        available.ShouldBeTrue();
+    }
+
+    [Test]
+    public async Task Handle_AvailableQuery_WhenTheParserIsNotConfigured_ReturnsFalse()
+    {
+        var handler = NewHandler(new StubIntakeChatClientFactory(null));
+
+        var available = await Available(handler);
+
+        available.ShouldBeFalse();
+    }
+
+    private static Task<bool> Available(WorkOrderIntakeQueryHandler handler) =>
+        ((IRequestHandler<WorkOrderIntakeAvailableQuery, bool>)handler)
+        .Handle(new WorkOrderIntakeAvailableQuery(), CancellationToken.None);
+
+    [Test]
     public async Task Handle_WhenIntakeParserIsNotConfigured_ReturnsNull()
     {
         var handler = NewHandler(new StubIntakeChatClientFactory(null));
 
-        var draft = await handler.Handle(new WorkOrderIntakeQuery("Sink leaks"), CancellationToken.None);
+        var draft = (await handler.Handle(new WorkOrderIntakeQuery("Sink leaks"), CancellationToken.None)).Draft;
 
         draft.ShouldBeNull();
     }
@@ -42,10 +68,43 @@ public class WorkOrderIntakeQueryHandlerTests
         var model = new StubIntakeModel(ModelReply);
         var handler = NewHandler(new StubIntakeChatClientFactory(model));
 
-        var draft = await handler.Handle(new WorkOrderIntakeQuery("   "), CancellationToken.None);
+        var draft = (await handler.Handle(new WorkOrderIntakeQuery("   "), CancellationToken.None)).Draft;
 
         draft.ShouldBeNull();
         model.LastMessages.ShouldBeNull();
+    }
+
+    [Test]
+    public async Task Handle_WhenRequestIsLongerThanTheLimit_ReturnsNullWithoutCallingTheModel()
+    {
+        var model = new StubIntakeModel(ModelReply);
+        var handler = NewHandler(new StubIntakeChatClientFactory(model));
+        var tooLong = new string('x', WorkOrderIntakeQueryHandler.MaxRequestChars + 1);
+
+        var draft = (await handler.Handle(new WorkOrderIntakeQuery(tooLong), CancellationToken.None)).Draft;
+
+        draft.ShouldBeNull();
+        model.LastMessages.ShouldBeNull();
+    }
+
+    [Test]
+    public async Task Handle_Result_SurvivesTheSingleApiEnvelope()
+    {
+        var handler = NewHandler(new StubIntakeChatClientFactory(new StubIntakeModel(ModelReply)));
+        var result = await handler.Handle(new WorkOrderIntakeQuery("Sink in room 12 leaks"), CancellationToken.None);
+
+        var received = new WebServiceMessage(result).GetBodyObject().ShouldBeOfType<WorkOrderIntakeResult>();
+
+        received.Draft.ShouldNotBeNull().DueDate.Value.ShouldBe(new DateOnly(2026, 12, 11));
+        received.Draft.Title.ShouldBe("Repair Leaking Sink");
+    }
+
+    [Test]
+    public void Result_WithNoDraft_SurvivesTheSingleApiEnvelope()
+    {
+        var received = new WebServiceMessage(new WorkOrderIntakeResult(null)).GetBodyObject();
+
+        received.ShouldBeOfType<WorkOrderIntakeResult>().Draft.ShouldBeNull();
     }
 
     [Test]
@@ -53,7 +112,7 @@ public class WorkOrderIntakeQueryHandlerTests
     {
         var handler = NewHandler(new StubIntakeChatClientFactory(new StubIntakeModel("Sorry, I can't.")));
 
-        var draft = await handler.Handle(new WorkOrderIntakeQuery("Sink leaks"), CancellationToken.None);
+        var draft = (await handler.Handle(new WorkOrderIntakeQuery("Sink leaks"), CancellationToken.None)).Draft;
 
         draft.ShouldBeNull();
     }
@@ -64,7 +123,7 @@ public class WorkOrderIntakeQueryHandlerTests
         var model = new StubIntakeModel(new HttpRequestException("503 Service Unavailable"));
         var handler = NewHandler(new StubIntakeChatClientFactory(model));
 
-        var draft = await handler.Handle(new WorkOrderIntakeQuery("Sink leaks"), CancellationToken.None);
+        var draft = (await handler.Handle(new WorkOrderIntakeQuery("Sink leaks"), CancellationToken.None)).Draft;
 
         draft.ShouldBeNull();
     }

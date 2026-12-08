@@ -3,6 +3,7 @@
 using System.ComponentModel.DataAnnotations;
 using ClearMeasure.Bootcamp.Core.Model;
 using ClearMeasure.Bootcamp.Core.Model.FieldRules;
+using ClearMeasure.Bootcamp.Core.Model.Intake;
 using ClearMeasure.Bootcamp.Core.Services;
 using ClearMeasure.Bootcamp.UI.Shared.Pages;
 
@@ -49,6 +50,23 @@ public class WorkOrderManageModel : IValidatableObject
         workOrder.Priority = Priority;
         workOrder.Building = string.IsNullOrWhiteSpace(Building) ? null : Building.Trim();
         workOrder.Floor = string.IsNullOrWhiteSpace(Floor) ? null : Floor.Trim();
+    }
+
+    /// <summary>
+    /// Pre-fills title, description, room, due date and assignee from an intake <paramref name="draft"/>. A draft
+    /// field that is empty leaves the form field as it is, and an assignee who is not among
+    /// <paramref name="assigneeUserNames"/> is not selected. The person still reviews and saves.
+    /// </summary>
+    public void ApplyIntake(WorkOrderIntakeDraft draft, IEnumerable<string> assigneeUserNames)
+    {
+        Title = draft.Title.Length > WorkOrderTitleRule.MaxLength ? draft.Title[..WorkOrderTitleRule.MaxLength] : draft.Title;
+        Description = draft.Description;
+        RoomNumber = draft.RoomNumber ?? RoomNumber;
+        DueDateInput = draft.DueDate.Value ?? DueDateInput;
+        AssignedToUserName = !string.IsNullOrWhiteSpace(draft.AssigneeUserName)
+                             && assigneeUserNames.Contains(draft.AssigneeUserName, StringComparer.OrdinalIgnoreCase)
+            ? draft.AssigneeUserName
+            : AssignedToUserName;
     }
 
     public WorkOrder? WorkOrder { get; private set; }

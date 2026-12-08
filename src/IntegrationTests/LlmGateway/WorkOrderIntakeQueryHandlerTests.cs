@@ -27,7 +27,7 @@ public class WorkOrderIntakeQueryHandlerTests
     {
         using var server = new StubModelServer(HttpStatusCode.OK, ModelReply.Replace("DUE", Tomorrow(), StringComparison.Ordinal));
 
-        var draft = await NewHandler(server.Url).Handle(new WorkOrderIntakeQuery("Sink in room 12 leaks"), CancellationToken.None);
+        var draft = (await NewHandler(server.Url).Handle(new WorkOrderIntakeQuery("Sink in room 12 leaks"), CancellationToken.None)).Draft;
 
         draft.ShouldNotBeNull();
         draft.Title.ShouldBe("Repair Leaking Sink");
@@ -44,7 +44,7 @@ public class WorkOrderIntakeQueryHandlerTests
     {
         using var server = new StubModelServer(HttpStatusCode.OK, ModelReply.Replace("DUE", "2001-01-01", StringComparison.Ordinal));
 
-        var draft = await NewHandler(server.Url).Handle(new WorkOrderIntakeQuery("Sink leaks"), CancellationToken.None);
+        var draft = (await NewHandler(server.Url).Handle(new WorkOrderIntakeQuery("Sink leaks"), CancellationToken.None)).Draft;
 
         draft.ShouldNotBeNull();
         draft.DueDate.Value.ShouldBeNull();
@@ -56,7 +56,7 @@ public class WorkOrderIntakeQueryHandlerTests
     {
         using var server = new StubModelServer(HttpStatusCode.OK, ModelReply.Replace("\"DUE\"", "null", StringComparison.Ordinal));
 
-        var draft = await NewHandler(server.Url).Handle(new WorkOrderIntakeQuery("Sink leaks"), CancellationToken.None);
+        var draft = (await NewHandler(server.Url).Handle(new WorkOrderIntakeQuery("Sink leaks"), CancellationToken.None)).Draft;
 
         draft.ShouldNotBeNull();
         draft.DueDate.Value.ShouldBeNull();
@@ -69,7 +69,7 @@ public class WorkOrderIntakeQueryHandlerTests
     {
         using var server = new StubModelServer(HttpStatusCode.OK, reply);
 
-        var draft = await NewHandler(server.Url).Handle(new WorkOrderIntakeQuery("Sink leaks"), CancellationToken.None);
+        var draft = (await NewHandler(server.Url).Handle(new WorkOrderIntakeQuery("Sink leaks"), CancellationToken.None)).Draft;
 
         draft.ShouldBeNull();
     }
@@ -79,7 +79,7 @@ public class WorkOrderIntakeQueryHandlerTests
     {
         using var server = new StubModelServer(HttpStatusCode.Unauthorized, "");
 
-        var draft = await NewHandler(server.Url).Handle(new WorkOrderIntakeQuery("Sink leaks"), CancellationToken.None);
+        var draft = (await NewHandler(server.Url).Handle(new WorkOrderIntakeQuery("Sink leaks"), CancellationToken.None)).Draft;
 
         draft.ShouldBeNull();
     }
@@ -90,7 +90,7 @@ public class WorkOrderIntakeQueryHandlerTests
     {
         var handler = NewHandler(url, apiKey);
 
-        var draft = await handler.Handle(new WorkOrderIntakeQuery("Sink leaks"), CancellationToken.None);
+        var draft = (await handler.Handle(new WorkOrderIntakeQuery("Sink leaks"), CancellationToken.None)).Draft;
 
         draft.ShouldBeNull();
     }
@@ -98,7 +98,7 @@ public class WorkOrderIntakeQueryHandlerTests
     [Test]
     public async Task Handle_WhenTheRequestIsBlank_ReturnsNull()
     {
-        var draft = await NewHandler("https://llm.example.test").Handle(new WorkOrderIntakeQuery(" "), CancellationToken.None);
+        var draft = (await NewHandler("https://llm.example.test").Handle(new WorkOrderIntakeQuery(" "), CancellationToken.None)).Draft;
 
         draft.ShouldBeNull();
     }

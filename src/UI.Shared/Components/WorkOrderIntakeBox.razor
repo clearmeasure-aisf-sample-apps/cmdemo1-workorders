@@ -1,0 +1,99 @@
+@inherits AppComponentBase
+@using ClearMeasure.Bootcamp.Core.FeatureFlags
+@using ClearMeasure.Bootcamp.Core.Model.Intake
+@using ClearMeasure.Bootcamp.LlmGateway
+@using ClearMeasure.Bootcamp.UI.Shared.Services
+@using Microsoft.Extensions.Logging
+
+@if (_available)
+{
+    <div class="form-group intake-box" data-testid="@nameof(Elements.IntakeBox)">
+        <label class="form-label" for="work-order-intake-input">Describe the problem</label>
+        <div class="control-row">
+            <textarea id="work-order-intake-input"
+                      data-testid="@nameof(Elements.IntakeInput)"
+                      class="form-control input-textarea"
+                      rows="2"
+                      maxlength="@WorkOrderIntakeQueryHandler.MaxRequestChars"
+                      placeholder="e.g. The sink in room 12 is leaking, please fix by Friday and ask Nick"
+                      @bind="_text" @bind:event="oninput"></textarea>
+            <button type="button"
+                    data-testid="@nameof(Elements.IntakeButton)"
+                    class="btn-app btn-app--primary"
+                    disabled="@(_isParsing || string.IsNullOrWhiteSpace(_text))"
+                    @onclick="ParseAsync">
+                @(_isParsing ? "Reading..." : "Fill the form")
+            </button>
+        </div>
+        @if (_result is { } result)
+        {
+            <div class="intake-result" role="status" data-testid="@nameof(Elements.IntakeStatus)">
+                @result.Message
+                <span class="intake-latency" data-testid="@nameof(Elements.IntakeLatency)">@result.LatencyText</span>
+            </div>
+        }
+    </div>
+}
+
+@code {
+    [Inject] private IFeatureFlags FeatureFlags { get; set; } = null!;
+
+    /// <summary>Called with the parsed draft, to pre-fill the form.</summary>
+    [Parameter] public EventCallback<WorkOrderIntakeDraft> OnDraft { get; set; }
+
+    private bool _available;
+    private bool _isParsing;
+    private string _text = "";
+    private IntakeOutcome? _result;
+
+    protected override async Task OnInitializedAsync() => _available = await IsAvailableAsync();
+
+    private async Task<bool> IsAvailableAsync()
+    {
+        try
+        {
+            return await FeatureFlags.IsEnabledAsync(FeatureFlagNames.AiAssistant)
+                   && await Bus.Send(new WorkOrderIntakeAvailableQuery());
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            Logger.LogInformation(ex, "The intake parser is not available.");
+            return false;
+        }
+    }
+
+    private async Task ParseAsync()
+    {
+        _isParsing = true;
+        var started = System.Diagnostics.Stopwatch.GetTimestamp();
+        var draft = await TryParseAsync(_text);
+        _result = IntakeOutcome.For(draft, System.Diagnostics.Stopwatch.GetElapsedTime(started));
+        _isParsing = false;
+        if (draft is not null)
+        {
+            await OnDraft.InvokeAsync(draft);
+        }
+    }
+
+    private async Task<WorkOrderIntakeDraft?> TryParseAsync(string text)
+    {
+        try
+        {
+            return (await Bus.Send(new WorkOrderIntakeQuery(text))).Draft;
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            Logger.LogWarning(ex, "The intake parser failed.");
+            return null;
+        }
+    }
+
+    public enum Elements
+    {
+        IntakeBox,
+        IntakeInput,
+        IntakeButton,
+        IntakeStatus,
+        IntakeLatency
+    }
+}
