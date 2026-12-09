@@ -317,6 +317,13 @@
       ]
     },
     {
+      "class": "ClearMeasure.Bootcamp.AcceptanceTests.WorkOrders.WorkOrderCommentsTests",
+      "pages": [
+        "src/UI.Shared/Pages/WorkOrderManage.razor",
+        "src/UI.Shared/Pages/WorkOrderSearch.razor"
+      ]
+    },
+    {
       "class": "ClearMeasure.Bootcamp.AcceptanceTests.WorkOrders.WorkOrderCompleteTests",
       "pages": [
         "src/UI.Shared/Pages/WorkOrderManage.razor",
@@ -679,6 +686,12 @@
     },
     {
       "path": "src/UI.Shared/Components/WorkOrderChat.razor",
+      "pages": [
+        "src/UI.Shared/Pages/WorkOrderManage.razor"
+      ]
+    },
+    {
+      "path": "src/UI.Shared/Components/WorkOrderComments.razor",
       "pages": [
         "src/UI.Shared/Pages/WorkOrderManage.razor"
       ]
