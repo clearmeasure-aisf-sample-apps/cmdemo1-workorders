@@ -52,6 +52,21 @@
     "IsEvent": false
   },
   {
+    "TypeName": "ClearMeasure.Bootcamp.Core.Model.StateCommands.CloneWorkOrderCommand, ClearMeasure.Bootcamp.Core",
+    "Properties": [
+      {
+        "Name": "CreatorId",
+        "TypeName": "System.Guid, System.Private.CoreLib"
+      },
+      {
+        "Name": "SourceWorkOrderId",
+        "TypeName": "System.Guid, System.Private.CoreLib"
+      }
+    ],
+    "IsRequest": true,
+    "IsEvent": false
+  },
+  {
     "TypeName": "ClearMeasure.Bootcamp.Core.Model.StateCommands.CreateDatedWorkOrdersCommand, ClearMeasure.Bootcamp.Core",
     "Properties": [
       {
@@ -562,6 +577,10 @@
       {
         "Name": "StatusKey",
         "TypeName": "System.String, System.Private.CoreLib"
+      },
+      {
+        "Name": "Take",
+        "TypeName": "System.Nullable\u00601[[System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]], System.Private.CoreLib"
       },
       {
         "Name": "WaitingOnVendorOnly",

@@ -60,6 +60,15 @@
       "longestArmSeconds": 16.4
     },
     {
+      "name": "ClearMeasure.Bootcamp.AcceptanceTests.WorkOrders.WorkOrderCloneTests",
+      "shard": 1,
+      "tests": 1,
+      "x64Seconds": 20,
+      "armSeconds": 20,
+      "longestX64Seconds": 20,
+      "longestArmSeconds": 20
+    },
+    {
       "name": "ClearMeasure.Bootcamp.AcceptanceTests.WorkOrders.WorkOrderSaveDraftTests",
       "shard": 1,
       "tests": 6,

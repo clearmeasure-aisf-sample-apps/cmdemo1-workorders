@@ -1,0 +1,52 @@
+@using ClearMeasure.Bootcamp.Core.Model.StateCommands
+@using ClearMeasure.Bootcamp.UI.Shared.Pages
+@inherits AppComponentBase
+@inject NavigationManager Navigation
+
+<button type="button" data-testid="@WorkOrderManage.Elements.CloneWorkOrder" class="btn-app btn-app--secondary"
+        disabled="@_isCloning" @onclick="CloneAsync">
+    <i class="bi bi-files" aria-hidden="true"></i>
+    Clone
+</button>
+@if (!string.IsNullOrEmpty(_error))
+{
+    <span role="alert" class="text-danger" data-testid="@WorkOrderManage.Elements.CloneWorkOrderError">@_error</span>
+}
+
+@code {
+    private bool _isCloning;
+    private string? _error;
+
+    /// <summary>The work order to clone.</summary>
+    [Parameter] public Guid SourceWorkOrderId { get; set; }
+
+    /// <summary>The employee who becomes the creator of the new Draft.</summary>
+    [Parameter] public Guid CreatorId { get; set; }
+
+    /// <summary>Clones the work order, then opens the new Draft's manage page.</summary>
+    private async Task CloneAsync()
+    {
+        if (_isCloning)
+        {
+            return;
+        }
+
+        _isCloning = true;
+        _error = null;
+        try
+        {
+            var result = await Bus.Send(new CloneWorkOrderCommand(SourceWorkOrderId, CreatorId));
+            if (result.Success)
+            {
+                Navigation.NavigateTo($"/workorder/manage/{result.WorkOrder!.Number}?mode=Edit");
+                return;
+            }
+
+            _error = result.Message;
+        }
+        finally
+        {
+            _isCloning = false;
+        }
+    }
+}
