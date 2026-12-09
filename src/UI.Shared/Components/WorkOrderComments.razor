@@ -1,0 +1,81 @@
+@using ClearMeasure.Bootcamp.Core.Model
+@using ClearMeasure.Bootcamp.Core.Model.FieldRules
+@using ClearMeasure.Bootcamp.Core.Model.StateCommands
+@using ClearMeasure.Bootcamp.UI.Shared.Pages
+@inject TimeProvider Clock
+
+@if (WorkOrderId != Guid.Empty)
+{
+    <div class="comments-section token-card" data-testid="@WorkOrderManage.Elements.CommentsSection">
+        <h2 id="comments-title" class="card-title">Comments</h2>
+        @if (Comments.Length == 0)
+        {
+            <p class="text-muted" data-testid="@WorkOrderManage.Elements.CommentEmpty">No comments yet.</p>
+        }
+        else
+        {
+            <ul class="comments-list">
+                @foreach (var comment in Comments)
+                {
+                    <li data-testid="@WorkOrderManage.Elements.CommentRow">
+                        <div class="comment-meta">
+                            <span class="comment-author" data-testid="@WorkOrderManage.Elements.CommentAuthor">@comment.Author?.GetFullName()</span>
+                            <span class="comment-date" data-testid="@WorkOrderManage.Elements.CommentDate" title="@comment.CreatedDate">@RelativeTimeFormatter.Format(comment.CreatedDate, Clock)</span>
+                        </div>
+                        <div class="comment-text" data-testid="@WorkOrderManage.Elements.CommentText">@comment.Text</div>
+                    </li>
+                }
+            </ul>
+        }
+        @if (CurrentUser is not null)
+        {
+            <div class="form-group">
+                <label for="CommentInput" class="form-label">Add a comment</label>
+                <InputTextArea id="CommentInput" data-testid="@WorkOrderManage.Elements.CommentInput" @bind-Value="_newCommentText" class="form-control input-textarea" maxlength="@WorkOrderCommentRule.MaxLength" />
+                @if (_addError is not null)
+                {
+                    <div role="alert" class="text-danger" data-testid="@WorkOrderManage.Elements.CommentAddError">@_addError</div>
+                }
+                <button type="button" class="btn-app btn-app--primary" data-testid="@WorkOrderManage.Elements.CommentAdd" disabled="@_submitting" @onclick="AddAsync">Add comment</button>
+            </div>
+        }
+    </div>
+}
+
+@code {
+    private string _newCommentText = string.Empty;
+    private string? _addError;
+    private bool _submitting;
+
+    /// <summary>The work order's comments, oldest first; the section is hidden until a work order is loaded.</summary>
+    [Parameter, EditorRequired] public WorkOrderComment[] Comments { get; set; } = [];
+
+    [Parameter, EditorRequired] public Guid WorkOrderId { get; set; }
+
+    /// <summary>The signed-in user, or null when the add box should stay hidden.</summary>
+    [Parameter] public Employee? CurrentUser { get; set; }
+
+    /// <summary>Raised after a comment was added, so the page reloads the thread.</summary>
+    [Parameter] public EventCallback CommentsChanged { get; set; }
+
+    private async Task AddAsync()
+    {
+        _addError = WorkOrderCommentRule.Validate(_newCommentText);
+        if (_addError is not null)
+        {
+            return;
+        }
+
+        _submitting = true;
+        try
+        {
+            await Bus.Send(new AddWorkOrderCommentCommand(WorkOrderId, CurrentUser!.Id, _newCommentText));
+            _newCommentText = string.Empty;
+            await CommentsChanged.InvokeAsync();
+        }
+        finally
+        {
+            _submitting = false;
+        }
+    }
+}

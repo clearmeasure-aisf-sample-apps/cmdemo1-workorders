@@ -29,6 +29,9 @@ public sealed record WorkOrderManageFlags
     /// <summary>Gets whether attachments are loaded and displayed.</summary>
     public bool WorkOrderAttachments { get; private init; }
 
+    /// <summary>Gets whether the comments thread is loaded and displayed.</summary>
+    public bool WorkOrderComments { get; private init; }
+
     /// <summary>Gets whether voice dictation buttons are displayed and initialized.</summary>
     public bool VoiceDictation { get; private init; }
 
@@ -50,6 +53,7 @@ public sealed record WorkOrderManageFlags
         WorkOrderPrint = await featureFlags.IsEnabledAsync(FeatureFlagNames.WorkOrderPrint),
         StatusHistory = await featureFlags.IsEnabledAsync(FeatureFlagNames.StatusHistory),
         WorkOrderAttachments = await featureFlags.IsEnabledAsync(FeatureFlagNames.WorkOrderAttachments),
+        WorkOrderComments = await featureFlags.IsEnabledAsync(FeatureFlagNames.WorkOrderComments),
         VoiceDictation = await featureFlags.IsEnabledAsync(FeatureFlagNames.VoiceDictation),
         SpeechReadAloud = await featureFlags.IsEnabledAsync(FeatureFlagNames.SpeechReadAloud),
         WaitingOnVendor = await featureFlags.IsEnabledAsync(FeatureFlagNames.WaitingOnVendor),

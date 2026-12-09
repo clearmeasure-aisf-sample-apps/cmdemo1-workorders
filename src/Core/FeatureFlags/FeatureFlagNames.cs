@@ -27,6 +27,9 @@ public static class FeatureFlagNames
     /// <summary>When enabled, work order status change history is displayed and queried.</summary>
     public const string StatusHistory = "status-history";
 
+    /// <summary>When enabled, the work order comments thread is displayed, queried, and added to from the manage page.</summary>
+    public const string WorkOrderComments = "work-order-comments";
+
     /// <summary>When enabled, the sidebar SLA health card is displayed and queried.</summary>
     public const string SlaHealthCard = "sla-health-card";
 

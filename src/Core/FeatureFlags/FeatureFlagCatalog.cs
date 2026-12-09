@@ -17,6 +17,7 @@ public static class FeatureFlagCatalog
         new(FeatureFlagNames.BoardView, DefaultEnabled: true),
         new(FeatureFlagNames.WorkOrderPrint, DefaultEnabled: true),
         new(FeatureFlagNames.StatusHistory, DefaultEnabled: true),
+        new(FeatureFlagNames.WorkOrderComments, DefaultEnabled: true),
         new(FeatureFlagNames.SlaHealthCard, DefaultEnabled: true),
         new(FeatureFlagNames.Reports, DefaultEnabled: true),
         new(FeatureFlagNames.NotificationsPanel, DefaultEnabled: true),
