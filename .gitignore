@@ -371,3 +371,5 @@ private-build.json
 # cmdemo1 pipeline standard: std-ci checks the standard out here
 .std/
 TestResults/
+src/UI/Server/wwwroot/
+

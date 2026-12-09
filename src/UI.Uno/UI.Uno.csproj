@@ -1,0 +1,38 @@
+<Project Sdk="Uno.Sdk/7.0.22">
+
+  <PropertyGroup>
+    <TargetFrameworks>net10.0-browserwasm</TargetFrameworks>
+    <OutputType>Exe</OutputType>
+    <UnoSingleProject>true</UnoSingleProject>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>ClearMeasure.Bootcamp.$(MSBuildProjectName)</AssemblyName>
+    <RootNamespace>ClearMeasure.Bootcamp.$(MSBuildProjectName.Replace(" ", "_"))</RootNamespace>
+    <Configurations>Debug;Release;exclude-maui.slnf</Configurations>
+    <ApplicationTitle>.NET Conf Work Orders</ApplicationTitle>
+    <ApplicationId>com.clearmeasure.workorders</ApplicationId>
+    <UnoFeatures>Material;Toolkit;Extensions;Mvux;Hosting;Http;Navigation;Authentication;Configuration;Serialization;Logging</UnoFeatures>
+    <IsUiAutomationMappingEnabled>true</IsUiAutomationMappingEnabled>
+    <JsonSerializerIsReflectionEnabledByDefault>true</JsonSerializerIsReflectionEnabledByDefault>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- Uno.Sdk generated XAML/MVUX sources and WinUI interop emit platform-specific analyzer hints -->
+    <NoWarn>$(NoWarn);Uno0001;CS1591;CA1416;IL2026</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <UnoSplashScreen Include="Assets\Splash\splash_screen.svg" BaseSize="128,128" BackgroundColor="#1E3A8A" />
+    <EmbeddedResource Include="WasmScripts\appInterop.js" />
+    <EmbeddedResource Include="WasmScripts\AppManifest.js" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MediatR" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Core\Core.csproj" />
+    <ProjectReference Include="..\LlmGateway\LlmGateway.csproj" />
+    <ProjectReference Include="..\UI.Shared\UI.Shared.csproj" />
+  </ItemGroup>
+
+</Project>

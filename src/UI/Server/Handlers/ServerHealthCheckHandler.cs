@@ -1,4 +1,4 @@
-using ClearMeasure.Bootcamp.UI.Client.HealthChecks;
+using ClearMeasure.Bootcamp.UI.Shared.Remoting;
 using MediatR;
 
 namespace ClearMeasure.Bootcamp.UI.Server.Handlers;

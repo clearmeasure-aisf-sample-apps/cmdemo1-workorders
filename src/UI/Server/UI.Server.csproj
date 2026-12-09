@@ -22,7 +22,6 @@
 		<PackageReference Include="Google.Protobuf" />
 		<PackageReference Include="Grpc.AspNetCore" />
 		<PackageReference Include="Lamar.Microsoft.DependencyInjection" />
-		<PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.Server" />
 		<PackageReference Include="ModelContextProtocol" />
 		<PackageReference Include="ModelContextProtocol.AspNetCore" />
 		<PackageReference Include="NServiceBus.Extensions.Hosting" />
@@ -38,13 +37,47 @@
 		<ProjectReference Include="..\..\DataAccess\DataAccess.csproj" />
 		<ProjectReference Include="..\..\LlmGateway\LlmGateway.csproj" />
 		<ProjectReference Include="..\..\McpServer\McpServer.csproj" />
-		<ProjectReference Include="..\Client\UI.Client.csproj" />
 		<ProjectReference Include="..\Api\UI.Api.csproj" />
 		<ProjectReference Include="..\..\UI.Shared\UI.Shared.csproj" />
 	</ItemGroup>
 
+	<ItemGroup>
+		<Using Include="NServiceBus" />
+	</ItemGroup>
 
-  <ItemGroup>
-    <Using Include="NServiceBus" />
-  </ItemGroup>
+	<PropertyGroup>
+		<UnoClientProject>..\..\UI.Uno\UI.Uno.csproj</UnoClientProject>
+		<UnoWasmWwwRoot>..\..\UI.Uno\bin\$(Configuration)\net10.0-browserwasm\wwwroot\</UnoWasmWwwRoot>
+	</PropertyGroup>
+
+	<Target Name="SyncUnoWasmAssets" AfterTargets="Build" Condition="'$(SkipUnoWasmSync)' != 'true'">
+		<MSBuild Projects="$(UnoClientProject)"
+		         Targets="Build"
+		         Properties="Configuration=$(Configuration);TargetFramework=net10.0-browserwasm"
+		         Condition="!Exists('$(UnoWasmWwwRoot)index.html')" />
+		<ItemGroup>
+			<_UnoWasmFiles Include="$(UnoWasmWwwRoot)**\*" Condition="Exists('$(UnoWasmWwwRoot)')" />
+		</ItemGroup>
+		<Copy SourceFiles="@(_UnoWasmFiles)"
+		      DestinationFiles="@(_UnoWasmFiles->'$(MSBuildProjectDirectory)\wwwroot\%(RecursiveDir)%(Filename)%(Extension)')"
+		      SkipUnchangedFiles="true"
+		      Condition="'@(_UnoWasmFiles)' != ''" />
+	</Target>
+
+	<Target Name="PublishUnoWasmAssets" AfterTargets="Publish" Condition="'$(SkipUnoWasmSync)' != 'true'">
+		<MSBuild Projects="$(UnoClientProject)"
+		         Targets="Publish"
+		         Properties="Configuration=$(Configuration);TargetFramework=net10.0-browserwasm" />
+		<PropertyGroup>
+			<_UnoPublishWwwRoot>..\..\UI.Uno\bin\$(Configuration)\net10.0-browserwasm\publish\wwwroot\</_UnoPublishWwwRoot>
+		</PropertyGroup>
+		<ItemGroup>
+			<_UnoPublishedFiles Include="$(_UnoPublishWwwRoot)**\*" Condition="Exists('$(_UnoPublishWwwRoot)')" />
+		</ItemGroup>
+		<Copy SourceFiles="@(_UnoPublishedFiles)"
+		      DestinationFiles="@(_UnoPublishedFiles->'$(PublishDir)wwwroot\%(RecursiveDir)%(Filename)%(Extension)')"
+		      SkipUnchangedFiles="true"
+		      Condition="'@(_UnoPublishedFiles)' != ''" />
+	</Target>
+
 </Project>

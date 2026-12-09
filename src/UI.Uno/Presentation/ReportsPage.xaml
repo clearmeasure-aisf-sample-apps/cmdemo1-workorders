@@ -1,0 +1,32 @@
+<UserControl x:Class="ClearMeasure.Bootcamp.UI.Uno.Presentation.ReportsPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <StackPanel Padding="24" Spacing="20" MaxWidth="1120">
+    <Grid ColumnSpacing="12">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="Auto" />
+      </Grid.ColumnDefinitions>
+      <StackPanel Spacing="4">
+        <TextBlock Text="Reports"
+                   AutomationProperties.AutomationId="ReportsTitle"
+                   Style="{StaticResource HeadlineMedium}" />
+        <TextBlock Text="Facility work order figures in one place."
+                   AutomationProperties.AutomationId="ReportsSubtitle"
+                   Style="{StaticResource BodyMedium}"
+                   Foreground="{ThemeResource OnSurfaceVariantBrush}" />
+      </StackPanel>
+      <Button x:Name="ExportButton"
+              Grid.Column="1"
+              Content="Download CSV"
+              AutomationProperties.AutomationId="ExportButton"
+              Style="{StaticResource OutlinedButtonStyle}"
+              Visibility="Collapsed"
+              IsEnabled="False"
+              Click="OnExportClick" />
+    </Grid>
+
+    <TextBlock x:Name="StatusText" Text="Loading..." />
+    <StackPanel x:Name="CardsPanel" Spacing="16" Visibility="Collapsed" />
+  </StackPanel>
+</UserControl>

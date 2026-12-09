@@ -1,0 +1,15 @@
+<UserControl x:Class="ClearMeasure.Bootcamp.UI.Uno.Presentation.BuildingsPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <StackPanel Padding="24" Spacing="16" MaxWidth="1040">
+    <StackPanel Spacing="4">
+      <TextBlock Text="Buildings &amp; Rooms" Style="{StaticResource HeadlineMedium}" />
+      <TextBlock Text="Work orders by facility and location."
+                 Style="{StaticResource BodyMedium}"
+                 Foreground="{ThemeResource OnSurfaceVariantBrush}" />
+    </StackPanel>
+
+    <TextBlock x:Name="StatusText" Text="Loading..." Style="{StaticResource BodyMedium}" />
+    <StackPanel x:Name="BuildingsPanel" Spacing="16" />
+  </StackPanel>
+</UserControl>

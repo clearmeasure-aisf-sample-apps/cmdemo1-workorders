@@ -11,3 +11,5 @@ System.Security.Cryptography.Pkcs | Security pin, not a new capability: Microsof
 FsCheck | Transitive dependency of FsCheck.NUnit for the property-based tests of the WorkOrder state machine (src/UnitTests/Core/Model/PropertyBased), requested by the owner for the verification-techniques examples
 FsCheck.NUnit | Property-based tests for the WorkOrder state machine (src/UnitTests/Core/Model/PropertyBased), requested by the owner for the verification-techniques examples
 BenchmarkDotNet | Benchmark tests for hot paths (src/Benchmarks), requested by the owner for the verification-techniques examples
+Uno.Sdk | Uno Platform 7.0 single-project SDK (Material, Toolkit, Extensions, MVUX, Hosting, Http, Authentication, Navigation) replacing Blazor WebAssembly UI tier, explicitly approved by Jeffrey Palermo for the Uno migration spike
+

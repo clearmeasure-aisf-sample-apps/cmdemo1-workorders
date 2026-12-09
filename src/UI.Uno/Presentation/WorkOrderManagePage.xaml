@@ -1,0 +1,188 @@
+<UserControl x:Class="ClearMeasure.Bootcamp.UI.Uno.Presentation.WorkOrderManagePage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <StackPanel Padding="24" Spacing="16" MaxWidth="960">
+    <Grid ColumnSpacing="12">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="Auto" />
+      </Grid.ColumnDefinitions>
+      <StackPanel Spacing="4">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <TextBlock Text="Work Order #"
+                     AutomationProperties.AutomationId="ManageHeadingTooltip"
+                     ToolTipService.ToolTip="Create or edit a work order"
+                     Style="{StaticResource HeadlineMedium}" />
+          <TextBlock x:Name="WorkOrderNumberText"
+                     AutomationProperties.AutomationId="WorkOrderNumber"
+                     Style="{StaticResource HeadlineMedium}" />
+        </StackPanel>
+        <TextBlock Text="Fields marked with * are required."
+                   AutomationProperties.AutomationId="RequiredFieldsNote"
+                   Style="{StaticResource BodyMedium}"
+                   Foreground="{ThemeResource OnSurfaceVariantBrush}" />
+      </StackPanel>
+      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+        <TextBlock x:Name="StatusText"
+                   AutomationProperties.AutomationId="Status"
+                   VerticalAlignment="Center"
+                   FontWeight="SemiBold" />
+        <Button x:Name="CopyNumberButton"
+                Content="Copy #"
+                AutomationProperties.AutomationId="CopyWorkOrderNumber"
+                Style="{StaticResource OutlinedButtonStyle}"
+                Visibility="Collapsed"
+                Click="OnCopyNumberClick" />
+        <Button x:Name="PrintLinkButton"
+                Content="Print"
+                AutomationProperties.AutomationId="PrintLink"
+                Style="{StaticResource OutlinedButtonStyle}"
+                Visibility="Collapsed"
+                Click="OnPrintClick" />
+      </StackPanel>
+    </Grid>
+
+    <Border x:Name="IntakeHost"
+            Background="{ThemeResource SurfaceBrush}"
+            BorderBrush="{ThemeResource OutlineBrush}"
+            BorderThickness="1"
+            CornerRadius="12"
+            Padding="16"
+            Visibility="Collapsed" />
+
+    <Border Background="{ThemeResource SurfaceBrush}"
+            BorderBrush="{ThemeResource OutlineBrush}"
+            BorderThickness="1"
+            CornerRadius="12"
+            Padding="20">
+      <StackPanel Spacing="12">
+        <StackPanel Orientation="Horizontal" Spacing="24">
+          <StackPanel Spacing="4">
+            <TextBlock Text="Creator" Style="{StaticResource LabelMedium}" />
+            <TextBlock x:Name="CreatorText" />
+          </StackPanel>
+          <StackPanel Spacing="4" MinWidth="260">
+            <ComboBox x:Name="AssigneeCombo"
+                      Header="Assigned To"
+                      AutomationProperties.AutomationId="Assignee"
+                      HorizontalAlignment="Stretch"
+                      SelectionChanged="OnAssigneeChanged" />
+            <TextBlock x:Name="AssigneeReadOnlyText"
+                       AutomationProperties.AutomationId="AssigneeFullName"
+                       Visibility="Collapsed" />
+          </StackPanel>
+        </StackPanel>
+
+        <StackPanel Spacing="4">
+          <Grid ColumnSpacing="8">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBox x:Name="TitleTextBox"
+                     Header="Title *"
+                     AutomationProperties.AutomationId="Title"
+                     TextChanged="OnTitleChanged" />
+            <Button x:Name="SpeakTitleButton"
+                    Grid.Column="1"
+                    Content="Speak"
+                    VerticalAlignment="Bottom"
+                    AutomationProperties.AutomationId="SpeakTitle"
+                    Visibility="Collapsed"
+                    Click="OnSpeakTitleClick" />
+          </Grid>
+          <TextBlock x:Name="TitleCharCountText"
+                     AutomationProperties.AutomationId="TitleCharCount"
+                     Style="{StaticResource BodySmall}"
+                     Foreground="{ThemeResource OnSurfaceVariantBrush}" />
+        </StackPanel>
+
+        <StackPanel Spacing="4">
+          <Grid ColumnSpacing="8">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBox x:Name="DescriptionTextBox"
+                     Header="Description *"
+                     AcceptsReturn="True"
+                     TextWrapping="Wrap"
+                     MinHeight="88"
+                     AutomationProperties.AutomationId="Description"
+                     TextChanged="OnDescriptionChanged" />
+            <Button x:Name="SpeakDescriptionButton"
+                    Grid.Column="1"
+                    Content="Speak"
+                    VerticalAlignment="Bottom"
+                    AutomationProperties.AutomationId="SpeakDescription"
+                    Visibility="Collapsed"
+                    Click="OnSpeakDescriptionClick" />
+          </Grid>
+          <TextBlock x:Name="DescriptionCharCountText"
+                     AutomationProperties.AutomationId="DescriptionCharCount"
+                     Style="{StaticResource BodySmall}"
+                     Foreground="{ThemeResource OnSurfaceVariantBrush}" />
+        </StackPanel>
+
+        <TextBox x:Name="InstructionsTextBox"
+                 Header="Risks"
+                 AcceptsReturn="True"
+                 TextWrapping="Wrap"
+                 MinHeight="64"
+                 AutomationProperties.AutomationId="Instructions" />
+
+        <StackPanel Orientation="Horizontal" Spacing="12">
+          <ComboBox x:Name="PriorityCombo" Header="Priority" Width="150" AutomationProperties.AutomationId="Priority" />
+          <TextBox x:Name="BuildingTextBox" Header="Building" Width="180" AutomationProperties.AutomationId="Building" />
+          <TextBox x:Name="FloorTextBox" Header="Floor" Width="120" AutomationProperties.AutomationId="Floor" />
+          <TextBox x:Name="RoomTextBox" Header="Room" Width="160" AutomationProperties.AutomationId="RoomNumber" />
+        </StackPanel>
+
+        <StackPanel Orientation="Horizontal" Spacing="24">
+          <StackPanel Spacing="2">
+            <TextBlock Text="Created Date" Style="{StaticResource LabelMedium}" />
+            <TextBlock x:Name="CreatedDateText" AutomationProperties.AutomationId="CreatedDate" />
+            <TextBlock x:Name="CreatedRelativeText" AutomationProperties.AutomationId="CreatedRelativeTime" Style="{StaticResource BodySmall}" />
+          </StackPanel>
+          <StackPanel Spacing="2">
+            <TextBlock Text="Assigned Date" Style="{StaticResource LabelMedium}" />
+            <TextBlock x:Name="AssignedDateText" AutomationProperties.AutomationId="AssignedDate" />
+          </StackPanel>
+          <StackPanel Spacing="2">
+            <TextBlock Text="Completed Date" Style="{StaticResource LabelMedium}" />
+            <TextBlock x:Name="CompletedDateText" AutomationProperties.AutomationId="CompletedDate" />
+          </StackPanel>
+          <StackPanel Spacing="2">
+            <TextBox x:Name="DueDateTextBox"
+                     Header="Due Date (YYYY-MM-DD)"
+                     Width="180"
+                     AutomationProperties.AutomationId="DueDate" />
+            <TextBlock x:Name="DueDateDisplayText" AutomationProperties.AutomationId="DueDateDisplay" Visibility="Collapsed" />
+            <TextBlock x:Name="DueDateValidationText" AutomationProperties.AutomationId="DueDateValidation" Foreground="{ThemeResource ErrorBrush}" Visibility="Collapsed" />
+          </StackPanel>
+        </StackPanel>
+
+        <StackPanel x:Name="SecondaryPanelsHost" Spacing="12" />
+      </StackPanel>
+    </Border>
+
+    <Border Background="{ThemeResource SurfaceBrush}"
+            BorderBrush="{ThemeResource OutlineBrush}"
+            BorderThickness="1"
+            CornerRadius="12"
+            Padding="16">
+      <StackPanel Spacing="10">
+        <TextBlock x:Name="ValidationErrorText" Foreground="{ThemeResource ErrorBrush}" Visibility="Collapsed" TextWrapping="Wrap" />
+        <TextBlock x:Name="ReadOnlyMessageText"
+                   Text="This work order is read-only for you at this time."
+                   AutomationProperties.AutomationId="ReadOnlyMessage"
+                   Visibility="Collapsed" />
+        <StackPanel x:Name="ShelveReasonPanel" Spacing="4" Visibility="Collapsed">
+          <TextBox x:Name="ShelveReasonTextBox" Header="Shelve reason *" AutomationProperties.AutomationId="ShelveReason" />
+          <TextBlock x:Name="ShelveReasonErrorText" AutomationProperties.AutomationId="ShelveReasonError" Foreground="{ThemeResource ErrorBrush}" Visibility="Collapsed" />
+        </StackPanel>
+        <StackPanel x:Name="CommandButtonsPanel" Orientation="Horizontal" Spacing="10" />
+      </StackPanel>
+    </Border>
+  </StackPanel>
+</UserControl>

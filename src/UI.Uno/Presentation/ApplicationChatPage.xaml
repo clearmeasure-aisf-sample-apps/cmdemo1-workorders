@@ -1,0 +1,66 @@
+<UserControl x:Class="ClearMeasure.Bootcamp.UI.Uno.Presentation.ApplicationChatPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <StackPanel Padding="24"
+              Spacing="16"
+              MaxWidth="960"
+              AutomationProperties.AutomationId="ChatShell">
+    <StackPanel Spacing="4">
+      <TextBlock Text="AI Agent"
+                 AutomationProperties.AutomationId="ChatHeadingTooltip"
+                 ToolTipService.ToolTip="Chat with the application assistant"
+                 Style="{StaticResource HeadlineMedium}" />
+      <TextBlock Text="Ask a question about the application."
+                 AutomationProperties.AutomationId="ChatHint"
+                 Style="{StaticResource BodyMedium}"
+                 Foreground="{ThemeResource OnSurfaceVariantBrush}" />
+    </StackPanel>
+
+    <TextBlock x:Name="UnavailableText"
+               Text="AI Assistant is unavailable."
+               AutomationProperties.AutomationId="ai-agent-unavailable"
+               Visibility="Collapsed" />
+
+    <Border x:Name="ChatCard"
+            Background="{ThemeResource SurfaceBrush}"
+            BorderBrush="{ThemeResource OutlineBrush}"
+            BorderThickness="1"
+            CornerRadius="12"
+            Padding="20"
+            AutomationProperties.AutomationId="ChatContainer">
+      <StackPanel Spacing="12">
+        <TextBlock x:Name="PlaceholderText"
+                   Text="Start a conversation with the AI Agent. Ask about work orders, employees, or anything else."
+                   Foreground="{ThemeResource OnSurfaceVariantBrush}" />
+
+        <StackPanel x:Name="HistoryPanel"
+                    AutomationProperties.AutomationId="ChatHistory"
+                    Spacing="8"
+                    Visibility="Collapsed" />
+
+        <TextBlock x:Name="LoadingText"
+                   Text="AI is thinking..."
+                   AutomationProperties.AutomationId="LoadingIndicator"
+                   Visibility="Collapsed" />
+
+        <Grid ColumnSpacing="8" AutomationProperties.AutomationId="ChatInputContainer">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+          </Grid.ColumnDefinitions>
+          <TextBox x:Name="ChatInputBox"
+                   PlaceholderText="Ask the AI agent a question..."
+                   AutomationProperties.AutomationId="ChatInput"
+                   AutomationProperties.Name="Ask the AI agent a question"
+                   KeyDown="OnInputKeyDown" />
+          <Button x:Name="SendButton"
+                  Grid.Column="1"
+                  Content="Send"
+                  AutomationProperties.AutomationId="SendButton"
+                  Style="{StaticResource FilledButtonStyle}"
+                  Click="OnSendClick" />
+        </Grid>
+      </StackPanel>
+    </Border>
+  </StackPanel>
+</UserControl>

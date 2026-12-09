@@ -13,6 +13,7 @@ using ClearMeasure.Bootcamp.UI.Server.Testing;
 using ClearMeasure.Bootcamp.UI.Server.TestSupport;
 using ChurchBulletin.ServiceDefaults;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Microsoft.AspNetCore.StaticFiles;
 
 namespace ClearMeasure.Bootcamp.UI.Server;
 
@@ -51,11 +52,7 @@ public static class ServerPipeline
                 ExceptionHandler = context => ProblemDetailsExceptionHandler.HandleAsync(context, app.Environment)
             }));
 
-        if (app.Environment.IsDevelopment())
-        {
-            app.UseWebAssemblyDebugging();
-        }
-        else if (!app.Environment.IsEnvironment("Testing"))
+        if (!app.Environment.IsDevelopment() && !app.Environment.IsEnvironment("Testing"))
         {
             app.UseExceptionHandler("/Error");
             app.UseHsts();
@@ -73,9 +70,40 @@ public static class ServerPipeline
 
         app.UseRequestDecompression();
         app.UseResponseCompression();
-        app.UseBlazorFrameworkFiles();
-        app.UseStaticFiles();
+        app.UseStaticFiles(BuildUnoStaticFileOptions());
         app.UseRouting();
+    }
+
+    private static StaticFileOptions BuildUnoStaticFileOptions()
+    {
+        var provider = new FileExtensionContentTypeProvider();
+        provider.Mappings[".wasm"] = "application/wasm";
+        provider.Mappings[".clr"] = "application/octet-stream";
+        provider.Mappings[".dat"] = "application/octet-stream";
+        provider.Mappings[".pdb"] = "application/octet-stream";
+        provider.Mappings[".blat"] = "application/octet-stream";
+        provider.Mappings[".icu"] = "application/octet-stream";
+        provider.Mappings[".dll"] = "application/octet-stream";
+        provider.Mappings[".mjs"] = "application/javascript";
+        provider.Mappings[".json"] = "application/json";
+        provider.Mappings[".woff"] = "font/woff";
+        provider.Mappings[".woff2"] = "font/woff2";
+        provider.Mappings[".ttf"] = "font/ttf";
+        return new StaticFileOptions
+        {
+            ContentTypeProvider = provider,
+            OnPrepareResponse = ApplyImmutableCacheHeaders
+        };
+    }
+
+    private static void ApplyImmutableCacheHeaders(StaticFileResponseContext context)
+    {
+        var path = context.Context.Request.Path.Value ?? string.Empty;
+        if (path.StartsWith("/package_", StringComparison.Ordinal)
+            || path.StartsWith("/_framework/", StringComparison.Ordinal))
+        {
+            context.Context.Response.Headers.CacheControl = "public, max-age=31536000, immutable";
+        }
     }
 
     private static void UseApiGuards(WebApplication app)

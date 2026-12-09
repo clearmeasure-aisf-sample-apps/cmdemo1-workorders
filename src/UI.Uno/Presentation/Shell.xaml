@@ -1,0 +1,201 @@
+<UserControl x:Class="ClearMeasure.Bootcamp.UI.Uno.Presentation.Shell"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:utu="using:Uno.Toolkit.UI"
+             Background="{ThemeResource BackgroundBrush}">
+  <Grid>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="*" />
+      <RowDefinition Height="Auto" />
+    </Grid.RowDefinitions>
+
+    <NavigationView x:Name="NavView"
+                    IsSettingsVisible="False"
+                    IsBackButtonVisible="Collapsed"
+                    PaneDisplayMode="Auto"
+                    CompactModeThresholdWidth="640"
+                    ExpandedModeThresholdWidth="960"
+                    OpenPaneLength="240"
+                    ItemInvoked="OnNavItemInvoked"
+                    SelectionChanged="OnNavSelectionChanged">
+      <NavigationView.PaneHeader>
+        <StackPanel Padding="16,12" Spacing="2">
+          <TextBlock Text="Kalahari Church" Style="{StaticResource TitleMedium}" />
+          <TextBlock Text="Work Orders Portal"
+                     AutomationProperties.AutomationId="BrandSubtitle"
+                     Style="{StaticResource BodySmall}"
+                     Foreground="{ThemeResource OnSurfaceVariantBrush}" />
+        </StackPanel>
+      </NavigationView.PaneHeader>
+
+      <NavigationView.PaneFooter>
+        <Border x:Name="SlaHealthHost" Padding="12,8" Visibility="Collapsed" />
+      </NavigationView.PaneFooter>
+
+      <Grid>
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto" />
+          <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Border Background="{ThemeResource SurfaceBrush}"
+                BorderBrush="{ThemeResource OutlineBrush}"
+                BorderThickness="0,0,0,1"
+                Padding="16,10">
+          <Grid ColumnSpacing="12">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+              <Button x:Name="NavRailToggleButton"
+                      AutomationProperties.AutomationId="NavRailToggle"
+                      AutomationProperties.Name="Toggle navigation"
+                      Style="{StaticResource IconButtonStyle}"
+                      Click="OnToggleNavPane">
+                <FontIcon Glyph="&#xE700;" FontSize="16" />
+              </Button>
+              <TextBlock x:Name="BreadcrumbsText"
+                         AutomationProperties.AutomationId="Breadcrumbs"
+                         Text="Home"
+                         VerticalAlignment="Center"
+                         Style="{StaticResource TitleSmall}" />
+            </StackPanel>
+
+            <TextBox x:Name="GlobalSearchInput"
+                     Grid.Column="1"
+                     MaxWidth="360"
+                     HorizontalAlignment="Center"
+                     PlaceholderText="Search work orders..."
+                     AutomationProperties.AutomationId="GlobalSearchInput"
+                     AutomationProperties.Name="Search work orders"
+                     Visibility="Collapsed"
+                     KeyDown="OnGlobalSearchKeyDown" />
+
+            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+              <Button x:Name="HelpButton"
+                      Content="?"
+                      AutomationProperties.AutomationId="HelpLink"
+                      AutomationProperties.Name="Help"
+                      Style="{StaticResource OutlinedButtonStyle}"
+                      Visibility="Collapsed"
+                      Click="OnHelpClick" />
+
+              <Button x:Name="DarkModeButton"
+                      Content="Theme"
+                      AutomationProperties.AutomationId="DarkModeToggle"
+                      AutomationProperties.Name="Switch to dark mode"
+                      Style="{StaticResource OutlinedButtonStyle}"
+                      Visibility="Collapsed"
+                      Click="OnDarkModeClick" />
+
+              <Button x:Name="NotificationsButton"
+                      AutomationProperties.AutomationId="NotificationsButton"
+                      AutomationProperties.Name="Notifications"
+                      Style="{StaticResource OutlinedButtonStyle}"
+                      Visibility="Collapsed"
+                      Click="OnNotificationsClick">
+                <StackPanel Orientation="Horizontal" Spacing="4">
+                  <TextBlock Text="Alerts" />
+                  <TextBlock x:Name="NotificationsBadgeText"
+                             AutomationProperties.AutomationId="NotificationsBadge"
+                             FontWeight="Bold" />
+                </StackPanel>
+                <Button.Flyout>
+                  <Flyout x:Name="NotificationsFlyout">
+                    <StackPanel x:Name="NotificationsContent" Width="320" Spacing="8" />
+                  </Flyout>
+                </Button.Flyout>
+              </Button>
+
+              <Button x:Name="LoginLinkButton"
+                      Content="Login"
+                      AutomationProperties.AutomationId="LoginLink"
+                      Style="{StaticResource FilledButtonStyle}"
+                      Click="OnLoginLinkClick" />
+
+              <Button x:Name="UserMenuButton"
+                      AutomationProperties.AutomationId="UserMenuToggle"
+                      Style="{StaticResource OutlinedButtonStyle}"
+                      Visibility="Collapsed">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <TextBlock x:Name="WelcomeText"
+                             AutomationProperties.AutomationId="WelcomeText"
+                             Visibility="Collapsed" />
+                  <TextBlock x:Name="UserFullNameText"
+                             AutomationProperties.AutomationId="UserFullName"
+                             FontWeight="SemiBold" />
+                  <TextBlock x:Name="UserRolesText"
+                             AutomationProperties.AutomationId="UserRoles"
+                             Foreground="{ThemeResource OnSurfaceVariantBrush}" />
+                </StackPanel>
+                <Button.Flyout>
+                  <Flyout x:Name="UserMenuFlyout">
+                    <StackPanel Spacing="8" MinWidth="180">
+                      <TextBlock x:Name="FlyoutWelcomeText" Style="{StaticResource BodyMedium}" />
+                      <Button Content="Logout"
+                              AutomationProperties.AutomationId="LogoutLink"
+                              Style="{StaticResource OutlinedButtonStyle}"
+                              HorizontalAlignment="Stretch"
+                              Click="OnLogoutClick" />
+                    </StackPanel>
+                  </Flyout>
+                </Button.Flyout>
+              </Button>
+            </StackPanel>
+          </Grid>
+        </Border>
+
+        <ScrollViewer x:Name="PageScrollViewer" Grid.Row="1">
+          <ContentControl x:Name="PageHost"
+                          HorizontalContentAlignment="Stretch"
+                          VerticalContentAlignment="Stretch" />
+        </ScrollViewer>
+      </Grid>
+    </NavigationView>
+
+    <Border x:Name="FooterBorder"
+            Grid.Row="1"
+            AutomationProperties.AutomationId="CopyrightFooter"
+            Background="{ThemeResource SurfaceBrush}"
+            BorderBrush="{ThemeResource OutlineBrush}"
+            BorderThickness="0,1,0,0"
+            Padding="16,8">
+      <Grid ColumnSpacing="12">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+          <TextBlock x:Name="CopyrightText" Style="{StaticResource BodySmall}" />
+          <TextBlock x:Name="FooterNoteText"
+                     AutomationProperties.AutomationId="FooterNote"
+                     Text="Facility requests are typically reviewed within one business day."
+                     Style="{StaticResource BodySmall}"
+                     Foreground="{ThemeResource OnSurfaceVariantBrush}" />
+          <HyperlinkButton x:Name="FooterHelpButton"
+                           Content="Help"
+                           AutomationProperties.AutomationId="FooterHelpLink"
+                           Visibility="Collapsed"
+                           Click="OnHelpClick" />
+        </StackPanel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+          <TextBlock x:Name="SoftwareVersionText"
+                     AutomationProperties.AutomationId="SoftwareVersion"
+                     Style="{StaticResource BodySmall}" />
+          <TextBlock x:Name="GitShaText"
+                     AutomationProperties.AutomationId="GitSha"
+                     Style="{StaticResource BodySmall}" />
+          <TextBlock x:Name="EnvironmentNameText"
+                     AutomationProperties.AutomationId="EnvironmentName"
+                     Style="{StaticResource BodySmall}" />
+          <HyperlinkButton Content="Back to top"
+                           AutomationProperties.AutomationId="BackToTop"
+                           Click="OnBackToTopClick" />
+        </StackPanel>
+      </Grid>
+    </Border>
+  </Grid>
+</UserControl>
