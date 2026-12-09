@@ -4,8 +4,6 @@ using ClearMeasure.Bootcamp.Core.Model.StateCommands;
 using ClearMeasure.Bootcamp.Core.Queries;
 using ClearMeasure.Bootcamp.Core.Services.Impl;
 using ClearMeasure.Bootcamp.UI.Shared.Models;
-using ClearMeasure.Bootcamp.UI.Shared.Pages;
-using Palermo.BlazorMvc;
 
 namespace ClearMeasure.Bootcamp.UI.Shared.Services;
 
@@ -22,7 +20,7 @@ public sealed record BulkActionOutcome(int Updated, int Skipped)
 /// Domain rules are unchanged: a row where the command is not valid for its state or the current user
 /// is skipped and counted.
 /// </summary>
-public class WorkOrderBulkActionService(IBus bus, IUiBus uiBus)
+public class WorkOrderBulkActionService(IBus bus, Action<WorkOrderChangedEvent>? onWorkOrderChanged = null)
 {
     private static readonly HashSet<string> ExcludedFromChangeStatus =
         [SaveDraftCommand.Name, DraftToAssignedCommand.Name, InProgressToAssignedCommand.Name];
@@ -129,7 +127,7 @@ public class WorkOrderBulkActionService(IBus bus, IUiBus uiBus)
         }
 
         var result = await bus.Send(command);
-        uiBus.Notify(new WorkOrderChangedEvent(result));
+        onWorkOrderChanged?.Invoke(new WorkOrderChangedEvent(result));
         return true;
     }
 }

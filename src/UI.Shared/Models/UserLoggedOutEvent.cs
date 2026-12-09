@@ -1,7 +1,4 @@
-// ReSharper disable NotAccessedPositionalProperty.Global -- UI bus event contract; listeners bind the positional members
-// ReSharper disable NotAccessedPositionalProperty.Local -- UI bus event contract; listeners bind the positional members
-using Palermo.BlazorMvc;
-
 namespace ClearMeasure.Bootcamp.UI.Shared.Models;
 
-public record UserLoggedOutEvent(string? Username) : IUiBusEvent;
+/// <summary>Raised in the client UI when a user signs out.</summary>
+public record UserLoggedOutEvent(string? Username);

@@ -1,0 +1,60 @@
+namespace ClearMeasure.Bootcamp.UI.Shared.Pages;
+
+/// <summary>Automation identifiers for the work order create and edit page.</summary>
+public static class WorkOrderManage
+{
+    /// <summary>Element automation IDs rendered by the work order manage page.</summary>
+    public enum Elements
+    {
+        Assignee,
+        Title,
+        AssigneeFullName,
+        RoomNumber,
+        Description,
+        Instructions,
+        AssignedDate,
+        CompletedDate,
+        CreatedDate,
+        CreatedRelativeTime,
+        DueDate,
+        DueDateValidation,
+        DueDateDisplay,
+        ReadOnlyMessage,
+        CommandButton,
+        WorkOrderNumber,
+        Status,
+        AttachmentsSection,
+        AttachmentRow,
+        AttachmentFileName,
+        AttachmentContentType,
+        AttachmentFileSize,
+        AttachmentUploadedBy,
+        AttachmentUploadedDate,
+        AttachmentRemove,
+        AttachmentRemoveConfirm,
+        AttachmentRemoveCancel,
+        AttachmentRemoveError,
+        SpeakTitle,
+        SpeakDescription,
+        DictateTitle,
+        DictateDescription,
+        DescriptionCharCount,
+        TitleCharCount,
+        RequiredFieldsNote,
+        ManageHeadingTooltip,
+        Priority,
+        Building,
+        Floor,
+        CopyWorkOrderNumber,
+        PrintLink,
+        StatusHistory,
+        StatusHistoryRow,
+        StatusHistoryDate,
+        StatusHistoryFromStatus,
+        StatusHistoryToStatus,
+        StatusHistoryChangedBy,
+        StatusHistoryReason,
+        ShelveReason,
+        ShelveReasonError
+    }
+}

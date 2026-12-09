@@ -1,5 +1,0 @@
-/* Bootstrap 5.1 sets .table { color: #212529 }, which is near-invisible on the dark-theme card
-   (axe color-contrast 1.06:1). Use the theme text token so both themes pass. */
-.status-history-section .table {
-    color: var(--color-text);
-}
