@@ -23,9 +23,9 @@ public partial class AppFooter
     private bool _aiAssistantEnabled;
 
     /// <summary>
-    /// Calendar year shown in the site copyright line (UTC, matches acceptance tests).
+    /// Year shown in the site copyright line (matches acceptance tests).
     /// </summary>
-    private int CopyrightYear => Clock.GetUtcNow().Year;
+    private int CopyrightYear => CopyrightNotice.Year(Clock);
 
     /// <summary>
     /// Informational version of the running entry assembly, e.g. "1.2.3+abc1234".
