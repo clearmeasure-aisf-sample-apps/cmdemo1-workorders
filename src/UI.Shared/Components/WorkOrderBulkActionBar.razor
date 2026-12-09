@@ -32,6 +32,20 @@
                 disabled="@string.IsNullOrEmpty(_verb)" @onclick="ChangeStatusAsync">Apply</button>
     </span>
 
+    <span class="bulk-group">
+        <label for="@Elements.BulkPrioritySelect" class="visually-hidden">Set priority of selected</label>
+        <select id="@Elements.BulkPrioritySelect" data-testid="@Elements.BulkPrioritySelect" class="bulk-select" @bind="_priority">
+            <option value="">Set priority…</option>
+            @foreach (var priority in PriorityOptions)
+            {
+                <option value="@priority">@priority</option>
+            }
+        </select>
+        <button type="button" class="bulk-button" data-testid="@Elements.BulkPriorityButton"
+                aria-label="Apply priority change to selected"
+                disabled="@string.IsNullOrEmpty(_priority)" @onclick="SetPriorityAsync">Apply</button>
+    </span>
+
     <span class="bulk-more">
         <button type="button" class="bulk-button bulk-more-button" data-testid="@Elements.BulkMoreButton"
                 aria-haspopup="menu" aria-expanded="@(_moreOpen ? "true" : "false")" aria-label="More bulk actions"
@@ -54,6 +68,7 @@
 @code {
     private string? _assignee;
     private string? _verb;
+    private string? _priority;
     private bool _moreOpen;
     private ElementReference _moreButton;
 
@@ -66,8 +81,12 @@
     /// <summary>Status verbs valid for at least one selected row (for example Begin, Complete).</summary>
     [Parameter] public IReadOnlyList<string> StatusOptions { get; set; } = [];
 
+    /// <summary>Priorities offered in the "Set priority…" select (Low, Medium, High).</summary>
+    [Parameter] public IReadOnlyList<string> PriorityOptions { get; set; } = [];
+
     [Parameter] public EventCallback<string> OnAssign { get; set; }
     [Parameter] public EventCallback<string> OnChangeStatus { get; set; }
+    [Parameter] public EventCallback<WorkOrderPriority> OnSetPriority { get; set; }
     [Parameter] public EventCallback OnExportSelected { get; set; }
     [Parameter] public EventCallback OnClearSelection { get; set; }
 
@@ -82,6 +101,8 @@
         BulkAssignButton,
         BulkChangeStatusSelect,
         BulkChangeStatusButton,
+        BulkPrioritySelect,
+        BulkPriorityButton,
         BulkMoreButton,
         BulkExportSelected,
         BulkClearSelection
@@ -90,6 +111,16 @@
     private Task AssignAsync() => OnAssign.InvokeAsync(_assignee);
 
     private Task ChangeStatusAsync() => OnChangeStatus.InvokeAsync(_verb);
+
+    private async Task SetPriorityAsync()
+    {
+        if (!Enum.TryParse<WorkOrderPriority>(_priority, out var priority))
+        {
+            return;
+        }
+
+        await OnSetPriority.InvokeAsync(priority);
+    }
 
     private Task ExportAsync()
     {

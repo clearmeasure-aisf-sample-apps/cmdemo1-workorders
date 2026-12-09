@@ -2,6 +2,7 @@ using ClearMeasure.Bootcamp.Core;
 using ClearMeasure.Bootcamp.Core.Model;
 using ClearMeasure.Bootcamp.Core.Model.StateCommands;
 using ClearMeasure.Bootcamp.Core.Queries;
+using ClearMeasure.Bootcamp.Core.Services;
 using ClearMeasure.Bootcamp.UI.Shared;
 using ClearMeasure.Bootcamp.UI.Shared.Pages;
 using ClearMeasure.Bootcamp.UI.Shared.Services;
@@ -121,6 +122,63 @@ public class WorkOrderBulkActionServiceTests
         outcome.ShouldBe(new BulkActionOutcome(0, 2));
         bus.BatchedReads.ShouldBe(1);
         bus.ByNumberReads.ShouldBe(0);
+        bus.Commands.ShouldBeEmpty();
+    }
+
+    [Test]
+    public async Task SetPriority_AllowableOrders_SendsSetPriorityForEach()
+    {
+        var bus = new StubCommandBus(
+            WorkOrderBuilder.For(Creator, WorkOrderStatus.Draft).WithId(Guid.NewGuid()).WithNumber("1").WithTitle("1").Build(),
+            WorkOrderBuilder.For(Creator, WorkOrderStatus.InProgress).WithId(Guid.NewGuid()).WithNumber("2").WithTitle("2").AssignedTo(Creator).Build());
+        var uiBus = new CountingUiBus();
+        var service = new WorkOrderBulkActionService(bus, uiBus);
+
+        var outcome = await service.SetPriorityAsync(["1", "2"], WorkOrderPriority.High, Creator);
+
+        outcome.ShouldBe(new BulkActionOutcome(2, 0));
+        bus.BatchedReads.ShouldBe(1);
+        bus.ByNumberReads.ShouldBe(0);
+        bus.Commands.OfType<SetPriorityCommand>().Select(c => c.Priority)
+            .ShouldBe([WorkOrderPriority.High, WorkOrderPriority.High]);
+        bus.Commands.Select(c => c.WorkOrder.Number).ShouldBe(["1", "2"]);
+        uiBus.Events.Count.ShouldBe(2);
+
+        // Executing the recorded command applies the priority without touching the status.
+        var command = bus.Commands.OfType<SetPriorityCommand>().Single(c => c.WorkOrder.Number == "2");
+        command.Execute(new StateCommandContext { CurrentDateTime = new DateTime(2026, 12, 9, 0, 0, 0, DateTimeKind.Utc) });
+        command.WorkOrder.Priority.ShouldBe(WorkOrderPriority.High);
+        command.WorkOrder.Status.ShouldBe(WorkOrderStatus.InProgress);
+    }
+
+    [Test]
+    public async Task SetPriority_TerminalAndUnknownOrders_Skipped()
+    {
+        var bus = new StubCommandBus(
+            WorkOrderBuilder.For(Creator, WorkOrderStatus.InProgress).WithId(Guid.NewGuid()).WithNumber("1").WithTitle("1").AssignedTo(Creator).Build(),
+            WorkOrderBuilder.For(Creator, WorkOrderStatus.Complete).WithId(Guid.NewGuid()).WithNumber("2").WithTitle("2").AssignedTo(Creator).Build(),
+            WorkOrderBuilder.For(Creator, WorkOrderStatus.Cancelled).WithId(Guid.NewGuid()).WithNumber("3").WithTitle("3").Build());
+        var service = new WorkOrderBulkActionService(bus, new CountingUiBus());
+
+        var outcome = await service.SetPriorityAsync(["1", "2", "3", "missing", ""], WorkOrderPriority.High, Creator);
+
+        outcome.ShouldBe(new BulkActionOutcome(1, 4));
+        outcome.Text.ShouldBe("1 updated, 4 skipped");
+        bus.BatchedReads.ShouldBe(1);
+        bus.ByNumberReads.ShouldBe(0);
+        bus.Commands.Select(c => c.WorkOrder.Number).ShouldBe(["1"]);
+    }
+
+    [Test]
+    public async Task SetPriority_NoNumbers_DoesNotRead()
+    {
+        var bus = new StubCommandBus();
+        var service = new WorkOrderBulkActionService(bus, new CountingUiBus());
+
+        var outcome = await service.SetPriorityAsync([], WorkOrderPriority.High, Creator);
+
+        outcome.ShouldBe(new BulkActionOutcome(0, 0));
+        bus.BatchedReads.ShouldBe(0);
         bus.Commands.ShouldBeEmpty();
     }
 

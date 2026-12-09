@@ -60,6 +60,43 @@ public class WorkOrderBulkActionService(IBus bus, IUiBus uiBus)
     public Task<BulkActionOutcome> ChangeStatusAsync(IEnumerable<string> numbers, string verb, Employee currentUser) =>
         ApplyAsync(numbers, new BulkStateChange(verb, currentUser, _ => { }));
 
+    /// <summary>
+    /// Sets <see cref="WorkOrder.Priority"/> on each work order through <see cref="SetPriorityCommand"/>.
+    /// Numbers that no longer resolve and orders in a terminal status (Complete, Cancelled) are
+    /// skipped and counted, never errors — the same validation style as the status verbs.
+    /// </summary>
+    public async Task<BulkActionOutcome> SetPriorityAsync(
+        IEnumerable<string> numbers, WorkOrderPriority priority, Employee currentUser)
+    {
+        var requested = numbers.ToArray();
+        var byNumber = await LoadByNumberAsync(requested);
+        var updated = 0;
+        var skipped = 0;
+        foreach (var number in requested)
+        {
+            if (!TryGetOrder(byNumber, number, out var order))
+            {
+                skipped++;
+                continue;
+            }
+
+            var command = new SetPriorityCommand(order, currentUser, priority);
+            if (!command.IsValid())
+            {
+                skipped++;
+                continue;
+            }
+
+#pragma warning disable CM0001
+            var result = await bus.Send(command);
+#pragma warning restore CM0001
+            uiBus.Notify(new WorkOrderChangedEvent(result));
+            updated++;
+        }
+
+        return new BulkActionOutcome(updated, skipped);
+    }
+
     private async Task<BulkActionOutcome> ApplyAsync(IEnumerable<string> numbers, BulkStateChange change)
     {
         var requested = numbers.ToArray();

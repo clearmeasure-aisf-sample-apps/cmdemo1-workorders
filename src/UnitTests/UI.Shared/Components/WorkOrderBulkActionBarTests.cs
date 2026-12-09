@@ -1,4 +1,5 @@
 using Bunit;
+using ClearMeasure.Bootcamp.Core.Model;
 using ClearMeasure.Bootcamp.UI.Shared.Components;
 using ClearMeasure.Bootcamp.UI.Shared.Pages;
 using Microsoft.AspNetCore.Components.Web;
@@ -69,6 +70,29 @@ public class WorkOrderBulkActionBarTests
         verb.ShouldBe("Cancel");
         component.FindAll("[data-testid='BulkChangeStatusSelect'] option").Select(o => o.TextContent)
             .ShouldBe(["Change status…", "Begin", "Cancel"]);
+    }
+
+    [Test]
+    public async Task PrioritySelect_OffersPriorities_AndRaisesSetPriorityWithChosenValue()
+    {
+        await using var ctx = new BunitContext();
+        WorkOrderPriority? set = null;
+        var component = ctx.Render<WorkOrderBulkActionBar>(p => p
+            .Add(c => c.SelectedCount, 2)
+            .Add(c => c.PriorityOptions, [.. Enum.GetNames<WorkOrderPriority>()])
+            .Add(c => c.OnSetPriority, value => set = value));
+
+        var select = component.Find("[data-testid='BulkPrioritySelect']");
+        var apply = component.Find("[data-testid='BulkPriorityButton']");
+        component.FindAll("[data-testid='BulkPrioritySelect'] option").Select(o => o.TextContent)
+            .ShouldBe(["Set priority…", "Low", "Medium", "High"]);
+        apply.HasAttribute("disabled").ShouldBeTrue();
+
+        await select.ChangeAsync(new() { Value = "High" });
+        apply.HasAttribute("disabled").ShouldBeFalse();
+        await apply.ClickAsync(new());
+
+        set.ShouldBe(WorkOrderPriority.High);
     }
 
     [Test]
