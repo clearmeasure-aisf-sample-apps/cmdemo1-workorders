@@ -1,5 +1,6 @@
 using ClearMeasure.Bootcamp.Core;
 using ClearMeasure.Bootcamp.Core.Model;
+using ClearMeasure.Bootcamp.Core.Model.FieldRules;
 using ClearMeasure.Bootcamp.Core.Model.StateCommands;
 using ClearMeasure.Bootcamp.DataAccess.Handlers;
 using ClearMeasure.Bootcamp.UnitTests.Core.Queries;
@@ -49,6 +50,49 @@ public class StateCommandHandlerForSaveTests : IntegratedTestBase
         var order = readContext.Find<WorkOrder>(result.WorkOrder.Id) ?? throw new InvalidOperationException();
         order.Title.ShouldBe(expectedTitle);
         order.Title!.Length.ShouldBe(WorkOrder.TitleMaxLength);
+    }
+
+    [Test]
+    public async Task ShouldRejectSaveAndWriteNothing_WhenTitleIsBelowMinimumLength()
+    {
+        var currentUser = Faker<Employee>();
+        currentUser.Id = Guid.NewGuid();
+        var context = TestHost.GetRequiredService<DbContext>();
+        context.Add(currentUser);
+        await context.SaveChangesAsync();
+        var workOrder = Faker<WorkOrder>();
+        workOrder.Id = Guid.Empty;
+        workOrder.Status = WorkOrderStatus.Draft;
+        workOrder.Creator = currentUser;
+        workOrder.Title = "fix";
+        var before = await TestHost.GetRequiredService<DbContext>().Set<WorkOrder>().CountAsync();
+
+        var ex = await Should.ThrowAsync<FluentValidation.ValidationException>(
+            () => TestHost.GetRequiredService<IBus>().Send(new SaveDraftCommand(workOrder, currentUser)));
+
+        ex.Errors.ShouldContain(e => e.ErrorMessage == WorkOrderTitleRule.MinimumMessage);
+        var after = await TestHost.GetRequiredService<DbContext>().Set<WorkOrder>().CountAsync();
+        after.ShouldBe(before);
+    }
+
+    [Test]
+    public async Task ShouldSaveWorkOrder_WhenTitleIsExactlyMinimumLength()
+    {
+        var currentUser = Faker<Employee>();
+        currentUser.Id = Guid.NewGuid();
+        var context = TestHost.GetRequiredService<DbContext>();
+        context.Add(currentUser);
+        await context.SaveChangesAsync();
+        var workOrder = Faker<WorkOrder>();
+        workOrder.Id = Guid.Empty;
+        workOrder.Status = WorkOrderStatus.Draft;
+        workOrder.Creator = currentUser;
+        workOrder.Title = new string('T', WorkOrderTitleRule.MinimumTitleLength);
+
+        var result = await TestHost.GetRequiredService<IBus>().Send(new SaveDraftCommand(workOrder, currentUser));
+
+        var order = TestHost.GetRequiredService<DbContext>().Find<WorkOrder>(result.WorkOrder.Id);
+        order.ShouldNotBeNull().Title.ShouldBe("TTTTT");
     }
 
     [Test]
