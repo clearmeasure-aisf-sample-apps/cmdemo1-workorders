@@ -1,0 +1,116 @@
+/* "Created by Me" work-order list rendered under the nav entry (AIBO-4). */
+
+.my-work-order-list {
+    list-style: none;
+    margin: 0.15rem 0 0.5rem;
+    padding: 0 0.5rem 0 1.9rem;
+    max-height: 40vh;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+}
+
+.my-work-order-item {
+    margin: 0;
+}
+
+.my-work-order-row {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.3rem 0.5rem;
+    border-radius: var(--radius-control);
+    font-size: 12px;
+    line-height: 1.3;
+    color: inherit;
+    text-decoration: none;
+}
+
+.my-work-order-row:hover {
+    background: var(--color-surface-2);
+    text-decoration: none;
+}
+
+.my-work-order-row:focus-visible {
+    outline: 2px solid var(--color-danger);
+    outline-offset: -2px;
+}
+
+/* Assigned/In Progress beyond the threshold: cheap overdue nudge. */
+.my-work-order-row--overdue {
+    background: var(--color-danger-bg);
+}
+
+.my-work-order-row--overdue:hover {
+    background: var(--color-danger-bg);
+}
+
+.my-work-order-row-number {
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.my-work-order-row-title {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.my-work-order-row-age {
+    opacity: 0.75;
+    white-space: nowrap;
+}
+
+.my-work-order-row-flag {
+    color: var(--color-danger);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+/* Status badge — same visual language as WorkOrderManage/WorkOrderSearch badges. */
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.1rem 0.5rem;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.4;
+    white-space: nowrap;
+}
+
+.status-badge::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.status-badge--assigned {
+    color: var(--status-assigned-fg);
+    background: var(--status-assigned-bg);
+}
+
+.status-badge--in-progress {
+    color: var(--status-inprogress-fg);
+    background: var(--status-inprogress-bg);
+}
+
+.status-badge--draft,
+.status-badge--cancelled {
+    color: var(--status-draft-fg);
+    background: var(--status-draft-bg);
+}
+
+.status-badge--complete {
+    color: var(--status-complete-fg);
+    background: var(--status-complete-bg);
+}

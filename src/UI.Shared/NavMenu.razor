@@ -47,13 +47,8 @@
         <ul class="nav-list" aria-labelledby="nav-section-queue">
             @QueueLink(Elements.WorkOrdersAssignedToMe, $"workorder/search?Assignee={Uri.EscapeDataString(CurrentUser.UserName)}",
                 "bi-person-check-fill", "Assigned to Me", Summary?.AssignedToMeTotal, false)
-            @{ var createdByMeHref = $"workorder/search?Creator={Uri.EscapeDataString(CurrentUser.UserName)}"; }
             <li class="nav-item">
-                <a data-testid="@Elements.MyWorkOrders" href="@createdByMeHref" title="Created by Me"
-                   class="@LinkClass(createdByMeHref, false)" aria-current="@AriaCurrent(createdByMeHref)">
-                    <i class="bi bi-person-badge-fill nav-icon" aria-hidden="true"></i>
-                    <MyWorkOrders/>
-                </a>
+                <MyWorkOrders/>
             </li>
             @QueueLink(Elements.AllWorkOrdersInProgress, $"workorder/search?Status={WorkOrderStatus.InProgress.Key}",
                 "bi-hourglass-split", "In Progress", Summary?.InProgressCount, false)
