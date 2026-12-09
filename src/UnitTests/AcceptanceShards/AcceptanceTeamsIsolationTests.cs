@@ -46,13 +46,4 @@ public class AcceptanceTeamsIsolationTests
         text.ShouldContain("DeleteCreatedWithTag(TestTag)");
         text.ShouldNotContain("NewDbContext");
     }
-
-    [Test]
-    public void AxeParallelFixture_WhenRead_DoesNotWipeTeams()
-    {
-        var text = RepositoryCheckout.Current.ReadText(
-            "src/AcceptanceTests/App/AccessibilityAxeTests.cs");
-        text.ShouldNotContain("AcceptanceTeams");
-        text.ShouldNotContain("yield return \"teams\"");
-    }
 }

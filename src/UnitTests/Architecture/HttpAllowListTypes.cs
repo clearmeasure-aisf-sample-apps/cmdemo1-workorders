@@ -1,6 +1,6 @@
 using ClearMeasure.Bootcamp.Core;
 using ClearMeasure.Bootcamp.LlmGateway;
-using ClearMeasure.Bootcamp.UI.Client.HealthChecks;
+using ClearMeasure.Bootcamp.UI.Shared.Remoting;
 
 namespace ClearMeasure.Bootcamp.UnitTests.Architecture;
 

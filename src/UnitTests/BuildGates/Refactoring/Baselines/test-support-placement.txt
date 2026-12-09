@@ -2,4 +2,3 @@
 # See docs/refactoring-oversized-code.md.
 src/IntegrationTests/BuildGates/BuildFactsInputsMother.cs :: BuildFactsInputsMother
 src/UnitTests/ObjectMother.cs :: ObjectMother
-src/UnitTests/UI.Shared/Pages/ClientDateFormatterTests.cs :: StubWorkOrderBuilder

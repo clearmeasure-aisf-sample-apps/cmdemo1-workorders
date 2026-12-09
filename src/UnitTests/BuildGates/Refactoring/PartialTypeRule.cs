@@ -5,15 +5,17 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 namespace ClearMeasure.Bootcamp.UnitTests.BuildGates.Refactoring;
 
 /// <summary>
-/// Flags <c>partial</c> types, the move that spreads one oversized class over several files. A Blazor code-behind
-/// (<c>X.razor.cs</c> next to <c>X.razor</c>, declaring <c>X</c>) and a type a source generator needs to be partial
-/// are not violations.
+/// Flags <c>partial</c> types, the move that spreads one oversized class over several files. A UI code-behind
+/// (<c>X.razor.cs</c> / <c>X.xaml.cs</c> next to <c>X.razor</c> / <c>X.xaml</c>, declaring <c>X</c>), an MVUX
+/// reactive model record, and a type a source generator needs to be partial are not violations.
 /// </summary>
 public sealed class PartialTypeRule : IStructureRule
 {
-    private const string CodeBehindSuffix = ".razor.cs";
+    private static readonly string[] CodeBehindSuffixes = [".razor.cs", ".xaml.cs"];
 
-    private static readonly string[] SourceGeneratorAttributes = ["GeneratedRegex", "LoggerMessage", "JsonSerializable"];
+    private static readonly string[] SourceGeneratorAttributes = ["GeneratedRegex", "LoggerMessage", "JsonSerializable", "JSImport"];
+
+    private static readonly string[] MvuxFeedTypes = ["IFeed", "IListFeed", "IState", "IListState"];
 
     public string BaselineFileName => "partial-types.txt";
 
@@ -25,23 +27,40 @@ public sealed class PartialTypeRule : IStructureRule
             .SelectMany(file => file.TypeDeclarations
                 .OfType<TypeDeclarationSyntax>()
                 .Where(type => type.Modifiers.Any(SyntaxKind.PartialKeyword))
-                .Where(type => !IsBlazorCodeBehind(file, type, sources) && !IsRequiredBySourceGenerator(type))
+                .Where(type => !IsMarkupCodeBehind(file, type, sources)
+                               && !IsRequiredBySourceGenerator(type)
+                               && !IsMvuxReactiveModel(type))
                 .Select(file.ViolationAt))
             .Distinct();
 
-    private static bool IsBlazorCodeBehind(SourceFile file, TypeDeclarationSyntax type, SourceSet sources)
+    private static bool IsMarkupCodeBehind(SourceFile file, TypeDeclarationSyntax type, SourceSet sources)
     {
-        if (!file.RelativePath.EndsWith(CodeBehindSuffix, StringComparison.OrdinalIgnoreCase)
-            || type.Parent is TypeDeclarationSyntax)
+        if (type.Parent is TypeDeclarationSyntax)
         {
             return false;
         }
 
-        var componentPath = file.RelativePath[..^".cs".Length];
-        var componentName = Path.GetFileName(file.RelativePath[..^CodeBehindSuffix.Length]);
-        return sources.RazorComponents.Contains(componentPath)
-               && string.Equals(componentName, type.Identifier.Text, StringComparison.Ordinal);
+        foreach (var suffix in CodeBehindSuffixes)
+        {
+            if (!file.RelativePath.EndsWith(suffix, StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            var markupPath = file.RelativePath[..^".cs".Length];
+            var componentName = Path.GetFileName(file.RelativePath[..^suffix.Length]);
+            return sources.RazorComponents.Contains(markupPath)
+                   && string.Equals(componentName, type.Identifier.Text, StringComparison.Ordinal);
+        }
+
+        return false;
     }
+
+    private static bool IsMvuxReactiveModel(TypeDeclarationSyntax type) =>
+        type is RecordDeclarationSyntax
+        && type.Members.OfType<PropertyDeclarationSyntax>()
+            .Any(prop => prop.Type is GenericNameSyntax generic
+                         && MvuxFeedTypes.Contains(generic.Identifier.ValueText, StringComparer.Ordinal));
 
     private static bool IsRequiredBySourceGenerator(TypeDeclarationSyntax type) =>
         HasGeneratorAttribute(type.AttributeLists)

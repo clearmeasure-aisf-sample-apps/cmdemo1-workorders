@@ -2,9 +2,9 @@ using System.Net;
 using System.Net.Http.Json;
 using ClearMeasure.Bootcamp.Core.Messaging;
 using ClearMeasure.Bootcamp.Core.Model.Events;
-using ClearMeasure.Bootcamp.UI.Client;
 using ClearMeasure.Bootcamp.UI.Server.Notifications;
 using ClearMeasure.Bootcamp.UI.Shared;
+using ClearMeasure.Bootcamp.UI.Shared.Remoting;
 using Shouldly;
 
 namespace ClearMeasure.Bootcamp.IntegrationTests.Api;

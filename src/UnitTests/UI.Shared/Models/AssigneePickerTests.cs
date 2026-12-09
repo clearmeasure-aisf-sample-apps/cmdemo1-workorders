@@ -1,8 +1,6 @@
-using ClearMeasure.Bootcamp.Core.Model;
 using ClearMeasure.Bootcamp.UnitTests.TestSupport;
 using ClearMeasure.Bootcamp.UI.Shared.Models;
 using Shouldly;
-using WorkOrderManageSteps = ClearMeasure.Bootcamp.UnitTests.UI.Shared.Pages.WorkOrderManage.WorkOrderManageSteps;
 
 namespace ClearMeasure.Bootcamp.UnitTests.UI.Shared.Models;
 
@@ -12,8 +10,12 @@ public class AssigneePickerTests
     [Test]
     public void VariantA_Should_ListEveryEmployee_WithBlankEntryFirst()
     {
-        var options = AssigneePicker.VariantA(
-        [WorkOrderManageSteps.NonFulfillingViewer("viewer-1"), WorkOrderManageSteps.DistinctFulfiller("fulfiller-1")]);
+        var viewer = EmployeeBuilder.Create("viewer-1").WithFirstName("viewer-1").WithLastName("View")
+            .WithEmail("viewer-1@example.test").WithRole("viewer", canCreate: false, canFulfill: false).Build();
+        var fulfiller = EmployeeBuilder.Create("fulfiller-1").WithFirstName("fulfiller-1").WithLastName("Ful")
+            .WithEmail("fulfiller-1@example.test").WithRole("fulfiller", canCreate: false, canFulfill: true).Build();
+
+        var options = AssigneePicker.VariantA([viewer, fulfiller]);
 
         options.Select(option => option.Value).ShouldBe(["", "viewer-1", "fulfiller-1"]);
         options.Select(option => option.Text).ShouldBe(["", "viewer-1 View", "fulfiller-1 Ful"]);
@@ -23,8 +25,11 @@ public class AssigneePickerTests
     [Test]
     public void VariantB_Should_ExcludeEmployeesWhoCannotFulfil()
     {
+        var viewer = EmployeeBuilder.Create("viewer-1").WithFirstName("viewer-1").WithLastName("View")
+            .WithEmail("viewer-1@example.test").WithRole("viewer", canCreate: false, canFulfill: false).Build();
+
         var options = AssigneePicker.VariantB(
-        [WorkOrderManageSteps.NonFulfillingViewer("viewer-1"), WorkOrderManageSteps.DistinctFulfiller("fulfiller-1")],
+            [viewer, ObjectMother.Fulfiller("fulfiller-1")],
             currentUserName: "fulfiller-1",
             openWorkloadByUser: new Dictionary<string, int>());
 
@@ -42,9 +47,9 @@ public class AssigneePickerTests
         };
         var options = AssigneePicker.VariantB(
             [
-                WorkOrderManageSteps.DistinctFulfiller("fulfiller-1"),
-                WorkOrderManageSteps.DistinctFulfiller("fulfiller-2"),
-                WorkOrderManageSteps.DistinctFulfiller("fulfiller-3")
+                ObjectMother.Fulfiller("fulfiller-1"),
+                ObjectMother.Fulfiller("fulfiller-2"),
+                ObjectMother.Fulfiller("fulfiller-3")
             ],
             currentUserName: "nobody",
             openWorkloadByUser: workload);
@@ -61,10 +66,7 @@ public class AssigneePickerTests
             ["fulfiller-2"] = 0
         };
         var options = AssigneePicker.VariantB(
-        [
-            WorkOrderManageSteps.DistinctFulfiller("fulfiller-1"),
-            WorkOrderManageSteps.DistinctFulfiller("fulfiller-2")
-        ],
+            [ObjectMother.Fulfiller("fulfiller-1"), ObjectMother.Fulfiller("fulfiller-2")],
             currentUserName: "fulfiller-1",
             openWorkloadByUser: workload);
 
@@ -75,10 +77,7 @@ public class AssigneePickerTests
     public void VariantB_Should_MarkOnlyFirstOptionSuggested()
     {
         var options = AssigneePicker.VariantB(
-        [
-            WorkOrderManageSteps.DistinctFulfiller("fulfiller-1"),
-            WorkOrderManageSteps.DistinctFulfiller("fulfiller-2")
-        ],
+            [ObjectMother.Fulfiller("fulfiller-1"), ObjectMother.Fulfiller("fulfiller-2")],
             currentUserName: "nobody",
             openWorkloadByUser: new Dictionary<string, int>());
 
@@ -91,10 +90,7 @@ public class AssigneePickerTests
         var workload = new Dictionary<string, int> { ["fulfiller-1"] = 4 };
 
         var options = AssigneePicker.VariantB(
-        [
-            WorkOrderManageSteps.DistinctFulfiller("fulfiller-1"),
-            WorkOrderManageSteps.DistinctFulfiller("fulfiller-2")
-        ],
+            [ObjectMother.Fulfiller("fulfiller-1"), ObjectMother.Fulfiller("fulfiller-2")],
             currentUserName: "nobody",
             openWorkloadByUser: workload);
 

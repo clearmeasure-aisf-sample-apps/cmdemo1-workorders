@@ -2,7 +2,7 @@ using System.Text.Json;
 using ClearMeasure.Bootcamp.Core;
 using ClearMeasure.Bootcamp.Core.FeatureFlags;
 using ClearMeasure.Bootcamp.Core.Queries;
-using ClearMeasure.Bootcamp.UnitTests.UI.Client.Authentication;
+using ClearMeasure.Bootcamp.UnitTests.UI.Shared.Remoting;
 using ClearMeasure.Bootcamp.UI.Shared.Services;
 using MediatR;
 using Shouldly;

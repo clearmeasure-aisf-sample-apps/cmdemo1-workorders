@@ -6,7 +6,7 @@ using ClearMeasure.Bootcamp.Core.Model;
 using ClearMeasure.Bootcamp.Core.Model.Events;
 using ClearMeasure.Bootcamp.Core.Queries;
 using ClearMeasure.Bootcamp.LlmGateway;
-using ClearMeasure.Bootcamp.UI.Client;
+using ClearMeasure.Bootcamp.UI.Shared.Remoting;
 using Shouldly;
 
 namespace ClearMeasure.Bootcamp.UnitTests.Api;

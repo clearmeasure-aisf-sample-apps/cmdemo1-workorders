@@ -44,6 +44,7 @@ public class ServerFixture
         MaybeInitializeSharedData();
         Assertions.SetDefaultExpectTimeout(30_000);
         Playwright = await Microsoft.Playwright.Playwright.CreateAsync();
+        Playwright.Selectors.SetTestIdAttribute("xamlautomationid");
         await StartLocalProcessesIfNeeded();
         await WarmUpContainerApp();
         await VerifyApplicationHealthy();
@@ -96,7 +97,7 @@ public class ServerFixture
 
         var client = TestHttpClientFactory.CreateInsecureClient();
 
-        string[] warmUpPaths = ["/", "/_healthcheck", "/_clienthealthcheck"];
+        string[] warmUpPaths = ["/", "/_healthcheck"];
 
         for (var attempt = 1; attempt <= 3; attempt++)
         {

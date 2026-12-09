@@ -1,5 +1,3 @@
-using ClearMeasure.Bootcamp.UI.Client.Pages;
-using ClearMeasure.Bootcamp.UI.Shared.Components;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 
 namespace ClearMeasure.Bootcamp.AcceptanceTests.App;
@@ -13,34 +11,6 @@ public class ClientHealthCheckTests : AppAcceptanceTestBase
         nameof(HealthStatus.Degraded),
         nameof(HealthStatus.Unhealthy)
     ];
-
-    [Test, Retry(2)]
-    public async Task FirstStartShouldValidateClientHealthChecks()
-    {
-        await Page.GotoAsync("/_clienthealthcheck");
-        var statusSpan = Page.GetByTestId(nameof(ClientHealthCheck.Elements.Status));
-        await statusSpan.WaitForAsync(new() { State = WaitForSelectorState.Visible, Timeout = 90_000 });
-        var innerTextAsync = await statusSpan.InnerTextAsync();
-        innerTextAsync.ShouldBeOneOf(AcceptableHealthStatuses);
-        AcceptableHealthStatuses.ShouldContain(innerTextAsync);
-    }
-
-    [Test, Retry(2)]
-    [Category("Smoke")]
-    public async Task Should_NavigateToHealthCheck_WhenGearIconClicked()
-    {
-        await Page.GotoAsync("/");
-
-        await Click(nameof(HealthCheckLink.Elements.HealthCheckLink));
-
-        await Page.WaitForURLAsync("**/_clienthealthcheck");
-        Page.Url.ShouldContain("/_clienthealthcheck");
-
-        var statusSpan = Page.GetByTestId(nameof(ClientHealthCheck.Elements.Status));
-        await statusSpan.WaitForAsync(new() { State = WaitForSelectorState.Visible, Timeout = 90_000 });
-        var innerTextAsync = await statusSpan.InnerTextAsync();
-        AcceptableHealthStatuses.ShouldContain(innerTextAsync);
-    }
 
     [Test, Retry(2)]
     public async Task FirstStartShouldValidateServerHealthChecks()

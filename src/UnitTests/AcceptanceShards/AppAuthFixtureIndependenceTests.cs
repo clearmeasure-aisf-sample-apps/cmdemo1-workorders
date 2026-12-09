@@ -58,17 +58,4 @@ public class AppAuthFixtureIndependenceTests
         text.ShouldNotContain("NonParallelizable");
         text.ShouldNotContain("SerialLane");
     }
-
-    [Test]
-    public void AxeTeamsFixture_WhenRead_IsSerialLaneWithoutDataContext()
-    {
-        var text = RepositoryCheckout.Current.ReadText(
-            "src/AcceptanceTests/App/AccessibilityAxeTeamsTests.cs");
-        text.ShouldContain("NonParallelizable");
-        text.ShouldContain("Category(\"SerialLane\")");
-        text.ShouldContain("AppAcceptanceTestBase");
-        text.ShouldNotContain("NewDbContext");
-        text.ShouldNotContain("AcceptanceTeams");
-        text.ShouldNotContain("ExecuteDelete");
-    }
 }

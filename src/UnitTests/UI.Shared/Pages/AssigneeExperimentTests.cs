@@ -1,7 +1,10 @@
+using ClearMeasure.Bootcamp.Core;
+using ClearMeasure.Bootcamp.Core.Model;
 using ClearMeasure.Bootcamp.Core.Model.StateCommands;
+using ClearMeasure.Bootcamp.Core.Queries;
 using ClearMeasure.Bootcamp.Core.Services;
-using ClearMeasure.Bootcamp.UnitTests.UI.Shared.Pages.WorkOrderManage;
 using ClearMeasure.Bootcamp.UI.Shared.Pages;
+using MediatR;
 using Microsoft.Extensions.Logging.Abstractions;
 using Shouldly;
 
@@ -34,7 +37,7 @@ public class AssigneeExperimentTests
     [Test]
     public void LogExposure_Should_NotThrow_When_VariantIsNull()
     {
-        var experiment = NewExperiment(new WorkOrderManageBus());
+        var experiment = NewExperiment(new StubExperimentBus());
 
         Should.NotThrow(experiment.LogExposure);
         experiment.Variant.ShouldBeNull();
@@ -43,7 +46,7 @@ public class AssigneeExperimentTests
     [Test]
     public void LogConversion_Should_NotThrow_When_CommandIsNotAssign()
     {
-        var experiment = NewExperiment(new WorkOrderManageBus());
+        var experiment = NewExperiment(new StubExperimentBus());
 
         Should.NotThrow(() => experiment.LogConversion(ObjectMother.DraftWorkOrder(), "Reject"));
     }
@@ -58,9 +61,27 @@ public class AssigneeExperimentTests
         Should.NotThrow(() => experiment.LogConversion(ObjectMother.DraftWorkOrder(), DraftToAssignedCommand.Name));
     }
 
-    private static WorkOrderManageBus WithFulfiller(string userName) =>
-        new WorkOrderManageBus().WithEmployees(ObjectMother.Fulfiller(userName));
+    private static StubExperimentBus WithFulfiller(string userName) =>
+        new(ObjectMother.Fulfiller(userName));
 
-    private static AssigneeExperiment NewExperiment(WorkOrderManageBus bus) =>
+    private static AssigneeExperiment NewExperiment(IBus bus) =>
         new(bus, TimeProvider.System, NullLogger.Instance);
+
+    private sealed class StubExperimentBus(params Employee[] employees) : IBus
+    {
+        public Task<TResponse> Send<TResponse>(IRequest<TResponse> request)
+        {
+            object result = request switch
+            {
+                EmployeeGetAllQuery => employees,
+                EmployeeWorkLoadSummaryQuery => Array.Empty<EmployeeWorkLoadSummary>(),
+                _ => throw new NotSupportedException(request.GetType().Name)
+            };
+            return Task.FromResult((TResponse)result);
+        }
+
+        public Task<object?> Send(object request) => throw new NotSupportedException();
+
+        public Task Publish(INotification notification) => Task.CompletedTask;
+    }
 }

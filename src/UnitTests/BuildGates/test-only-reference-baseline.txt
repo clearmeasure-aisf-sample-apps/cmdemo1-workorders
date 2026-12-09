@@ -66,12 +66,6 @@ src/McpServer/Tools/WorkOrderTools.cs :: WorkOrderTools.ListWorkOrderAttachments
 src/McpServer/Tools/WorkOrderTools.cs :: WorkOrderTools.ListWorkOrders(IBus,string?,string?,string?)
 src/McpServer/Tools/WorkOrderTools.cs :: WorkOrderTools.SaveWorkOrder(IBus,string,string,string?,string?,string?,string?,string?)
 src/McpServer/Tools/WorkOrderTools.cs :: WorkOrderTools.UpdateWorkOrder(IBus,string,string,string?,string?,string?,string?)
-src/UI.Shared/Components/NavRail.razor.cs :: NavRail.OnViewportChanged(bool)
-src/UI.Shared/Components/NotificationsPanel.razor.cs :: NotificationsPanel.HandleEscapeKey()
-src/UI.Shared/MainLayout.razor.cs :: MainLayout.NavRailBreakpointMediaQuery
-src/UI.Shared/Pages/Index.razor.cs :: Index
-src/UI.Shared/Pages/WorkOrderManage.razor.cs :: WorkOrderManage
-src/UI.Shared/Services/ThemePreferenceService.cs :: ThemePreferenceService.ThemeJsModulePath
 src/UI/Api/Controllers/DetailedHealthController.cs :: DetailedHealthController.GetDetailed(CancellationToken)
 src/UI/Api/Controllers/DiagnosticsController.cs :: DiagnosticsController
 src/UI/Api/Controllers/EnvironmentStatusController.cs :: EnvironmentStatusController
@@ -91,7 +85,6 @@ src/UI/Api/HealthReportBuilder.cs :: HealthReportBuilder
 src/UI/Api/HealthReportBuilder.cs :: HealthReportBuilder.FromEntries(TimeProvider,IReadOnlyList<ComponentHealthEntry>)
 src/UI/Api/Pages/Error.cshtml.cs :: ErrorModel.OnGet()
 src/UI/Api/Pages/Error.cshtml.cs :: ErrorModel.ShowRequestId
-src/UI/Client/PublisherGateway.cs :: PublisherGateway.ApiRelativeUrlV1
 src/UI/Server/Controllers/FeatureDisabledProblemAttribute.cs :: FeatureDisabledProblemAttribute
 src/UI/Server/DetailedHealthReportProvider.cs :: DetailedHealthReportProvider.FromComponentStatuses(IEnumerable<KeyValuePair<string,HealthStatus>>,HealthStatus,TimeProvider)
 src/UI/Server/Handlers/DeploymentIdentityQueryHandler.cs :: DeploymentIdentityQueryHandler

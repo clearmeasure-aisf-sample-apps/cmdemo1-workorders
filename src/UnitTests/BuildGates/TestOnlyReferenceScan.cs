@@ -38,7 +38,7 @@ internal static class TestOnlyReferenceScan
     private static IReadOnlyList<SourceFile> LoadSources(RepositoryCheckout checkout)
     {
         var files = new List<SourceFile>();
-        foreach (var path in checkout.SourceFiles(".cs", ".razor"))
+        foreach (var path in checkout.SourceFiles(".cs", ".razor", ".xaml"))
         {
             var relative = checkout.Relative(path);
             var text = File.ReadAllText(path);
@@ -206,7 +206,15 @@ internal static class TestOnlyReferenceScan
     private static bool IsScannedMethod(MethodDeclarationSyntax method) =>
         !method.Modifiers.Any(SyntaxKind.OverrideKeyword)
         && method.ExplicitInterfaceSpecifier is null
+        && !IsMediatRHandlerMethod(method)
         && IsVisibleMember(method.Modifiers, method.Parent);
+
+    private static bool IsMediatRHandlerMethod(MethodDeclarationSyntax method) =>
+        method.Identifier.ValueText == "Handle"
+        && method.Parent is TypeDeclarationSyntax { BaseList: { } baseList }
+        && baseList.Types.Any(t =>
+            t.ToString().Contains("Handler<", StringComparison.Ordinal)
+            || t.ToString().Contains("Behavior<", StringComparison.Ordinal));
 
     private static Declaration Named(string relativePath, SyntaxToken identifier, string symbol) =>
         new(relativePath, identifier.ValueText, symbol, identifier.SpanStart);

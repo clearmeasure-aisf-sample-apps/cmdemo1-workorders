@@ -3,11 +3,10 @@ using ClearMeasure.Bootcamp.Core.Model;
 using ClearMeasure.Bootcamp.Core.Model.StateCommands;
 using ClearMeasure.Bootcamp.Core.Queries;
 using ClearMeasure.Bootcamp.UI.Shared;
-using ClearMeasure.Bootcamp.UI.Shared.Pages;
+using ClearMeasure.Bootcamp.UI.Shared.Models;
 using ClearMeasure.Bootcamp.UI.Shared.Services;
 using ClearMeasure.Bootcamp.UnitTests.TestSupport;
 using MediatR;
-using Palermo.BlazorMvc;
 using Shouldly;
 
 namespace ClearMeasure.Bootcamp.UnitTests.UI.Shared.Services;
@@ -29,7 +28,7 @@ public class WorkOrderBulkActionServiceTests
         var bus = new StubCommandBus(
             WorkOrderBuilder.For(Creator, WorkOrderStatus.Draft).WithId(Guid.NewGuid()).WithNumber("1").WithTitle("1").Build(),
             WorkOrderBuilder.For(Creator, WorkOrderStatus.Draft).WithId(Guid.NewGuid()).WithNumber("2").WithTitle("2").Build());
-        var service = new WorkOrderBulkActionService(bus, new CountingUiBus());
+        var service = new WorkOrderBulkActionService(bus);
 
         var outcome = await service.AssignAsync(["1", "2"], "fixer", Creator);
 
@@ -48,7 +47,7 @@ public class WorkOrderBulkActionServiceTests
         var order = WorkOrderBuilder.For(otherCreator, WorkOrderStatus.Draft)
             .WithId(Guid.NewGuid()).WithNumber("1").WithTitle("1").Build();
         var bus = new StubCommandBus(order);
-        var service = new WorkOrderBulkActionService(bus, new CountingUiBus());
+        var service = new WorkOrderBulkActionService(bus);
 
         var outcome = await service.AssignAsync(["1"], "fixer", Creator);
 
@@ -64,7 +63,7 @@ public class WorkOrderBulkActionServiceTests
             WorkOrderBuilder.For(Creator, WorkOrderStatus.Assigned).WithId(Guid.NewGuid()).WithNumber("1").WithTitle("1").Build(),
             WorkOrderBuilder.For(Creator, WorkOrderStatus.Assigned).WithId(Guid.NewGuid()).WithNumber("2").WithTitle("2").Build(),
             WorkOrderBuilder.For(Creator, WorkOrderStatus.Draft).WithId(Guid.NewGuid()).WithNumber("3").WithTitle("3").Build());
-        var service = new WorkOrderBulkActionService(bus, new CountingUiBus());
+        var service = new WorkOrderBulkActionService(bus);
 
         var outcome = await service.ChangeStatusAsync(["1", "2", "3", "missing"], AssignedToCancelledCommand.Name, Creator);
 
@@ -100,7 +99,7 @@ public class WorkOrderBulkActionServiceTests
     public async Task ChangeStatus_NoNumbers_DoesNotRead()
     {
         var bus = new StubCommandBus();
-        var service = new WorkOrderBulkActionService(bus, new CountingUiBus());
+        var service = new WorkOrderBulkActionService(bus);
 
         var outcome = await service.ChangeStatusAsync([], AssignedToCancelledCommand.Name, Creator);
 
@@ -114,7 +113,7 @@ public class WorkOrderBulkActionServiceTests
     {
         var bus = new StubCommandBus(
             WorkOrderBuilder.For(Creator, WorkOrderStatus.Assigned).WithId(Guid.NewGuid()).WithNumber("1").WithTitle("1").Build());
-        var service = new WorkOrderBulkActionService(bus, new CountingUiBus());
+        var service = new WorkOrderBulkActionService(bus);
 
         var outcome = await service.ChangeStatusAsync(["", " "], AssignedToCancelledCommand.Name, Creator);
 
@@ -130,13 +129,12 @@ public class WorkOrderBulkActionServiceTests
         var bus = new StubCommandBus(
             WorkOrderBuilder.For(Creator, WorkOrderStatus.Assigned).WithId(Guid.NewGuid()).WithNumber("1").WithTitle("1").Build(),
             WorkOrderBuilder.For(Creator, WorkOrderStatus.Assigned).WithId(Guid.NewGuid()).WithNumber("2").WithTitle("2").Build());
-        var uiBus = new CountingUiBus();
-        var service = new WorkOrderBulkActionService(bus, uiBus);
+        var events = new List<WorkOrderChangedEvent>();
+        var service = new WorkOrderBulkActionService(bus, events.Add);
 
         await service.ChangeStatusAsync(["1", "2"], AssignedToCancelledCommand.Name, Creator);
 
-        uiBus.Events.Count.ShouldBe(2);
-        uiBus.Events.ShouldAllBe(e => e is WorkOrderChangedEvent);
+        events.Count.ShouldBe(2);
     }
 
     private sealed class StubCommandBus(params WorkOrder[] orders) : Bus(null!)
@@ -179,27 +177,6 @@ public class WorkOrderBulkActionServiceTests
         {
             Commands.Add(command);
             return new StateCommandResult(command.WorkOrder, command.TransitionVerbPresentTense, "done");
-        }
-    }
-
-    private sealed class CountingUiBus : IUiBus
-    {
-        public List<object> Events { get; } = [];
-
-        public void Register(IListener listener)
-        {
-        }
-
-        public void UnRegister(IListener listener)
-        {
-        }
-
-        public IListener<T>[] GetListeners<T>() where T : IUiBusEvent => [];
-
-        public void Notify<T>(T eventObject) where T : IUiBusEvent => Events.Add(eventObject);
-
-        public void UnRegisterAll()
-        {
         }
     }
 }

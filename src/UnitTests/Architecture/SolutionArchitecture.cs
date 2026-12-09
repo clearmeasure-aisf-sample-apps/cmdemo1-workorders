@@ -6,9 +6,8 @@ using ClearMeasure.Bootcamp.Database.Console;
 using ClearMeasure.Bootcamp.LlmGateway;
 using ClearMeasure.Bootcamp.McpServer;
 using ClearMeasure.Bootcamp.UI.Api;
-using ClearMeasure.Bootcamp.UI.Client;
 using ClearMeasure.Bootcamp.UI.Server;
-using ClearMeasure.Bootcamp.UI.Shared.Components.Search;
+using ClearMeasure.Bootcamp.UI.Shared;
 using Worker;
 using ArchArchitecture = ArchUnitNET.Domain.Architecture;
 
@@ -39,7 +38,6 @@ public static class SolutionArchitecture
         new("Database", "ClearMeasure.Bootcamp.Database", []),
         new(ServiceDefaults, "ChurchBulletin.ServiceDefaults", []),
         new(UiShared, "ClearMeasure.Bootcamp.UI.Shared", [Core, LlmGateway]),
-        new("UI.Client", "ClearMeasure.Bootcamp.UI.Client", [Core, UiShared, LlmGateway]),
         new("UI.Api", "ClearMeasure.Bootcamp.UI.Api", [Core]),
         new("McpServer", "ClearMeasure.Bootcamp.McpServer", [Core, DataAccess, LlmGateway, UiShared, ServiceDefaults]),
         new("Worker", "Worker", [Core, DataAccess, LlmGateway, ServiceDefaults]),
@@ -80,8 +78,7 @@ public static class SolutionArchitecture
                 typeof(TranslationService).Assembly,
                 typeof(NullUpgradeLog).Assembly,
                 typeof(LogEntry).Assembly,
-                typeof(SearchPageScript).Assembly,
-                typeof(RemotableBus).Assembly,
+                typeof(Bus).Assembly,
                 typeof(ApiRoutes).Assembly,
                 typeof(McpServiceRegistry).Assembly,
                 typeof(WorkOrderEndpoint).Assembly,

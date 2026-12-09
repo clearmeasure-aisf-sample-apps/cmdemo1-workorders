@@ -1,17 +1,11 @@
 using ClearMeasure.Bootcamp.Core;
 using ClearMeasure.Bootcamp.Core.FeatureFlags;
-using ClearMeasure.Bootcamp.Core.Model;
 using ClearMeasure.Bootcamp.Core.Model.StateCommands;
 using ClearMeasure.Bootcamp.Core.Queries;
 using ClearMeasure.Bootcamp.Core.Services;
 using ClearMeasure.Bootcamp.LlmGateway;
-using ClearMeasure.Bootcamp.UI.Client;
 using ClearMeasure.Bootcamp.UnitTests.TestSupport;
-using Lamar;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
-using Microsoft.JSInterop;
 using Shouldly;
 
 namespace ClearMeasure.Bootcamp.IntegrationTests.Api;
@@ -73,54 +67,5 @@ public class Wave3FeatureFlagIntegrationTests
         var result = await service.TranslateAsync("Leaky pipe", "es-ES");
 
         result.ShouldBe("Leaky pipe");
-    }
-
-    [Test]
-    public void ClientServiceRegistry_Should_ResolveTranslationServiceWithFeatureEvaluator()
-    {
-        using var container = ClientContainer();
-
-        container.GetInstance<IFeatureFlagEvaluator>().ShouldNotBeNull();
-        container.GetInstance<ITranslationService>().ShouldBeOfType<TranslationService>();
-    }
-
-    [Test]
-    public void ClientServiceRegistry_Should_ResolveTheRemotableBusAndItsPublisherGateway()
-    {
-        using var container = ClientContainer();
-
-        container.GetInstance<IPublisherGateway>().ShouldBeOfType<PublisherGateway>();
-        container.GetInstance<IBus>().ShouldBeOfType<RemotableBus>();
-    }
-
-    private static Container ClientContainer() =>
-        new(registry =>
-        {
-            registry.AddSingleton<IConfiguration>(new ConfigurationBuilder().Build());
-            registry.AddSingleton(new HttpClient { BaseAddress = new Uri("https://localhost") });
-            registry.AddSingleton<IHostEnvironment>(new StubHostEnvironment());
-            registry.AddSingleton<IJSRuntime>(new StubJsRuntime());
-            registry.AddLogging();
-            registry.IncludeRegistry<UIClientServiceRegistry>();
-        });
-
-    private sealed class StubHostEnvironment : IHostEnvironment
-    {
-        public string EnvironmentName { get; set; } = "Development";
-        public string ApplicationName { get; set; } = "Client";
-        public string ContentRootPath { get; set; } = "/";
-        public Microsoft.Extensions.FileProviders.IFileProvider ContentRootFileProvider { get; set; } = null!;
-    }
-
-    private sealed class StubJsRuntime : IJSRuntime
-    {
-        public ValueTask<TValue> InvokeAsync<TValue>(string identifier, object?[]? args) =>
-            ValueTask.FromResult(default(TValue)!);
-
-        public ValueTask<TValue> InvokeAsync<TValue>(
-            string identifier,
-            CancellationToken cancellationToken,
-            object?[]? args) =>
-            ValueTask.FromResult(default(TValue)!);
     }
 }

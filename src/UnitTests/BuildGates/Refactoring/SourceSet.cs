@@ -29,7 +29,7 @@ public sealed class SourceSet
         var files = checkout.SourceFiles(".cs")
             .Select(path => SourceFile.Parse(checkout.Relative(path), File.ReadAllText(path)))
             .ToList();
-        return new SourceSet(files, checkout.SourceFiles(".razor").Select(checkout.Relative));
+        return new SourceSet(files, checkout.SourceFiles(".razor", ".xaml").Select(checkout.Relative));
     }
 
     public static SourceSet FromSamples(IEnumerable<SourceFile> files, params string[] razorComponents) =>

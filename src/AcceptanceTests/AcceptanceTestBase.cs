@@ -180,12 +180,11 @@ public abstract class AcceptanceTestBase
 
     protected async Task LoginAsCurrentUser()
     {
-        // WelcomeText is visually hidden inside the user menu; use the toggle to detect an existing session.
         var userMenu = Page.GetByTestId(nameof(Logout.Elements.UserMenuToggle));
-        var welcomeText = Page.GetByTestId(nameof(Logout.Elements.WelcomeText));
         if (await userMenu.CountAsync() > 0 && await userMenu.IsVisibleAsync())
         {
-            await Expect(welcomeText).ToContainTextAsync($"Welcome {CurrentUser.UserName}");
+            var label = await ReadTextAsync(userMenu);
+            label.ShouldContain($"Welcome {CurrentUser.UserName}");
             return;
         }
 
@@ -201,10 +200,21 @@ public abstract class AcceptanceTestBase
         await Click(nameof(Login.Elements.LoginButton));
 
         await Expect(Page.GetByTestId(nameof(Logout.Elements.UserMenuToggle))).ToBeVisibleAsync();
-        await Expect(welcomeText).ToContainTextAsync($"Welcome {CurrentUser.UserName}");
+        var signedInLabel = await ReadTextAsync(userMenu);
+        signedInLabel.ShouldContain($"Welcome {CurrentUser.UserName}");
         await TakeScreenshotAsync();
-        // WelcomeText is visually hidden inside the user menu trigger (#251): first click opens, second closes.
-        await Page.GetByTestId(nameof(Logout.Elements.UserMenuToggle)).DblClickAsync();
+    }
+
+    /// <summary>Reads visible text or Uno semantic <c>aria-label</c> from a locator.</summary>
+    protected static async Task<string> ReadTextAsync(ILocator locator)
+    {
+        var text = await locator.InnerTextAsync();
+        if (!string.IsNullOrWhiteSpace(text))
+        {
+            return text.Trim();
+        }
+
+        return (await locator.GetAttributeAsync("aria-label") ?? string.Empty).Trim();
     }
 
     /// <summary>
@@ -315,39 +325,40 @@ public abstract class AcceptanceTestBase
         }
 
         await Expect(locator).ToBeEditableAsync(new LocatorAssertionsToBeEditableOptions { Timeout = 30_000 });
-        await locator.ClearAsync();
-        await locator.FillAsync(value ?? "");
+        await locator.FillAsync(value ?? "", new LocatorFillOptions { Force = true });
+        await locator.EvaluateAsync("(el, v) => { el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); }", value ?? "");
         await locator.BlurAsync();
 
         await Expect(locator).ToHaveValueAsync(value ?? "");
     }
 
     /// <summary>
-    /// Chooses <paramref name="value"/> in the select with test id <paramref name="elementTestId"/>, after
-    /// waiting for that option to render (<see cref="SelectOptionWait"/>).
+    /// Chooses <paramref name="value"/> in the select or Uno ComboBox with test id <paramref name="elementTestId"/>.
     /// </summary>
     protected async Task Select(string elementTestId, string? value)
     {
         var locator = Page.GetByTestId(elementTestId);
         await Expect(locator).ToBeVisibleAsync();
 
-        if (!await locator.IsEditableAsync())
+        var tag = await locator.EvaluateAsync<string>("el => el.tagName.toLowerCase()");
+        if (tag == "select")
         {
-            await Page.ReloadAsync();
-            await locator.WaitForAsync(new LocatorWaitForOptions
+            if (!string.IsNullOrEmpty(value))
             {
-                State = WaitForSelectorState.Visible,
-                Timeout = 30_000
-            });
+                await SelectOptionWait.ForOptionAsync(locator, elementTestId, value);
+            }
+
+            await locator.SelectOptionAsync(value ?? "");
+            return;
         }
 
-        await Expect(locator).ToBeEditableAsync(new LocatorAssertionsToBeEditableOptions { Timeout = 30_000 });
+        await locator.EvaluateAsync("el => el.click()");
         if (!string.IsNullOrEmpty(value))
         {
-            await SelectOptionWait.ForOptionAsync(locator, elementTestId, value);
+            var option = Page.GetByRole(AriaRole.Option, new() { Name = value });
+            await option.First.WaitForAsync(new LocatorWaitForOptions { State = WaitForSelectorState.Visible, Timeout = 15_000 });
+            await option.First.EvaluateAsync("el => el.click()");
         }
-
-        await locator.SelectOptionAsync(value ?? "");
     }
 
     protected async Task<WorkOrder> CreateAndSaveNewWorkOrder()
@@ -366,7 +377,7 @@ public abstract class AcceptanceTestBase
 
         await WaitForNewWorkOrderFormReadyAsync();
         ILocator woNumberLocator = Page.GetByTestId(nameof(WorkOrderManage.Elements.WorkOrderNumber));
-        var newWorkOrderNumber = await woNumberLocator.InnerTextAsync();
+        var newWorkOrderNumber = await ReadTextAsync(woNumberLocator);
         order.Number = newWorkOrderNumber;
         await Input(nameof(WorkOrderManage.Elements.Title), testTitle);
         await Input(nameof(WorkOrderManage.Elements.Description), testDescription);
@@ -378,12 +389,10 @@ public abstract class AcceptanceTestBase
         await TakeScreenshotAsync(2, "FormFilled");
 
         var saveButtonTestId = nameof(WorkOrderManage.Elements.CommandButton) + SaveDraftCommand.Name;
-        // Click() submits with a script click, which a disabled button ignores without an error.
         await Expect(Page.GetByTestId(saveButtonTestId)).ToBeEnabledAsync();
         await Click(saveButtonTestId);
         await SaveDraftWait.ForSearchPageAsync(Page, newWorkOrderNumber);
-        var searchTable = Page.Locator(".grid-data tbody");
-        await searchTable.WaitForAsync(new LocatorWaitForOptions
+        await Page.GetByTestId(nameof(WorkOrderSearch.Elements.ResultsCountPill)).WaitForAsync(new LocatorWaitForOptions
         {
             State = WaitForSelectorState.Visible,
             Timeout = 30_000
@@ -439,9 +448,8 @@ public abstract class AcceptanceTestBase
         }
         catch (TimeoutException)
         {
-            await Page.EvaluateAsync("u => Blazor.navigateTo(u)", $"/workorder/search?Q={Uri.EscapeDataString(number)}");
-            var searchTable = Page.Locator(".grid-data tbody");
-            await searchTable.WaitForAsync(new LocatorWaitForOptions
+            await Page.GotoAsync($"/workorder/search?Q={Uri.EscapeDataString(number)}");
+            await Page.GetByTestId(nameof(WorkOrderSearch.Elements.ResultsCountPill)).WaitForAsync(new LocatorWaitForOptions
             {
                 State = WaitForSelectorState.Visible,
                 Timeout = 30_000
