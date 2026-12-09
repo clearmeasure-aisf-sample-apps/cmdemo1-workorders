@@ -28,6 +28,6 @@ public class ErrorPageStaticAssetsTests
 
         File.Exists(errorPage).ShouldBeTrue();
         var markup = File.ReadAllText(errorPage);
-        markup.ShouldContain("<title>Error - .NET Conf Work Orders</title>");
+        markup.ShouldContain("<title>Error - .NET AI Bootcamp</title>");
     }
 }
