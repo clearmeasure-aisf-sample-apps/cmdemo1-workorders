@@ -11,7 +11,6 @@ src/AcceptanceTests/Api/MetricsSummaryAcceptanceTests.cs :: MetricsSummaryAccept
 src/AcceptanceTests/App/AiAgentPageTests.cs :: AiAgentPageTests.ShouldKeepPromptVisibleWhenResizingWithLongConversation
 src/AcceptanceTests/App/AppShellTests.cs :: AppShellTests.ShouldApplyDarkTokens_WhenThemeToggled
 src/AcceptanceTests/App/AppShellTests.cs :: AppShellTests.ShouldCaptureSearchScreenshots_LightAndDark
-src/AcceptanceTests/App/AppShellTests.cs :: AppShellTests.ShouldFitWithoutHorizontalScroll_At1280
 src/AcceptanceTests/App/CopyrightFooterTests.cs :: CopyrightFooterTests.ShouldShowGitSha_InFooter_OnLandingPage
 src/AcceptanceTests/App/DarkModeTests.cs :: DarkModeTests.DarkMode_ShouldPersistAcrossReload
 src/AcceptanceTests/App/DashboardTests.cs :: DashboardTests.ShouldShowHeaderAndCards_WithoutHero

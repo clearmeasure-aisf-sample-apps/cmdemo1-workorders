@@ -30,7 +30,7 @@ public class AppShellTests : AppAcceptanceTestBase
         background.ShouldContain("rgb(17, 26, 46)");
         await Expect(Page.Locator("h2.nav-section")).ToHaveTextAsync(["Workspace", "My Queue", "Administration"]);
         await Expect(rail.GetByText("Menu", new() { Exact = true })).ToHaveCountAsync(0);
-        await Expect(Page.GetByTestId(nameof(MainLayout.Elements.BrandSubtitle))).ToHaveTextAsync("Kalahari Church · Facilities");
+        await Expect(Page.GetByTestId(nameof(MainLayout.Elements.BrandSubtitle))).ToHaveTextAsync("Church Facilities");
     }
 
     [Test, Retry(2)]
@@ -62,17 +62,7 @@ public class AppShellTests : AppAcceptanceTestBase
     [Test, Retry(2)]
     public async Task ShouldFitWithoutHorizontalScroll_At1280()
     {
-        foreach (var status in new[] { WorkOrderStatus.Draft, WorkOrderStatus.Assigned, WorkOrderStatus.InProgress })
-        {
-            await SeedWorkOrderAsync(CurrentUser, status, new WorkOrderSeedFields
-            {
-                Title = $"[{TestTag}] Replace hallway light fixtures near the fellowship hall entrance",
-                Building = "Sanctuary",
-                RoomNumber = "Fellowship Hall 2",
-                DueDate = DateOnly.FromDateTime(DateTime.UtcNow.AddDays(7)),
-                AssigneeUserName = status == WorkOrderStatus.Draft ? null : CurrentUser.UserName
-            });
-        }
+        await SeedLongTitledWorkOrdersAsync();
 
         await Page.SetViewportSizeAsync(1280, 800);
         await Click(nameof(NavMenu.Elements.Search));
@@ -163,5 +153,20 @@ public class AppShellTests : AppAcceptanceTestBase
         }
 
         await SetThemeAsync("light");
+    }
+
+    private async Task SeedLongTitledWorkOrdersAsync()
+    {
+        foreach (var status in new[] { WorkOrderStatus.Draft, WorkOrderStatus.Assigned, WorkOrderStatus.InProgress })
+        {
+            await SeedWorkOrderAsync(CurrentUser, status, new WorkOrderSeedFields
+            {
+                Title = $"[{TestTag}] Replace hallway light fixtures near the fellowship hall entrance",
+                Building = "Sanctuary",
+                RoomNumber = "Fellowship Hall 2",
+                DueDate = DateOnly.FromDateTime(DateTime.UtcNow.AddDays(7)),
+                AssigneeUserName = status == WorkOrderStatus.Draft ? null : CurrentUser.UserName
+            });
+        }
     }
 }
