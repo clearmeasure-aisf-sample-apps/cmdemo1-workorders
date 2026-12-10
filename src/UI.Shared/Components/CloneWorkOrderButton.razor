@@ -23,30 +23,33 @@
     /// <summary>The employee who becomes the creator of the new Draft.</summary>
     [Parameter] public Guid CreatorId { get; set; }
 
-    /// <summary>Clones the work order, then opens the new Draft's manage page.</summary>
-    private async Task CloneAsync()
-    {
-        if (_isCloning)
-        {
-            return;
-        }
+    /// <summary>Clones the work order unless a clone is already in flight.</summary>
+    private Task CloneAsync() => _isCloning ? Task.CompletedTask : SendCloneAsync();
 
+    private async Task SendCloneAsync()
+    {
         _isCloning = true;
         _error = null;
         try
         {
-            var result = await Bus.Send(new CloneWorkOrderCommand(SourceWorkOrderId, CreatorId));
-            if (result.Success)
-            {
-                Navigation.NavigateTo($"/workorder/manage/{result.WorkOrder!.Number}?mode=Edit");
-                return;
-            }
-
-            _error = result.Message;
+            Show(await Bus.Send(new CloneWorkOrderCommand(SourceWorkOrderId, CreatorId)));
         }
         finally
         {
             _isCloning = false;
+        }
+    }
+
+    /// <summary>Opens the new Draft's manage page, or shows why there is none.</summary>
+    private void Show(CloneWorkOrderResult result)
+    {
+        if (result.Success)
+        {
+            Navigation.NavigateTo($"/workorder/manage/{result.WorkOrder!.Number}?mode=Edit");
+        }
+        else
+        {
+            _error = result.Message;
         }
     }
 }

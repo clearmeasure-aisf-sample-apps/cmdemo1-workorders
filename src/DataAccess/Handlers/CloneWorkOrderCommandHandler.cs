@@ -21,18 +21,24 @@ public class CloneWorkOrderCommandHandler(
     {
         var source = await dbContext.Set<WorkOrder>().AsNoTracking()
             .SingleOrDefaultAsync(order => order.Id == request.SourceWorkOrderId, cancellationToken);
-        if (source is null)
-        {
-            return CloneWorkOrderResult.Failed("Work order not found.");
-        }
+        return source is null
+            ? CloneWorkOrderResult.Failed("Work order not found.")
+            : await CloneForCreatorAsync(source, request.CreatorId, cancellationToken);
+    }
 
+    private async Task<CloneWorkOrderResult> CloneForCreatorAsync(
+        WorkOrder source, Guid creatorId, CancellationToken cancellationToken)
+    {
         var creator = await dbContext.Set<Employee>()
-            .SingleOrDefaultAsync(employee => employee.Id == request.CreatorId, cancellationToken);
-        if (creator is null)
-        {
-            return CloneWorkOrderResult.Failed("Creator not found.");
-        }
+            .SingleOrDefaultAsync(employee => employee.Id == creatorId, cancellationToken);
+        return creator is null
+            ? CloneWorkOrderResult.Failed("Creator not found.")
+            : await SaveCloneAsync(source, creator, cancellationToken);
+    }
 
+    private async Task<CloneWorkOrderResult> SaveCloneAsync(
+        WorkOrder source, Employee creator, CancellationToken cancellationToken)
+    {
         var clone = CloneWorkOrderCommand.CreateClone(
             source, creator, numberGenerator.GenerateNumber(), time.GetUtcNow().DateTime);
         dbContext.Add(clone);

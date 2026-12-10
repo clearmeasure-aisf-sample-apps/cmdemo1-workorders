@@ -198,9 +198,9 @@
                 <FeatureGate Enabled="@_flags.WorkOrderChat"><WorkOrderChat/></FeatureGate>
             }
 
-            <FeatureGate Enabled="@_flags.WorkOrderAttachments"><WorkOrderAttachmentList Attachments="_attachments" CanRemove="_canRemoveAttachments" WorkOrderId="@(_workOrder?.Id ?? Guid.Empty)" CurrentUserName="@(_currentUser?.UserName ?? "")" AttachmentsChanged="ReloadAttachmentsAsync" /></FeatureGate>
+            <FeatureGate Enabled="@_flags.WorkOrderAttachments"><WorkOrderAttachmentList Attachments="_records.Attachments" CanRemove="_records.CanRemoveAttachments" WorkOrderId="@(_workOrder?.Id ?? Guid.Empty)" CurrentUserName="@(_currentUser?.UserName ?? "")" AttachmentsChanged="ReloadAttachmentsAsync" /></FeatureGate>
 
-            <FeatureGate Enabled="@_flags.StatusHistory"><WorkOrderStatusHistory Changes="_statusHistory" /></FeatureGate>
+            <FeatureGate Enabled="@_flags.StatusHistory"><WorkOrderStatusHistory Changes="_records.History" /></FeatureGate>
         </div>
 
         <div class="action-section token-card">
