@@ -213,6 +213,15 @@
       "longestArmSeconds": 18.0
     },
     {
+      "name": "ClearMeasure.Bootcamp.AcceptanceTests.WorkOrders.WorkOrderSearchBulkPriorityTests",
+      "shard": 5,
+      "tests": 1,
+      "x64Seconds": 20.0,
+      "armSeconds": 20.0,
+      "longestX64Seconds": 20.0,
+      "longestArmSeconds": 20.0
+    },
+    {
       "name": "ClearMeasure.Bootcamp.AcceptanceTests.WorkOrders.WorkOrderSearchFilterTests",
       "shard": 3,
       "tests": 2,

@@ -22,6 +22,13 @@ public record SetPriorityCommand(WorkOrder WorkOrder, Employee CurrentUser, Work
     /// <summary>Anyone signed in may set the priority of an open work order.</summary>
     protected override bool UserCanExecute(Employee currentUser) => true;
 
+    /// <summary>
+    /// A priority change never cancels, so it is never destructive. Overridden with a constant
+    /// because the default consults <see cref="GetEndStatus"/>, which needs the loaded order — and a
+    /// wire-consumer round trip deserializes the command before the order exists.
+    /// </summary>
+    public override CommandRole Role => CommandRole.Secondary;
+
     protected override bool IsAllowedInCurrentState() =>
         !WorkOrder.Status.Equals(WorkOrderStatus.Complete) &&
         !WorkOrder.Status.Equals(WorkOrderStatus.Cancelled);

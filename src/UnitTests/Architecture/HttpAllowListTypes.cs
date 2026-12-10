@@ -39,6 +39,7 @@ internal static class HttpAllowListTypes
         "SaveSearchViewCommand",
         "SavedSearchViewsQuery",
         "ServerHealthCheckQuery",
+        "SetPriorityCommand",
         "SlaHealthQuery",
         "TeamsQuery",
         "UserLoggedInEvent",

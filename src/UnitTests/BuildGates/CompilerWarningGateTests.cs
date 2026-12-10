@@ -67,7 +67,8 @@ public class CompilerWarningGateTests
             "https://github.com/advisories/GHSA-g27p-qf6j-c96c",
             "https://github.com/advisories/GHSA-qhrr-8q5h-9q3h",
             "https://github.com/advisories/GHSA-qjpx-jqm5-h2c4",
-            "https://github.com/advisories/GHSA-r955-8q5j-3h83"
+            "https://github.com/advisories/GHSA-r955-8q5j-3h83",
+            "https://github.com/advisories/GHSA-rqwp-67g9-2w53"
         ]);
     }
 

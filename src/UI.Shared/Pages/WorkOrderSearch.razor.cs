@@ -227,10 +227,6 @@ public partial class WorkOrderSearch : AppComponentBase
             _currentUser,
             _flags.WaitingOnVendor);
 
-    /// <summary>Every priority the select offers; unlike status verbs these are always valid.</summary>
-    private static IReadOnlyList<string> BulkPriorityOptions =>
-        [.. Enum.GetNames<WorkOrderPriority>()];
-
     private IEnumerable<WorkOrderSearchResultRow> SelectedRows => Model.Results.Where(r => _selection.IsSelected(r.Number));
 
     private string SortValue => WorkOrderSearchSorter.OptionValue(_state.Sort, _state.Descending);
@@ -273,21 +269,15 @@ public partial class WorkOrderSearch : AppComponentBase
 
     private void HandleClearSelection() => _selection.Clear();
 
-    private async Task HandleBulkAssign(string assigneeUserName)
+    private async Task HandleBulkAssign(string assignee)
     {
-        var outcome = await BulkActions.AssignAsync(_selection.Numbers.ToArray(), assigneeUserName, _currentUser!);
+        var outcome = await BulkActions.AssignAsync(_selection.Numbers.ToArray(), assignee, _currentUser!);
         await AfterBulkActionAsync(outcome);
     }
 
     private async Task HandleBulkChangeStatus(string verb)
     {
         var outcome = await BulkActions.ChangeStatusAsync(_selection.Numbers.ToArray(), verb, _currentUser!);
-        await AfterBulkActionAsync(outcome);
-    }
-
-    private async Task HandleBulkSetPriority(WorkOrderPriority priority)
-    {
-        var outcome = await BulkActions.SetPriorityAsync(_selection.Numbers.ToArray(), priority, _currentUser!);
         await AfterBulkActionAsync(outcome);
     }
 

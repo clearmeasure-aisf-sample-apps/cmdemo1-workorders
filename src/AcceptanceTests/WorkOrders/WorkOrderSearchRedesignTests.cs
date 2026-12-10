@@ -178,37 +178,6 @@ public class WorkOrderSearchRedesignTests : WorkOrderAcceptanceTestBase
     }
 
     [Test, Retry(2)]
-    public async Task ShouldBulkSetPriority_AndReportSkipped()
-    {
-        var lowDraft = await SeedOrderAsync(CurrentUser, WorkOrderPriority.Low, WorkOrderStatus.Draft, null);
-        var mediumDraft = await SeedOrderAsync(CurrentUser, WorkOrderPriority.Medium, WorkOrderStatus.Draft, null);
-        var completed = await SeedOrderAsync(CurrentUser, WorkOrderPriority.Medium, WorkOrderStatus.Complete, null);
-
-        await OpenSearchAsync();
-        await SelectFilterAsync(WorkOrderSearch.Elements.CreatorSelect, CurrentUser.UserName);
-        await Expect(Rows()).ToHaveCountAsync(3);
-        await RowCheckbox(lowDraft).CheckAsync();
-        await RowCheckbox(mediumDraft).CheckAsync();
-        await RowCheckbox(completed).CheckAsync();
-        await Expect(Page.GetByTestId(nameof(WorkOrderBulkActionBar.Elements.BulkSelectedCount))).ToHaveTextAsync("3 selected");
-
-        await Page.GetByTestId(nameof(WorkOrderBulkActionBar.Elements.BulkPrioritySelect)).SelectOptionAsync("High");
-        await Page.GetByTestId(nameof(WorkOrderBulkActionBar.Elements.BulkPriorityButton)).ClickAsync();
-
-        await Expect(Page.GetByTestId(nameof(WorkOrderSearch.Elements.BulkOutcome))).ToHaveTextAsync("2 updated, 1 skipped");
-        foreach (var order in new[] { lowDraft, mediumDraft })
-        {
-            await Expect(Page.GetByTestId($"{WorkOrderSearch.Elements.PriorityCell}{order.Number}")).ToContainTextAsync("High");
-        }
-
-        (await Bus.Send(new WorkOrderByNumberQuery(lowDraft.Number!)))!.Priority.ShouldBe(WorkOrderPriority.High);
-        (await Bus.Send(new WorkOrderByNumberQuery(mediumDraft.Number!)))!.Priority.ShouldBe(WorkOrderPriority.High);
-
-        await Expect(Page.GetByTestId($"{WorkOrderSearch.Elements.PriorityCell}{completed.Number}")).ToContainTextAsync("Medium");
-        (await Bus.Send(new WorkOrderByNumberQuery(completed.Number!)))!.Priority.ShouldBe(WorkOrderPriority.Medium);
-    }
-
-    [Test, Retry(2)]
     public async Task ShouldPageThroughResults()
     {
         var creator = await SeedEmployeeAsync();
