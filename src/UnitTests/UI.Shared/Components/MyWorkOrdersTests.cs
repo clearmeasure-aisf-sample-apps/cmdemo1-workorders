@@ -151,7 +151,7 @@ public class MyWorkOrdersTests
         var currentUser = EmployeeBuilder.Create("jpalermo")
             .WithFirstName("Jeffrey").WithLastName("Palermo").WithEmail("jeffrey@example.com").Build();
         var now = new DateTimeOffset(2026, 1, 15, 12, 0, 0, TimeSpan.Zero);
-        await using var ctx = await CreateDatedWorkOrdersContextAsync(currentUser, now,
+        await using var ctx = CreateDatedWorkOrdersContext(currentUser, now,
             WorkOrderBuilder.Create().WithNumber("WO-010").WithTitle("Repair organ bellows")
                 .WithStatus(WorkOrderStatus.InProgress).CreatedBy(currentUser)
                 .CreatedAt(now.AddDays(-3).UtcDateTime).Build(),
@@ -182,7 +182,7 @@ public class MyWorkOrdersTests
             .WithFirstName("Jeffrey").WithLastName("Palermo").WithEmail("jeffrey@example.com").Build();
         var now = new DateTimeOffset(2026, 1, 15, 12, 0, 0, TimeSpan.Zero);
         var eightDaysAgo = now.AddDays(-8).UtcDateTime;
-        await using var ctx = await CreateDatedWorkOrdersContextAsync(currentUser, now,
+        await using var ctx = CreateDatedWorkOrdersContext(currentUser, now,
             DatedOrder("WO-020", WorkOrderStatus.Assigned, currentUser, eightDaysAgo),
             DatedOrder("WO-021", WorkOrderStatus.InProgress, currentUser, eightDaysAgo),
             DatedOrder("WO-022", WorkOrderStatus.Assigned, currentUser, now.AddDays(-7).UtcDateTime),
@@ -199,12 +199,12 @@ public class MyWorkOrdersTests
     private static void AddWorkOrderServices(BunitContext ctx, IBus bus, IUserSession? userSession = null)
     {
         ctx.Services.AddSingleton(bus);
-        ctx.Services.AddSingleton<IUserSession>(userSession ?? new StubUserSession());
+        ctx.Services.AddSingleton(userSession ?? new StubUserSession());
         ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
-        ctx.Services.AddSingleton<TimeProvider>(ChurchClock.AtUtc(new DateTimeOffset(2026, 1, 15, 12, 0, 0, TimeSpan.Zero)));
+        ctx.Services.AddSingleton(ChurchClock.AtUtc(new DateTimeOffset(2026, 1, 15, 12, 0, 0, TimeSpan.Zero)));
     }
 
-    internal static WorkOrder DatedOrder(string number, WorkOrderStatus status, Employee creator, DateTime since) =>
+    private static WorkOrder DatedOrder(string number, WorkOrderStatus status, Employee creator, DateTime since) =>
         WorkOrderBuilder.Create()
             .WithNumber(number)
             .WithStatus(status)
@@ -213,13 +213,13 @@ public class MyWorkOrdersTests
             .AssignedAt(since)
             .Build();
 
-    private static async Task<BunitContext> CreateDatedWorkOrdersContextAsync(Employee currentUser, DateTimeOffset now, params WorkOrder[] orders)
+    private static BunitContext CreateDatedWorkOrdersContext(Employee currentUser, DateTimeOffset now, params WorkOrder[] orders)
     {
         var ctx = new BunitContext();
         ctx.Services.AddSingleton<IBus>(new StubBusWithDatedWorkOrders(orders));
         ctx.Services.AddSingleton<IUserSession>(new StubUserSession(currentUser));
         ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
-        ctx.Services.AddSingleton<TimeProvider>(ChurchClock.AtUtc(now));
+        ctx.Services.AddSingleton(ChurchClock.AtUtc(now));
         return ctx;
     }
 

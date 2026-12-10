@@ -1,5 +1,6 @@
 @implements Palermo.BlazorMvc.IListener<WorkOrderChangedEvent>
 @using ClearMeasure.Bootcamp.Core.Queries
+@using ClearMeasure.Bootcamp.UI.Shared.Models
 @using ClearMeasure.Bootcamp.UI.Shared.Pages
 @inherits AppComponentBase
 @inject IUserSession UserSession
@@ -11,36 +12,11 @@
 </a>
 @if (_myWorkOrders.Count > 0)
 {
-    <ul class="my-work-order-list" aria-label="Work orders you created">
-        @foreach (var order in OrderedWorkOrders)
-        {
-            <li class="my-work-order-item">
-                <a class="my-work-order-row @(IsOverdue(order) ? "my-work-order-row--overdue" : null)"
-                   href="@ManageHref(order)"
-                   data-testid="@RowTestId(order)"
-                   title="@OrderTitleText(order)">
-                    <span class="my-work-order-row-number">@order.Number</span>
-                    <span class="my-work-order-row-title">@order.Title</span>
-                    <span class="status-badge @StatusBadgeClass(order)">@order.FriendlyStatus</span>
-                    @if (DaysOpen(order) is { } days)
-                    {
-                        <span class="my-work-order-row-age">@AgeText(days)</span>
-                    }
-                    @if (IsOverdue(order))
-                    {
-                        <span class="my-work-order-row-flag" title="Sitting in @order.FriendlyStatus for more than @OverdueThresholdDays days">overdue</span>
-                    }
-                </a>
-            </li>
-        }
-    </ul>
+    <MyWorkOrderList Rows="OrderedRows" />
 }
 
 @code {
     [Inject] private TimeProvider Clock { get; set; } = null!;
-
-    /// <summary>Assigned/In Progress orders older than this many days get the overdue nudge.</summary>
-    private const int OverdueThresholdDays = 7;
 
     private Employee? _currentUser;
     private readonly HashSet<WorkOrder> _myWorkOrders = new();
@@ -57,49 +33,13 @@
         ? "workorder/search"
         : $"workorder/search?Creator={Uri.EscapeDataString(_currentUser.UserName)}";
 
-    private static string ManageHref(WorkOrder order) => order.Number is null
-        ? "workorder/search"
-        : $"/workorder/manage/{order.Number}?mode=Edit";
-
-    private static string RowTestId(WorkOrder order) =>
-        $"{nameof(Elements.MyWorkOrderRow)}-{order.Number}";
-
-    private static string OrderTitleText(WorkOrder order) =>
-        string.IsNullOrWhiteSpace(order.Title) ? order.Number ?? "Work order" : $"{order.Number} — {order.Title}";
-
-    /// <summary>Open days measured from the assigned date when present, otherwise the created date.</summary>
-    private int? DaysOpen(WorkOrder order)
-    {
-        var since = order.AssignedDate ?? order.CreatedDate;
-        if (since is null)
-        {
-            return null;
-        }
-
-        var days = (int)Math.Floor((Clock.GetUtcNow().UtcDateTime - since.Value).TotalDays);
-        return days < 0 ? 0 : days;
-    }
-
-    private static string AgeText(int days) => days == 1 ? "1 day open" : $"{days} days open";
-
-    private bool IsOverdue(WorkOrder order) =>
-        (order.Status == WorkOrderStatus.Assigned || order.Status == WorkOrderStatus.InProgress)
-        && DaysOpen(order) is > OverdueThresholdDays;
-
-    private static string StatusBadgeClass(WorkOrder order)
-    {
-        if (order.Status == WorkOrderStatus.Assigned) return "status-badge--assigned";
-        if (order.Status == WorkOrderStatus.InProgress) return "status-badge--in-progress";
-        if (order.Status == WorkOrderStatus.Complete) return "status-badge--complete";
-        if (order.Status == WorkOrderStatus.Cancelled) return "status-badge--cancelled";
-        return "status-badge--draft";
-    }
-
     /// <summary>Overdue nudges first, then newest first, then by number so rendering is deterministic.</summary>
-    private IEnumerable<WorkOrder> OrderedWorkOrders => _myWorkOrders
-        .OrderByDescending(IsOverdue)
-        .ThenByDescending(order => order.CreatedDate ?? DateTime.MinValue)
-        .ThenBy(order => order.Number, StringComparer.Ordinal);
+    private List<MyWorkOrderRowModel> OrderedRows => _myWorkOrders
+        .Select(order => new MyWorkOrderRowModel(order, Clock.GetUtcNow().UtcDateTime))
+        .OrderByDescending(row => row.IsOverdue)
+        .ThenByDescending(row => row.SortDate)
+        .ThenBy(row => row.Number, StringComparer.Ordinal)
+        .ToList();
 
     public void Handle(WorkOrderChangedEvent theEvent)
     {

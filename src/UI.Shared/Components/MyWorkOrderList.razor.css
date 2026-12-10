@@ -73,6 +73,12 @@
     white-space: nowrap;
 }
 
+/* Rows without an age or an overdue flag leave these spans empty. */
+.my-work-order-row-age:empty,
+.my-work-order-row-flag:empty {
+    display: none;
+}
+
 /* Status badge — same visual language as WorkOrderManage/WorkOrderSearch badges. */
 .status-badge {
     display: inline-flex;
