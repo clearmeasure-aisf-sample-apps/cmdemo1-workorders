@@ -134,6 +134,31 @@
       "project": "src/Worker/Worker.csproj",
       "package": "ClearMeasureLabs.HostedEndpoint.SqlServerTransport",
       "reason": "SQL transport assembly is loaded by the NServiceBus worker host, not by a Worker call site."
+    },
+    {
+      "project": "src/AcceptanceTests/AcceptanceTests.csproj",
+      "package": "Microsoft.Extensions.Validation",
+      "reason": "Security pin for GHSA-rqwp-67g9-2w53 (high, affects [10.0.0, 10.0.16)): the transitive resolution for this project reaches a vulnerable version; the nearest-wins direct reference pins the patched 10.0.16. No call site in this assembly references the package. (cmdemo1-workorders AIBO-28)"
+    },
+    {
+      "project": "src/IntegrationTests/IntegrationTests.csproj",
+      "package": "Microsoft.Extensions.Validation",
+      "reason": "Security pin for GHSA-rqwp-67g9-2w53 (high, affects [10.0.0, 10.0.16)): the transitive resolution for this project reaches a vulnerable version; the nearest-wins direct reference pins the patched 10.0.16. No call site in this assembly references the package. (cmdemo1-workorders AIBO-28)"
+    },
+    {
+      "project": "src/UI.Shared/UI.Shared.csproj",
+      "package": "Microsoft.Extensions.Validation",
+      "reason": "Security pin for GHSA-rqwp-67g9-2w53 (high, affects [10.0.0, 10.0.16)): the transitive resolution for this project reaches a vulnerable version; the nearest-wins direct reference pins the patched 10.0.16. No call site in this assembly references the package. (cmdemo1-workorders AIBO-28)"
+    },
+    {
+      "project": "src/UI/Client/UI.Client.csproj",
+      "package": "Microsoft.Extensions.Validation",
+      "reason": "Security pin for GHSA-rqwp-67g9-2w53 (high, affects [10.0.0, 10.0.16)): the transitive resolution for this project reaches a vulnerable version; the nearest-wins direct reference pins the patched 10.0.16. No call site in this assembly references the package. (cmdemo1-workorders AIBO-28)"
+    },
+    {
+      "project": "src/UnitTests/UnitTests.csproj",
+      "package": "Microsoft.Extensions.Validation",
+      "reason": "Security pin for GHSA-rqwp-67g9-2w53 (high, affects [10.0.0, 10.0.16)): the transitive resolution for this project reaches a vulnerable version; the nearest-wins direct reference pins the patched 10.0.16. No call site in this assembly references the package. (cmdemo1-workorders AIBO-28)"
     }
   ]
 }

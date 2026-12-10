@@ -1,0 +1,37 @@
+@using ClearMeasure.Bootcamp.UI.Shared.Models
+@using ClearMeasure.Bootcamp.UI.Shared.Pages
+
+<div class="due-date-quick-buttons" role="group" aria-label="Set due date quickly">
+    <button type="button" data-testid="@WorkOrderManage.Elements.DueDateQuickToday" class="btn-app btn-app--secondary" @onclick="@(() => Set(QuickDueDate.Today))">Today</button>
+    <button type="button" data-testid="@WorkOrderManage.Elements.DueDateQuickTomorrow" class="btn-app btn-app--secondary" @onclick="@(() => Set(QuickDueDate.Tomorrow))">Tomorrow</button>
+    <button type="button" data-testid="@WorkOrderManage.Elements.DueDateQuickNextWeek" class="btn-app btn-app--secondary" @onclick="@(() => Set(QuickDueDate.NextWeek))">+1 Week</button>
+    <button type="button" data-testid="@WorkOrderManage.Elements.DueDateQuickClear" class="btn-app btn-app--secondary" @onclick="@(() => Set(QuickDueDate.Clear))">Clear</button>
+</div>
+<span data-testid="@WorkOrderManage.Elements.DueDateQuickAnnouncement" class="visually-hidden" aria-live="polite">@_announcement</span>
+
+@code {
+    private string? _announcement;
+
+    /// <summary>The manage form whose due date the presets write through.</summary>
+    [Parameter] public WorkOrderManageModel Model { get; set; } = null!;
+
+    /// <summary>Raised after a preset is applied so the host page re-renders its bound controls.</summary>
+    [Parameter] public EventCallback OnDueDateChanged { get; set; }
+
+    /// <summary>
+    /// Applies a quick due-date preset to the bound due date and announces the applied value
+    /// to screen readers. The write goes through the model's normal binding, so validation and
+    /// the urgency display update on the next render.
+    /// </summary>
+    private async Task Set(QuickDueDate choice)
+    {
+        Model.SetDueDateQuick(choice);
+        _announcement = Model.DueDateInput is null
+            ? "Due date cleared."
+            : $"Due date set to {ClientDateFormatter.Format(Model.DueDateInput)}.";
+        if (OnDueDateChanged.HasDelegate)
+        {
+            await OnDueDateChanged.InvokeAsync();
+        }
+    }
+}

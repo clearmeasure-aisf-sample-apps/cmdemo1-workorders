@@ -177,17 +177,14 @@
                                    class="@($"form-control input-date {CurrentDueDateCssClass}")" />
                         <ValidationMessage For="@(() => Model.DueDateInput)" data-testid="@Elements.DueDateValidation" />
                         @if (!string.IsNullOrEmpty(CurrentDueDateUrgencyText))
-                        {
-                            <span class="visually-hidden">@CurrentDueDateUrgencyText</span>
-                        }
+                        { <span class="visually-hidden">@CurrentDueDateUrgencyText</span> }
+                        <DueDateQuickButtons Model="Model" OnDueDateChanged="StateHasChanged" />
                     }
                     else
                     {
                         <label class="form-label">Due Date</label>
                         <span data-testid="@Elements.DueDateDisplay" class="value @CurrentDueDateCssClass">@Model.DueDateDisplay@if (!string.IsNullOrEmpty(CurrentDueDateUrgencyText))
-                            {
-                                <span class="visually-hidden">@CurrentDueDateUrgencyText</span>
-                            }</span>
+                            { <span class="visually-hidden">@CurrentDueDateUrgencyText</span> }</span>
                     }
                 </div>
             </div>
@@ -256,6 +253,11 @@
         DueDate,
         DueDateValidation,
         DueDateDisplay,
+        DueDateQuickToday,
+        DueDateQuickTomorrow,
+        DueDateQuickNextWeek,
+        DueDateQuickClear,
+        DueDateQuickAnnouncement,
         ReadOnlyMessage,
         CommandButton,
         WorkOrderNumber,

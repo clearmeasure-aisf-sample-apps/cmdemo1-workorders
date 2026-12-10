@@ -141,6 +141,13 @@
     font-weight: 500;
 }
 
+.due-date-quick-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+}
+
 .created-date-values {
     display: flex;
     flex-wrap: wrap;

@@ -91,6 +91,55 @@ public class WorkOrderDueDateTests : WorkOrderAcceptanceTestBase
     }
 
     [Test, Retry(2)]
+    public async Task ShouldSetDueDateWithQuickButtonAndPersistIt()
+    {
+        await LoginAsCurrentUser();
+        var order = await CreateDraftOrderForQuickDueDateAsync($"[{TestTag}] quick due date");
+        var expected = ChurchTimeZone.Today(TimeProvider.System).AddDays(1);
+
+        await Click(nameof(WorkOrderManage.Elements.DueDateQuickTomorrow));
+        await ExpectDueDateInputAsync(expected);
+
+        var saveButtonTestId = nameof(WorkOrderManage.Elements.CommandButton) + SaveDraftCommand.Name;
+        await Click(saveButtonTestId);
+        await Page.WaitForURLAsync("**/workorder/search", new PageWaitForURLOptions { Timeout = 90_000 });
+
+        var dueDateCell = Page.GetByTestId(nameof(WorkOrderSearch.Elements.DueDateCell) + order.Number);
+        await Expect(dueDateCell).ToBeAttachedAsync();
+        await Expect(dueDateCell).ToContainTextAsync(expected.ToString("d", CultureInfo.GetCultureInfo("en-US")));
+
+        await ClickWorkOrderNumberFromSearchPage(order);
+        await ExpectDueDateInputAsync(expected);
+
+        var rehydrated = await Bus.Send(new WorkOrderByNumberQuery(order.Number!));
+        rehydrated!.DueDate.ShouldBe(expected);
+    }
+
+    private async Task<WorkOrder> CreateDraftOrderForQuickDueDateAsync(string title)
+    {
+        var order = Faker<WorkOrder>();
+        order.Title = title;
+        order.Number = null;
+
+        await Click(nameof(NavMenu.Elements.NewWorkOrder));
+        await Page.WaitForURLAsync("**/workorder/manage?mode=New");
+
+        var woNumberLocator = Page.GetByTestId(nameof(WorkOrderManage.Elements.WorkOrderNumber));
+        await Expect(woNumberLocator).ToBeVisibleAsync(new LocatorAssertionsToBeVisibleOptions { Timeout = 30_000 });
+        order.Number = await woNumberLocator.InnerTextAsync();
+
+        await Input(nameof(WorkOrderManage.Elements.Title), order.Title);
+        await Input(nameof(WorkOrderManage.Elements.Description), order.Description);
+        return order;
+    }
+
+    private async Task ExpectDueDateInputAsync(DateOnly expected)
+    {
+        await Expect(Page.GetByTestId(nameof(WorkOrderManage.Elements.DueDate)))
+            .ToHaveValueAsync(expected.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
+    }
+
+    [Test, Retry(2)]
     public async Task ShouldRefusePastDueDateOnCreateThenSaveToday()
     {
         await LoginAsCurrentUser();

@@ -113,6 +113,24 @@ public class WorkOrderManageModel : IValidatableObject
     private DateOnly ChurchToday { get; init; }
 
     /// <summary>
+    /// Sets <see cref="DueDateInput"/> from a quick-set preset: today, tomorrow or seven days
+    /// from now in America/Chicago (the church day <see cref="For"/> resolved from the injected
+    /// clock), or no date at all. The write goes through the same bound property the date picker
+    /// uses, so validation runs unchanged.
+    /// </summary>
+    public void SetDueDateQuick(QuickDueDate choice)
+    {
+        DueDateInput = choice switch
+        {
+            QuickDueDate.Today => ChurchToday,
+            QuickDueDate.Tomorrow => ChurchToday.AddDays(1),
+            QuickDueDate.NextWeek => ChurchToday.AddDays(7),
+            QuickDueDate.Clear => null,
+            _ => throw new ArgumentOutOfRangeException(nameof(choice), choice, "Unknown quick due-date preset."),
+        };
+    }
+
+    /// <summary>
     /// Display text for the due date in the client culture's short-date pattern, when set.
     /// </summary>
     public string? DueDateDisplay { get; private set; }

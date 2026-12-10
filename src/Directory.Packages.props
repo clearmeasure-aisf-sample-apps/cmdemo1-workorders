@@ -41,6 +41,9 @@
     <PackageVersion Include="LinqContraband" Version="5.18.0" />
     <PackageVersion Include="MediatR" Version="12.4.1" />
     <PackageVersion Include="MediatR.Contracts" Version="2.0.1" />
+    <!-- Transitive pin: GHSA-rqwp-67g9 fires on restore for the versions other packages resolve
+         (10.0.0 / 10.0.15); 10.0.16 is the patched 10.0.x. -->
+    <PackageVersion Include="Microsoft.Extensions.Validation" Version="10.0.16" />
     <PackageVersion Include="Microsoft.AspNetCore.Components.Authorization" Version="10.0.0" Condition="'$(MSBuildProjectName)' != 'UnitTests'" />
     <PackageVersion Include="Microsoft.AspNetCore.Components.Authorization" Version="10.0.11" Condition="'$(MSBuildProjectName)' == 'UnitTests'" />
     <PackageVersion Include="Microsoft.AspNetCore.Components.Web" Version="10.0.0" />

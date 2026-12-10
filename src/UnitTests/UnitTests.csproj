@@ -29,6 +29,9 @@
 
 	<ItemGroup>
 		<PackageReference Include="AngleSharp" />
+		<!-- Direct pin for the transitive GHSA-rqwp-67g9-2w53 fix (10.0.16); nearest wins over
+		     the vulnerable transitive version. See src/Directory.Packages.props. -->
+		<PackageReference Include="Microsoft.Extensions.Validation" />
 		<PackageReference Include="AutoBogus.Conventions" />
 		<PackageReference Include="FsCheck.NUnit" />
 		<PackageReference Include="coverlet.msbuild">
