@@ -8,7 +8,6 @@
 # Do not add lines. Delete a line in the same change that fixes a violation.
 method src/AcceptanceTests/AcceptanceTestBase.cs AcceptanceTestBase.CreateAndSaveNewWorkOrder()
 method src/AcceptanceTests/App/AiAgentPageTests.cs AiAgentPageTests.ShouldKeepPromptVisibleWhenResizingWithLongConversation()
-method src/AcceptanceTests/App/AppShellTests.cs AppShellTests.ShouldFitWithoutHorizontalScroll_At1280()
 method src/AcceptanceTests/App/DarkModeTests.cs DarkModeTests.DarkMode_ShouldToggleHtmlDataTheme_WhenSwitchChangedOnSettings()
 method src/AcceptanceTests/App/NavRailToggleTests.cs NavRailToggleTests.ShouldDismissNavByTappingBackdrop_OnMobile()
 method src/AcceptanceTests/BlazorWasmWarmUp.cs BlazorWasmWarmUp.ExecuteAsync()
