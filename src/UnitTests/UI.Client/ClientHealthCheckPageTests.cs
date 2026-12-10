@@ -76,7 +76,7 @@ public class ClientHealthCheckPageTests
         var pageTitle = component.FindComponent<PageTitle>();
         pageTitle.Instance.ChildContent.ShouldNotBeNull();
         using var title = ctx.Render(pageTitle.Instance.ChildContent!);
-        title.Markup.Trim().ShouldBe("Application Health Summary - .NET Conf Work Orders");
+        title.Markup.Trim().ShouldBe("Application Health Summary - .NET AI Bootcamp");
     }
 
     [Test]
@@ -142,7 +142,7 @@ public class ClientHealthCheckPageTests
         var pageTitle = component.FindComponent<PageTitle>();
         pageTitle.Instance.ChildContent.ShouldNotBeNull();
         using var title = ctx.Render(pageTitle.Instance.ChildContent!);
-        title.Markup.Trim().ShouldBe("Detailed Application Health Status - .NET Conf Work Orders");
+        title.Markup.Trim().ShouldBe("Detailed Application Health Status - .NET AI Bootcamp");
     }
 
     [Test]

@@ -31,7 +31,7 @@ public class WorkOrderPrintPageTitleTests
 
         var pageTitle = c.FindComponent<PageTitle>();
         using var title = ctx.Render(pageTitle.Instance.ChildContent!);
-        title.Markup.Trim().ShouldBe("Print Work Order WO-1 - .NET Conf Work Orders");
+        title.Markup.Trim().ShouldBe("Print Work Order WO-1 - .NET AI Bootcamp");
     }
 
     private class NullBus() : Bus(null!)
