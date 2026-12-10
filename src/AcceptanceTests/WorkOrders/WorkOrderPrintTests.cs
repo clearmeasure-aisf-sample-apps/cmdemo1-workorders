@@ -1,4 +1,5 @@
 using System.Globalization;
+using ClearMeasure.Bootcamp.UI.Shared;
 using ClearMeasure.Bootcamp.UI.Shared.Pages;
 
 namespace ClearMeasure.Bootcamp.AcceptanceTests.WorkOrders;
@@ -21,7 +22,7 @@ public class WorkOrderPrintTests : WorkOrderAcceptanceTestBase
         await Expect(popup.GetByTestId(nameof(WorkOrderPrint.Elements.Title))).ToHaveTextAsync(order.Title!);
         await Expect(popup.Locator("#app-navigation-rail")).ToHaveCountAsync(0);
 
-        var yearText = DateTime.UtcNow.Year.ToString(CultureInfo.InvariantCulture);
+        var yearText = CopyrightNotice.Year(TimeProvider.System).ToString(CultureInfo.InvariantCulture);
         var footer = popup.Locator("footer.print-copyright");
         await Expect(footer).ToContainTextAsync(yearText);
         await Expect(footer).ToContainTextAsync("ClearMeasure Labs");

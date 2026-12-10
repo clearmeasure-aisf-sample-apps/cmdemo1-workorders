@@ -18,7 +18,7 @@ public class PrintLayoutTests
         var cut = ctx.Render<PrintLayout>();
 
         var footer = cut.Find("footer.print-copyright");
-        var yearText = DateTime.UtcNow.Year.ToString(CultureInfo.InvariantCulture);
+        var yearText = CopyrightNotice.Year(TimeProvider.System).ToString(CultureInfo.InvariantCulture);
         footer.TextContent.ShouldContain(yearText);
         footer.TextContent.ShouldContain("ClearMeasure Labs");
         footer.TextContent.ShouldContain("· Facilities");
