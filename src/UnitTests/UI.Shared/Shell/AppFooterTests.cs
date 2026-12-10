@@ -20,7 +20,7 @@ public class AppFooterTests
         footer.TagName.ShouldBe("FOOTER");
         layout.FindAll("#app-navigation-rail footer").Count.ShouldBe(0);
 
-        var yearText = DateTime.UtcNow.Year.ToString(CultureInfo.InvariantCulture);
+        var yearText = CopyrightNotice.Year(TimeProvider.System).ToString(CultureInfo.InvariantCulture);
         string.Join(' ', footer.TextContent.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries))
             .ShouldContain($"© {yearText} Clear Measure");
 
@@ -37,7 +37,7 @@ public class AppFooterTests
         var layout = RenderLayout(ctx);
 
         var footer = layout.Find($"[data-testid='{nameof(MainLayout.Elements.CopyrightFooter)}']");
-        var yearText = DateTime.UtcNow.Year.ToString(CultureInfo.InvariantCulture);
+        var yearText = CopyrightNotice.Year(TimeProvider.System).ToString(CultureInfo.InvariantCulture);
         string.Join(' ', footer.TextContent.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries))
             .ShouldContain($"© {yearText} Clear Measure");
         layout.Find($"[data-testid='{nameof(MainLayout.Elements.CopyrightFooter)}'] .site-footer-link").GetAttribute("href")!.TrimEnd('/')
