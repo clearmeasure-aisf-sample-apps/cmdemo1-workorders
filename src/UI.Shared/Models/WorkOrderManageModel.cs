@@ -76,6 +76,7 @@ public class WorkOrderManageModel : IValidatableObject
     public string? AssignedToUserName { get; set; }
 
     [Required, StringLength(WorkOrderTitleRule.MaxLength, ErrorMessage = WorkOrderTitleRule.Message)]
+    [MinLength(WorkOrderTitleRule.MinimumTitleLength, ErrorMessage = WorkOrderTitleRule.MinimumMessage)]
     public string? Title { get; set; }
 
     [Required, StringLength(WorkOrderDescriptionRule.MaxLength, ErrorMessage = WorkOrderDescriptionRule.Message)]
