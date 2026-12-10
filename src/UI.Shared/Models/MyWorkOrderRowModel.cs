@@ -19,35 +19,48 @@ public sealed class MyWorkOrderRowModel(WorkOrder order, DateTime utcNow)
         [WorkOrderStatus.Cancelled] = "status-badge--cancelled"
     };
 
+    /// <summary>Work-order number.</summary>
     public string? Number => order.Number;
 
+    /// <summary>Work-order title.</summary>
     public string? Title => order.Title;
 
+    /// <summary>Friendly status name.</summary>
     public string Status => order.FriendlyStatus;
 
+    /// <summary>Value of the row's data-testid attribute.</summary>
     public string TestId => $"{nameof(MyWorkOrders.Elements.MyWorkOrderRow)}-{order.Number}";
 
+    /// <summary>Link to the manage page, or to search when the order has no number.</summary>
     public string Href => order.Number is null
         ? "workorder/search"
         : $"/workorder/manage/{order.Number}?mode=Edit";
 
-    public string? Tooltip => string.IsNullOrWhiteSpace(order.Title) ? NumberOrPlaceholder : NumberAndTitle;
+    /// <summary>Number and title, or the number alone when the title is blank.</summary>
+    public string Tooltip => string.IsNullOrWhiteSpace(order.Title) ? NumberOrPlaceholder : NumberAndTitle;
 
+    /// <summary>Status badge modifier class.</summary>
     public string BadgeCssClass => BadgeCssClasses.GetValueOrDefault(order.Status, "status-badge--draft");
 
+    /// <summary>Row classes, including the overdue modifier.</summary>
     public string CssClass => IsOverdue ? "my-work-order-row my-work-order-row--overdue" : "my-work-order-row";
 
+    /// <summary>Days-open text; empty when the order has no dates.</summary>
     public string AgeText => DaysOpen is { } days ? FormatAge(days) : string.Empty;
 
+    /// <summary>Overdue flag text; empty when the order is not overdue.</summary>
     public string FlagText => IsOverdue ? "overdue" : string.Empty;
 
+    /// <summary>Explanation of the overdue flag.</summary>
     public string? FlagTitle => IsOverdue
         ? $"Sitting in {order.FriendlyStatus} for more than {OverdueThresholdDays} days"
         : null;
 
+    /// <summary>True for an Assigned or In Progress order open beyond the threshold.</summary>
     public bool IsOverdue => OverdueStatuses.Contains(order.Status)
         && DaysOpen.GetValueOrDefault() > OverdueThresholdDays;
 
+    /// <summary>Created date used for newest-first ordering.</summary>
     public DateTime SortDate => order.CreatedDate ?? DateTime.MinValue;
 
     private string NumberOrPlaceholder => order.Number ?? "Work order";

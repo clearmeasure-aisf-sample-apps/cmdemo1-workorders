@@ -540,6 +540,12 @@
       ]
     },
     {
+      "path": "src/UI.Shared/Components/MyWorkOrderList.razor",
+      "pages": [
+        "src/UI.Shared/NavMenu.razor"
+      ]
+    },
+    {
       "path": "src/UI.Shared/Components/MyWorkOrders.razor",
       "pages": [
         "src/UI.Shared/NavMenu.razor"

@@ -14,8 +14,8 @@ public class MyWorkOrderRowModelTests
     public void ShouldLeaveAgeAndFlagEmptyWhenOrderHasNoDates()
     {
         var order = WorkOrderBuilder.Create().WithNumber("WO-030").WithStatus(WorkOrderStatus.Assigned).Build();
-        order.CreatedDate = null;
-        order.AssignedDate = null;
+        order.CreatedDate.ShouldBeNull();
+        order.AssignedDate.ShouldBeNull();
 
         var row = new MyWorkOrderRowModel(order, UtcNow);
 

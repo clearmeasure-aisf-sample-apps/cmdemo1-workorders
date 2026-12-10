@@ -183,10 +183,14 @@ public class MyWorkOrdersTests
         var now = new DateTimeOffset(2026, 1, 15, 12, 0, 0, TimeSpan.Zero);
         var eightDaysAgo = now.AddDays(-8).UtcDateTime;
         await using var ctx = CreateDatedWorkOrdersContext(currentUser, now,
-            DatedOrder("WO-020", WorkOrderStatus.Assigned, currentUser, eightDaysAgo),
-            DatedOrder("WO-021", WorkOrderStatus.InProgress, currentUser, eightDaysAgo),
-            DatedOrder("WO-022", WorkOrderStatus.Assigned, currentUser, now.AddDays(-7).UtcDateTime),
-            DatedOrder("WO-023", WorkOrderStatus.Draft, currentUser, now.AddDays(-30).UtcDateTime));
+            WorkOrderBuilder.Create().WithNumber("WO-020").WithStatus(WorkOrderStatus.Assigned)
+                .CreatedBy(currentUser).AssignedAt(eightDaysAgo).Build(),
+            WorkOrderBuilder.Create().WithNumber("WO-021").WithStatus(WorkOrderStatus.InProgress)
+                .CreatedBy(currentUser).AssignedAt(eightDaysAgo).Build(),
+            WorkOrderBuilder.Create().WithNumber("WO-022").WithStatus(WorkOrderStatus.Assigned)
+                .CreatedBy(currentUser).AssignedAt(now.AddDays(-7).UtcDateTime).Build(),
+            WorkOrderBuilder.Create().WithNumber("WO-023").WithStatus(WorkOrderStatus.Draft)
+                .CreatedBy(currentUser).AssignedAt(now.AddDays(-30).UtcDateTime).Build());
         var component = ctx.Render<MyWorkOrders>();
 
         // Assert
@@ -203,15 +207,6 @@ public class MyWorkOrdersTests
         ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
         ctx.Services.AddSingleton(ChurchClock.AtUtc(new DateTimeOffset(2026, 1, 15, 12, 0, 0, TimeSpan.Zero)));
     }
-
-    private static WorkOrder DatedOrder(string number, WorkOrderStatus status, Employee creator, DateTime since) =>
-        WorkOrderBuilder.Create()
-            .WithNumber(number)
-            .WithStatus(status)
-            .CreatedBy(creator)
-            .CreatedAt(since)
-            .AssignedAt(since)
-            .Build();
 
     private static BunitContext CreateDatedWorkOrdersContext(Employee currentUser, DateTimeOffset now, params WorkOrder[] orders)
     {
