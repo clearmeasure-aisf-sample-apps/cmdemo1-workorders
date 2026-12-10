@@ -9,6 +9,7 @@
 
   <ItemGroup>
     <PackageReference Include="ClearMeasureLabs.HostedEndpoint.SqlServerTransport" />
+    <PackageReference Include="MediatR" />
     <PackageReference Include="Microsoft.Extensions.Hosting" />
   </ItemGroup>
 
