@@ -29,6 +29,7 @@ public partial class WorkOrderManage : AppComponentBase, IAsyncDisposable
     private bool _isSubmitting;
     private WorkOrderManageFlags _flags = WorkOrderManageFlags.Default;
     private AssigneeExperiment _experiment = null!;
+    private IReadOnlyList<Vendor> _activeVendors = [];
 
     [Inject] public IWorkOrderBuilder WorkOrderBuilder { get; set; } = null!;
     [Inject] public IUserSession UserSession { get; set; } = null!;
@@ -83,6 +84,26 @@ public partial class WorkOrderManage : AppComponentBase, IAsyncDisposable
         UserOptions = await _experiment.LoadPickerOptionsAsync(_currentUser.UserName, _flags.AbAssignPicker, teamManagementEnabled);
         _experiment.LogExposure();
         await LoadWorkOrder();
+        await LoadActiveVendorsAsync();
+    }
+
+    /// <summary>
+    /// Loads the vendors a work order may wait on. A vendor that is no longer active is dropped from
+    /// the selection so the form never offers an invalid choice.
+    /// </summary>
+    private async Task LoadActiveVendorsAsync()
+    {
+        if (!_flags.WaitingOnVendor)
+        {
+            return;
+        }
+
+        _activeVendors = await Bus.Send(new ActiveVendorsQuery());
+        Model.SelectableVendorIds = _activeVendors.Select(vendor => vendor.Id).ToArray();
+        if (Model.VendorId is not null && !Model.SelectableVendorIds.Contains(Model.VendorId.Value))
+        {
+            Model.VendorId = null;
+        }
     }
 
     /// <summary>Whether a command button is disabled: while submitting, or Assign with no assignee selected.</summary>
@@ -189,7 +210,13 @@ public partial class WorkOrderManage : AppComponentBase, IAsyncDisposable
         var command = CommandWithShelveReason(SaveDraftCommand.WithPreviousRoomNumber(
             _stateCommands.GetMatchingCommand(workOrder, currentUser, SelectedCommand!),
             Model.OriginalRoomNumber));
-        return command is SaveDraftCommand saveDraft ? saveDraft with { PreviousDueDate = Model.OriginalDueDate } : command;
+        if (command is SaveDraftCommand saveDraft)
+        {
+            return saveDraft with { PreviousDueDate = Model.OriginalDueDate };
+        }
+        return command is InProgressToWaitingOnVendorCommand waitingOnVendor
+            ? waitingOnVendor with { VendorId = Model.VendorId }
+            : command;
     }
 
     private IStateCommand? CommandWithShelveReason(IStateCommand command)

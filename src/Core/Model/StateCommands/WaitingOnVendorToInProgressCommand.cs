@@ -33,6 +33,7 @@ public record WaitingOnVendorToInProgressCommand(WorkOrder WorkOrder, Employee C
     protected override void OnExecute(StateCommandContext context)
     {
         WorkOrder.WaitingOnVendorSince = null;
+        WorkOrder.VendorId = null;
         base.OnExecute(context);
     }
 

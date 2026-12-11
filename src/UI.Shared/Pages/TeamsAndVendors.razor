@@ -24,7 +24,7 @@
                 <TeamCards Teams="_teamsData"/>
             </FeatureGate>
             <FeatureGate Enabled="@_vendorManagementEnabled">
-                <VendorCards Vendors="_vendorsData"/>
+                <VendorCards Vendors="_vendorsData" PendingCounts="_vendorPendingCounts" ShowPendingCounts="_waitingOnVendorEnabled"/>
             </FeatureGate>
             <FeatureGate Enabled="@IsUnavailable">
                 <div class="teams-unavailable" role="status" data-testid="teams-unavailable">
@@ -61,12 +61,15 @@
         VendorContactName,
         VendorEmail,
         VendorPhone,
+        VendorWaitingCount,
         VendorsEmptyState
     }
 
     private List<EmployeeWorkLoadSummary>? _tableData;
     private List<Team>? _teamsData;
     private List<Vendor>? _vendorsData;
+    private IReadOnlyDictionary<Guid, int> _vendorPendingCounts = new Dictionary<Guid, int>();
+    private bool _waitingOnVendorEnabled;
 
     protected override async Task OnInitializedAsync()
     {
@@ -102,5 +105,22 @@
 
         var vendors = await Bus.Send(new VendorsQuery());
         _vendorsData = vendors.ToList();
+        await LoadVendorPendingCountsAsync();
+    }
+
+    /// <summary>
+    /// Loads how many work orders wait on each vendor, behind the waiting-on-vendor flag; without the
+    /// flag the cards show no counts.
+    /// </summary>
+    private async Task LoadVendorPendingCountsAsync()
+    {
+        _waitingOnVendorEnabled = await FeatureFlags.IsEnabledAsync(FeatureFlagNames.WaitingOnVendor);
+        if (!_waitingOnVendorEnabled)
+        {
+            return;
+        }
+
+        var counts = await Bus.Send(new VendorPendingWorkOrderCountQuery());
+        _vendorPendingCounts = counts.ToDictionary(entry => entry.VendorId, entry => entry.WaitingWorkOrderCount);
     }
 }

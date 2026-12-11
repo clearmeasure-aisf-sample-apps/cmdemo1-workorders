@@ -34,6 +34,7 @@ public class WorkOrderManageModel : IValidatableObject
         Priority = workOrder.Priority,
         Building = workOrder.Building,
         Floor = workOrder.Floor,
+        VendorId = workOrder.VendorId,
         DueDateDisplay = ClientDateFormatter.Format(workOrder.DueDate)
     };
 
@@ -146,6 +147,18 @@ public class WorkOrderManageModel : IValidatableObject
     /// <summary>Reason typed when shelving an in-progress work order.</summary>
     public string? ShelveReason { get; set; }
 
+    /// <summary>
+    /// The vendor the work order waits on, chosen from <see cref="SelectableVendorIds"/>.
+    /// Null when no vendor is recorded.
+    /// </summary>
+    public Guid? VendorId { get; set; }
+
+    /// <summary>
+    /// Ids of the vendors that may be selected. Empty when vendor selection is unavailable, which
+    /// skips the membership check.
+    /// </summary>
+    public IReadOnlyList<Guid> SelectableVendorIds { get; set; } = [];
+
     public IEnumerable<ValidationResult> Validate(ValidationContext context)
     {
         var roomError = WorkOrderRoomNumberRule.ValidateChanged(RoomNumber, OriginalRoomNumber);
@@ -159,6 +172,11 @@ public class WorkOrderManageModel : IValidatableObject
             yield return new ValidationResult(
                 WorkOrder.DueDateInThePastMessage,
                 [nameof(DueDateInput)]);
+        }
+
+        if (VendorId is not null && SelectableVendorIds.Count > 0 && !SelectableVendorIds.Contains(VendorId.Value))
+        {
+            yield return new ValidationResult("Select an active vendor.", [nameof(VendorId)]);
         }
     }
 }

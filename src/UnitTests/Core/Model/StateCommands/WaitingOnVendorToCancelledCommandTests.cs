@@ -1,6 +1,7 @@
 using ClearMeasure.Bootcamp.Core.Model;
 using ClearMeasure.Bootcamp.Core.Model.StateCommands;
 using ClearMeasure.Bootcamp.Core.Services;
+using ClearMeasure.Bootcamp.UnitTests.TestSupport;
 
 namespace ClearMeasure.Bootcamp.UnitTests.Core.Model.StateCommands;
 
@@ -123,6 +124,23 @@ public class WaitingOnVendorToCancelledCommandTests : StateCommandBaseTests
 
         var command = new WaitingOnVendorToCancelledCommand(order, assignee);
         Assert.That(command.IsValid(), Is.False);
+    }
+
+    [Test]
+    public void ShouldClearVendorId_WhenCancelled()
+    {
+        var employee = ObjectMother.Employee("creator");
+        var order = WorkOrderBuilder.Create()
+            .WithNumber("789")
+            .WithStatus(WorkOrderStatus.InProgress)
+            .AssignedTo(employee)
+            .WaitingOnVendorSince(DateTime.UtcNow)
+            .WithVendorId(Guid.NewGuid())
+            .Build();
+
+        new WaitingOnVendorToCancelledCommand(order, employee).Execute(new StateCommandContext());
+
+        Assert.That(order.VendorId, Is.Null);
     }
 
     [Test]

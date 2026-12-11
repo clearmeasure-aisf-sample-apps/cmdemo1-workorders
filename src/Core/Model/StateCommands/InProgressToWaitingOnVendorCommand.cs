@@ -8,7 +8,7 @@ namespace ClearMeasure.Bootcamp.Core.Model.StateCommands;
 /// only <see cref="WorkOrder.WaitingOnVendorSince"/> is set.
 /// </summary>
 [RequiresFeature(FeatureFlagNames.WaitingOnVendor)]
-public record InProgressToWaitingOnVendorCommand(WorkOrder WorkOrder, Employee CurrentUser)
+public record InProgressToWaitingOnVendorCommand(WorkOrder WorkOrder, Employee CurrentUser, Guid? VendorId = null)
 : StateCommandBase(WorkOrder, CurrentUser)
 {
     public const string Name = "Wait on vendor";
@@ -33,6 +33,7 @@ public record InProgressToWaitingOnVendorCommand(WorkOrder WorkOrder, Employee C
     protected override void OnExecute(StateCommandContext context)
     {
         WorkOrder.WaitingOnVendorSince = context.CurrentDateTime;
+        WorkOrder.VendorId = VendorId;
         base.OnExecute(context);
     }
 

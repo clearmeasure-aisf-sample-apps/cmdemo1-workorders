@@ -16,6 +16,7 @@ public sealed class WorkOrderManageBus : Bus
 {
     private readonly List<WorkOrderAttachment> _attachments = [];
     private readonly List<Employee> _employees = [];
+    private readonly List<Vendor> _vendors = [];
     private readonly Dictionary<string, int> _openWorkload = new(StringComparer.Ordinal);
     private WorkOrderStatusChange[] _history = [];
     private WorkOrder? _existing;
@@ -66,6 +67,14 @@ public sealed class WorkOrderManageBus : Bus
     {
         _employees.Clear();
         _employees.AddRange(employees);
+        return this;
+    }
+
+    /// <summary>Seeds vendors returned by <see cref="ActiveVendorsQuery"/>.</summary>
+    public WorkOrderManageBus WithVendors(params Vendor[] vendors)
+    {
+        _vendors.Clear();
+        _vendors.AddRange(vendors);
         return this;
     }
 
@@ -149,6 +158,9 @@ public sealed class WorkOrderManageBus : Bus
                 return true;
             case EmployeeByUserNameQuery byUser:
                 response = (TResponse)(object)ResolveEmployee(byUser);
+                return true;
+            case ActiveVendorsQuery:
+                response = (TResponse)(object)_vendors.ToArray();
                 return true;
             default:
                 return false;

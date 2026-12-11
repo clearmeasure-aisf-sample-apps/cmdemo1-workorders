@@ -148,6 +148,8 @@ public static class ObjectMother
                 .WithSkip<WorkOrder>(wo => wo.Assignee)
                 .WithSkip<WorkOrder>(wo => wo.DueDate)
                 .WithSkip<WorkOrder>(wo => wo.WaitingOnVendorSince)
+            .WithSkip<WorkOrder>(wo => wo.VendorId)
+            .WithSkip<WorkOrder>(wo => wo.Vendor)
                 .WithSkip<Employee>(wo => wo.Roles)
                 .WithOverride(new BogusOverrides());
         });

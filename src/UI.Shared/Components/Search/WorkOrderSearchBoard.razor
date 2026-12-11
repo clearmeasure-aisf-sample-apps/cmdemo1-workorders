@@ -28,6 +28,10 @@
                                     @if (card.WorkOrder.IsWaitingOnVendor)
                                     {
                                         <span class="@card.StatusPill.CssClass">@card.StatusPill.Text</span>
+                                        @if (card.WorkOrder.Vendor is not null)
+                                        {
+                                            <span class="board-card-vendor" data-testid="@(WorkOrderSearch.Elements.VendorCell + card.Number)">@card.WorkOrder.Vendor.Name</span>
+                                        }
                                     }
                                     <span class="board-card-meta">
                                         <WorkOrderPriorityLabel Row="card" ShowHighBadge="ShowPriorityBadges"/>
