@@ -35,7 +35,8 @@
     gap: 1.25rem;
 }
 
-.form-group {
+.form-group,
+.readonly-info ::deep .form-group {
     display: grid;
     grid-template-columns: 150px minmax(0, 1fr);
     gap: 1rem;
@@ -129,7 +130,8 @@
     color: var(--color-danger) !important;
 }
 
-.value {
+.value,
+.readonly-info ::deep .value {
     display: inline-flex;
     align-items: center;
     min-height: var(--control-height);
@@ -141,7 +143,7 @@
     font-weight: 500;
 }
 
-.created-date-values {
+.readonly-info ::deep .created-date-values {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -359,7 +361,8 @@
 }
 
 @media (max-width: 768px) {
-    .form-group {
+    .form-group,
+    .readonly-info ::deep .form-group {
         grid-template-columns: minmax(0, 1fr);
         gap: 0.4rem;
     }

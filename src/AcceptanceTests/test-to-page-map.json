@@ -509,6 +509,12 @@
       ]
     },
     {
+      "path": "src/UI.Shared/Components/WorkOrderDates.razor",
+      "pages": [
+        "src/UI.Shared/Pages/WorkOrderManage.razor"
+      ]
+    },
+    {
       "path": "src/UI.Shared/Components/CloneWorkOrderButton.razor",
       "pages": [
         "src/UI.Shared/Pages/WorkOrderManage.razor"
