@@ -16,6 +16,7 @@ public sealed class WorkOrderManageBus : Bus
 {
     private readonly List<WorkOrderAttachment> _attachments = [];
     private readonly List<Employee> _employees = [];
+    private WorkOrder[] _possibleDuplicates = [];
     private readonly Dictionary<string, int> _openWorkload = new(StringComparer.Ordinal);
     private WorkOrderStatusChange[] _history = [];
     private WorkOrder? _existing;
@@ -39,6 +40,12 @@ public sealed class WorkOrderManageBus : Bus
 
     /// <summary>How many <see cref="EmployeeByUserNameQuery"/> hits occurred.</summary>
     public int EmployeeByUserNameHits { get; private set; }
+
+    /// <summary>How many <see cref="PossibleDuplicateWorkOrdersQuery"/> hits occurred.</summary>
+    public int PossibleDuplicateQueryHits { get; private set; }
+
+    /// <summary>Most recent possible-duplicate query, when one was sent.</summary>
+    public PossibleDuplicateWorkOrdersQuery? LastPossibleDuplicateQuery { get; private set; }
 
     /// <summary>Last remove-attachment command, when capture is enabled.</summary>
     public RemoveAttachmentCommand? LastRemoveCommand { get; private set; }
@@ -84,6 +91,13 @@ public sealed class WorkOrderManageBus : Bus
     public WorkOrderManageBus WithHistory(params WorkOrderStatusChange[] history)
     {
         _history = history;
+        return this;
+    }
+
+    /// <summary>Seeds work orders returned by <see cref="PossibleDuplicateWorkOrdersQuery"/>.</summary>
+    public WorkOrderManageBus WithPossibleDuplicates(params WorkOrder[] duplicates)
+    {
+        _possibleDuplicates = duplicates;
         return this;
     }
 
@@ -142,6 +156,11 @@ public sealed class WorkOrderManageBus : Bus
                 return true;
             case WorkOrderStatusHistoryQuery:
                 response = (TResponse)(object)_history;
+                return true;
+            case PossibleDuplicateWorkOrdersQuery possibleDuplicates:
+                PossibleDuplicateQueryHits++;
+                LastPossibleDuplicateQuery = possibleDuplicates;
+                response = (TResponse)(object)_possibleDuplicates;
                 return true;
             case WorkOrderByNumberQuery when _existing != null:
                 WorkOrderByNumberHits++;

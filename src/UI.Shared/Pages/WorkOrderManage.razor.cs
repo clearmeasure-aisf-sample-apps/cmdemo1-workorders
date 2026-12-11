@@ -1,6 +1,7 @@
 using ClearMeasure.Bootcamp.Core.FeatureFlags;
 using ClearMeasure.Bootcamp.Core.Model;
 using ClearMeasure.Bootcamp.Core.Model.FieldRules;
+using ClearMeasure.Bootcamp.Core.Model.Intake;
 using ClearMeasure.Bootcamp.Core.Model.StateCommands;
 using ClearMeasure.Bootcamp.Core.Queries;
 using ClearMeasure.Bootcamp.Core.Services;
@@ -8,6 +9,7 @@ using ClearMeasure.Bootcamp.Core.Services.Impl;
 using ClearMeasure.Bootcamp.UI.Shared.Models;
 using ClearMeasure.Bootcamp.UI.Shared.Services;
 using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.Logging;
 using Palermo.BlazorMvc;
 using Toolbelt.Blazor.SpeechRecognition;
 using Toolbelt.Blazor.SpeechSynthesis;
@@ -27,6 +29,8 @@ public partial class WorkOrderManage : AppComponentBase, IAsyncDisposable
     private string _preferredLanguage = "en-US";
     private WorkOrderDictation? _dictation;
     private bool _isSubmitting;
+    private WorkOrder[] _possibleDuplicates = [];
+    private CancellationTokenSource? _duplicateCheck;
     private WorkOrderManageFlags _flags = WorkOrderManageFlags.Default;
     private AssigneeExperiment _experiment = null!;
 
@@ -59,6 +63,14 @@ public partial class WorkOrderManage : AppComponentBase, IAsyncDisposable
         _workOrder == null
             ? null
             : StatusPillPresenter.Present(_workOrder, CurrentDueDateUrgency == DueDateUrgency.Overdue);
+
+    /// <summary>Advisory banner state: true only while a debounced check found open duplicates.</summary>
+    private bool ShowsPossibleDuplicateWarning =>
+        CanCheckPossibleDuplicates && _possibleDuplicates.Length > 0;
+
+    /// <summary>True when the form is a new or draft work order the user can still edit.</summary>
+    private bool CanCheckPossibleDuplicates =>
+        !Model.IsReadOnly && (!IsExistingWorkOrder || _workOrder?.Status == WorkOrderStatus.Draft);
 
     public WorkOrderManageModel Model { get; set; } = new();
     private IReadOnlyList<AssigneeOption> UserOptions { get; set; } = [];
@@ -123,6 +135,8 @@ public partial class WorkOrderManage : AppComponentBase, IAsyncDisposable
     {
         _shownPage = RequestedPage;
         _shelveReasonError = null;
+        CancelPendingDuplicateCheck();
+        _possibleDuplicates = [];
         var currentUser = _currentUser!;
         var workOrder = await FindOrCreateWorkOrderAsync(CurrentMode, Id, currentUser);
 
@@ -242,6 +256,65 @@ public partial class WorkOrderManage : AppComponentBase, IAsyncDisposable
     private Task DictateDescriptionAsync() =>
         _dictation?.ToggleAsync(DictationTarget.Description, _preferredLanguage) ?? Task.CompletedTask;
 
+    private const int DuplicateCheckDelayMilliseconds = 600;
+
+    /// <summary>Pre-fills the form from an intake draft and re-runs the possible-duplicate check.</summary>
+    private void ApplyIntakeDraft(WorkOrderIntakeDraft draft)
+    {
+        Model.ApplyIntake(draft, UserOptions.Select(o => o.Value));
+        _ = SchedulePossibleDuplicateCheckAsync();
+    }
+
+    private Task HandleTitleEditedAsync() => SchedulePossibleDuplicateCheckAsync();
+
+    /// <summary>
+    /// Debounced possible-duplicate check: waits for title edits to settle, then asks for open
+    /// work orders with the same title. Advisory only — never blocks saving and never fails the form.
+    /// </summary>
+    private async Task SchedulePossibleDuplicateCheckAsync()
+    {
+        CancelPendingDuplicateCheck();
+        if (!CanCheckPossibleDuplicates ||
+            (Model.Title?.Trim().Length ?? 0) < WorkOrderTitleRule.MinimumTitleLength)
+        {
+            _possibleDuplicates = [];
+            return;
+        }
+
+        var cancellation = new CancellationTokenSource();
+        _duplicateCheck = cancellation;
+        try
+        {
+            await Task.Delay(DuplicateCheckDelayMilliseconds, cancellation.Token);
+            var matches = await Bus.Send(new PossibleDuplicateWorkOrdersQuery(
+                Model.Title ?? string.Empty, Model.RoomNumber, _workOrder?.Id ?? Guid.Empty));
+            if (cancellation.IsCancellationRequested)
+            {
+                return;
+            }
+
+            _possibleDuplicates = matches;
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            Logger.LogWarning(ex, "Possible-duplicate check failed; the warning stays hidden.");
+            _possibleDuplicates = [];
+        }
+
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private void CancelPendingDuplicateCheck()
+    {
+        _duplicateCheck?.Cancel();
+        _duplicateCheck?.Dispose();
+        _duplicateCheck = null;
+    }
+
     private void AppendDictation(DictationTarget target, string transcript)
     {
         if (target == DictationTarget.Title)
@@ -273,6 +346,7 @@ public partial class WorkOrderManage : AppComponentBase, IAsyncDisposable
 
     public async ValueTask DisposeAsync()
     {
+        CancelPendingDuplicateCheck();
         if (_dictation != null)
         {
             await _dictation.DisposeAsync();

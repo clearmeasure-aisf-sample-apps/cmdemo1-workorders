@@ -425,6 +425,25 @@
     "IsEvent": false
   },
   {
+    "TypeName": "ClearMeasure.Bootcamp.Core.Queries.PossibleDuplicateWorkOrdersQuery, ClearMeasure.Bootcamp.Core",
+    "Properties": [
+      {
+        "Name": "ExcludeId",
+        "TypeName": "System.Guid, System.Private.CoreLib"
+      },
+      {
+        "Name": "RoomNumber",
+        "TypeName": "System.String, System.Private.CoreLib"
+      },
+      {
+        "Name": "Title",
+        "TypeName": "System.String, System.Private.CoreLib"
+      }
+    ],
+    "IsRequest": true,
+    "IsEvent": false
+  },
+  {
     "TypeName": "ClearMeasure.Bootcamp.Core.Queries.RecentWorkOrdersQuery, ClearMeasure.Bootcamp.Core",
     "Properties": [
       {

@@ -33,6 +33,23 @@
         </Actions>
     </PageHeader>
 
+    @if (ShowsPossibleDuplicateWarning)
+    {
+        <div class="possible-duplicate-warning" role="status" aria-live="polite"
+             data-testid="@Elements.PossibleDuplicateWarning">
+            <span class="possible-duplicate-warning__icon" aria-hidden="true">&#9888;</span>
+            @foreach (var duplicate in _possibleDuplicates)
+            {
+                <span class="possible-duplicate-warning__item">
+                    Possible duplicate &mdash; Work Order
+                    <a data-testid="@Elements.PossibleDuplicateLink"
+                       href="/workorder/manage/@duplicate.Number?mode=Edit">@duplicate.Number</a>
+                    &quot;@duplicate.Title&quot; (@duplicate.FriendlyStatus) is already open.
+                </span>
+            }
+        </div>
+    }
+
     <EditForm Model="@Model" OnValidSubmit="HandleSubmit">
         <DataAnnotationsValidator/>
         <ValidationSummary/>
@@ -40,7 +57,7 @@
         <div class="form-container token-card">
             @if (Model is { Mode: EditMode.New, IsReadOnly: false })
             {
-                <WorkOrderIntakeBox OnDraft="@(draft => Model.ApplyIntake(draft, UserOptions.Select(o => o.Value)))" />
+                <WorkOrderIntakeBox OnDraft="ApplyIntakeDraft" />
             }
             <div class="form-grid">
                 <div class="form-group">
@@ -75,7 +92,7 @@
                 <div class="form-group">
                     <label for="Title" class="form-label">Title <span class="required-indicator">*</span></label>
                     <div class="control-row">
-                        <InputText data-testid="@Elements.Title" id="Title" @bind-Value="Model.Title" class="form-control input-text" maxlength="@WorkOrder.TitleMaxLength" disabled="@Model.IsReadOnly"/>
+                        <InputText data-testid="@Elements.Title" id="Title" @bind-Value="Model.Title" @bind-Value:after="HandleTitleEditedAsync" class="form-control input-text" maxlength="@WorkOrder.TitleMaxLength" disabled="@Model.IsReadOnly"/>
                         <FeatureGate Enabled="@_flags.SpeechReadAloud"><button type="button" data-testid="@Elements.SpeakTitle" class="btn-app btn-app--secondary btn-app--icon" aria-label="Speak title" title="Speak title" @onclick="SpeakTitleAsync"><i class="bi bi-volume-up" aria-hidden="true"></i></button></FeatureGate>
                         @if (!Model.IsReadOnly)
                         {
@@ -143,7 +160,7 @@
                 <div class="form-group">
                     <label for="RoomNumber" class="form-label">Room</label>
                     <div>
-                        <InputTextArea data-testid="@Elements.RoomNumber" id="RoomNumber" @bind-Value="Model.RoomNumber" class="form-control input-textarea input-room" maxlength="@WorkOrder.RoomNumberEntryMaxLength" disabled="@Model.IsReadOnly"/>
+                        <InputTextArea data-testid="@Elements.RoomNumber" id="RoomNumber" @bind-Value="Model.RoomNumber" @bind-Value:after="HandleTitleEditedAsync" class="form-control input-textarea input-room" maxlength="@WorkOrder.RoomNumberEntryMaxLength" disabled="@Model.IsReadOnly"/>
                     </div>
                 </div>
             </div>
@@ -297,6 +314,8 @@
         StatusHistoryChangedBy,
         StatusHistoryReason,
         ShelveReason,
-        ShelveReasonError
+        ShelveReasonError,
+        PossibleDuplicateWarning,
+        PossibleDuplicateLink
     }
 }

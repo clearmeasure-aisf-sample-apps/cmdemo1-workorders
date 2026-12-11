@@ -33,6 +33,7 @@ public sealed class WorkOrderManagePageContext
     private bool _captureRemoveAttachment;
     private WorkOrderAttachment[] _attachments = [];
     private WorkOrderStatusChange[] _history = [];
+    private WorkOrder[] _possibleDuplicates = [];
     private Employee[] _employees = [];
     private readonly Dictionary<string, int> _openWorkload = new(StringComparer.Ordinal);
     private RemoveAttachmentResult _removeResult = RemoveAttachmentResult.Success;
@@ -122,6 +123,13 @@ public sealed class WorkOrderManagePageContext
     public WorkOrderManagePageContext WithRemoveResult(RemoveAttachmentResult result)
     {
         _removeResult = result;
+        return this;
+    }
+
+    /// <summary>Seeds possible-duplicate matches returned by the bus.</summary>
+    public WorkOrderManagePageContext WithPossibleDuplicates(params WorkOrder[] duplicates)
+    {
+        _possibleDuplicates = duplicates;
         return this;
     }
 
@@ -219,7 +227,8 @@ public sealed class WorkOrderManagePageContext
 
         bus = bus.WithAttachments(_attachments).WithHistory(_history)
             .WithEmployees(_employees)
-            .WithOpenWorkload(_openWorkload);
+            .WithOpenWorkload(_openWorkload)
+            .WithPossibleDuplicates(_possibleDuplicates);
         bus.RemoveResult = _removeResult;
         if (_captureStateCommands)
         {
