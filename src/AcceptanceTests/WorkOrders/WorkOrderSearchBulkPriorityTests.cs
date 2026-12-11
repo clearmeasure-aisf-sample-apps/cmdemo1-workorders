@@ -17,28 +17,9 @@ public class WorkOrderSearchBulkPriorityTests : WorkOrderAcceptanceTestBase
     [Test, Retry(2)]
     public async Task ShouldBulkSetPriority_AndReportSkipped()
     {
-        var lowDraft = await SeedWorkOrderAsync(CurrentUser, new WorkOrderSeedSpec
-        {
-            Status = WorkOrderStatus.Draft,
-            Priority = WorkOrderPriority.Low,
-            Title = $"[{TestTag}] bulk priority low"
-        });
-        var mediumDraft = await SeedWorkOrderAsync(CurrentUser, new WorkOrderSeedSpec
-        {
-            Status = WorkOrderStatus.Draft,
-            Priority = WorkOrderPriority.Medium,
-            Title = $"[{TestTag}] bulk priority medium"
-        });
-        var completed = await SeedWorkOrderAsync(CurrentUser, new WorkOrderSeedSpec
-        {
-            Status = WorkOrderStatus.Complete,
-            Priority = WorkOrderPriority.Medium,
-            Title = $"[{TestTag}] bulk priority complete",
-            Assignee = CurrentUser
-        });
+        var (lowDraft, mediumDraft, completed) = await SeedBulkPriorityOrdersAsync();
 
-        await OpenSearchAsync();
-        await SelectFilterAsync(WorkOrderSearch.Elements.CreatorSelect, CurrentUser.UserName);
+        await OpenSearchForCreatorAsync();
         await Expect(Rows()).ToHaveCountAsync(3);
         await RowCheckbox(lowDraft).CheckAsync();
         await RowCheckbox(mediumDraft).CheckAsync();
@@ -53,23 +34,43 @@ public class WorkOrderSearchBulkPriorityTests : WorkOrderAcceptanceTestBase
         (await Bus.Send(new WorkOrderByNumberQuery(completed.Number!)))!.Priority.ShouldBe(WorkOrderPriority.Medium);
     }
 
+    private async Task<(WorkOrder Low, WorkOrder Medium, WorkOrder Completed)> SeedBulkPriorityOrdersAsync()
+    {
+        var low = await SeedWorkOrderAsync(CurrentUser, new WorkOrderSeedSpec
+        {
+            Status = WorkOrderStatus.Draft,
+            Priority = WorkOrderPriority.Low,
+            Title = $"[{TestTag}] bulk priority low"
+        });
+        var medium = await SeedWorkOrderAsync(CurrentUser, new WorkOrderSeedSpec
+        {
+            Status = WorkOrderStatus.Draft,
+            Priority = WorkOrderPriority.Medium,
+            Title = $"[{TestTag}] bulk priority medium"
+        });
+        var completed = await SeedWorkOrderAsync(CurrentUser, new WorkOrderSeedSpec
+        {
+            Status = WorkOrderStatus.Complete,
+            Priority = WorkOrderPriority.Medium,
+            Title = $"[{TestTag}] bulk priority complete",
+            Assignee = CurrentUser
+        });
+        return (low, medium, completed);
+    }
+
+    private async Task OpenSearchForCreatorAsync()
+    {
+        await Click(nameof(NavMenu.Elements.Search));
+        await Page.WaitForURLAsync("**/workorder/search**");
+        var creator = Page.Locator($"#{WorkOrderSearch.Elements.CreatorSelect}");
+        await Expect(creator).ToBeVisibleAsync();
+        await Expect(creator.Locator($"option[value='{CurrentUser.UserName}']")).ToHaveCountAsync(1);
+        await creator.SelectOptionAsync(CurrentUser.UserName);
+        await Expect(creator).ToHaveValueAsync(CurrentUser.UserName);
+    }
+
     private ILocator RowCheckbox(WorkOrder order) =>
         Page.GetByTestId($"{WorkOrderSearch.Elements.RowCheckbox}{order.Number}");
 
     private ILocator Rows() => Page.Locator(".grid-data tbody tr");
-
-    private async Task OpenSearchAsync()
-    {
-        await Click(nameof(NavMenu.Elements.Search));
-        await Page.WaitForURLAsync("**/workorder/search**");
-        await Expect(Page.Locator($"#{WorkOrderSearch.Elements.CreatorSelect}")).ToBeVisibleAsync();
-    }
-
-    private async Task SelectFilterAsync(WorkOrderSearch.Elements select, string value)
-    {
-        var locator = Page.Locator($"#{select}");
-        await Expect(locator.Locator($"option[value='{value}']")).ToHaveCountAsync(1);
-        await locator.SelectOptionAsync(value);
-        await Expect(locator).ToHaveValueAsync(value);
-    }
 }
