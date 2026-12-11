@@ -20,6 +20,9 @@ public class WorkOrderSearchModel
         /// <summary>When true only In Progress work orders waiting on a vendor are listed.</summary>
         public bool WaitingOnVendorOnly { get; set; }
 
+        /// <summary>When true only work orders with no assignee are listed.</summary>
+        public bool UnassignedOnly { get; set; }
+
         /// <summary>Selected priority name (Low, Medium, High) or empty for all.</summary>
         public string? Priority { get; set; }
 
@@ -40,6 +43,7 @@ public class WorkOrderSearchModel
             Status = state.Status;
             OverdueOnly = state.OverdueOnly;
             WaitingOnVendorOnly = state.WaitingOnVendorOnly;
+            UnassignedOnly = state.UnassignedOnly;
             Priority = state.Priority?.ToString();
             Building = state.Building;
             Room = state.Room;
@@ -59,6 +63,7 @@ public class WorkOrderSearchModel
             Room = NullIfBlank(Room),
             OverdueOnly = OverdueOnly,
             WaitingOnVendorOnly = WaitingOnVendorOnly,
+            UnassignedOnly = UnassignedOnly,
             AssignedToMe = assignedToMe,
             Page = 1
         };

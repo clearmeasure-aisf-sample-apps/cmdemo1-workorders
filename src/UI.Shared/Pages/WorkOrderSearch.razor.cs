@@ -43,6 +43,7 @@ public partial class WorkOrderSearch : AppComponentBase
     [SupplyParameterFromQuery] public string? OverdueOnly { get; set; }
     [SupplyParameterFromQuery] public string? DueThisWeekOnly { get; set; }
     [SupplyParameterFromQuery] public string? WaitingOnVendorOnly { get; set; }
+    [SupplyParameterFromQuery] public string? UnassignedOnly { get; set; }
     [SupplyParameterFromQuery] public string? Priority { get; set; }
     [SupplyParameterFromQuery] public string? Building { get; set; }
     [SupplyParameterFromQuery] public string? Room { get; set; }
@@ -102,6 +103,7 @@ public partial class WorkOrderSearch : AppComponentBase
         [nameof(OverdueOnly)] = OverdueOnly,
         [nameof(DueThisWeekOnly)] = DueThisWeekOnly,
         [nameof(WaitingOnVendorOnly)] = WaitingOnVendorOnly,
+        [nameof(UnassignedOnly)] = UnassignedOnly,
         [nameof(Priority)] = Priority,
         [nameof(Building)] = Building,
         [nameof(Room)] = Room,

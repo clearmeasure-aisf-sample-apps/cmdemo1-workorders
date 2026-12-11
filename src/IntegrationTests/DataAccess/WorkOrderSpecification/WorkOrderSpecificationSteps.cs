@@ -34,6 +34,28 @@ public static class WorkOrderSpecificationSteps
     }
 
     /// <summary>
+    /// Seeds unassigned and assigned orders for one creator. Returns the creator and the four numbers:
+    /// an assigned in-progress order, an unassigned draft, an unassigned in-progress order and an
+    /// unassigned complete order (in that order).
+    /// </summary>
+    public static async Task<(Employee Employee, string[] Numbers)> SeedUnassignedOrdersAsync()
+    {
+        var employee = EmployeeBuilder.Create(TestData.UserName("unassigned"))
+            .WithFirstName("1").WithLastName("1").WithEmail("1").Build();
+        var numbers = TestData.NumberSeries(4);
+        await WorkOrderQuerySteps.SaveOrdersAsync(employee,
+            WorkOrderBuilder.For(employee, WorkOrderStatus.InProgress).AssignedTo(employee)
+                .WithNumber(numbers[0]).Build(),
+            WorkOrderBuilder.For(employee, WorkOrderStatus.Draft)
+                .WithNumber(numbers[1]).Build(),
+            WorkOrderBuilder.For(employee, WorkOrderStatus.InProgress)
+                .WithNumber(numbers[2]).Build(),
+            WorkOrderBuilder.For(employee, WorkOrderStatus.Complete)
+                .WithNumber(numbers[3]).Build());
+        return (employee, numbers);
+    }
+
+    /// <summary>
     /// Seeds due-this-week boundary orders for a fixed clock. Returns the creator and the two included numbers.
     /// </summary>
     public static async Task<(Employee Employee, string IncludedToday, string IncludedLastDay)>

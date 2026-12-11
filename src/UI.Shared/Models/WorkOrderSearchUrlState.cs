@@ -45,6 +45,9 @@ public sealed record WorkOrderSearchUrlState
 
     /// <summary>When true only In Progress work orders waiting on a vendor match.</summary>
     public bool WaitingOnVendorOnly { get; init; }
+
+    /// <summary>When true only work orders with no assignee match.</summary>
+    public bool UnassignedOnly { get; init; }
     public WorkOrderPriority? Priority { get; init; }
     public string? Building { get; init; }
     public string? Room { get; init; }
@@ -74,7 +77,7 @@ public sealed record WorkOrderSearchUrlState
     private bool HasLocationFilter => HasText(Building) || HasText(Room) || NoBuilding || NoRoom;
 
     private bool HasFlagFilter =>
-        OverdueOnly || DueThisWeekOnly || WaitingOnVendorOnly || OpenOnly || CompletedWithinDays.HasValue;
+        OverdueOnly || DueThisWeekOnly || WaitingOnVendorOnly || UnassignedOnly || OpenOnly || CompletedWithinDays.HasValue;
 
     /// <summary>
     /// Builds the state from query values keyed by parameter name (case-insensitive).
@@ -91,6 +94,7 @@ public sealed record WorkOrderSearchUrlState
             OverdueOnly = Flag(values, nameof(OverdueOnly)),
             DueThisWeekOnly = Flag(values, nameof(DueThisWeekOnly)),
             WaitingOnVendorOnly = Flag(values, nameof(WaitingOnVendorOnly)),
+            UnassignedOnly = Flag(values, nameof(UnassignedOnly)),
             Priority = ParsePriority(Text(values, nameof(Priority))),
             Building = Text(values, nameof(Building)),
             Room = Text(values, nameof(Room)),
@@ -145,6 +149,7 @@ public sealed record WorkOrderSearchUrlState
         specification.MatchOverdueOnly(OverdueOnly);
         specification.MatchDueThisWeekOnly(DueThisWeekOnly);
         specification.MatchWaitingOnVendorOnly(WaitingOnVendorOnly);
+        specification.MatchUnassignedOnly(UnassignedOnly);
         specification.MatchPriority(Priority);
         specification.MatchBuilding(Building);
         specification.MatchNoBuilding(NoBuilding);
@@ -185,6 +190,7 @@ public sealed record WorkOrderSearchUrlState
         yield return Pair(nameof(OverdueOnly), FlagText(OverdueOnly));
         yield return Pair(nameof(DueThisWeekOnly), FlagText(DueThisWeekOnly));
         yield return Pair(nameof(WaitingOnVendorOnly), FlagText(WaitingOnVendorOnly));
+        yield return Pair(nameof(UnassignedOnly), FlagText(UnassignedOnly));
         yield return Pair(nameof(CompletedWithinDays), CompletedWithinDays?.ToString(CultureInfo.InvariantCulture));
         yield return Pair(nameof(Q), Q);
     }

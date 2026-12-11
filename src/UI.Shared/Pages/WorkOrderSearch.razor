@@ -70,6 +70,11 @@
                         <span class="switch-label">Waiting on vendor</span>
                     </label>
                 </FeatureGate>
+                <label class="switch" for="@Elements.UnassignedOnlyToggle">
+                    <input type="checkbox" role="@SwitchRole" id="@Elements.UnassignedOnlyToggle" class="switch-input"
+                           @bind="Model.Filters.UnassignedOnly" @bind:after="HandleFiltersChanged"/>
+                    <span class="switch-label">Unassigned only</span>
+                </label>
             </div>
         </div>
 
@@ -208,7 +213,8 @@
         BoardColumnCount,
         BoardColumnEmpty,
         BoardCard,
-        WaitingOnVendorOnlyToggle
+        WaitingOnVendorOnlyToggle,
+        UnassignedOnlyToggle
     }
 
     // ARIA 1.1 role; bound from a constant because the HTML inspector does not know the value.

@@ -30,6 +30,7 @@ internal static class WorkOrderQueryFilters
         query = ApplyRoom(query, specification.Room, specification.NoRoom);
         query = ApplyOpen(query, specification.OpenOnly);
         query = ApplyWaitingOnVendor(query, specification.WaitingOnVendorOnly);
+        query = ApplyUnassigned(query, specification.UnassignedOnly);
         query = ApplyCompletedWithin(query, specification.CompletedWithinDays, time);
         return ApplySearchText(query, specification.SearchText);
     }
@@ -125,6 +126,9 @@ internal static class WorkOrderQueryFilters
             ? query.Where(wo => wo.Status == inProgress && wo.WaitingOnVendorSince != null)
             : query;
     }
+
+    private static IQueryable<WorkOrder> ApplyUnassigned(IQueryable<WorkOrder> query, bool unassignedOnly) =>
+        unassignedOnly ? query.Where(wo => wo.Assignee == null) : query;
 
     private static IQueryable<WorkOrder> ApplyCompletedWithin(IQueryable<WorkOrder> query, int? days, TimeProvider time) =>
         days == null ? query : CompletedWithin(query, days.Value, time);

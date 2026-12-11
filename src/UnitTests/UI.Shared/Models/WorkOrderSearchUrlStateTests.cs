@@ -161,6 +161,35 @@ public class WorkOrderSearchUrlStateTests
     }
 
     [Test]
+    public void ToRelativeUri_UnassignedOnly_WritesFlag()
+    {
+        var state = new WorkOrderSearchUrlState { UnassignedOnly = true };
+
+        state.ToRelativeUri().ShouldBe("workorder/search?UnassignedOnly=true");
+        WorkOrderSearchUrlState.FromQuery(new Dictionary<string, string?> { ["UnassignedOnly"] = "true" })
+            .UnassignedOnly.ShouldBeTrue();
+    }
+
+    [Test]
+    public void ToSpecification_UnassignedOnly_MapsOntoTheSpecification()
+    {
+        var specification = new WorkOrderSearchUrlState { UnassignedOnly = true }.ToSpecification(null, null);
+
+        specification.UnassignedOnly.ShouldBeTrue();
+    }
+
+    [Test]
+    public void UnassignedOnly_ComposesWithOpenOnly_RoundTripsThroughUrl()
+    {
+        var state = new WorkOrderSearchUrlState { OpenOnly = true, UnassignedOnly = true };
+
+        var uri = state.ToRelativeUri();
+        uri.ShouldContain("OpenOnly=true");
+        uri.ShouldContain("UnassignedOnly=true");
+        WorkOrderSearchUrlState.FromQuery(ParseQuery(uri)).ShouldBe(state);
+    }
+
+    [Test]
     public void ToRelativeUri_DirOnlyWithSort()
     {
         new WorkOrderSearchUrlState { Sort = "Title", Descending = true }.ToRelativeUri()
@@ -196,6 +225,7 @@ public class WorkOrderSearchUrlStateTests
     [TestCase("OverdueOnly")]
     [TestCase("DueThisWeekOnly")]
     [TestCase("WaitingOnVendorOnly")]
+    [TestCase("UnassignedOnly")]
     [TestCase("CompletedWithinDays")]
     public void HasAnyFilter_TrueForEachFilter(string key)
     {
@@ -204,7 +234,7 @@ public class WorkOrderSearchUrlStateTests
             "Status" => WorkOrderStatus.Draft.Key,
             "Priority" => "Low",
             "CompletedWithinDays" => "7",
-            "AssignedToMe" or "OpenOnly" or "OverdueOnly" or "DueThisWeekOnly" or "WaitingOnVendorOnly" or "NoBuilding" or "NoRoom" => "true",
+            "AssignedToMe" or "OpenOnly" or "OverdueOnly" or "DueThisWeekOnly" or "WaitingOnVendorOnly" or "UnassignedOnly" or "NoBuilding" or "NoRoom" => "true",
             _ => "x"
         };
 
@@ -308,6 +338,7 @@ public class WorkOrderSearchUrlStateTests
         OverdueOnly = true,
         DueThisWeekOnly = true,
         WaitingOnVendorOnly = true,
+        UnassignedOnly = true,
         Priority = WorkOrderPriority.High,
         Building = "Fellowship Hall",
         Room = "101",

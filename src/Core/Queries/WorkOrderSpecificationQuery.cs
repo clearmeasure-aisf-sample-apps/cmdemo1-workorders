@@ -37,6 +37,12 @@ public record WorkOrderSpecificationQuery : IRequest<WorkOrder[]>, IRemotableReq
         WaitingOnVendorOnly = waitingOnVendorOnly;
     }
 
+    /// <summary>Restricts the result to work orders with no assignee.</summary>
+    public void MatchUnassignedOnly(bool unassignedOnly)
+    {
+        UnassignedOnly = unassignedOnly;
+    }
+
     /// <summary>Restricts the result to one priority; null matches every priority.</summary>
     public void MatchPriority(WorkOrderPriority? priority)
     {
@@ -116,6 +122,10 @@ public record WorkOrderSpecificationQuery : IRequest<WorkOrder[]>, IRemotableReq
     /// <summary>When true only In Progress work orders waiting on a vendor match.</summary>
     // ReSharper disable once MemberCanBePrivate.Global -- required for System.Text.Json round-trip serialization (remoting protocol)
     public bool WaitingOnVendorOnly { get; set; }
+
+    /// <summary>When true only work orders with no assignee match.</summary>
+    // ReSharper disable once MemberCanBePrivate.Global -- required for System.Text.Json round-trip serialization (remoting protocol)
+    public bool UnassignedOnly { get; set; }
 
     /// <summary>Priority to match; null matches every priority.</summary>
     public WorkOrderPriority? Priority { get; set; }
