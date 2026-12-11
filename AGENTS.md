@@ -22,6 +22,10 @@ Solution: `src/ChurchBulletin.sln`.
 | Run locally | `cd src/UI/Server && dotnet run` → `https://localhost:7174` (health `/_healthcheck`); Linux: see cloud-agent-setup |
 
 - Before commit: `PrivateBuild.ps1`. Before PR: `AcceptanceTests.ps1`. Docs-only changes: skip builds.
+- Several sessions on one machine: `ContainerPrivateBuild.ps1` and `ContainerAcceptanceTests.ps1` run the same two
+  scripts in a build container of their own (own SQL Server, no host ports, a copy of the checkout), so parallel runs
+  do not conflict. Docker must be running. Results come back to `build/` and `crap-metrics/`. See
+  `docs/conventions/container-build.md`.
 - Warnings are errors (`TreatWarningsAsErrors`, `src/Directory.Build.props`).
 
 ## Before you push: the checks a pull request must pass
@@ -119,6 +123,7 @@ No anthropomorphizing: no "I", "me", "you", "we", "us". Terse, direct statements
 | `docs/conventions/qodana-agent-guide.md` | Qodana fails; narrowing visibility; suppressing findings; baseline remediation or refresh; left-baselined IDs |
 | `docs/architecture-guardrails.md` | Adding a reference or package; an `ONION001` / ArchUnit / `RS0030` / NuGet gate failure; requesting an exception |
 | `docs/conventions/testing-patterns.md` | Writing bUnit, page, StubBus, EF Core handler, acceptance or live-LLM tests |
+| `docs/conventions/container-build.md` | Running the private build or acceptance tests in parallel sessions; `ContainerPrivateBuild.ps1`, `ContainerAcceptanceTests.ps1`; leftover `wob-*` containers |
 | `docs/conventions/cloud-agent-setup.md` | Linux / Cursor Cloud VM setup, Docker, SQL Server, SQLite, running the app on Linux, gRPC |
 | `docs/conventions/codebase-reference.md` | Locating code; projects and key paths; request flow; domain model; state transitions; DI |
 | `docs/conventions/dependencies.md` | Checking which packages a project already has |
