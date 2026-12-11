@@ -74,6 +74,5 @@ src/UnitTests/UI.Shared/Models/WorkOrderSearchUrlStateTests.cs :: WorkOrderSearc
 src/UnitTests/UI.Shared/NavMenuTests.cs :: NavMenuTests.ShouldRenderWorkspaceQueueAndAdministrationSections
 src/UnitTests/UI.Shared/Pages/ApplicationChatTests.cs :: ApplicationChatTests.ShouldKeepPromptInputAvailableAfterManyMessages
 src/UnitTests/UI.Shared/Pages/IndexPageTests.cs :: IndexPageTests.ShouldSendSearchSummaryForSignedInUser_AndLinkCards
-src/UnitTests/UI.Shared/Pages/IndexPageTests.cs :: IndexPageTests.ShouldShowNewWorkOrder_OnlyWhenUserCanCreate
 src/UnitTests/UI.Shared/Pages/WorkOrderPrintTests.cs :: WorkOrderPrintTests.ShouldShowNoneForEmptyValues
 src/UnitTests/UI/Server/DetailedHealthCheckResponseWriterTests.cs :: DetailedHealthCheckResponseWriterTests.WriteAsync_Should_IncludeAssemblyInformationalVersion_When_ResponseWritten

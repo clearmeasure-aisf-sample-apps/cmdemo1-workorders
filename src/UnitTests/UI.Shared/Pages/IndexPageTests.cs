@@ -222,16 +222,30 @@ public class IndexPageTests
         component.Find(TestId(IndexPage.Elements.RecentActivityEmpty)).GetAttribute("role").ShouldBe("status");
     }
 
-    [TestCase(true)]
-    [TestCase(false)]
-    public async Task ShouldShowNewWorkOrder_OnlyWhenUserCanCreate(bool canCreate)
+    [Test]
+    public async Task ShouldShowNewWorkOrder_WhenUserCanCreate()
     {
-        await using var ctx = CreateContext(new StubBus(), User(canCreate));
+        await using var ctx = CreateContext(new StubBus(), User(true));
 
         var component = ctx.Render<IndexPage>();
 
-        component.FindAll($".page-actions {TestId(IndexPage.Elements.QuickLinkNewWorkOrder)}").Count
-            .ShouldBe(canCreate ? 1 : 0);
+        component.FindAll($".page-actions {TestId(IndexPage.Elements.QuickLinkNewWorkOrder)}").Count.ShouldBe(1);
+        AssertCommonQuickLinks(component);
+    }
+
+    [Test]
+    public async Task ShouldHideNewWorkOrder_WhenUserCannotCreate()
+    {
+        await using var ctx = CreateContext(new StubBus(), User(false));
+
+        var component = ctx.Render<IndexPage>();
+
+        component.FindAll($".page-actions {TestId(IndexPage.Elements.QuickLinkNewWorkOrder)}").Count.ShouldBe(0);
+        AssertCommonQuickLinks(component);
+    }
+
+    private static void AssertCommonQuickLinks(IRenderedComponent<IndexPage> component)
+    {
         var workOrders = component.Find(TestId(IndexPage.Elements.QuickLinkWorkOrders));
         workOrders.GetAttribute("href").ShouldBe("workorder/search");
         var workOrdersAriaLabel = workOrders.GetAttribute("aria-label");
