@@ -25,6 +25,8 @@ BenchmarkDotNet.Artifacts # benchmark artifacts from src/Benchmarks runs (gitign
 BuildFunctions.ps1
 CLAUDE.md # owner decision pending
 CONTRIBUTING.md
+ContainerAcceptanceTests.ps1
+ContainerPrivateBuild.ps1
 Dockerfile
 INTEGRATION-BUILD-SETUP.md
 LICENSE
