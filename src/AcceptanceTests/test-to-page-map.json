@@ -708,6 +708,12 @@
       ]
     },
     {
+      "path": "src/UI.Shared/Components/WorkOrderDateTrail.razor",
+      "pages": [
+        "src/UI.Shared/Pages/WorkOrderManage.razor"
+      ]
+    },
+    {
       "path": "src/UI.Shared/Components/WorkOrderStatusHistory.razor",
       "pages": [
         "src/UI.Shared/Pages/WorkOrderManage.razor"
