@@ -1,6 +1,7 @@
 using AutoBogus;
 using Bogus.Extensions;
 using ClearMeasure.Bootcamp.Core.Model;
+using ClearMeasure.Bootcamp.Core.Model.FieldRules;
 using ClearMeasure.Bootcamp.Core.Queries;
 using ClearMeasure.Bootcamp.Core.Services.Impl;
 
@@ -44,7 +45,7 @@ internal class BogusOverrides : AutoGeneratorOverride
     private static void PopulateWorkOrder(WorkOrder order, AutoGenerateOverrideContext context)
     {
         order.Number = new WorkOrderNumberGenerator().GenerateNumber();
-        order.Title = order.Title.ClampLength(1, WorkOrder.TitleMaxLength); // HasMaxLength(600)
+        order.Title = order.Title.ClampLength(WorkOrderTitleRule.MinimumTitleLength, WorkOrder.TitleMaxLength); // save minimum, HasMaxLength(600)
         order.Description = order.Description.ClampLength(1, 4000); // HasMaxLength(4000)
         order.RoomNumber = order.RoomNumber.ClampLength(1, WorkOrder.RoomNumberEntryMaxLength);
         order.Building = order.Building.ClampLength(1, WorkOrder.BuildingMaxLength);
