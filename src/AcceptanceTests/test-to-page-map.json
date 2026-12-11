@@ -503,6 +503,12 @@
       ]
     },
     {
+      "path": "src/UI.Shared/Components/DueDateQuickButtons.razor",
+      "pages": [
+        "src/UI.Shared/Pages/WorkOrderManage.razor"
+      ]
+    },
+    {
       "path": "src/UI.Shared/Components/GlobalSearchBox.razor",
       "pages": [
         "src/UI.Shared/MainLayout.razor"
