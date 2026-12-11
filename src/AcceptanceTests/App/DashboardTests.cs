@@ -133,10 +133,10 @@ public class DashboardTests : AppAcceptanceTestBase
         var link = Page.Locator("a.summary-card").First;
         await link.HoverAsync();
         await Expect(link).ToHaveCSSAsync("color", "rgb(226, 232, 240)");
-        var newRequest = Page.GetByTestId(nameof(IndexPage.Elements.QuickLinkNewRequest));
-        await Expect(newRequest).ToHaveCSSAsync("color", "rgb(255, 255, 255)");
-        await newRequest.HoverAsync();
-        await Expect(newRequest).ToHaveCSSAsync("color", "rgb(255, 255, 255)");
+        var newWorkOrder = Page.GetByTestId(nameof(IndexPage.Elements.QuickLinkNewWorkOrder));
+        await Expect(newWorkOrder).ToHaveCSSAsync("color", "rgb(255, 255, 255)");
+        await newWorkOrder.HoverAsync();
+        await Expect(newWorkOrder).ToHaveCSSAsync("color", "rgb(255, 255, 255)");
         await Expect(Page.GetByTestId(nameof(IndexPage.Elements.QuickLinkWorkOrders)))
             .ToHaveCSSAsync("color", "rgb(226, 232, 240)");
 

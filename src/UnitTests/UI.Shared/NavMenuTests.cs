@@ -36,7 +36,7 @@ public class NavMenuTests
         }
 
         var text = component.Markup;
-        foreach (var label in new[] { "Dashboard", "Work Orders", "New Request", "AI Assistant", "Assigned to Me", "Created by Me", "In Progress", "Overdue", "Buildings &amp; Rooms", "Teams &amp; Vendors", "Reports", "Settings" })
+        foreach (var label in new[] { "Dashboard", "Work Orders", "New Work Order", "AI Assistant", "Assigned to Me", "Created by Me", "In Progress", "Overdue", "Buildings &amp; Rooms", "Teams &amp; Vendors", "Reports", "Settings" })
         {
             text.ShouldContain(label);
         }
@@ -123,7 +123,7 @@ public class NavMenuTests
     }
 
     [Test]
-    public async Task ShouldHideNewRequest_WhenUserCannotCreateWorkOrder()
+    public async Task ShouldHideNewWorkOrder_WhenUserCannotCreateWorkOrder()
     {
         var user = new Employee("fixer", "Groundskeeper", "Willie", "w@example.com");
         user.AddRole(new Role("fulfiller", false, true));
