@@ -21,9 +21,9 @@
         @if (CurrentUser != null && CurrentUser.CanCreateWorkOrder())
         {
             <li class="nav-item">
-                <NavLink data-testid="@Elements.NewWorkOrder" class="nav-link" href="workorder/manage?mode=New" title="New Request">
+                <NavLink data-testid="@Elements.NewWorkOrder" class="nav-link" href="workorder/manage?mode=New" title="New Work Order">
                     <i class="bi bi-plus-square-fill nav-icon" aria-hidden="true"></i>
-                    <span class="nav-text">New Request</span>
+                    <span class="nav-text">New Work Order</span>
                 </NavLink>
             </li>
         }

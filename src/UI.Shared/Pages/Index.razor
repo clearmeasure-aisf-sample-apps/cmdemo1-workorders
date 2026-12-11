@@ -11,8 +11,8 @@
                     <Authorized>
                         @if (_canCreate)
                         {
-                            <a class="btn-app btn-app--primary" data-testid="@nameof(Elements.QuickLinkNewRequest)" href="workorder/manage?mode=New">
-                                <i class="bi bi-plus-lg" aria-hidden="true"></i> New Request
+                            <a class="btn-app btn-app--primary" data-testid="@nameof(Elements.QuickLinkNewWorkOrder)" href="workorder/manage?mode=New">
+                                <i class="bi bi-plus-lg" aria-hidden="true"></i> New Work Order
                             </a>
                         }
                         <a class="btn-app btn-app--secondary" data-testid="@nameof(Elements.QuickLinkWorkOrders)" href="workorder/search"
@@ -82,7 +82,7 @@
         StatusDashboard,
         StatusCard,
         StatusCardCount,
-        QuickLinkNewRequest,
+        QuickLinkNewWorkOrder,
         QuickLinkWorkOrders,
         QuickLinkMyQueue,
         RecentActivity,
