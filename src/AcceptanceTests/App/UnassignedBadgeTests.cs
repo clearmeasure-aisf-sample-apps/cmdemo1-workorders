@@ -61,17 +61,27 @@ public class UnassignedBadgeTests : AppAcceptanceTestBase
         (await BadgeCountAsync()).ShouldBe(before);
     }
 
-    /// <summary>Reads the badge count, or 0 when the badge is hidden because nothing is unassigned.</summary>
+    /// <summary>
+    /// Reads the badge count, or 0 when the badge stays hidden because nothing is unassigned.
+    /// The count loads asynchronously after every page render, so the badge gets up to 30 seconds
+    /// to appear before a hidden badge is read as zero.
+    /// </summary>
     private async Task<int> BadgeCountAsync()
     {
         var badge = Page.GetByTestId(nameof(UnassignedBadge.Elements.UnassignedBadge));
-        if (!await badge.IsVisibleAsync())
+        var deadline = DateTime.UtcNow.AddSeconds(30);
+        while (DateTime.UtcNow < deadline)
         {
-            return 0;
+            if (await badge.IsVisibleAsync())
+            {
+                var text = await badge.Locator("span.nav-badge").TextContentAsync() ?? string.Empty;
+                var digits = new string(text.TakeWhile(char.IsDigit).ToArray());
+                return int.Parse(digits, CultureInfo.InvariantCulture);
+            }
+
+            await Task.Delay(500);
         }
 
-        var text = await badge.Locator("span.nav-badge").TextContentAsync() ?? string.Empty;
-        var digits = new string(text.TakeWhile(char.IsDigit).ToArray());
-        return int.Parse(digits, CultureInfo.InvariantCulture);
+        return 0;
     }
 }
