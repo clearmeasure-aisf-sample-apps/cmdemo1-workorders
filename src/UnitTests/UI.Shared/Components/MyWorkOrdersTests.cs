@@ -25,13 +25,7 @@ public class MyWorkOrdersTests
         await using var ctx = new BunitContext();
 
         // Arrange
-        var stubBus = new StubBusWithNoWorkOrders();
-        var stubUserSession = new StubUserSession();
-        var stubUiBus = new StubUiBus();
-
-        ctx.Services.AddSingleton<IBus>(stubBus);
-        ctx.Services.AddSingleton<IUserSession>(stubUserSession);
-        ctx.Services.AddSingleton<IUiBus>(stubUiBus);
+        AddWorkOrderServices(ctx, new StubBusWithNoWorkOrders());
 
         // Act
         var component = ctx.Render<MyWorkOrders>();
@@ -45,13 +39,7 @@ public class MyWorkOrdersTests
     {
         await using var ctx = new BunitContext();
 
-        var stubBus = new StubBusWithNoWorkOrders();
-        var stubUserSession = new StubUserSession();
-        var stubUiBus = new StubUiBus();
-
-        ctx.Services.AddSingleton<IBus>(stubBus);
-        ctx.Services.AddSingleton<IUserSession>(stubUserSession);
-        ctx.Services.AddSingleton<IUiBus>(stubUiBus);
+        AddWorkOrderServices(ctx, new StubBusWithNoWorkOrders());
 
         var component = ctx.Render<MyWorkOrders>();
 
@@ -66,13 +54,7 @@ public class MyWorkOrdersTests
 
         // Arrange
         var currentUser = new Employee("jpalermo", "Jeffrey", "Palermo", "jeffrey@example.com");
-        var stubBus = new StubBusWithWorkOrders(currentUser);
-        var stubUserSession = new StubUserSession(currentUser);
-        var stubUiBus = new StubUiBus();
-
-        ctx.Services.AddSingleton<IBus>(stubBus);
-        ctx.Services.AddSingleton<IUserSession>(stubUserSession);
-        ctx.Services.AddSingleton<IUiBus>(stubUiBus);
+        AddWorkOrderServices(ctx, new StubBusWithWorkOrders(currentUser));
 
         // Act
         var component = ctx.Render<MyWorkOrders>();
@@ -88,18 +70,11 @@ public class MyWorkOrdersTests
 
         // Arrange
         var currentUser = new Employee("jpalermo", "Jeffrey", "Palermo", "jeffrey@example.com");
-        var stubBus = new StubBusWithWorkOrders(currentUser);
-        var stubUserSession = new StubUserSession(currentUser);
-        var stubUiBus = new StubUiBus();
-
-        ctx.Services.AddSingleton<IBus>(stubBus);
-        ctx.Services.AddSingleton<IUserSession>(stubUserSession);
-        ctx.Services.AddSingleton<IUiBus>(stubUiBus);
+        AddWorkOrderServices(ctx, new StubBusWithWorkOrders(currentUser));
 
         var component = ctx.Render<MyWorkOrders>();
-        var initialCount = component.Instance.Count;
+        component.Instance.Count.ShouldBe(2);
 
-        // Act
         var newWorkOrder = new WorkOrder
         {
             Number = "WO-003",
@@ -108,14 +83,8 @@ public class MyWorkOrdersTests
             Creator = currentUser
         };
 
-        var workOrderChangedEvent = new WorkOrderChangedEvent(
-            new StateCommandResult(newWorkOrder)
-        );
+        component.Instance.Handle(ChangedEventFor(newWorkOrder));
 
-        initialCount.ShouldBe(2);
-        component.Instance.Handle(workOrderChangedEvent);
-
-        // Assert
         component.Instance.Count.ShouldBe(3);
     }
 
@@ -126,13 +95,7 @@ public class MyWorkOrdersTests
 
         // Arrange
         var currentUser = new Employee("jpalermo", "Jeffrey", "Palermo", "jeffrey@example.com");
-        var stubBus = new StubBusWithWorkOrders(currentUser);
-        var stubUserSession = new StubUserSession(currentUser);
-        var stubUiBus = new StubUiBus();
-
-        ctx.Services.AddSingleton<IBus>(stubBus);
-        ctx.Services.AddSingleton<IUserSession>(stubUserSession);
-        ctx.Services.AddSingleton<IUiBus>(stubUiBus);
+        AddWorkOrderServices(ctx, new StubBusWithWorkOrders(currentUser));
 
         var component = ctx.Render<MyWorkOrders>();
         var initialCount = component.Instance.Count;
@@ -147,14 +110,10 @@ public class MyWorkOrdersTests
             Creator = currentUser
         };
 
-        var workOrderChangedEvent = new WorkOrderChangedEvent(
-            new StateCommandResult(workOrder)
-        );
-
+        var workOrderChangedEvent = ChangedEventFor(workOrder);
         component.Instance.Handle(workOrderChangedEvent);
         component.Instance.Handle(workOrderChangedEvent);
 
-        // Assert - Count should only increment by 1 due to HashSet behavior
         component.Instance.Count.ShouldBe(initialCount + 1);
     }
 
@@ -163,14 +122,7 @@ public class MyWorkOrdersTests
     {
         await using var ctx = new BunitContext();
 
-        // Arrange
-        var stubBus = new StubBusWithNoWorkOrders();
-        var stubUserSession = new StubUserSession();
-        var stubUiBus = new StubUiBus();
-
-        ctx.Services.AddSingleton<IBus>(stubBus);
-        ctx.Services.AddSingleton<IUserSession>(stubUserSession);
-        ctx.Services.AddSingleton<IUiBus>(stubUiBus);
+        AddWorkOrderServices(ctx, new StubBusWithNoWorkOrders());
 
         // Act
         var component = ctx.Render<MyWorkOrders>();
@@ -179,6 +131,15 @@ public class MyWorkOrdersTests
         component.Instance.Count.ShouldBe(0);
     }
 
+    private static WorkOrderChangedEvent ChangedEventFor(WorkOrder workOrder) =>
+        new(new StateCommandResult(workOrder));
+
+    private static void AddWorkOrderServices(BunitContext ctx, IBus bus, IUserSession? userSession = null)
+    {
+        ctx.Services.AddSingleton(bus);
+        ctx.Services.AddSingleton(userSession ?? new StubUserSession());
+        ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
+    }
 
     private class StubBusWithWorkOrders(Employee creator) : Bus(null!)
     {
