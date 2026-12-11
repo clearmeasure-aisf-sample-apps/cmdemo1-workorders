@@ -36,40 +36,42 @@ public class WorkOrderSearchFilterTests : WorkOrderAcceptanceTestBase
     [Test, Retry(2)]
     public async Task Should_ShowUnassignedOnly_WhenToggleIsChecked()
     {
-        var creator = CurrentUser;
         var assignee = await SeedEmployeeAsync();
-        var unassigned = await SeedWorkOrderAsync(creator,
+        var unassigned = await SeedWorkOrderAsync(CurrentUser,
             new WorkOrderSeedSpec { Status = WorkOrderStatus.Draft, Title = $"[{TestTag}] unassigned only" });
-        var assigned = await SeedWorkOrderAsync(creator,
+        var assigned = await SeedWorkOrderAsync(CurrentUser,
             new WorkOrderSeedSpec { Status = WorkOrderStatus.Assigned, Assignee = assignee, Title = $"[{TestTag}] assigned only" });
 
-        // Arrange: open the search scoped to this test's tag so the list holds only these two rows.
+        await OpenSearchScopedToTestTagAsync();
+        var tableRows = Page.Locator(".grid-data tbody tr");
+        await ExpectRowCountAsync(tableRows, unassigned.Title!, 1);
+        await ExpectRowCountAsync(tableRows, assigned.Title!, 1);
+
+        var toggle = Page.Locator($"#{WorkOrderSearch.Elements.UnassignedOnlyToggle}");
+        await toggle.CheckAsync();
+        await WaitForSearchResultsAsync();
+        await ExpectRowCountAsync(tableRows, unassigned.Title!, 1);
+        await ExpectRowCountAsync(tableRows, assigned.Title!, 0);
+        await Expect(Page).ToHaveURLAsync(new Regex("UnassignedOnly=true"));
+
+        await toggle.UncheckAsync();
+        await WaitForSearchResultsAsync();
+        await ExpectRowCountAsync(tableRows, unassigned.Title!, 1);
+        await ExpectRowCountAsync(tableRows, assigned.Title!, 1);
+        Page.Url.ShouldNotContain("UnassignedOnly=true");
+    }
+
+    private async Task OpenSearchScopedToTestTagAsync()
+    {
         await Click(nameof(NavMenu.Elements.Search));
         await Page.WaitForURLAsync("**/workorder/search");
         await Page.EvaluateAsync("u => Blazor.navigateTo(u)", $"/workorder/search?Q={TestTag}");
-        await Page.Locator(".grid-data tbody").WaitForAsync(new LocatorWaitForOptions { State = WaitForSelectorState.Visible, Timeout = 30_000 });
-
-        var tableRows = Page.Locator(".grid-data tbody tr");
-        await Expect(tableRows.Filter(new() { HasText = unassigned.Title })).ToHaveCountAsync(1);
-        await Expect(tableRows.Filter(new() { HasText = assigned.Title })).ToHaveCountAsync(1);
-
-        // Act: turn the Unassigned-only filter on.
-        var toggle = Page.Locator($"#{WorkOrderSearch.Elements.UnassignedOnlyToggle}");
-        await toggle.CheckAsync();
-        await Page.Locator(".grid-data tbody").WaitForAsync(new LocatorWaitForOptions { State = WaitForSelectorState.Visible, Timeout = 30_000 });
-
-        // Assert: only the unassigned row remains and the URL carries the flag.
-        await Expect(tableRows.Filter(new() { HasText = unassigned.Title })).ToHaveCountAsync(1);
-        await Expect(tableRows.Filter(new() { HasText = assigned.Title })).ToHaveCountAsync(0);
-        await Expect(Page).ToHaveURLAsync(new Regex("UnassignedOnly=true"));
-
-        // Act: turn the filter back off.
-        await toggle.UncheckAsync();
-        await Page.Locator(".grid-data tbody").WaitForAsync(new LocatorWaitForOptions { State = WaitForSelectorState.Visible, Timeout = 30_000 });
-
-        // Assert: the full list is restored and the flag leaves the URL.
-        await Expect(tableRows.Filter(new() { HasText = unassigned.Title })).ToHaveCountAsync(1);
-        await Expect(tableRows.Filter(new() { HasText = assigned.Title })).ToHaveCountAsync(1);
-        Page.Url.ShouldNotContain("UnassignedOnly=true");
+        await WaitForSearchResultsAsync();
     }
+
+    private Task WaitForSearchResultsAsync() =>
+        Page.Locator(".grid-data tbody").WaitForAsync(new LocatorWaitForOptions { State = WaitForSelectorState.Visible, Timeout = 30_000 });
+
+    private Task ExpectRowCountAsync(ILocator tableRows, string title, int count) =>
+        Expect(tableRows.Filter(new() { HasText = title })).ToHaveCountAsync(count);
 }

@@ -177,13 +177,15 @@ public partial class WorkOrderSearch : AppComponentBase
         return CommitAsync(Model.Filters.ToState(_state, _assignedToMe));
     }
 
-    private Task HandleCardSelected(SummaryCard card) =>
-        CommitAsync(WorkOrderSearchUrlState.ForCard(card) with { Sort = _state.Sort, Descending = _state.Descending, View = _state.View });
+    private Task HandleCardSelected(SummaryCard card) => CommitViewFilters(WorkOrderSearchUrlState.ForCard(card));
 
     private Task HandleChipRemoved(FilterChipKey key) => CommitAsync(WorkOrderFilterChips.Remove(_state, key));
 
-    private Task HandleClearFilters() =>
-        CommitAsync(WorkOrderSearchUrlState.Default with { Sort = _state.Sort, Descending = _state.Descending, View = _state.View });
+    private Task HandleClearFilters() => CommitViewFilters(WorkOrderSearchUrlState.Default);
+
+    /// <summary>Replaces the filters with <paramref name="state"/>, keeping the current sort, direction and view.</summary>
+    private Task CommitViewFilters(WorkOrderSearchUrlState state) =>
+        CommitAsync(state with { Sort = _state.Sort, Descending = _state.Descending, View = _state.View });
 
     private async Task LoadSummaryAsync()
     {
@@ -219,8 +221,7 @@ public partial class WorkOrderSearch : AppComponentBase
     private bool ShowBulkBar => _flags.BulkActions && _selection.Count > 0;
 
     /// <summary>The results count pill: the page slice in table view, every result in board view.</summary>
-    private string CountPillText =>
-        IsBoardView ? ResultCountText.All(Model.Results.Length).CountText : CurrentPage.CountText;
+    private string CountPillText => IsBoardView ? ResultCountText.All(Model.Results.Length).CountText : CurrentPage.CountText;
 
     private IReadOnlyList<string> BulkStatusOptions => _currentUser == null
         ? []
@@ -290,10 +291,6 @@ public partial class WorkOrderSearch : AppComponentBase
         await SearchWorkOrders();
         await LoadSummaryAsync();
     }
-
-    private Task ExportAllAsync() => DownloadCsvAsync(Model.Results);
-
-    private Task ExportSelectedAsync() => DownloadCsvAsync(SelectedRows);
 
     private Task DownloadCsvAsync(IEnumerable<WorkOrderSearchResultRow> rows) =>
         (_script ??= new SearchPageScript(Js)).DownloadCsvAsync(
