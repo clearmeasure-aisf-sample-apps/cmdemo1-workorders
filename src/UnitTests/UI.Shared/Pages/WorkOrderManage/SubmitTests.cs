@@ -116,7 +116,7 @@ public class SubmitTests
         var navigation = ctx.Services.GetRequiredService<NavigationManager>();
         var component = page.Render(ctx);
         await WaitForTitle(component);
-        await SetField(component, WorkOrderManagePage.Elements.Title, "Once");
+        await SetField(component, WorkOrderManagePage.Elements.Title, "Once only");
         await SetField(component, WorkOrderManagePage.Elements.Description, "Only once");
 
         await AssertDoubleSubmitOnce(component, page, navigation, gate);

@@ -9,7 +9,8 @@ using FluentValidation;
 namespace ClearMeasure.Bootcamp.Core.Validation;
 
 /// <summary>
-/// Validator for <see cref="SaveDraftCommand"/>: rejects a work order title longer than
+/// Validator for <see cref="SaveDraftCommand"/>: rejects a work order title shorter than
+/// <see cref="WorkOrderTitleRule.MinimumTitleLength"/> or longer than
 /// <see cref="WorkOrderTitleRule.MaxLength"/>, a changed room number entry longer than
 /// <see cref="WorkOrderRoomNumberRule.EntryMaxLength"/>, a building longer than
 /// <see cref="WorkOrderBuildingRule.MaxLength"/>, a floor longer than
@@ -20,10 +21,24 @@ public sealed class SaveDraftCommandValidator : AbstractValidator<SaveDraftComma
 {
     public SaveDraftCommandValidator(TimeProvider timeProvider)
     {
+        AddTitleRules();
+        AddTextFieldRules();
+        AddDueDateRule(timeProvider);
+    }
+
+    private void AddTitleRules()
+    {
         RuleFor(x => x.WorkOrder.Title)
             .MaximumLength(WorkOrderTitleRule.MaxLength)
             .WithMessage(WorkOrderTitleRule.Message);
 
+        RuleFor(x => x.WorkOrder.Title)
+            .MinimumLength(WorkOrderTitleRule.MinimumTitleLength)
+            .WithMessage(WorkOrderTitleRule.MinimumMessage);
+    }
+
+    private void AddTextFieldRules()
+    {
         RuleFor(x => x.WorkOrder.Description)
             .MaximumLength(WorkOrderDescriptionRule.MaxLength)
             .WithMessage(WorkOrderDescriptionRule.Message);
@@ -40,7 +55,10 @@ public sealed class SaveDraftCommandValidator : AbstractValidator<SaveDraftComma
         RuleFor(x => x.WorkOrder.Floor)
             .MaximumLength(WorkOrderFloorRule.MaxLength)
             .WithMessage(WorkOrderFloorRule.Message);
+    }
 
+    private void AddDueDateRule(TimeProvider timeProvider)
+    {
         RuleFor(x => x.WorkOrder.DueDate)
             .Must((command, dueDate) => !WorkOrder.IsNewlySetPastDueDate(
                 dueDate,

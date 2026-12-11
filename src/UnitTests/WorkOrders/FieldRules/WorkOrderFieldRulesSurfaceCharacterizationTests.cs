@@ -37,7 +37,7 @@ public class WorkOrderFieldRulesSurfaceCharacterizationTests
     {
         var model = new WorkOrderManageModel
         {
-            Title = "ok",
+            Title = "valid title",
             Description = "ok",
             OriginalRoomNumber = "1",
             RoomNumber = new string('R', WorkOrder.RoomNumberEntryMaxLength + 1)
@@ -47,6 +47,20 @@ public class WorkOrderFieldRulesSurfaceCharacterizationTests
 
         results.Single(r => r.MemberNames.Contains(nameof(WorkOrderManageModel.RoomNumber)))
             .ErrorMessage.ShouldBe(WorkOrderRoomNumberRule.Message);
+    }
+
+    [TestCase("fix", true)]
+    [TestCase("help", true)]
+    [TestCase("fixes", false)]
+    public void UiForm_TitleLength_ShowsMinimumMessageOnlyWhenTooShort(string title, bool expectError)
+    {
+        var model = new WorkOrderManageModel { Title = title, Description = "ok", OriginalRoomNumber = "1" };
+
+        var messages = ValidateModel(model)
+            .Where(r => r.MemberNames.Contains(nameof(WorkOrderManageModel.Title)))
+            .Select(r => r.ErrorMessage);
+
+        messages.Contains(WorkOrderTitleRule.MinimumMessage).ShouldBe(expectError);
     }
 
     [Test]

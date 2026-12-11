@@ -1,5 +1,6 @@
 using ClearMeasure.Bootcamp.Core;
 using ClearMeasure.Bootcamp.Core.Model;
+using ClearMeasure.Bootcamp.Core.Model.FieldRules;
 using ClearMeasure.Bootcamp.Core.Model.StateCommands;
 using ClearMeasure.Bootcamp.DataAccess.Handlers;
 using ClearMeasure.Bootcamp.UnitTests.Core.Queries;
@@ -49,6 +50,31 @@ public class StateCommandHandlerForSaveTests : IntegratedTestBase
         var order = readContext.Find<WorkOrder>(result.WorkOrder.Id) ?? throw new InvalidOperationException();
         order.Title.ShouldBe(expectedTitle);
         order.Title!.Length.ShouldBe(WorkOrder.TitleMaxLength);
+    }
+
+    [Test]
+    public async Task ShouldRejectSaveAndWriteNothing_WhenTitleIsBelowMinimumLength()
+    {
+        var command = await GivenNewDraftTitledAsync("fix");
+        var before = await TestHost.GetRequiredService<DbContext>().Set<WorkOrder>().CountAsync();
+
+        var ex = await Should.ThrowAsync<FluentValidation.ValidationException>(
+            () => TestHost.GetRequiredService<IBus>().Send(command));
+
+        ex.Errors.ShouldContain(e => e.ErrorMessage == WorkOrderTitleRule.MinimumMessage);
+        var after = await TestHost.GetRequiredService<DbContext>().Set<WorkOrder>().CountAsync();
+        after.ShouldBe(before);
+    }
+
+    [Test]
+    public async Task ShouldSaveWorkOrder_WhenTitleIsExactlyMinimumLength()
+    {
+        var command = await GivenNewDraftTitledAsync(new string('T', WorkOrderTitleRule.MinimumTitleLength));
+
+        var result = await TestHost.GetRequiredService<IBus>().Send(command);
+
+        var order = TestHost.GetRequiredService<DbContext>().Find<WorkOrder>(result.WorkOrder.Id);
+        order.ShouldNotBeNull().Title.ShouldBe("TTTTT");
     }
 
     [Test]
@@ -162,6 +188,17 @@ public class StateCommandHandlerForSaveTests : IntegratedTestBase
         order.CreatedDate.ShouldBe(TestHost.TestTime.DateTime);
         order.Title.ShouldBe(workOrder.Title);
         order.Instructions.ShouldBe("Turn off water main first");
+    }
+
+    private static async Task<SaveDraftCommand> GivenNewDraftTitledAsync(string title)
+    {
+        var currentUser = EmployeeBuilder.Create(TestData.UserName("title_length"))
+            .WithId(Guid.NewGuid()).Build();
+        await StateCommandHandlerSteps.PersistAsync(currentUser);
+        var workOrder = WorkOrderBuilder.Create().WithId(Guid.Empty)
+            .CreatedBy(currentUser).CreatedAt(null).Build();
+        workOrder.Title = title;
+        return new SaveDraftCommand(workOrder, currentUser);
     }
 
     private static void ThenPartiesMatch(Guid id, WorkOrder expected, Employee currentUser)

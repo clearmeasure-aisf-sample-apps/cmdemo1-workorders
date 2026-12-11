@@ -32,7 +32,7 @@ public class MainLayoutChromeTests
         var layout = RenderLayout(ctx);
 
         var subtitle = layout.Find($"[data-testid='{nameof(MainLayout.Elements.BrandSubtitle)}']");
-        subtitle.TextContent.Trim().ShouldBe("Kalahari Church · Facilities");
+        subtitle.TextContent.Trim().ShouldBe("Church Facilities");
         subtitle.Closest(".brand-text").ShouldBeNull();
         layout.Find(".church-brand").QuerySelector(".brand-mark").ShouldNotBeNull();
     }

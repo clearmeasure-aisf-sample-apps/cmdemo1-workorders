@@ -16,6 +16,7 @@ internal static class HttpAllowListTypes
         "AssignedToCancelledCommand",
         "AssignedToInProgressCommand",
         "BuildingRoomSummaryQuery",
+        "CloneWorkOrderCommand",
         "CreateDatedWorkOrdersCommand",
         "CreateTeamCommand",
         "CreateVendorCommand",

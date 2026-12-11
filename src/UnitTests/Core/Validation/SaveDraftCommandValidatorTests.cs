@@ -41,6 +41,30 @@ public class SaveDraftCommandValidatorTests
             .WithErrorMessage(WorkOrderTitleRule.Message);
     }
 
+    [TestCase("a")]
+    [TestCase("fix")]
+    [TestCase("help")]
+    [TestCase("  ab  ")]
+    public void ShouldFail_WhenTitleIsBelowMinimumLength(string title)
+    {
+        var command = CreateCommand(title);
+
+        var result = _validator.TestValidate(command);
+
+        result.ShouldHaveValidationErrorFor(x => x.WorkOrder.Title)
+            .WithErrorMessage(WorkOrderTitleRule.MinimumMessage);
+    }
+
+    [Test]
+    public void ShouldPass_WhenTitleIsExactlyMinimumLength()
+    {
+        var command = CreateCommand(new string('T', WorkOrderTitleRule.MinimumTitleLength));
+
+        var result = _validator.TestValidate(command);
+
+        result.IsValid.ShouldBeTrue();
+    }
+
     [Test]
     public void ShouldPass_WhenTitleIsNull()
     {
@@ -58,7 +82,7 @@ public class SaveDraftCommandValidatorTests
         var command = new SaveDraftCommand(
             new WorkOrder
             {
-                Title = "T",
+                Title = "Title",
                 Description = new string('D', WorkOrder.DescriptionMaxLength),
                 Creator = creator
             },
@@ -76,7 +100,7 @@ public class SaveDraftCommandValidatorTests
         var command = new SaveDraftCommand(
             new WorkOrder
             {
-                Title = "T",
+                Title = "Title",
                 Description = new string('D', WorkOrder.DescriptionMaxLength + 1),
                 Creator = creator
             },
@@ -93,7 +117,7 @@ public class SaveDraftCommandValidatorTests
     {
         var creator = new Employee("creator1", "Creator", "One", "creator1@example.com");
         var command = new SaveDraftCommand(
-            new WorkOrder { Title = "T", Description = null, Creator = creator },
+            new WorkOrder { Title = "Title", Description = null, Creator = creator },
             creator);
 
         var result = _validator.Validate(command);
@@ -106,7 +130,7 @@ public class SaveDraftCommandValidatorTests
     {
         var roomNumber = new string('R', WorkOrder.RoomNumberEntryMaxLength);
         var command = new SaveDraftCommand(
-            new WorkOrder { Title = "T", RoomNumber = roomNumber, Creator = new Employee("c", "C", "O", "c@e.com") },
+            new WorkOrder { Title = "Title", RoomNumber = roomNumber, Creator = new Employee("c", "C", "O", "c@e.com") },
             new Employee("c", "C", "O", "c@e.com"))
         { PreviousRoomNumber = null };
 
@@ -120,7 +144,7 @@ public class SaveDraftCommandValidatorTests
     {
         var roomNumber = new string('R', WorkOrder.RoomNumberEntryMaxLength + 1);
         var command = new SaveDraftCommand(
-            new WorkOrder { Title = "T", RoomNumber = roomNumber, Creator = new Employee("c", "C", "O", "c@e.com") },
+            new WorkOrder { Title = "Title", RoomNumber = roomNumber, Creator = new Employee("c", "C", "O", "c@e.com") },
             new Employee("c", "C", "O", "c@e.com"))
         { PreviousRoomNumber = null };
 
@@ -135,7 +159,7 @@ public class SaveDraftCommandValidatorTests
     {
         var longRoomNumber = new string('R', WorkOrder.RoomNumberMaxLength);
         var command = new SaveDraftCommand(
-            new WorkOrder { Title = "T", RoomNumber = longRoomNumber, Creator = new Employee("c", "C", "O", "c@e.com") },
+            new WorkOrder { Title = "Title", RoomNumber = longRoomNumber, Creator = new Employee("c", "C", "O", "c@e.com") },
             new Employee("c", "C", "O", "c@e.com"))
         { PreviousRoomNumber = longRoomNumber };
 
@@ -150,7 +174,7 @@ public class SaveDraftCommandValidatorTests
         var creator = new Employee("c", "C", "O", "c@e.com");
         var workOrder = new WorkOrder
         {
-            Title = "T",
+            Title = "Title",
             RoomNumber = "A",
             Status = WorkOrderStatus.Draft,
             Creator = creator
@@ -318,21 +342,21 @@ public class SaveDraftCommandValidatorTests
     private static SaveDraftCommand CreateCommandWithBuilding(string? building)
     {
         var creator = new Employee("creator1", "Creator", "One", "creator1@example.com");
-        var workOrder = new WorkOrder { Title = "T", Building = building, Creator = creator };
+        var workOrder = new WorkOrder { Title = "Title", Building = building, Creator = creator };
         return new SaveDraftCommand(workOrder, creator);
     }
 
     private static SaveDraftCommand CreateCommandWithFloor(string? floor)
     {
         var creator = new Employee("creator1", "Creator", "One", "creator1@example.com");
-        var workOrder = new WorkOrder { Title = "T", Floor = floor, Creator = creator };
+        var workOrder = new WorkOrder { Title = "Title", Floor = floor, Creator = creator };
         return new SaveDraftCommand(workOrder, creator);
     }
 
     private static SaveDraftCommand CreateCommandWithDueDate(DateOnly? dueDate)
     {
         var creator = new Employee("creator1", "Creator", "One", "creator1@example.com");
-        var workOrder = new WorkOrder { Title = "T", DueDate = dueDate, Creator = creator };
+        var workOrder = new WorkOrder { Title = "Title", DueDate = dueDate, Creator = creator };
         return new SaveDraftCommand(workOrder, creator);
     }
 }
