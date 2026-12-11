@@ -19,9 +19,8 @@ public partial class WorkOrderManage : AppComponentBase, IAsyncDisposable
 {
     private WorkOrder? _workOrder;
     private WorkOrder? _lastNotifiedWorkOrder;
-    private WorkOrderAttachment[] _attachments = [];
-    private WorkOrderStatusChange[] _statusHistory = [];
-    private bool _canRemoveAttachments;
+    private WorkOrderRecords _records = WorkOrderRecords.None;
+    private string? _shownPage;
     private string? _shelveReasonError;
     private Employee? _currentUser;
     private readonly StateCommandList _stateCommands = new();
@@ -113,8 +112,17 @@ public partial class WorkOrderManage : AppComponentBase, IAsyncDisposable
         return base.OnAfterRenderAsync(firstRender);
     }
 
+    /// <summary>Loads again when navigation reuses this page for another work order (for example after Clone).</summary>
+    protected override Task OnParametersSetAsync() => _shownPage is null ? Task.CompletedTask : LoadIfNavigatedAsync();
+
+    private Task LoadIfNavigatedAsync() => _shownPage == RequestedPage ? Task.CompletedTask : LoadWorkOrder();
+
+    private string RequestedPage => $"{Id}?{Mode}";
+
     private async Task LoadWorkOrder()
     {
+        _shownPage = RequestedPage;
+        _shelveReasonError = null;
         var currentUser = _currentUser!;
         var workOrder = await FindOrCreateWorkOrderAsync(CurrentMode, Id, currentUser);
 
@@ -123,7 +131,7 @@ public partial class WorkOrderManage : AppComponentBase, IAsyncDisposable
             _flags.FilterCommands(_stateCommands.GetValidStateCommands(workOrder, currentUser)));
         Model.IsReadOnly = !CommandButtons.Any;
         _workOrder = workOrder;
-        await LoadAttachmentsAndHistoryAsync(workOrder, currentUser);
+        _records = await WorkOrderRecords.LoadAsync(Bus, _flags, workOrder, currentUser);
     }
 
     /// <summary>A new draft by <paramref name="currentUser"/> (numbered <paramref name="number"/> when given), or the saved work order.</summary>
@@ -142,33 +150,8 @@ public partial class WorkOrderManage : AppComponentBase, IAsyncDisposable
         return workOrder;
     }
 
-    private async Task LoadAttachmentsAndHistoryAsync(WorkOrder workOrder, Employee currentUser)
-    {
-        if (workOrder.Id == Guid.Empty)
-        {
-            return;
-        }
-
-        _attachments = await LoadAttachmentsAsync(workOrder.Id);
-        _statusHistory = await LoadStatusHistoryAsync(workOrder.Id);
-        _canRemoveAttachments = CanRemoveAttachments(workOrder, currentUser);
-    }
-
-    private Task<WorkOrderAttachment[]> LoadAttachmentsAsync(Guid workOrderId) =>
-        _flags.WorkOrderAttachments
-            ? Bus.Send(new WorkOrderAttachmentsQuery(workOrderId))
-            : Task.FromResult<WorkOrderAttachment[]>([]);
-
-    private Task<WorkOrderStatusChange[]> LoadStatusHistoryAsync(Guid workOrderId) =>
-        _flags.StatusHistory
-            ? Bus.Send(new WorkOrderStatusHistoryQuery(workOrderId))
-            : Task.FromResult<WorkOrderStatusChange[]>([]);
-
-    private bool CanRemoveAttachments(WorkOrder workOrder, Employee currentUser) =>
-        _flags.WorkOrderAttachments && RemoveAttachmentCommand.CanRemove(workOrder, currentUser);
-
     private async Task ReloadAttachmentsAsync() =>
-        _attachments = await LoadAttachmentsAsync(_workOrder!.Id);
+        _records = _records with { Attachments = await WorkOrderRecords.LoadAttachmentsAsync(Bus, _flags, _workOrder!.Id) };
 
     private async Task HandleSubmit()
     {
