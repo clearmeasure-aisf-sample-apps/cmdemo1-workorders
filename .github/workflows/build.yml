@@ -7,7 +7,7 @@ name: Build
 run-name: "2.4.${{ github.run_number }} • Build • ${{ github.event.pull_request.title != '' && github.event.pull_request.title || github.head_ref || github.ref_name }}"
 # cmdemo1 pipeline standard (rollout step 11): pull requests, the merge queue and master pushes run the Build, like the
 # other deployables (it ran on every branch push before). The ci job is std-ci from cmdemo1-system, pinned to
-# std-v1.4, with the settings in pipeline.json; the jobs below it stay as this repository's extras (SQL Server,
+# std-v1.5, with the settings in pipeline.json; the jobs below it stay as this repository's extras (SQL Server,
 # Windows LocalDB, ARM, acceptance shards, dead-code gates, and the Qodana/CodeQL build step metrics for the twin).
 # std-ci G7 (vulnerable dependencies) and G8 (gitleaks) replace the Security Scan job that had been off (`if: false`).
 on:
@@ -22,9 +22,9 @@ env:
 
 jobs:
   ci:
-    uses: clearmeasure-aisf-sample-apps/cmdemo1-system/.github/workflows/std-ci.yml@std-v1.4
+    uses: clearmeasure-aisf-sample-apps/cmdemo1-system/.github/workflows/std-ci.yml@std-v1.5
     with:
-      std-ref: std-v1.4
+      std-ref: std-v1.5
     permissions:
       contents: read
       security-events: write
@@ -1096,9 +1096,9 @@ jobs:
       github.ref == 'refs/heads/master' &&
       (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
       needs.build-result.result == 'success' && needs.changes.outputs.code == 'true'
-    uses: clearmeasure-aisf-sample-apps/cmdemo1-system/.github/workflows/std-release.yml@std-v1.4
+    uses: clearmeasure-aisf-sample-apps/cmdemo1-system/.github/workflows/std-release.yml@std-v1.5
     with:
-      std-ref: std-v1.4
+      std-ref: std-v1.5
       version: ${{ needs.ci.outputs.version }}
     permissions:
       contents: read
