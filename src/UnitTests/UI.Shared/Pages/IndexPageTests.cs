@@ -52,7 +52,7 @@ public class IndexPageTests
         var component = ctx.Render<IndexPage>();
 
         var tagline = component.Find(TestId(IndexPage.Elements.HomeTagline));
-        tagline.TextContent.ShouldBe("Track and manage work orders in one place.");
+        tagline.TextContent.ShouldBe("Work orders, made simple.");
     }
 
     [Test]
