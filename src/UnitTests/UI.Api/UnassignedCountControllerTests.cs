@@ -30,7 +30,7 @@ public class UnassignedCountControllerTests
         public Task<TResponse> Send<TResponse>(IRequest<TResponse> request)
         {
             Requests.Add(request);
-            return Task.FromResult((TResponse)(object)count);
+            return Task.FromResult((TResponse)(object)new UnassignedCountResponse(count));
         }
 
         public Task<object?> Send(object request) => throw new NotSupportedException();

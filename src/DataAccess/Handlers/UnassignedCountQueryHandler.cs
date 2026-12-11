@@ -11,13 +11,14 @@ namespace ClearMeasure.Bootcamp.DataAccess.Handlers;
 /// (Assigned, InProgress, Complete, Cancelled) is excluded.
 /// </summary>
 public class UnassignedCountQueryHandler(DataContext context) :
-    IRequestHandler<UnassignedCountQuery, int>
+    IRequestHandler<UnassignedCountQuery, UnassignedCountResponse>
 {
-    public Task<int> Handle(UnassignedCountQuery request, CancellationToken cancellationToken = default)
+    public async Task<UnassignedCountResponse> Handle(UnassignedCountQuery request, CancellationToken cancellationToken = default)
     {
         var draft = WorkOrderStatus.Draft;
-        return context.Set<WorkOrder>()
+        var count = await context.Set<WorkOrder>()
             .AsNoTracking()
             .CountAsync(workOrder => workOrder.Status == draft, cancellationToken);
+        return new UnassignedCountResponse(count);
     }
 }

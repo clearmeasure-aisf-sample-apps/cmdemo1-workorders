@@ -43,7 +43,8 @@ public partial class UnassignedBadge
     {
         try
         {
-            _count = await Bus.Send(new UnassignedCountQuery());
+            var response = await Bus.Send(new UnassignedCountQuery());
+            _count = response.Count;
         }
         catch (Exception ex)
         {

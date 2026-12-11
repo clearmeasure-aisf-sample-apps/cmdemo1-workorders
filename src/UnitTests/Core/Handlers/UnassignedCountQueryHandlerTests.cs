@@ -46,7 +46,7 @@ public class UnassignedCountQueryHandlerTests
         var handler = new UnassignedCountQueryHandler(_context);
         var result = await handler.Handle(new UnassignedCountQuery());
 
-        result.ShouldBe(2);
+        result.Count.ShouldBe(2);
     }
 
     [Test]
@@ -60,7 +60,7 @@ public class UnassignedCountQueryHandlerTests
         var handler = new UnassignedCountQueryHandler(_context);
         var result = await handler.Handle(new UnassignedCountQuery());
 
-        result.ShouldBe(0);
+        result.Count.ShouldBe(0);
     }
 
     private sealed class FileDbConfig(string connectionString) : IDatabaseConfiguration

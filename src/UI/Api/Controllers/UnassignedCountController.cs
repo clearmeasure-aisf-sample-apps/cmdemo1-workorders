@@ -29,7 +29,7 @@ public sealed class UnassignedCountController(IBus bus) : ControllerBase
     [ProducesResponseType(typeof(UnassignedCountResponse), StatusCodes.Status200OK)]
     public async Task<IActionResult> Get()
     {
-        var count = await bus.Send(new UnassignedCountQuery());
-        return Ok(new UnassignedCountResponse(count));
+        var response = await bus.Send(new UnassignedCountQuery());
+        return Ok(new UnassignedCountResponse(response.Count));
     }
 }

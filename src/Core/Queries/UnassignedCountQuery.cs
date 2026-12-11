@@ -6,4 +6,4 @@ namespace ClearMeasure.Bootcamp.Core.Queries;
 /// Number of work orders still awaiting assignment (Draft status), feeding the NavMenu
 /// unassigned-work-orders badge.
 /// </summary>
-public record UnassignedCountQuery : IRequest<int>, IRemotableRequest;
+public record UnassignedCountQuery : IRequest<UnassignedCountResponse>, IRemotableRequest;

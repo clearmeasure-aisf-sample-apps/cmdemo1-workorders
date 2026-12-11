@@ -37,6 +37,6 @@ public class UnassignedCountQueryHandlerTests
     private static async Task<int> CountAsync()
     {
         var handler = new UnassignedCountQueryHandler(TestHost.GetRequiredService<DataContext>());
-        return await handler.Handle(new UnassignedCountQuery());
+        return (await handler.Handle(new UnassignedCountQuery())).Count;
     }
 }

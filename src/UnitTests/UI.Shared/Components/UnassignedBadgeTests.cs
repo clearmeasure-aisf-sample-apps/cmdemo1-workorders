@@ -97,7 +97,7 @@ public class UnassignedBadgeTests
                     throw new InvalidOperationException("bus down");
                 }
 
-                return Task.FromResult((TResponse)(object)Count);
+                return Task.FromResult((TResponse)(object)new UnassignedCountResponse(Count));
             }
 
             throw new NotImplementedException();
