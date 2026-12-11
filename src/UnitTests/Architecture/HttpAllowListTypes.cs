@@ -42,6 +42,7 @@ internal static class HttpAllowListTypes
         "ServerHealthCheckQuery",
         "SlaHealthQuery",
         "TeamsQuery",
+        "UnassignedCountQuery",
         "UserLoggedInEvent",
         "VendorsQuery",
         "WaitingOnVendorToCancelledCommand",

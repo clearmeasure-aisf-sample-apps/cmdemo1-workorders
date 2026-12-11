@@ -203,6 +203,14 @@
       ]
     },
     {
+      "class": "ClearMeasure.Bootcamp.AcceptanceTests.App.UnassignedBadgeTests",
+      "pages": [
+        "src/UI.Shared/NavMenu.razor",
+        "src/UI.Shared/Pages/WorkOrderSearch.razor",
+        "src/UI.Shared/MainLayout.razor"
+      ]
+    },
+    {
       "class": "ClearMeasure.Bootcamp.AcceptanceTests.App.WarmUpTests",
       "pages": [
         "src/UI.Shared/Pages/Index.razor",
@@ -681,6 +689,12 @@
       "path": "src/UI.Shared/Components/Teams/VendorCards.razor",
       "pages": [
         "src/UI.Shared/Pages/TeamsAndVendors.razor"
+      ]
+    },
+    {
+      "path": "src/UI.Shared/Components/UnassignedBadge.razor",
+      "pages": [
+        "src/UI.Shared/NavMenu.razor"
       ]
     },
     {
