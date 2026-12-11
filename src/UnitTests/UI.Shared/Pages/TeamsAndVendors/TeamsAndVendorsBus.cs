@@ -36,6 +36,9 @@ public sealed class TeamsAndVendorsBus : StubBus
     /// <summary>Vendors returned by <see cref="VendorsQuery"/>.</summary>
     public Vendor[] VendorsToReturn { get; init; } = [];
 
+    /// <summary>Counts returned by <see cref="VendorPendingWorkOrderCountQuery"/>; defaults to zero per vendor.</summary>
+    public VendorPendingWorkOrderCount[] PendingWorkOrderCountsToReturn { get; init; } = [];
+
     /// <summary>Optional gate awaited before handling any request (loading-state tests).</summary>
     public Task? Pending { get; init; }
 
@@ -54,6 +57,7 @@ public sealed class TeamsAndVendorsBus : StubBus
             EmployeeWorkLoadQuery workLoadQuery => HandleWorkLoad<TResponse>(workLoadQuery),
             TeamsQuery => HandleTeams<TResponse>(),
             VendorsQuery => HandleVendors<TResponse>(),
+            VendorPendingWorkOrderCountQuery => HandlePendingCounts<TResponse>(),
             _ => await base.Send(request)
         };
     }
@@ -89,6 +93,17 @@ public sealed class TeamsAndVendorsBus : StubBus
     {
         VendorsQueriesSent++;
         return (TResponse)(object)VendorsToReturn;
+    }
+
+    private TResponse HandlePendingCounts<TResponse>()
+    {
+        var counts = PendingWorkOrderCountsToReturn;
+        if (counts.Length == 0)
+        {
+            counts = VendorsToReturn.Select(vendor => new VendorPendingWorkOrderCount(vendor.Id, 0)).ToArray();
+        }
+
+        return (TResponse)(object)counts;
     }
 
     private static EmployeeWorkLoad SampleLoad() =>

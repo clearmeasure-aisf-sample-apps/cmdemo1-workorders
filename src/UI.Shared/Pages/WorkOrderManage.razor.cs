@@ -29,6 +29,7 @@ public partial class WorkOrderManage : AppComponentBase, IAsyncDisposable
     private bool _isSubmitting;
     private WorkOrderManageFlags _flags = WorkOrderManageFlags.Default;
     private AssigneeExperiment _experiment = null!;
+    private IReadOnlyList<Vendor> _activeVendors = [];
 
     [Inject] public IWorkOrderBuilder WorkOrderBuilder { get; set; } = null!;
     [Inject] public IUserSession UserSession { get; set; } = null!;
@@ -83,6 +84,15 @@ public partial class WorkOrderManage : AppComponentBase, IAsyncDisposable
         UserOptions = await _experiment.LoadPickerOptionsAsync(_currentUser.UserName, _flags.AbAssignPicker, teamManagementEnabled);
         _experiment.LogExposure();
         await LoadWorkOrder();
+        await LoadActiveVendorsAsync();
+    }
+
+    private async Task LoadActiveVendorsAsync()
+    {
+        if (!_flags.WaitingOnVendor) { return; }
+
+        _activeVendors = await Bus.Send(new ActiveVendorsQuery());
+        Model.ApplySelectableVendors(_activeVendors.Select(vendor => vendor.Id).ToArray());
     }
 
     /// <summary>Whether a command button is disabled: while submitting, or Assign with no assignee selected.</summary>
@@ -189,7 +199,13 @@ public partial class WorkOrderManage : AppComponentBase, IAsyncDisposable
         var command = CommandWithShelveReason(SaveDraftCommand.WithPreviousRoomNumber(
             _stateCommands.GetMatchingCommand(workOrder, currentUser, SelectedCommand!),
             Model.OriginalRoomNumber));
-        return command is SaveDraftCommand saveDraft ? saveDraft with { PreviousDueDate = Model.OriginalDueDate } : command;
+        if (command is SaveDraftCommand saveDraft)
+        {
+            return saveDraft with { PreviousDueDate = Model.OriginalDueDate };
+        }
+        return command is InProgressToWaitingOnVendorCommand waitingOnVendor
+            ? waitingOnVendor with { VendorId = Model.VendorId }
+            : command;
     }
 
     private IStateCommand? CommandWithShelveReason(IStateCommand command)

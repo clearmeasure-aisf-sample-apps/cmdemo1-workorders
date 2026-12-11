@@ -107,6 +107,26 @@ public class StateCommandHandler(
         target.Assignee = source.Assignee == null
             ? null
             : await ResolveEmployeeAsync(source.Assignee.Id, cancellationToken);
+
+        var vendor = await ResolveVendorAsync(source.VendorId, cancellationToken);
+        target.VendorId = vendor?.Id;
+        target.Vendor = vendor;
+    }
+
+    /// <summary>
+    /// Resolves the waiting-on-vendor link. A vendor that no longer exists or is inactive clears the
+    /// link rather than pointing the work order at an invalid vendor.
+    /// </summary>
+    private async Task<Vendor?> ResolveVendorAsync(Guid? vendorId, CancellationToken cancellationToken)
+    {
+        if (vendorId == null)
+        {
+            return null;
+        }
+
+        var vendor = await dbContext.Set<Vendor>()
+            .SingleOrDefaultAsync(v => v.Id == vendorId, cancellationToken);
+        return vendor is { IsActive: true } ? vendor : null;
     }
 
     private async Task<Employee> ResolveEmployeeAsync(Guid employeeId, CancellationToken cancellationToken)

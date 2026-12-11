@@ -126,6 +126,18 @@ public class WorkOrder : EntityBase<WorkOrder>
     public DateTime? WaitingOnVendorSince { get; set; }
 
     /// <summary>
+    /// Optional link to the vendor the assignee is waiting on while
+    /// <see cref="WaitingOnVendorSince"/> is set. Null when no vendor is recorded. Cleared when the
+    /// work order leaves the Waiting on Vendor state.
+    /// </summary>
+    public Guid? VendorId { get; set; }
+
+    /// <summary>
+    /// The vendor recorded in <see cref="VendorId"/>. Loaded with the work order; null when unset.
+    /// </summary>
+    public Vendor? Vendor { get; set; }
+
+    /// <summary>
     /// <c>true</c> when the work order is In Progress and waiting on a vendor. A stale
     /// <see cref="WaitingOnVendorSince"/> on any other status is ignored.
     /// </summary>
@@ -175,7 +187,7 @@ public class WorkOrder : EntityBase<WorkOrder>
 
     /// <summary>
     /// The single status-transition path: sets <see cref="Status"/> to <paramref name="status"/> and clears
-    /// <see cref="WaitingOnVendorSince"/> when the new status is not In Progress.
+    /// <see cref="WaitingOnVendorSince"/> and <see cref="VendorId"/> when the new status is not In Progress.
     /// </summary>
     public void ChangeStatus(WorkOrderStatus status)
     {
@@ -183,6 +195,7 @@ public class WorkOrder : EntityBase<WorkOrder>
         if (status != WorkOrderStatus.InProgress)
         {
             WaitingOnVendorSince = null;
+            VendorId = null;
         }
     }
 
