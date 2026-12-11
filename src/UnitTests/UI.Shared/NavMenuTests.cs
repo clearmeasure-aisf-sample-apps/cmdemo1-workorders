@@ -190,6 +190,7 @@ public class NavMenuTests
         ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
         ctx.Services.AddSingleton<IUserSession>(new StubUserSession(user));
         ctx.Services.AddSingleton<IFeatureFlags>(featureFlags ?? new StubFeatureFlags());
+        ctx.Services.AddSingleton(TimeProvider.System);
         return ctx;
     }
 }

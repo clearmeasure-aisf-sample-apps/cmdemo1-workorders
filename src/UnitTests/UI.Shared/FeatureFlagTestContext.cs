@@ -41,6 +41,7 @@ internal static class FeatureFlagTestContext
         ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
         ctx.Services.AddSingleton<IUserSession>(new StubUserSession(user));
         ctx.Services.AddSingleton(flags);
+        ctx.Services.AddSingleton(TimeProvider.System);
         return ctx;
     }
 

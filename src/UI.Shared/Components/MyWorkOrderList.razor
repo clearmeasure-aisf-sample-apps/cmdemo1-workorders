@@ -1,0 +1,21 @@
+@inherits ComponentBase
+
+<ul class="my-work-order-list" aria-label="Work orders you created">
+    @foreach (var row in Rows)
+    {
+        <li class="my-work-order-item">
+            <a class="@row.CssClass" href="@row.Href" data-testid="@row.TestId" title="@row.Tooltip">
+                <span class="my-work-order-row-number">@row.Number</span>
+                <span class="my-work-order-row-title">@row.Title</span>
+                <span class="status-badge @row.BadgeCssClass">@row.Status</span>
+                <span class="my-work-order-row-age">@row.AgeText</span>
+                <span class="my-work-order-row-flag" title="@row.FlagTitle">@row.FlagText</span>
+            </a>
+        </li>
+    }
+</ul>
+
+@code {
+    /// <summary>Rows in display order.</summary>
+    [Parameter, EditorRequired] public List<MyWorkOrderRowModel> Rows { get; set; } = [];
+}
