@@ -8,6 +8,7 @@ using ClearMeasure.Bootcamp.UnitTests.TestSupport;
 using ClearMeasure.Bootcamp.UnitTests.UI.Client.Authentication;
 using ClearMeasure.Bootcamp.UI.Shared.Components;
 using ClearMeasure.Bootcamp.UI.Shared.Models;
+using ClearMeasure.Bootcamp.UI.Shared.Services;
 using ClearMeasure.Bootcamp.UI.Shared.Pages;
 using Microsoft.Extensions.DependencyInjection;
 using Palermo.BlazorMvc;
@@ -25,6 +26,7 @@ public class IndexPageTests
         ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
         ctx.Services.AddSingleton<IBus>(bus);
         ctx.Services.AddSingleton<IUserSession>(new StubUserSession(signedIn ? user : null));
+        ctx.Services.AddSingleton<IFeatureFlags>(new StubFeatureFlags());
         var auth = ctx.AddAuthorization();
         if (signedIn)
         {
@@ -76,7 +78,7 @@ public class IndexPageTests
 
         component.FindComponents<PageHeader>().Count.ShouldBe(1);
         component.FindComponents<WorkOrderSummaryCards>().Count.ShouldBe(1);
-        component.FindComponents<KpiCard>().Count.ShouldBe(10);
+        component.FindComponents<KpiCard>().Count.ShouldBe(11);
     }
 
     [Test]

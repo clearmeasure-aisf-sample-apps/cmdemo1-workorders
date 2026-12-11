@@ -1,5 +1,7 @@
 using System.Text.RegularExpressions;
 using ClearMeasure.Bootcamp.AcceptanceTests.Builders;
+using ClearMeasure.Bootcamp.Core.Model.StateCommands;
+using ClearMeasure.Bootcamp.Core.Queries;
 using ClearMeasure.Bootcamp.Core.Services;
 using ClearMeasure.Bootcamp.UI.Shared;
 using ClearMeasure.Bootcamp.UI.Shared.Components;
@@ -70,6 +72,28 @@ public class DashboardTests : AppAcceptanceTestBase
         await card.ClickAsync();
         await Page.WaitForURLAsync(new Regex("DueThisWeekOnly=true"));
         await Expect(Page.GetByTestId(nameof(WorkOrderSummaryCards.Elements.SummaryCardDueThisWeek))
+            .Locator(".summary-card-value")).ToHaveTextAsync(count);
+        await Expect(Page.GetByTestId(nameof(WorkOrderSearch.Elements.ResultsCountPill)))
+            .ToHaveTextAsync(new Regex("^\\d+ of " + Regex.Escape(count) + "$"));
+    }
+
+    [Test, Retry(2)]
+    public async Task ShouldShowWaitingOnVendorCount_MatchingTheSearchItOpens()
+    {
+        var creator = await SeedEmployeeAsync();
+        var seeded = await SeedOrderForCurrentUserAsync(creator, WorkOrderStatus.InProgress);
+        var order = await Bus.Send(new WorkOrderByNumberQuery(seeded.Number!))
+                    ?? throw new InvalidOperationException("Seeded work order not found.");
+        await Bus.Send(new InProgressToWaitingOnVendorCommand(order, CurrentUser));
+
+        await OpenDashboardAsync();
+        var card = Page.GetByTestId(nameof(WorkOrderSummaryCards.Elements.SummaryCardWaitingOnVendor));
+        await Expect(card).ToBeVisibleAsync();
+        var count = (await card.Locator(".summary-card-value").InnerTextAsync()).Trim();
+
+        await card.ClickAsync();
+        await Page.WaitForURLAsync(new Regex("WaitingOnVendorOnly=true"));
+        await Expect(Page.GetByTestId(nameof(WorkOrderSummaryCards.Elements.SummaryCardWaitingOnVendor))
             .Locator(".summary-card-value")).ToHaveTextAsync(count);
         await Expect(Page.GetByTestId(nameof(WorkOrderSearch.Elements.ResultsCountPill)))
             .ToHaveTextAsync(new Regex("^\\d+ of " + Regex.Escape(count) + "$"));
