@@ -252,8 +252,8 @@ public class WorkOrderSearchRedesignTests : WorkOrderAcceptanceTestBase
         {
             var pill = Page.GetByTestId($"{WorkOrderSearch.Elements.StatusCell}{orders[status].Number}").Locator(".status-badge");
             await Expect(pill).ToHaveTextAsync(status.FriendlyName);
-            (await pill.EvaluateAsync<string>("e => getComputedStyle(e).color")).ShouldBe(colours.Color);
-            (await pill.EvaluateAsync<string>("e => getComputedStyle(e).backgroundColor")).ShouldBe(colours.Background);
+            await Expect(pill).ToHaveCSSAsync("color", colours.Color);
+            await Expect(pill).ToHaveCSSAsync("background-color", colours.Background);
         }
     }
 
