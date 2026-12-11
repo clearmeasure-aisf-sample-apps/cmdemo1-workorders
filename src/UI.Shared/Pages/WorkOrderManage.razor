@@ -149,26 +149,7 @@
             </div>
 
             <div class="readonly-info">
-                <div class="form-group">
-                    <label class="form-label">Created Date</label>
-                    <div class="created-date-values">
-                        <span data-testid="@Elements.CreatedDate" class="value">@Model.CreatedDate</span>
-                        @if (Model.CreatedRelativeTime is not null)
-                        {
-                            <span data-testid="@Elements.CreatedRelativeTime" class="value created-relative-time" title="@Model.CreatedDate">@Model.CreatedRelativeTime</span>
-                        }
-                    </div>
-                </div>
-
-                <div class="form-group">
-                    <label class="form-label">Assigned Date</label>
-                    <span data-testid="@Elements.AssignedDate" class="value">@Model.AssignedDate</span>
-                </div>
-
-                <div class="form-group">
-                    <label class="form-label">Completed Date</label>
-                    <span data-testid="@Elements.CompletedDate" class="value">@Model.CompletedDate</span>
-                </div>
+                <WorkOrderDateTrail Model="Model" />
 
                 <div class="due-date-field form-group">
                     @if (!Model.IsReadOnly)
