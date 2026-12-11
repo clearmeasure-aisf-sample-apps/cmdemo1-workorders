@@ -4,41 +4,18 @@
 @inherits AppComponentBase
 @inject IUserSession UserSession
 
-<a data-testid="@nameof(NavMenu.Elements.MyWorkOrders)" class="nav-link" href="@CreatedByMeHref" title="Created by Me">
-    <i class="bi bi-person-badge-fill nav-icon" aria-hidden="true"></i>
-    <span data-testid="@nameof(Elements.MyWorkOrdersTooltip)" class="nav-text" title="Work orders you created">Created by Me</span>
-    <span class="nav-badge">@Count<span class="visually-hidden"> work orders</span></span>
-</a>
-@if (_myWorkOrders.Count > 0)
-{
-    <MyWorkOrderList Rows="OrderedRows" />
-}
+<span data-testid="@Elements.MyWorkOrdersTooltip" class="nav-text" title="Work orders you created">Created by Me</span>
+<span class="nav-badge">@Count<span class="visually-hidden"> work orders</span></span>
 
 @code {
-    [Inject] private TimeProvider Clock { get; set; } = null!;
-
     private Employee? _currentUser;
     private readonly HashSet<WorkOrder> _myWorkOrders = new();
-
     public int Count => _myWorkOrders.Count;
 
     public enum Elements
     {
-        MyWorkOrdersTooltip,
-        MyWorkOrderRow
+        MyWorkOrdersTooltip
     }
-
-    private string CreatedByMeHref => _currentUser is null
-        ? "workorder/search"
-        : $"workorder/search?Creator={Uri.EscapeDataString(_currentUser.UserName)}";
-
-    /// <summary>Overdue nudges first, then newest first, then by number so rendering is deterministic.</summary>
-    private List<MyWorkOrderRowModel> OrderedRows => _myWorkOrders
-        .Select(order => new MyWorkOrderRowModel(order, Clock.GetUtcNow().UtcDateTime))
-        .OrderByDescending(row => row.IsOverdue)
-        .ThenByDescending(row => row.SortDate)
-        .ThenBy(row => row.Number, StringComparer.Ordinal)
-        .ToList();
 
     public void Handle(WorkOrderChangedEvent theEvent)
     {

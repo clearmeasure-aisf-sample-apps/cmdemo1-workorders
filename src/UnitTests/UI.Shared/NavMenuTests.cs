@@ -9,6 +9,7 @@ using ClearMeasure.Bootcamp.UI.Shared;
 using ClearMeasure.Bootcamp.UI.Shared.Pages;
 using ClearMeasure.Bootcamp.UI.Shared.Services;
 using ClearMeasure.Bootcamp.UnitTests.UI.Shared.Components;
+using ClearMeasure.Bootcamp.UnitTests.TestSupport;
 using ClearMeasure.Bootcamp.UnitTests.UI.Shared.Pages;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
@@ -169,6 +170,23 @@ public class NavMenuTests
         Link(component, NavMenu.Elements.AllWorkOrdersInProgress).ClassList.ShouldNotContain("active");
     }
 
+    [Test]
+    public async Task ShouldRenderCreatedByMeAsSingleLinkWithCount_WithoutWorkOrderListing()
+    {
+        await using var ctx = CreateContext(out _);
+        var orders = WorkOrderBuilder.ManyDrafts(3);
+        ctx.Services.AddSingleton<IBus>(new StubBus(orders));
+
+        var component = ctx.Render<NavMenu>();
+
+        var createdByMe = Link(component, NavMenu.Elements.MyWorkOrders);
+        createdByMe.GetAttribute("href").ShouldBe("workorder/search?Creator=tlovejoy");
+        createdByMe.QuerySelector(".nav-badge")!.FirstChild!.TextContent.Trim().ShouldBe("3");
+        createdByMe.ParentElement!.QuerySelectorAll("a").Length.ShouldBe(1);
+        component.FindAll("a[href*='workorder/manage/']").ShouldBeEmpty();
+        component.Markup.ShouldNotContain(orders[0].Number!);
+    }
+
     private static AngleSharp.Dom.IElement Link(IRenderedComponent<NavMenu> component, NavMenu.Elements testId) =>
         component.Find($"[data-testid='{testId}']");
 
@@ -190,7 +208,6 @@ public class NavMenuTests
         ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
         ctx.Services.AddSingleton<IUserSession>(new StubUserSession(user));
         ctx.Services.AddSingleton<IFeatureFlags>(featureFlags ?? new StubFeatureFlags());
-        ctx.Services.AddSingleton(TimeProvider.System);
         return ctx;
     }
 }
