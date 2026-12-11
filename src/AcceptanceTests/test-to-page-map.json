@@ -399,6 +399,12 @@
       ]
     },
     {
+      "class": "ClearMeasure.Bootcamp.AcceptanceTests.WorkOrders.WorkOrderSearchBulkPriorityTests",
+      "pages": [
+        "src/UI.Shared/Pages/WorkOrderSearch.razor"
+      ]
+    },
+    {
       "class": "ClearMeasure.Bootcamp.AcceptanceTests.WorkOrders.WorkOrderSearchFilterTests",
       "pages": [
         "src/UI.Shared/Pages/WorkOrderSearch.razor"
