@@ -27,7 +27,10 @@ public class WorkOrderCommentsTests : WorkOrderAcceptanceTestBase
             .ToContainTextAsync(CurrentUser.GetFullName());
         await Expect(emptyState).ToBeHiddenAsync();
 
-        order = await ClickWorkOrderNumberFromSearchPage(order);
+        // The add box stays on the manage page (nothing navigates to search), so verify
+        // persistence with a reload of the same manage URL instead of the search-page helper.
+        await Page.ReloadAsync();
+        await Expect(Page.GetByTestId(nameof(WorkOrderManage.Elements.WorkOrderNumber))).ToHaveTextAsync(order.Number!);
 
         await Expect(Page.GetByTestId(nameof(WorkOrderManage.Elements.CommentRow)).First)
             .ToContainTextAsync(text);
