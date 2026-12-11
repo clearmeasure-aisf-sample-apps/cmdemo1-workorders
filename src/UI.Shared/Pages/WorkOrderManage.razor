@@ -1,4 +1,5 @@
 @using ClearMeasure.Bootcamp.Core.Model.StateCommands
+@using ClearMeasure.Bootcamp.Core.Queries
 
 <PageTitle>@(Model.Mode == EditMode.New ? "New Work Order" : $"Work Order {Model.WorkOrderNumber}") - .NET AI Bootcamp</PageTitle>
 
@@ -240,69 +241,33 @@
     </EditForm>
 </div>
 
-@code
-{
+@code {
+    private WorkOrderComment[] _comments = [];
+
+    private async Task LoadCommentsAsync(Guid workOrderId)
+    {
+        _comments = _flags.WorkOrderComments
+            ? await Bus.Send(new WorkOrderCommentsQuery(workOrderId))
+            : [];
+    }
+
+    private Task ReloadCommentsAsync() => LoadCommentsAsync(_workOrder!.Id);
 
     public enum Elements
     {
-        Assignee,
-        Title,
-        AssigneeFullName,
-        RoomNumber,
-        Description,
-        Instructions,
-        AssignedDate,
-        CompletedDate,
-        CreatedDate,
-        CreatedRelativeTime,
-        DueDate,
-        DueDateValidation,
-        DueDateDisplay,
-        ReadOnlyMessage,
-        CommandButton,
-        WorkOrderNumber,
-        Status,
-        AttachmentsSection,
-        AttachmentRow,
-        AttachmentFileName,
-        AttachmentContentType,
-        AttachmentFileSize,
-        AttachmentUploadedBy,
-        AttachmentUploadedDate,
-        AttachmentRemove,
-        AttachmentRemoveConfirm,
-        AttachmentRemoveCancel,
-        AttachmentRemoveError,
-        SpeakTitle,
-        SpeakDescription,
-        DictateTitle,
-        DictateDescription,
-        DescriptionCharCount,
-        TitleCharCount,
-        RequiredFieldsNote,
-        ManageHeadingTooltip,
-        Priority,
-        Building,
-        Floor,
-        CopyWorkOrderNumber,
-        PrintLink,
-        CommentsSection,
-        CommentRow,
-        CommentAuthor,
-        CommentDate,
-        CommentText,
-        CommentInput,
-        CommentAdd,
-        CommentAddError,
-        CommentEmpty,
-        StatusHistory,
-        StatusHistoryRow,
-        StatusHistoryDate,
-        StatusHistoryFromStatus,
-        StatusHistoryToStatus,
-        StatusHistoryChangedBy,
-        StatusHistoryReason,
-        ShelveReason,
+        Assignee, Title, AssigneeFullName, RoomNumber, Description, Instructions,
+        AssignedDate, CompletedDate, CreatedDate, CreatedRelativeTime, DueDate,
+        DueDateValidation, DueDateDisplay, ReadOnlyMessage, CommandButton,
+        WorkOrderNumber, Status, AttachmentsSection, AttachmentRow, AttachmentFileName,
+        AttachmentContentType, AttachmentFileSize, AttachmentUploadedBy, AttachmentUploadedDate,
+        AttachmentRemove, AttachmentRemoveConfirm, AttachmentRemoveCancel, AttachmentRemoveError,
+        SpeakTitle, SpeakDescription, DictateTitle, DictateDescription, DescriptionCharCount,
+        TitleCharCount, RequiredFieldsNote, ManageHeadingTooltip, Priority, Building,
+        Floor, CopyWorkOrderNumber, PrintLink, CommentsSection, CommentRow, CommentAuthor,
+        CommentDate, CommentText, CommentInput, CommentAdd, CommentAddError, CommentEmpty,
+        StatusHistory, StatusHistoryRow, StatusHistoryDate, StatusHistoryFromStatus,
+        StatusHistoryToStatus, StatusHistoryChangedBy, StatusHistoryReason, ShelveReason,
         ShelveReasonError
     }
 }
+

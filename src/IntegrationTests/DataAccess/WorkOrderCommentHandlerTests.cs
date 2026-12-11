@@ -6,18 +6,17 @@ using ClearMeasure.Bootcamp.UnitTests.TestSupport;
 using Microsoft.EntityFrameworkCore;
 using Shouldly;
 
+// Comment-thread persistence coverage: command, query, ordering, and cascade delete.
+
 namespace ClearMeasure.Bootcamp.IntegrationTests.DataAccess;
 
 [TestFixture]
 public class WorkOrderCommentHandlerTests : IntegratedTestBase
 {
-    private static Employee SeedAuthor(string name) =>
-        EmployeeBuilder.Create(TestData.UserName(name))
-            .WithFirstName("Comment").WithLastName(name).WithEmail($"{name}@example.com").Build();
-
     private static async Task<(Employee Author, WorkOrder WorkOrder)> GivenWorkOrderAsync(string name)
     {
-        var author = SeedAuthor(name);
+        var author = EmployeeBuilder.Create(TestData.UserName(name))
+            .WithFirstName("Comment").WithLastName(name).WithEmail($"{name}@example.com").Build();
         var workOrder = WorkOrderBuilder.Create().WithNumber(TestData.Number("A")).CreatedBy(author).Build();
         await using var context = TestHost.GetRequiredService<DbContext>();
         context.Add(author);

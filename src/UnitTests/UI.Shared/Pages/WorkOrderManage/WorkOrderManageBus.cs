@@ -18,6 +18,7 @@ public sealed class WorkOrderManageBus : Bus
     private readonly List<Employee> _employees = [];
     private readonly Dictionary<string, int> _openWorkload = new(StringComparer.Ordinal);
     private WorkOrderStatusChange[] _history = [];
+    private WorkOrderComment[] _comments = [];
     private WorkOrder? _existing;
     private Task? _commandGate;
     private bool _captureStateCommands;
@@ -80,7 +81,13 @@ public sealed class WorkOrderManageBus : Bus
         return this;
     }
 
-    /// <summary>Seeds status-history rows.</summary>
+    /// <summary>Seeds comment rows returned by <see cref="WorkOrderCommentsQuery"/>.</summary>
+    public WorkOrderManageBus WithComments(params WorkOrderComment[] comments)
+    {
+        _comments = comments;
+        return this;
+    }
+
     public WorkOrderManageBus WithHistory(params WorkOrderStatusChange[] history)
     {
         _history = history;
@@ -143,16 +150,23 @@ public sealed class WorkOrderManageBus : Bus
             case WorkOrderStatusHistoryQuery:
                 response = (TResponse)(object)_history;
                 return true;
+            case WorkOrderCommentsQuery:
+                response = (TResponse)(object)_comments; return true;
             case WorkOrderByNumberQuery when _existing != null:
-                WorkOrderByNumberHits++;
-                response = (TResponse)(object)_existing;
-                return true;
+                return HandleExistingNumber(out response);
             case EmployeeByUserNameQuery byUser:
                 response = (TResponse)(object)ResolveEmployee(byUser);
                 return true;
             default:
                 return false;
         }
+    }
+
+    private bool HandleExistingNumber<TResponse>(out TResponse response)
+    {
+        WorkOrderByNumberHits++;
+        response = (TResponse)(object)_existing!;
+        return true;
     }
 
     private EmployeeWorkLoadSummary[] WorkloadSummaries() =>

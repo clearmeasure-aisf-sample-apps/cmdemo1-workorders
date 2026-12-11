@@ -34,8 +34,8 @@ public partial class Wave4FeatureFlagsTests
     [Test]
     public void FeatureFlagCatalog_Should_RegisterUniqueKebabCaseKeysWithValidDependencies()
     {
-        FeatureFlagCatalog.All.Count.ShouldBe(35);
-        FeatureFlagCatalog.All.Distinct(StringComparer.Ordinal).Count().ShouldBe(35);
+        FeatureFlagCatalog.All.Count.ShouldBe(36);
+        FeatureFlagCatalog.All.Distinct(StringComparer.Ordinal).Count().ShouldBe(36);
         FeatureFlagCatalog.All.ShouldAllBe(key => KebabCaseRegex().IsMatch(key));
         FeatureFlagCatalog.All.ShouldAllBe(key => FeatureFlagCatalog.GetAllRequiredFlags(key).Last() == key);
     }

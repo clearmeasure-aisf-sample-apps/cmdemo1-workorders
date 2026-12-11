@@ -248,6 +248,11 @@ public class ClientDateFormatterTests
                 return Task.FromResult((TResponse)(object)Array.Empty<WorkOrderStatusChange>());
             }
 
+            if (request is WorkOrderCommentsQuery)
+            {
+                return Task.FromResult((TResponse)(object)Array.Empty<WorkOrderComment>());
+            }
+
             throw new NotImplementedException($"Unhandled request type: {request.GetType().Name}");
         }
     }

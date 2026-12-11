@@ -21,7 +21,6 @@ public partial class WorkOrderManage : AppComponentBase, IAsyncDisposable
     private WorkOrder? _lastNotifiedWorkOrder;
     private WorkOrderAttachment[] _attachments = [];
     private WorkOrderStatusChange[] _statusHistory = [];
-    private WorkOrderComment[] _comments = [];
     private bool _canRemoveAttachments;
     private string? _shelveReasonError;
     private Employee? _currentUser;
@@ -152,10 +151,9 @@ public partial class WorkOrderManage : AppComponentBase, IAsyncDisposable
 
         _attachments = await LoadAttachmentsAsync(workOrder.Id);
         _statusHistory = await LoadStatusHistoryAsync(workOrder.Id);
-        _comments = await LoadCommentsAsync(workOrder.Id);
+        await LoadCommentsAsync(workOrder.Id);
         _canRemoveAttachments = CanRemoveAttachments(workOrder, currentUser);
     }
-
     private Task<WorkOrderAttachment[]> LoadAttachmentsAsync(Guid workOrderId) =>
         _flags.WorkOrderAttachments
             ? Bus.Send(new WorkOrderAttachmentsQuery(workOrderId))
@@ -165,14 +163,6 @@ public partial class WorkOrderManage : AppComponentBase, IAsyncDisposable
         _flags.StatusHistory
             ? Bus.Send(new WorkOrderStatusHistoryQuery(workOrderId))
             : Task.FromResult<WorkOrderStatusChange[]>([]);
-
-    private Task<WorkOrderComment[]> LoadCommentsAsync(Guid workOrderId) =>
-        _flags.WorkOrderComments
-            ? Bus.Send(new WorkOrderCommentsQuery(workOrderId))
-            : Task.FromResult<WorkOrderComment[]>([]);
-
-    private async Task ReloadCommentsAsync() =>
-        _comments = await LoadCommentsAsync(_workOrder!.Id);
 
     private bool CanRemoveAttachments(WorkOrder workOrder, Employee currentUser) =>
         _flags.WorkOrderAttachments && RemoveAttachmentCommand.CanRemove(workOrder, currentUser);

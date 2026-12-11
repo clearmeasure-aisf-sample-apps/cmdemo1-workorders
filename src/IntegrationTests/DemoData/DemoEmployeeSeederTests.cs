@@ -40,9 +40,9 @@ public class DemoEmployeeSeederTests
 
         result.RolesAdded.ShouldBe(9);
         result.RolesFound.ShouldBe(0);
-        result.EmployeesAdded.ShouldBe(62);
+        result.EmployeesAdded.ShouldBe(63);
         result.EmployeesFound.ShouldBe(0);
-        result.RoleLinksAdded.ShouldBe(109);
+        result.RoleLinksAdded.ShouldBe(111);
         using var context = NewContext();
         var lovejoy = context.Set<Employee>().Include(e => e.Roles).Single(e => e.UserName == "tlovejoy");
         lovejoy.GetFullName().ShouldBe("Timothy Lovejoy Jr");
@@ -86,9 +86,9 @@ public class DemoEmployeeSeederTests
 
         var result = Seed();
 
-        result.ShouldBe(new DemoEmployeeSeedResult(0, 9, 0, 62, 0));
+        result.ShouldBe(new DemoEmployeeSeedResult(0, 9, 0, 63, 0));
         using var context = NewContext();
-        context.Set<Employee>().Count().ShouldBe(62);
+        context.Set<Employee>().Count().ShouldBe(63);
         context.Set<Role>().Count().ShouldBe(9);
     }
 
@@ -113,9 +113,9 @@ public class DemoEmployeeSeederTests
 
         result.RolesAdded.ShouldBe(8);
         result.RolesFound.ShouldBe(1);
-        result.EmployeesAdded.ShouldBe(61);
+        result.EmployeesAdded.ShouldBe(62);
         result.EmployeesFound.ShouldBe(1);
-        result.RoleLinksAdded.ShouldBe(108);
+        result.RoleLinksAdded.ShouldBe(110);
         using var verify = NewContext();
         var ned = verify.Set<Employee>().Include(e => e.Roles).Single(e => e.UserName == "nflanders");
         ned.Id.ShouldBe(existing.Id);
