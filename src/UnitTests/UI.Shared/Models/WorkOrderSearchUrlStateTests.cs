@@ -226,6 +226,8 @@ public class WorkOrderSearchUrlStateTests
         WorkOrderSearchUrlState.ForCard(SummaryCard.Overdue).ToRelativeUri().ShouldBe("workorder/search?OverdueOnly=true");
         WorkOrderSearchUrlState.ForCard(SummaryCard.DueThisWeek).ToRelativeUri()
             .ShouldBe("workorder/search?DueThisWeekOnly=true");
+        WorkOrderSearchUrlState.ForCard(SummaryCard.WaitingOnVendor).ToRelativeUri()
+            .ShouldBe("workorder/search?WaitingOnVendorOnly=true");
         WorkOrderSearchUrlState.ForCard(SummaryCard.Completed).ToRelativeUri()
             .ShouldBe("workorder/search?Status=Complete&CompletedWithinDays=30");
     }

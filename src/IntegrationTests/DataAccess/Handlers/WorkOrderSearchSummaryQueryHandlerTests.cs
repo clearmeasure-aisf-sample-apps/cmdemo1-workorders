@@ -62,6 +62,7 @@ public class WorkOrderSearchSummaryQueryHandlerTests
 
         (summary.OpenCount - before.OpenCount).ShouldBe(2);
         (summary.InProgressCount - before.InProgressCount).ShouldBe(2);
+        (summary.WaitingOnVendorCount - before.WaitingOnVendorCount).ShouldBe(1);
     }
 
     [Test]
