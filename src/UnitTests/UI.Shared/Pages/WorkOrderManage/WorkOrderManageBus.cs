@@ -160,11 +160,16 @@ public sealed class WorkOrderManageBus : Bus
                 response = (TResponse)(object)ResolveEmployee(byUser);
                 return true;
             case ActiveVendorsQuery:
-                response = (TResponse)(object)_vendors.ToArray();
-                return true;
+                return TryVendors(request, out response);
             default:
                 return false;
         }
+    }
+
+    private bool TryVendors<TResponse>(IRequest<TResponse> request, out TResponse response)
+    {
+        response = (TResponse)(object)_vendors.ToArray();
+        return true;
     }
 
     private EmployeeWorkLoadSummary[] WorkloadSummaries() =>

@@ -133,6 +133,7 @@ public class WaitingOnVendorToCancelledCommandTests : StateCommandBaseTests
         var order = WorkOrderBuilder.Create()
             .WithNumber("789")
             .WithStatus(WorkOrderStatus.InProgress)
+            .CreatedBy(employee)
             .AssignedTo(employee)
             .WaitingOnVendorSince(DateTime.UtcNow)
             .WithVendorId(Guid.NewGuid())

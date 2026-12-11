@@ -149,26 +149,13 @@
 
                 @if (_flags.WaitingOnVendor)
                 {
-                    <div class="form-group">
-                        <label for="@Elements.Vendor" class="form-label">Vendor</label>
-                        <div>
-                            @if (!Model.IsReadOnly)
-                            {
-                                <InputSelect data-testid="@Elements.Vendor" id="@Elements.Vendor" @bind-Value="Model.VendorId" class="form-control input-select" disabled="@Model.IsReadOnly">
-                                    <option value="">None</option>
-                                    @foreach (var vendor in _activeVendors)
-                                    {
-                                        <option value="@vendor.Id">@vendor.Name</option>
-                                    }
-                                </InputSelect>
-                                <ValidationMessage For="@(() => Model.VendorId)" data-testid="@Elements.VendorValidation" />
-                            }
-                            else
-                            {
-                                <span data-testid="@Elements.VendorDisplay" class="value">@(_workOrder?.Vendor?.Name ?? "None")</span>
-                            }
-                        </div>
-                    </div>
+                    <VendorSelectField Vendors="_activeVendors" @bind-Value="Model.VendorId" IsReadOnly="Model.IsReadOnly"
+                                       VendorName="@(_workOrder?.Vendor?.Name ?? "None")"
+                                       TestId="@nameof(Elements.Vendor)" DisplayTestId="@nameof(Elements.VendorDisplay)" />
+                    @if (!Model.IsReadOnly)
+                    {
+                        <ValidationMessage For="@(() => Model.VendorId)" data-testid="@Elements.VendorValidation" />
+                    }
                 }
             </div>
 

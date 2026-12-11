@@ -159,6 +159,19 @@ public class WorkOrderManageModel : IValidatableObject
     /// </summary>
     public IReadOnlyList<Guid> SelectableVendorIds { get; set; } = [];
 
+    /// <summary>
+    /// Records the selectable vendors and drops a selection that is no longer active, so the form
+    /// never offers or keeps an invalid choice.
+    /// </summary>
+    public void ApplySelectableVendors(IReadOnlyList<Guid> selectableVendorIds)
+    {
+        SelectableVendorIds = selectableVendorIds;
+        if (VendorId is not null && selectableVendorIds.Count > 0 && !selectableVendorIds.Contains(VendorId.Value))
+        {
+            VendorId = null;
+        }
+    }
+
     public IEnumerable<ValidationResult> Validate(ValidationContext context)
     {
         var roomError = WorkOrderRoomNumberRule.ValidateChanged(RoomNumber, OriginalRoomNumber);

@@ -87,23 +87,12 @@ public partial class WorkOrderManage : AppComponentBase, IAsyncDisposable
         await LoadActiveVendorsAsync();
     }
 
-    /// <summary>
-    /// Loads the vendors a work order may wait on. A vendor that is no longer active is dropped from
-    /// the selection so the form never offers an invalid choice.
-    /// </summary>
     private async Task LoadActiveVendorsAsync()
     {
-        if (!_flags.WaitingOnVendor)
-        {
-            return;
-        }
+        if (!_flags.WaitingOnVendor) { return; }
 
         _activeVendors = await Bus.Send(new ActiveVendorsQuery());
-        Model.SelectableVendorIds = _activeVendors.Select(vendor => vendor.Id).ToArray();
-        if (Model.VendorId is not null && !Model.SelectableVendorIds.Contains(Model.VendorId.Value))
-        {
-            Model.VendorId = null;
-        }
+        Model.ApplySelectableVendors(_activeVendors.Select(vendor => vendor.Id).ToArray());
     }
 
     /// <summary>Whether a command button is disabled: while submitting, or Assign with no assignee selected.</summary>

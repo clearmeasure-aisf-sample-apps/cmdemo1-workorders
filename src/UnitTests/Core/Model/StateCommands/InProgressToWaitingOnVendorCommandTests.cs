@@ -19,7 +19,7 @@ public class InProgressToWaitingOnVendorCommandTests : StateCommandBaseTests
             .AssignedTo(employee)
             .Build();
         var vendorId = Guid.NewGuid();
-        var command = new InProgressToWaitingOnVendorCommand(order, employee, vendorId);
+        var command = new InProgressToWaitingOnVendorCommand(order, employee) { VendorId = vendorId };
 
         command.Execute(new StateCommandContext { CurrentDateTime = new DateTime(2026, 10, 14, 9, 0, 0) });
 

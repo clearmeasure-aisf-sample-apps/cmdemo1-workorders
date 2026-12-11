@@ -144,7 +144,7 @@ internal class WorkOrderVendorIntegrationTests : StatusHistoryAuditSqliteFixture
         await _handler.Handle(new DraftToAssignedCommand(_order, _assignee), CancellationToken.None);
         await _handler.Handle(new AssignedToInProgressCommand(_order, _assignee), CancellationToken.None);
         var result = await _handler.Handle(
-            new InProgressToWaitingOnVendorCommand(_order, _assignee, vendorId), CancellationToken.None);
+            new InProgressToWaitingOnVendorCommand(_order, _assignee) { VendorId = vendorId }, CancellationToken.None);
         _order = result.WorkOrder;
     }
 
