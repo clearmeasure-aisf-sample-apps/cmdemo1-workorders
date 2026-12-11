@@ -8,7 +8,8 @@ namespace ClearMeasure.Bootcamp.Core.Model.StateCommands;
 /// Adds a comment to a work order's discussion thread.
 /// </summary>
 [RequiresFeature(FeatureFlagNames.WorkOrderComments)]
-public record AddWorkOrderCommentCommand(Guid WorkOrderId, Guid AuthorEmployeeId, string Text) : IRequest<WorkOrderComment>
+public record AddWorkOrderCommentCommand(Guid WorkOrderId, Guid AuthorEmployeeId, string Text)
+    : IRequest<WorkOrderComment>, IRemotableRequest
 {
     public WorkOrderComment CreateComment(DateTime createdDate)
     {

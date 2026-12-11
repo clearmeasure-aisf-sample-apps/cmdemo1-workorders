@@ -22,6 +22,25 @@
     "IsEvent": true
   },
   {
+    "TypeName": "ClearMeasure.Bootcamp.Core.Model.StateCommands.AddWorkOrderCommentCommand, ClearMeasure.Bootcamp.Core",
+    "Properties": [
+      {
+        "Name": "AuthorEmployeeId",
+        "TypeName": "System.Guid, System.Private.CoreLib"
+      },
+      {
+        "Name": "Text",
+        "TypeName": "System.String, System.Private.CoreLib"
+      },
+      {
+        "Name": "WorkOrderId",
+        "TypeName": "System.Guid, System.Private.CoreLib"
+      }
+    ],
+    "IsRequest": true,
+    "IsEvent": false
+  },
+  {
     "TypeName": "ClearMeasure.Bootcamp.Core.Model.StateCommands.AssignedToCancelledCommand, ClearMeasure.Bootcamp.Core",
     "Properties": [
       {
@@ -478,6 +497,17 @@
     "IsEvent": false
   },
   {
+    "TypeName": "ClearMeasure.Bootcamp.Core.Queries.WorkOrderCommentsQuery, ClearMeasure.Bootcamp.Core",
+    "Properties": [
+      {
+        "Name": "WorkOrderId",
+        "TypeName": "System.Guid, System.Private.CoreLib"
+      }
+    ],
+    "IsRequest": true,
+    "IsEvent": false
+  },
+  {
     "TypeName": "ClearMeasure.Bootcamp.Core.Queries.WorkOrderCountByStatusQuery, ClearMeasure.Bootcamp.Core",
     "Properties": [],
     "IsRequest": true,
@@ -562,6 +592,10 @@
       {
         "Name": "StatusKey",
         "TypeName": "System.String, System.Private.CoreLib"
+      },
+      {
+        "Name": "Take",
+        "TypeName": "System.Nullable\u00601[[System.Int32, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]], System.Private.CoreLib"
       },
       {
         "Name": "WaitingOnVendorOnly",
