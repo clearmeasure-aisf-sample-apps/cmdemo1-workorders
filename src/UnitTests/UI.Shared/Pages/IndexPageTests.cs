@@ -224,13 +224,13 @@ public class IndexPageTests
 
     [TestCase(true)]
     [TestCase(false)]
-    public async Task ShouldShowNewRequest_OnlyWhenUserCanCreate(bool canCreate)
+    public async Task ShouldShowNewWorkOrder_OnlyWhenUserCanCreate(bool canCreate)
     {
         await using var ctx = CreateContext(new StubBus(), User(canCreate));
 
         var component = ctx.Render<IndexPage>();
 
-        component.FindAll($".page-actions {TestId(IndexPage.Elements.QuickLinkNewRequest)}").Count
+        component.FindAll($".page-actions {TestId(IndexPage.Elements.QuickLinkNewWorkOrder)}").Count
             .ShouldBe(canCreate ? 1 : 0);
         var workOrders = component.Find(TestId(IndexPage.Elements.QuickLinkWorkOrders));
         workOrders.GetAttribute("href").ShouldBe("workorder/search");

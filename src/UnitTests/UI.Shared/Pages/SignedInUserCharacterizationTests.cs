@@ -33,14 +33,14 @@ namespace ClearMeasure.Bootcamp.UnitTests.UI.Shared.Pages;
 public class SignedInUserCharacterizationTests
 {
     [Test]
-    public async Task Index_ShouldShowNewRequest_WhenSessionEmployeeCanCreate()
+    public async Task Index_ShouldShowNewWorkOrder_WhenSessionEmployeeCanCreate()
     {
         var user = Creator("tlovejoy");
         await using var ctx = CreateIndexContext(user);
 
         var component = ctx.Render<IndexPage>();
 
-        component.FindAll($"[data-testid='{IndexPage.Elements.QuickLinkNewRequest}']").Count.ShouldBe(1);
+        component.FindAll($"[data-testid='{IndexPage.Elements.QuickLinkNewWorkOrder}']").Count.ShouldBe(1);
     }
 
     [Test]
