@@ -36,6 +36,7 @@ src/DataAccess/Handlers/RecentWorkOrdersQueryHandler.cs :: RecentWorkOrdersQuery
 src/DataAccess/Handlers/SavedSearchViewHandler.cs :: SavedSearchViewHandler
 src/DataAccess/Handlers/SlaHealthQueryHandler.cs :: SlaHealthQueryHandler
 src/DataAccess/Handlers/TeamQueryHandler.cs :: TeamQueryHandler
+src/DataAccess/Handlers/UnassignedCountQueryHandler.cs :: UnassignedCountQueryHandler
 src/DataAccess/Handlers/VendorQueryHandler.cs :: VendorQueryHandler
 src/DataAccess/Handlers/WorkOrderBuildingsQueryHandler.cs :: WorkOrderBuildingsQueryHandler
 src/DataAccess/Handlers/WorkOrderCountByStatusQueryHandler.cs :: WorkOrderCountByStatusQueryHandler
@@ -82,6 +83,7 @@ src/UI/Api/Controllers/PingController.cs :: PingController
 src/UI/Api/Controllers/TimeController.cs :: TimeController
 src/UI/Api/Controllers/ToolsDueDateCheckController.cs :: ToolsDueDateCheckController
 src/UI/Api/Controllers/ToolsWorkOrderStatusesController.cs :: ToolsWorkOrderStatusesController
+src/UI/Api/Controllers/UnassignedCountController.cs :: UnassignedCountController
 src/UI/Api/Controllers/VersionController.cs :: VersionController
 src/UI/Api/Controllers/WhatDoIHaveController.cs :: WhatDoIHaveController
 src/UI/Api/Controllers/WhatDoIHaveController.cs :: WhatDoIHaveController.Scanning(IContainer)

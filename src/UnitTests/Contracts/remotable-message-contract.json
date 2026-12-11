@@ -459,6 +459,12 @@
     "IsEvent": false
   },
   {
+    "TypeName": "ClearMeasure.Bootcamp.Core.Queries.UnassignedCountQuery, ClearMeasure.Bootcamp.Core",
+    "Properties": [],
+    "IsRequest": true,
+    "IsEvent": false
+  },
+  {
     "TypeName": "ClearMeasure.Bootcamp.Core.Queries.VendorsQuery, ClearMeasure.Bootcamp.Core",
     "Properties": [],
     "IsRequest": true,
