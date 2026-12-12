@@ -55,6 +55,20 @@ public class IndexPageTests
         tagline.TextContent.ShouldBe("Work orders, made simple.");
     }
 
+    [TestCase(true)]
+    [TestCase(false)]
+    public async Task ShouldDisplayHelpLineAfterHeader(bool signedIn)
+    {
+        await using var ctx = CreateContext(new StubBus(), User(true), signedIn);
+
+        var component = ctx.Render<IndexPage>();
+
+        var helpLine = component.Find(TestId(IndexPage.Elements.HomeHelpLine));
+        helpLine.TextContent.ShouldBe("Need help? Ask your administrator.");
+        helpLine.PreviousElementSibling!.ClassList.ShouldContain("page-header");
+        helpLine.PreviousElementSibling.QuerySelector(TestId(IndexPage.Elements.HomeTagline)).ShouldNotBeNull();
+    }
+
     [Test]
     public async Task ShouldRenderTooltipWithExactTitleOnHomeHeading()
     {
