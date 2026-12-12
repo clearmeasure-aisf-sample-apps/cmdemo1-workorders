@@ -108,6 +108,21 @@ public class LoginRenderingAndAccessibilityTests
     }
 
     [Test]
+    public async Task ShouldDisplayHelpLine_DirectlyUnderLoginHint()
+    {
+        var page = LoginPageContext.Create();
+        await using var ctx = page.Build();
+        var component = page.Render(ctx);
+
+        var helpLine = component.Find(LoginPageSteps.TestId(LoginPage.Elements.LoginHelpLine));
+        helpLine.TagName.ShouldBe("P");
+        helpLine.TextContent.ShouldBe("Don't see your name? Ask your administrator.");
+        helpLine.PreviousElementSibling!.GetAttribute("data-testid")
+            .ShouldBe(nameof(LoginPage.Elements.LoginHint));
+        helpLine.PreviousElementSibling.TextContent.ShouldBe("Choose your user to sign in.");
+    }
+
+    [Test]
     public async Task ShouldRenderTooltipWithExactTitleOnLoginHeading()
     {
         var page = LoginPageContext.Create();
