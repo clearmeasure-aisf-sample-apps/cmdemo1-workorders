@@ -86,6 +86,23 @@ public class LoginTests : AuthAcceptanceTestBase
     }
 
     [Test, Retry(2)]
+    public async Task Should_ShowHelpLine_DirectlyUnderLoginHint()
+    {
+        await Page.GotoAsync("/login");
+
+        var hint = Page.GetByTestId(nameof(Login.Elements.LoginHint));
+        var helpLine = Page.GetByTestId(nameof(Login.Elements.LoginHelpLine));
+
+        await Expect(hint).ToHaveTextAsync("Choose your user to sign in.");
+        await Expect(helpLine).ToHaveTextAsync("Don't see your name? Ask your administrator.");
+        var hintBox = (await hint.BoundingBoxAsync())!;
+        var helpLineBox = (await helpLine.BoundingBoxAsync())!;
+        helpLineBox.X.ShouldBe(hintBox.X, 1);
+        var gap = helpLineBox.Y - (hintBox.Y + hintBox.Height);
+        gap.ShouldBeInRange(0, 24);
+    }
+
+    [Test, Retry(2)]
     public async Task Should_LoginSuccessfully_UsingUsernameValue_NotDisplayLabel()
     {
         var employee = await SeedDirectoryEmployeeAsync("Homer", DirectoryFirstLastName);
