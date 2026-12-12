@@ -30,6 +30,21 @@ public class BuildingsTests
     }
 
     [Test]
+    public async Task Buildings_ShouldShowHelpLineDirectlyUnderSubtitle()
+    {
+        await using var ctx = CreateContext();
+
+        var component = ctx.Render<CascadingAuthenticationState>(p => p.AddChildContent<Buildings>());
+
+        var subtitle = component.Find("[data-testid='buildings-subtitle']");
+        subtitle.TextContent.ShouldBe("Work orders by facility and location.");
+        var helpLine = subtitle.NextElementSibling;
+        helpLine.ShouldNotBeNull();
+        helpLine.GetAttribute("data-testid").ShouldBe("buildings-help-line");
+        helpLine.TextContent.ShouldBe("Need a new building? Ask your administrator.");
+    }
+
+    [Test]
     public async Task Buildings_WhenNoBuildingsExist_ShouldShowEmptyState()
     {
         var bus = new StubBusBuildings { BuildingsToReturn = Array.Empty<BuildingSummary>() };

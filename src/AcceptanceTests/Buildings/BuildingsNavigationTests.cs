@@ -20,6 +20,24 @@ public class BuildingsNavigationTests : BuildingsAcceptanceTestBase
     }
 
     [Test]
+    public async Task ShouldShowHelpLineDirectlyUnderSubtitle()
+    {
+        await LoginAsCurrentUser();
+        await GotoBuildingsPageAsync();
+
+        var subtitle = Page.GetByTestId("buildings-subtitle");
+        var helpLine = Page.GetByTestId("buildings-help-line");
+
+        await Expect(subtitle).ToHaveTextAsync("Work orders by facility and location.");
+        await Expect(helpLine).ToHaveTextAsync("Need a new building? Ask your administrator.");
+        var subtitleBox = (await subtitle.BoundingBoxAsync())!;
+        var helpLineBox = (await helpLine.BoundingBoxAsync())!;
+        helpLineBox.X.ShouldBe(subtitleBox.X, 1);
+        var gap = helpLineBox.Y - (subtitleBox.Y + subtitleBox.Height);
+        gap.ShouldBeInRange(0, 16);
+    }
+
+    [Test]
     public async Task ShouldRenderDarkModeWithoutBreakage()
     {
         await LoginAsCurrentUser();
