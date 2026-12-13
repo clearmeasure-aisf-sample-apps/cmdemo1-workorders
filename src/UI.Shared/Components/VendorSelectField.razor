@@ -1,0 +1,44 @@
+@using ClearMeasure.Bootcamp.Core.Model
+
+<div class="form-group">
+    <label for="@TestId" class="form-label">Vendor</label>
+    <div>
+        @if (!IsReadOnly)
+        {
+            <InputSelect data-testid="@TestId" id="@TestId" @bind-Value="Value" class="form-control input-select" disabled="@IsReadOnly">
+                <option value="">None</option>
+                @foreach (var vendor in Vendors)
+                {
+                    <option value="@vendor.Id">@vendor.Name</option>
+                }
+            </InputSelect>
+        }
+        else
+        {
+            <span data-testid="@DisplayTestId" class="value">@VendorName</span>
+        }
+    </div>
+</div>
+
+@code {
+    /// <summary>Active vendors the work order may wait on.</summary>
+    [Parameter] public IReadOnlyList<Vendor> Vendors { get; set; } = [];
+
+    /// <summary>The selected vendor; null when none is chosen.</summary>
+    [Parameter] public Guid? Value { get; set; }
+
+    /// <summary>Raised when the selection changes.</summary>
+    [Parameter] public EventCallback<Guid?> ValueChanged { get; set; }
+
+    /// <summary>True when the vendor is shown read-only instead of editable.</summary>
+    [Parameter] public bool IsReadOnly { get; set; }
+
+    /// <summary>Name of the recorded vendor, shown when read-only.</summary>
+    [Parameter] public string VendorName { get; set; } = "None";
+
+    /// <summary>data-testid and id of the select.</summary>
+    [Parameter] public string TestId { get; set; } = "Vendor";
+
+    /// <summary>data-testid of the read-only vendor display.</summary>
+    [Parameter] public string DisplayTestId { get; set; } = "VendorDisplay";
+}

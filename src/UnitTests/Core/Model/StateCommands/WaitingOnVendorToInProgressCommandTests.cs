@@ -94,6 +94,20 @@ public class WaitingOnVendorToInProgressCommandTests : StateCommandBaseTests
     }
 
     [Test]
+    public void Should_ClearVendorId_When_Resumed()
+    {
+        var employee = ObjectMother.Employee("assignee");
+        var order = WaitingOrder(employee);
+        order.VendorId = Guid.NewGuid();
+        var command = new WaitingOnVendorToInProgressCommand(order, employee);
+
+        command.Execute(new StateCommandContext { CurrentDateTime = new DateTime(2026, 10, 14, 9, 0, 0) });
+
+        order.VendorId.ShouldBeNull();
+        order.WaitingOnVendorSince.ShouldBeNull();
+    }
+
+    [Test]
     public void Should_HaveCorrectTransitionVerbs()
     {
         var employee = new Employee();

@@ -180,6 +180,10 @@
         "TypeName": "ClearMeasure.Bootcamp.Core.Model.Employee, ClearMeasure.Bootcamp.Core"
       },
       {
+        "Name": "VendorId",
+        "TypeName": "System.Nullable\u00601[[System.Guid, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]], System.Private.CoreLib"
+      },
+      {
         "Name": "WorkOrder",
         "TypeName": "ClearMeasure.Bootcamp.Core.Model.WorkOrder, ClearMeasure.Bootcamp.Core"
       }
@@ -275,6 +279,12 @@
         "TypeName": "ClearMeasure.Bootcamp.Core.Model.WorkOrder, ClearMeasure.Bootcamp.Core"
       }
     ],
+    "IsRequest": true,
+    "IsEvent": false
+  },
+  {
+    "TypeName": "ClearMeasure.Bootcamp.Core.Queries.ActiveVendorsQuery, ClearMeasure.Bootcamp.Core",
+    "Properties": [],
     "IsRequest": true,
     "IsEvent": false
   },
@@ -454,6 +464,12 @@
   },
   {
     "TypeName": "ClearMeasure.Bootcamp.Core.Queries.TeamsQuery, ClearMeasure.Bootcamp.Core",
+    "Properties": [],
+    "IsRequest": true,
+    "IsEvent": false
+  },
+  {
+    "TypeName": "ClearMeasure.Bootcamp.Core.Queries.VendorPendingWorkOrderCountQuery, ClearMeasure.Bootcamp.Core",
     "Properties": [],
     "IsRequest": true,
     "IsEvent": false

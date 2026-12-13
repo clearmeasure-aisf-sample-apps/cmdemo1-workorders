@@ -1,6 +1,7 @@
 using ClearMeasure.Bootcamp.Core.Model;
 using ClearMeasure.Bootcamp.Core.Model.StateCommands;
 using ClearMeasure.Bootcamp.Core.Services;
+using ClearMeasure.Bootcamp.UnitTests.TestSupport;
 using Shouldly;
 
 namespace ClearMeasure.Bootcamp.UnitTests.Core.Model.StateCommands;
@@ -8,6 +9,41 @@ namespace ClearMeasure.Bootcamp.UnitTests.Core.Model.StateCommands;
 [TestFixture]
 public class InProgressToWaitingOnVendorCommandTests : StateCommandBaseTests
 {
+    [Test]
+    public void Should_SetTheSelectedVendorOnTheWorkOrder_When_ExecutedWithAVendor()
+    {
+        var employee = ObjectMother.Employee("assignee");
+        var order = WorkOrderBuilder.Create()
+            .WithNumber("WO-V1")
+            .WithStatus(WorkOrderStatus.InProgress)
+            .AssignedTo(employee)
+            .Build();
+        var vendorId = Guid.NewGuid();
+        var command = new InProgressToWaitingOnVendorCommand(order, employee) { VendorId = vendorId };
+
+        command.Execute(new StateCommandContext { CurrentDateTime = new DateTime(2026, 10, 14, 9, 0, 0) });
+
+        order.VendorId.ShouldBe(vendorId);
+        order.IsWaitingOnVendor.ShouldBeTrue();
+    }
+
+    [Test]
+    public void Should_LeaveTheVendorUnset_When_ExecutedWithoutAVendor()
+    {
+        var employee = ObjectMother.Employee("assignee");
+        var order = WorkOrderBuilder.Create()
+            .WithNumber("WO-V2")
+            .WithStatus(WorkOrderStatus.InProgress)
+            .AssignedTo(employee)
+            .Build();
+        var command = new InProgressToWaitingOnVendorCommand(order, employee);
+
+        command.Execute(new StateCommandContext { CurrentDateTime = new DateTime(2026, 10, 14, 9, 0, 0) });
+
+        order.VendorId.ShouldBeNull();
+        order.IsWaitingOnVendor.ShouldBeTrue();
+    }
+
     [Test]
     public void Should_HaveInProgressBeginStatus_When_Created()
     {

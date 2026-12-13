@@ -19,6 +19,7 @@ public class WorkOrderMap : IEntityFrameworkMapping
             entity.HasIndex(e => e.Number).IsUnique().HasDatabaseName("IX_WorkOrder_Number");
             MapColumns(entity);
             MapEmployees(entity);
+            MapVendor(entity);
             entity.Property(e => e.Status)
                 .HasConversion(new WorkOrderStatusConverter())
                 .HasMaxLength(3);
@@ -38,6 +39,18 @@ public class WorkOrderMap : IEntityFrameworkMapping
         entity.Property(e => e.ExternalReference).HasMaxLength(WorkOrder.ExternalReferenceMaxLength);
         entity.Property(e => e.AccessNotes).HasMaxLength(WorkOrder.AccessNotesMaxLength);
         entity.Property(e => e.WaitingOnVendorSince).IsRequired(false);
+    }
+
+    /// <summary>The optional vendor a work order is waiting on, loaded with the work order.</summary>
+    private static void MapVendor(EntityTypeBuilder<WorkOrder> entity)
+    {
+        entity.HasOne(e => e.Vendor)
+            .WithMany()
+            .HasForeignKey(e => e.VendorId)
+            .IsRequired(false)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        entity.Navigation(e => e.Vendor).AutoInclude();
     }
 
     /// <summary>Creator and assignee, both loaded with every work order.</summary>

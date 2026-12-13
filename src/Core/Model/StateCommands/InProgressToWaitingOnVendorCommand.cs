@@ -13,6 +13,9 @@ public record InProgressToWaitingOnVendorCommand(WorkOrder WorkOrder, Employee C
 {
     public const string Name = "Wait on vendor";
 
+    /// <summary>The optional vendor the work order waits on; null when no vendor was picked.</summary>
+    public Guid? VendorId { get; init; }
+
     public override WorkOrderStatus GetBeginStatus()
     {
         return WorkOrderStatus.InProgress;
@@ -33,6 +36,7 @@ public record InProgressToWaitingOnVendorCommand(WorkOrder WorkOrder, Employee C
     protected override void OnExecute(StateCommandContext context)
     {
         WorkOrder.WaitingOnVendorSince = context.CurrentDateTime;
+        WorkOrder.VendorId = VendorId;
         base.OnExecute(context);
     }
 

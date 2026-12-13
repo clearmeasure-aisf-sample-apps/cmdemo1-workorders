@@ -23,6 +23,7 @@ public sealed class WorkOrderBuilder
     private DateOnly? _dueDate;
     private WorkOrderPriority _priority = WorkOrderPriority.Medium;
     private DateTime? _waitingOnVendorSince;
+    private Guid? _vendorId;
 
     /// <summary>Starts a draft work order builder.</summary>
     public static WorkOrderBuilder Create() => new();
@@ -144,6 +145,13 @@ public sealed class WorkOrderBuilder
         return this;
     }
 
+    /// <summary>Sets the vendor the work order waits on.</summary>
+    public WorkOrderBuilder WithVendorId(Guid? vendorId)
+    {
+        _vendorId = vendorId;
+        return this;
+    }
+
     /// <summary>Builds the work order.</summary>
     public WorkOrder Build()
     {
@@ -163,7 +171,8 @@ public sealed class WorkOrderBuilder
             CompletedDate = _completedDate,
             DueDate = _dueDate,
             Priority = _priority,
-            WaitingOnVendorSince = _waitingOnVendorSince
+            WaitingOnVendorSince = _waitingOnVendorSince,
+            VendorId = _vendorId
         };
         if (_id.HasValue)
         {

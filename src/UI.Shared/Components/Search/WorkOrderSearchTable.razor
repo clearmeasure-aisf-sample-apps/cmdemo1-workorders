@@ -45,6 +45,10 @@
                     {
                         <span class="visually-hidden">@pill.HiddenText</span>
                     }
+                    @if (order.WorkOrder.IsWaitingOnVendor && order.WorkOrder.Vendor is not null)
+                    {
+                        <span class="status-vendor" data-testid="@($"{WorkOrderSearch.Elements.VendorCell}{number}")">@order.WorkOrder.Vendor.Name</span>
+                    }
                 </td>
                 <td class="col-priority" data-testid="@($"{WorkOrderSearch.Elements.PriorityCell}{number}")">
                     <WorkOrderPriorityLabel Row="order" ShowHighBadge="ShowPriorityBadges"/>

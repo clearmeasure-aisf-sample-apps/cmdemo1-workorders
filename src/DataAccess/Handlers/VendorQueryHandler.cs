@@ -12,6 +12,8 @@ namespace ClearMeasure.Bootcamp.DataAccess.Handlers;
 /// </summary>
 public class VendorQueryHandler(DataContext context, CreateVendorCommandShapeRules shapeRules)
     : IRequestHandler<VendorsQuery, Vendor[]>,
+        IRequestHandler<ActiveVendorsQuery, Vendor[]>,
+        IRequestHandler<VendorPendingWorkOrderCountQuery, VendorPendingWorkOrderCount[]>,
         IRequestHandler<CreateVendorCommand, CreateVendorResult>
 {
     /// <summary>
@@ -25,6 +27,47 @@ public class VendorQueryHandler(DataContext context, CreateVendorCommandShapeRul
         return vendors
             .OrderByDescending(v => v.IsActive)
             .ThenBy(v => v.Name, StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+    }
+
+    /// <summary>
+    /// Returns the active vendors a work order can wait on, ordered by name ignoring case.
+    /// </summary>
+    public async Task<Vendor[]> Handle(ActiveVendorsQuery request, CancellationToken cancellationToken = default)
+    {
+        var vendors = await context.Set<Vendor>()
+            .Where(vendor => vendor.IsActive)
+            .ToListAsync(cancellationToken);
+
+        return vendors
+            .OrderBy(vendor => vendor.Name, StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+    }
+
+    /// <summary>
+    /// Returns every vendor with the number of In Progress work orders currently waiting on it;
+    /// vendors nothing is waiting on get a count of zero.
+    /// </summary>
+    public async Task<VendorPendingWorkOrderCount[]> Handle(
+        VendorPendingWorkOrderCountQuery request, CancellationToken cancellationToken = default)
+    {
+        var waiting = await context.Set<WorkOrder>()
+            .Where(workOrder => workOrder.VendorId != null
+                && workOrder.WaitingOnVendorSince != null
+                && workOrder.Status == WorkOrderStatus.InProgress)
+            .Select(workOrder => workOrder.VendorId!.Value)
+            .ToListAsync(cancellationToken);
+
+        var counts = waiting
+            .GroupBy(vendorId => vendorId)
+            .ToDictionary(group => group.Key, group => group.Count());
+
+        var vendorIds = await context.Set<Vendor>()
+            .Select(vendor => vendor.Id)
+            .ToListAsync(cancellationToken);
+
+        return vendorIds
+            .Select(vendorId => new VendorPendingWorkOrderCount(vendorId, counts.GetValueOrDefault(vendorId)))
             .ToArray();
     }
 
