@@ -77,7 +77,7 @@ public class AppFooterTests
         var layout = RenderLayout(ctx);
 
         var note = layout.Find($"[data-testid='{nameof(MainLayout.Elements.FooterNote)}']");
-        note.TextContent.Trim().ShouldBe("Facility requests are typically reviewed within one business day.");
+        note.TextContent.Trim().ShouldBe("Facility requests are typically reviewed within one business day. GitOps demo – Clear Measure engineering, Dec 9 2026");
 
         var footer = layout.Find($"[data-testid='{nameof(MainLayout.Elements.CopyrightFooter)}']");
         footer.QuerySelector($"[data-testid='{nameof(MainLayout.Elements.FooterNote)}']").ShouldNotBeNull();
@@ -282,7 +282,7 @@ public class AppFooterTests
         var footerLeft = footer.QuerySelector(".footer-left");
         footerLeft.ShouldNotBeNull();
         string.Join(' ', footerLeft.TextContent.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries))
-            .ShouldEndWith("within one business day. · Help");
+            .ShouldEndWith("Dec 9 2026 · Help");
     }
 
     [Test]
