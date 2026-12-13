@@ -269,9 +269,9 @@ public partial class WorkOrderSearch : AppComponentBase
 
     private void HandleClearSelection() => _selection.Clear();
 
-    private async Task HandleBulkAssign(string assigneeUserName)
+    private async Task HandleBulkAssign(string assignee)
     {
-        var outcome = await BulkActions.AssignAsync(_selection.Numbers.ToArray(), assigneeUserName, _currentUser!);
+        var outcome = await BulkActions.AssignAsync(_selection.Numbers.ToArray(), assignee, _currentUser!);
         await AfterBulkActionAsync(outcome);
     }
 

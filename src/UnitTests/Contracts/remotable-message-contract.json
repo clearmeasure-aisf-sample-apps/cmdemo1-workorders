@@ -249,6 +249,25 @@
     "IsEvent": false
   },
   {
+    "TypeName": "ClearMeasure.Bootcamp.Core.Model.StateCommands.SetPriorityCommand, ClearMeasure.Bootcamp.Core",
+    "Properties": [
+      {
+        "Name": "CurrentUser",
+        "TypeName": "ClearMeasure.Bootcamp.Core.Model.Employee, ClearMeasure.Bootcamp.Core"
+      },
+      {
+        "Name": "Priority",
+        "TypeName": "ClearMeasure.Bootcamp.Core.Model.WorkOrderPriority, ClearMeasure.Bootcamp.Core"
+      },
+      {
+        "Name": "WorkOrder",
+        "TypeName": "ClearMeasure.Bootcamp.Core.Model.WorkOrder, ClearMeasure.Bootcamp.Core"
+      }
+    ],
+    "IsRequest": true,
+    "IsEvent": false
+  },
+  {
     "TypeName": "ClearMeasure.Bootcamp.Core.Model.StateCommands.WaitingOnVendorToCancelledCommand, ClearMeasure.Bootcamp.Core",
     "Properties": [
       {
