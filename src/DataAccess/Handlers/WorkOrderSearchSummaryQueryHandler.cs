@@ -32,6 +32,7 @@ public class WorkOrderSearchSummaryQueryHandler(DataContext context, TimeProvide
             OpenedLast7Days = await open.CountAsync(wo => wo.CreatedDate >= openedSince, cancellationToken),
             OverdueCount = await WorkOrderQueryFilters.Overdue(orders, today).CountAsync(cancellationToken),
             DueThisWeekCount = await WorkOrderQueryFilters.DueThisWeek(orders, today).CountAsync(cancellationToken),
+            WaitingOnVendorCount = await WorkOrderQueryFilters.WaitingOnVendor(orders).CountAsync(cancellationToken),
             InProgressCount = await orders.CountAsync(wo => wo.Status == inProgress, cancellationToken)
         };
 

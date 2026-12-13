@@ -29,6 +29,9 @@ public class WorkOrderSearchSummary
     // ReSharper disable once AutoPropertyCanBeMadeGetOnly.Global -- System.Text.Json round-trip serialization (remoting protocol) requires a mutable setter
     public int DueThisWeekCount { get; set; }
 
+    /// <summary>In Progress work orders currently waiting on a vendor.</summary>
+    public int WaitingOnVendorCount { get; set; }
+
     /// <summary>Work orders completed in the last 30 days.</summary>
     public int CompletedLast30Days { get; set; }
 
