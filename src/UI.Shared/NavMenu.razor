@@ -17,6 +17,9 @@
                     @Badge(Summary?.OpenCount, "open")
                 </NavLink>
             </li>
+            <li class="nav-item">
+                <UnassignedBadge />
+            </li>
         }
         @if (CurrentUser != null && CurrentUser.CanCreateWorkOrder())
         {

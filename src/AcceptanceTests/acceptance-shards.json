@@ -24,6 +24,15 @@
       "longestArmSeconds": 16.5
     },
     {
+      "name": "ClearMeasure.Bootcamp.AcceptanceTests.App.UnassignedBadgeTests",
+      "shard": 5,
+      "tests": 2,
+      "x64Seconds": 40,
+      "armSeconds": 40,
+      "longestX64Seconds": 20,
+      "longestArmSeconds": 20
+    },
+    {
       "name": "ClearMeasure.Bootcamp.AcceptanceTests.Authentication.LoginTests",
       "shard": 1,
       "tests": 25,
