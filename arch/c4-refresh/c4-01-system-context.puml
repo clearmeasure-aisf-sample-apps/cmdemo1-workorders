@@ -12,7 +12,7 @@ title Work Order Management System — System Context
 
 Person(staff, "Church staff", "Employees with a Role (CanCreateWorkOrder / CanFulfillWorkOrder). Create, assign, fulfill and complete work orders; use search, board, reports and the AI assistant.")
 Person(admin, "Administrator", "Manages Buildings & Rooms, Teams and Vendors behind the building-management, team-management and vendor-management flags.")
-Person(bot, "AI bot", "The Bot role. Works assigned work orders autonomously through the AiBotWorkerOrder saga (ai-bot-worker flag).")
+Person(bot, "AI bot", "The Bot role. Works assigned work orders autonomously through the AiBotWorkOrder saga (ai-bot-worker flag).")
 Person_Ext(mcpClient, "AI agent / MCP client", "Machine client calling the /mcp endpoint and /api/tools/* utilities with an API key (mcp-server, api-tools flags).")
 
 System(workorders, "Work Order Management System", "Work orders for church facilities and projects: intake, assignment, fulfillment, SLA, reporting and AI assistance. .NET 10, Onion Architecture, Blazor WASM + Server, MediatR, EF Core, NServiceBus.")

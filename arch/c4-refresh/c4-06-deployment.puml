@@ -22,17 +22,18 @@ rectangle "Azure Container Registry" as acr "Images: pr-<n>-<sha> for PR environ
 
 frame "Azure — Container Apps (tdd / uat / prod)" as azure {
     frame "TDD environment (continuous; every master commit)" as tdd {
-        rectangle "UI.Server + Worker" as uiTdd "Container images from ACR"
+        rectangle "UI.Server" as uiTdd "Container image from ACR"
         database "SQL Server" as sqlTdd
     }
     frame "UAT environment (pre-production validation)" as uat {
-        rectangle "UI.Server + Worker" as uiUat "Container images from ACR"
+        rectangle "UI.Server" as uiUat "Container image from ACR"
         database "SQL Server" as sqlUat
     }
     frame "Production environment (live users)" as prod {
-        rectangle "UI.Server + Worker" as uiProd "Container images from ACR"
+        rectangle "UI.Server" as uiProd "Container image from ACR"
         database "SQL Server" as sqlProd
     }
+    rectangle "Database package (DbUp schema migrations)" as dbUp "Run by Octopus against each environment database"
 }
 
 frame "Local development (Aspire AppHost)" as local {
@@ -44,10 +45,13 @@ frame "Local development (Aspire AppHost)" as local {
 dev --> github : Push / pull request (HTTPS)
 github --> acr : Publishes images (OIDC + Docker push)
 acr --> azure : Octopus Deploy pushes releases (Approvals + GitOps pin)
-uiTdd --> sqlTdd : EF Core + DbUp
-uiUat --> sqlUat : EF Core + DbUp
-uiProd --> sqlProd : EF Core + DbUp
-uiLocal --> sqlLocal : EF Core + DbUp
+uiTdd --> sqlTdd : EF Core (runtime)
+uiUat --> sqlUat : EF Core (runtime)
+uiProd --> sqlProd : EF Core (runtime)
+dbUp --> sqlTdd : DbUp schema migrations
+dbUp --> sqlUat : DbUp schema migrations
+dbUp --> sqlProd : DbUp schema migrations
+uiLocal --> sqlLocal : EF Core (runtime)
 workerLocal --> sqlLocal : NServiceBus SQL transport
 
 note right of github
@@ -59,8 +63,9 @@ end note
 legend
 |= Topic |= Note |
 | Environments | tdd / uat / prod on Azure Container Apps; the deployed runtime is drawn by the platform's health dashboard |
+| Packages | NuGet packages go to GitHub Packages; database and acceptance-test packages go to the Octopus built-in feed |
 | Health probes | /_healthcheck, /_build, /_telemetry |
-| Local | Aspire AppHost orchestrates ui-server and worker against the connection-string database |
+| Local | Aspire AppHost orchestrates ui-server and worker against the connection-string database; DbUp migrations run from the Database project |
 endlegend
 FOOTER()
 @enduml

@@ -17,7 +17,7 @@ System_Boundary(system, "Work Order Management System") {
     Container(wasmUi, "Blazor WASM client", "UI.Client + UI.Shared", "Interactive browser app: dashboard, search, manage, AI assistant, admin, reports")
     Container(apiHost, "UI.Server", "ASP.NET Core / net10.0", "Hosts the WASM app, Web API controllers, gRPC WorkOrders API, /mcp MCP endpoint, /ws/notifications WebSocket, health/build/telemetry endpoints; NServiceBus endpoint 'UI.Server'; auto-reformat agent")
     Container(worker, "Worker", ".NET Worker / net10.0", "NServiceBus endpoint 'WorkOrderProcessing': AI bot saga, message handlers, outbox")
-    ContainerDb(sql, "SQL Server", "Azure SQL / LocalDB / SQLite", "Work-order data (EF Core + DbUp schema) and the nServiceBus schema (saga persistence, subscriptions)")
+    ContainerDb(sql, "SQL Server", "Azure SQL / LocalDB / SQLite", "Work-order data (EF Core; schema managed by the Database project's DbUp scripts) and the nServiceBus schema (saga persistence, subscriptions)")
 }
 
 System_Ext(openAI, "Azure OpenAI", "LLM for chat, reformat, translation")
@@ -30,13 +30,16 @@ Rel(apiHost, sql, "Reads/writes work orders", "EF Core")
 Rel(apiHost, sql, "Publishes domain events", "NServiceBus SQL transport (nServiceBus schema)")
 Rel(apiHost, openAI, "Assistant chat, intake, auto-reformat, translation", "HTTPS")
 Rel(worker, sql, "Handles messages, persists sagas, outbox", "NServiceBus SQL transport")
-Rel(worker, openAI, "Bot LLM calls with tool loops", "HTTPS")
+Rel(worker, openAI, "Bot LLM completion call", "HTTPS")
 Rel(apiHost, appInsights, "Telemetry", "OTLP")
 Rel(worker, appInsights, "Telemetry", "OTLP")
 
 note as N1
-  McpServer and LlmGateway are class libraries inside
-  UI.Server / Worker, not separate containers.
+  McpServer is dual-mode: a standalone Exe that
+  UI.Server hosts in-process via AddMcpServer.
+  LlmGateway is a class library referenced by
+  UI.Server and Worker. Neither is a separately
+  deployed container.
   ChurchBulletin.AppHost (Aspire) orchestrates ui-server
   and worker for local development.
 end note
