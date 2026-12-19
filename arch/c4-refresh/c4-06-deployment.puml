@@ -1,0 +1,66 @@
+@startuml
+!include ../templates/plantuml-theme.puml
+
+scale 2/3
+center header
+    C4 Refresh: Deployment
+endheader
+
+title Work Order Management System — Build & Deployment
+
+skinparam frameBackgroundColor #FFFFFF
+skinparam frameBorderColor #0F766E
+skinparam rectangleBackgroundColor #F7FEFD
+skinparam rectangleBorderColor #0F766E
+skinparam databaseBackgroundColor #F7FEFD
+skinparam databaseBorderColor #0F766E
+
+rectangle "Developer" as dev
+
+rectangle "GitHub" as github "Repository + GitHub Actions\nbuild.yml gates, secret-scan, render-diagrams, publish-image"
+rectangle "Azure Container Registry" as acr "Images: pr-<n>-<sha> for PR environments, release tags otherwise"
+
+frame "Azure — Container Apps (tdd / uat / prod)" as azure {
+    frame "TDD environment (continuous; every master commit)" as tdd {
+        rectangle "UI.Server + Worker" as uiTdd "Container images from ACR"
+        database "SQL Server" as sqlTdd
+    }
+    frame "UAT environment (pre-production validation)" as uat {
+        rectangle "UI.Server + Worker" as uiUat "Container images from ACR"
+        database "SQL Server" as sqlUat
+    }
+    frame "Production environment (live users)" as prod {
+        rectangle "UI.Server + Worker" as uiProd "Container images from ACR"
+        database "SQL Server" as sqlProd
+    }
+}
+
+frame "Local development (Aspire AppHost)" as local {
+    rectangle "UI.Server" as uiLocal "dotnet run -> https://localhost:7174"
+    rectangle "Worker" as workerLocal "NServiceBus endpoint"
+    database "SQL Server" as sqlLocal "LocalDB on Windows, Docker on Linux, SQLite fallback"
+}
+
+dev --> github : Push / pull request (HTTPS)
+github --> acr : Publishes images (OIDC + Docker push)
+acr --> azure : Octopus Deploy pushes releases (Approvals + GitOps pin)
+uiTdd --> sqlTdd : EF Core + DbUp
+uiUat --> sqlUat : EF Core + DbUp
+uiProd --> sqlProd : EF Core + DbUp
+uiLocal --> sqlLocal : EF Core + DbUp
+workerLocal --> sqlLocal : NServiceBus SQL transport
+
+note right of github
+  Telemetry config comes from the platform:
+  APPLICATIONINSIGHTS_CONNECTION_STRING, OTEL_* —
+  no secrets in the repository.
+end note
+
+legend
+|= Topic |= Note |
+| Environments | tdd / uat / prod on Azure Container Apps; the deployed runtime is drawn by the platform's health dashboard |
+| Health probes | /_healthcheck, /_build, /_telemetry |
+| Local | Aspire AppHost orchestrates ui-server and worker against the connection-string database |
+endlegend
+FOOTER()
+@enduml

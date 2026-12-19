@@ -1,0 +1,50 @@
+@startuml
+!include ../templates/plantuml-theme.puml
+
+scale 2/3
+center header
+    C4 Refresh: Level 3 — Worker & AI components
+endheader
+
+!includeurl https://raw.githubusercontent.com/RicardoNiepel/C4-PlantUML/release/1-0/C4_Component.puml
+
+title Worker, LlmGateway & MCP tools — Components
+
+Container_Boundary(worker, "Worker (.NET Worker)") {
+    Component(endpoint, "NServiceBus endpoint", "'WorkOrderProcessing'", "SQL transport, saga persistence, subscriptions, outbox, immediate + delayed retries")
+    Component(saga, "AiBotWorkOrder saga", "AiBotWorkerOrder/", "Autonomous fulfillment of assigned work orders (ai-bot-worker flag); AiBotStarted/Updated/CompletedWorkOrderEvent")
+    Component(handlers, "Message handlers", "Handlers/", "AiBotHandler, TracerBulletHandler, EventHandler")
+    Component(remotable, "RemotableBus", "Messaging/", "Remote command bus for the bot flow")
+}
+
+Container_Boundary(llm, "LlmGateway (class library)") {
+    Component(factory, "ChatClientFactory", "Microsoft.Extensions.AI + Azure.AI.OpenAI", "Builds chat clients per configuration; StubChatClient for tests")
+    Component(tracing, "TracingChatClient", "ChatActivity / ChatActivityTracing", "OTel tracing of LLM calls")
+    Component(chat, "Chat handlers", "ApplicationChatHandler, WorkOrderChatHandler", "Global assistant chat and per-work-order chat (ai-assistant, work-order-chat flags)")
+    Component(intake, "Intake", "WorkOrderIntakeQueryHandler, WorkOrderIntakePrompt", "Drafts a work order from free text")
+    Component(translation, "TranslationService", "ITranslationService", "Read-aloud translation via LLM (ai-translation flag)")
+}
+
+Container_Boundary(mcp, "McpServer tools (hosted in UI.Server)") {
+    Component(tools, "Tool providers", "WorkOrderTools, EmployeeTools, TeamTools, VendorTools, HistoryAuditTools, DatedWorkOrderScheduling", "Work-order CRUD/status, employee and team lookup, vendors, audit history, dated batch scheduling")
+    Component(filter, "FeatureDisabledToolFilter", "Per-user flag filtering", "Hides flag-disabled tools (HttpRequestFeatureFlagUser)")
+    Component(executor, "WorkOrderCommandExecutor", "Command mapping", "Maps tool calls to IStateCommand / queries through the bus")
+}
+
+ContainerDb(sql, "SQL Server", "nServiceBus schema + app data")
+System_Ext(openAI, "Azure OpenAI", "LLM completions")
+
+Rel(endpoint, saga, "Routes bot commands", "NServiceBus")
+Rel(saga, factory, "LLM calls with tool loops")
+Rel(handlers, factory, "LLM calls")
+Rel(factory, openAI, "Chat completions", "HTTPS")
+Rel(tools, executor, "Executes commands")
+Rel(executor, sql, "Via DataAccess handlers", "MediatR + EF Core")
+Rel(filter, tools, "Filters by flag")
+Rel(endpoint, sql, "Saga persistence, outbox")
+Rel(chat, factory, "Uses chat client")
+Rel(intake, factory, "Uses chat client")
+Rel(translation, factory, "Uses chat client")
+
+FOOTER()
+@enduml

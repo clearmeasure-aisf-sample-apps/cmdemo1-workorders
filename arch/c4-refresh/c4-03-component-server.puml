@@ -1,0 +1,49 @@
+@startuml
+!include ../templates/plantuml-theme.puml
+
+scale 2/3
+center header
+    C4 Refresh: Level 3 — UI.Server components
+endheader
+
+!includeurl https://raw.githubusercontent.com/RicardoNiepel/C4-PlantUML/release/1-0/C4_Component.puml
+
+title UI.Server — Components
+
+Person(staff, "Church staff", "Browser user")
+Person_Ext(mcpClient, "AI agent / MCP client", "API-key machine client")
+
+Container_Boundary(uiServer, "UI.Server (ASP.NET Core)") {
+    Component(pages, "Razor pages", "UI.Shared", "Dashboard /, Work Order Search, Work Order Manage, AI Assistant /ai-agent, Buildings admin, Teams & Vendors, Reports, Settings, Login, Work Order Print")
+    Component(api, "Web API", "UI.Api controllers", "Bulk import, status counts, feature flags, metrics, ping/version, /api/tools/* (due-date check, statuses)")
+    Component(grpc, "gRPC WorkOrders API", "workorders.proto", "Ping, GetWorkOrderByNumber (grpc-api flag)")
+    Component(mcp, "MCP endpoint /mcp", "McpServer library", "ToolProvider, FeatureDisabledToolFilter, McpLoopbackHttpClient (mcp-server flag)")
+    Component(realtime, "Realtime notifications", "RealtimeNotificationWebSocketMiddleware", "/ws/notifications WebSocket broadcasts (realtime-notifications flag)")
+    Component(ops, "Operational endpoints", "Middleware + health checks", "/_healthcheck, /_build, /_telemetry, /_rum (rum-beacon flag), /api/ping")
+    Component(guards, "Guards & authentication", "Middleware pipeline", "API key auth, rate limiting, request body size, Slowloris guard, idempotency, chaos fault injection, LLM request throttle")
+    Component(bus, "MediatR IBus", "UI.Shared Bus + behaviors", "FeatureFlagBehavior ([RequiresFeature]), ValidationBehavior, BusActivityTagger")
+    Component(nsbd, "NServiceBus endpoint", "'UI.Server'", "Publishes domain events via DistributedBus (SQL transport)")
+    Component(reformat, "Auto-reformat agent", "AutoReformatAgentService / WorkOrderReformatAgent", "Background AI reformatting of draft work orders (work-order-auto-reformat flag)")
+}
+
+ContainerDb(sql, "SQL Server", "EF Core DataContext, DbUp version reader")
+System_Ext(openAI, "Azure OpenAI", "LLM via LlmGateway")
+
+Rel(staff, pages, "Uses UI", "HTTPS")
+Rel(mcpClient, mcp, "Calls tools", "HTTPS + API key")
+Rel(pages, bus, "Sends queries / state commands", "MediatR")
+Rel(api, bus, "Sends queries / commands", "MediatR")
+Rel(mcp, bus, "Executes work-order commands", "MediatR (loopback)")
+Rel(grpc, bus, "Queries work orders", "MediatR")
+Rel(nsbd, sql, "Publishes events", "NServiceBus SQL transport")
+Rel(reformat, openAI, "Reformat drafts", "HTTPS via LlmGateway")
+Rel(ops, sql, "Database version health check", "DbUp journal")
+
+note right of bus
+  Every operation goes through MediatR via IBus:
+  queries and IStateCommand state commands;
+  handlers live in DataAccess.
+end note
+
+FOOTER()
+@enduml

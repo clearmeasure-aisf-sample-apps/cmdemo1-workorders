@@ -1,0 +1,35 @@
+@startuml
+!include ../templates/plantuml-theme.puml
+
+scale 2/3
+center header
+    C4 Refresh: Level 1 — System Context
+endheader
+
+!includeurl https://raw.githubusercontent.com/RicardoNiepel/C4-PlantUML/release/1-0/C4_Context.puml
+
+title Work Order Management System — System Context
+
+Person(staff, "Church staff", "Employees with a Role (CanCreateWorkOrder / CanFulfillWorkOrder). Create, assign, fulfill and complete work orders; use search, board, reports and the AI assistant.")
+Person(admin, "Administrator", "Manages Buildings & Rooms, Teams and Vendors behind the building-management, team-management and vendor-management flags.")
+Person(bot, "AI bot", "The Bot role. Works assigned work orders autonomously through the AiBotWorkerOrder saga (ai-bot-worker flag).")
+Person_Ext(mcpClient, "AI agent / MCP client", "Machine client calling the /mcp endpoint and /api/tools/* utilities with an API key (mcp-server, api-tools flags).")
+
+System(workorders, "Work Order Management System", "Work orders for church facilities and projects: intake, assignment, fulfillment, SLA, reporting and AI assistance. .NET 10, Onion Architecture, Blazor WASM + Server, MediatR, EF Core, NServiceBus.")
+
+System_Ext(openAI, "Azure OpenAI", "LLM behind the AI features: assistant chat, per-work-order chat, intake drafting, auto-reformat, translation.")
+System_Ext(appInsights, "Application Insights", "Traces, metrics and logs via OpenTelemetry / OTLP.")
+System_Ext(acr, "Azure Container Registry", "Container images consumed by the deployment environments.")
+
+Rel(staff, workorders, "Creates and fulfills work orders", "HTTPS / Blazor WASM")
+Rel(admin, workorders, "Manages buildings, rooms, teams, vendors", "HTTPS / Blazor WASM")
+Rel(bot, workorders, "Fulfills assigned work orders autonomously", "NServiceBus endpoint + LLM tools")
+Rel(mcpClient, workorders, "Calls MCP tools and utility APIs", "HTTPS + API key")
+
+Rel(workorders, openAI, "Chat completions, tool calling, translation", "HTTPS / Azure.AI.OpenAI + Microsoft.Extensions.AI")
+Rel(workorders, appInsights, "Sends traces, metrics, logs", "OpenTelemetry / OTLP")
+Rel(acr, workorders, "Provides container images", "Docker pull at deploy time")
+
+LEGEND("Flags","AI features are gated by the ai-assistant parent flag and children work-order-chat, work-order-auto-reformat, ai-bot-worker, ai-translation. Integration surfaces: mcp-server, grpc-api, realtime-notifications, api-tools, status-counts-api.")
+FOOTER()
+@enduml

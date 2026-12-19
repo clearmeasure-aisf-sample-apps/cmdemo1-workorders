@@ -1,0 +1,46 @@
+@startuml
+!include ../templates/plantuml-theme.puml
+
+scale 2/3
+center header
+    C4 Refresh: Level 2 — Containers
+endheader
+
+!includeurl https://raw.githubusercontent.com/RicardoNiepel/C4-PlantUML/release/1-0/C4_Container.puml
+
+title Work Order Management System — Containers
+
+Person(staff, "Church staff", "Create, assign and fulfill work orders")
+Person_Ext(mcpClient, "AI agent / MCP client", "API-key machine client")
+
+System_Boundary(system, "Work Order Management System") {
+    Container(wasmUi, "Blazor WASM client", "UI.Client + UI.Shared", "Interactive browser app: dashboard, search, manage, AI assistant, admin, reports")
+    Container(apiHost, "UI.Server", "ASP.NET Core / net10.0", "Hosts the WASM app, Web API controllers, gRPC WorkOrders API, /mcp MCP endpoint, /ws/notifications WebSocket, health/build/telemetry endpoints; NServiceBus endpoint 'UI.Server'; auto-reformat agent")
+    Container(worker, "Worker", ".NET Worker / net10.0", "NServiceBus endpoint 'WorkOrderProcessing': AI bot saga, message handlers, outbox")
+    ContainerDb(sql, "SQL Server", "Azure SQL / LocalDB / SQLite", "Work-order data (EF Core + DbUp schema) and the nServiceBus schema (saga persistence, subscriptions)")
+}
+
+System_Ext(openAI, "Azure OpenAI", "LLM for chat, reformat, translation")
+System_Ext(appInsights, "Application Insights", "OTLP traces, metrics, logs")
+
+Rel(staff, wasmUi, "Uses", "HTTPS")
+Rel(mcpClient, apiHost, "MCP tools + utility APIs", "HTTPS + API key")
+Rel(wasmUi, apiHost, "Pages, REST /api, gRPC, /mcp, /ws/notifications", "HTTPS / HTTP2")
+Rel(apiHost, sql, "Reads/writes work orders", "EF Core")
+Rel(apiHost, sql, "Publishes domain events", "NServiceBus SQL transport (nServiceBus schema)")
+Rel(apiHost, openAI, "Assistant chat, intake, auto-reformat, translation", "HTTPS")
+Rel(worker, sql, "Handles messages, persists sagas, outbox", "NServiceBus SQL transport")
+Rel(worker, openAI, "Bot LLM calls with tool loops", "HTTPS")
+Rel(apiHost, appInsights, "Telemetry", "OTLP")
+Rel(worker, appInsights, "Telemetry", "OTLP")
+
+note as N1
+  McpServer and LlmGateway are class libraries inside
+  UI.Server / Worker, not separate containers.
+  ChurchBulletin.AppHost (Aspire) orchestrates ui-server
+  and worker for local development.
+end note
+
+LEGEND("Transport","UI.Server and Worker both run NServiceBus endpoints against the same SQL Server; UI.Server publishes events (DistributedBus), Worker consumes and runs the AI bot saga.")
+FOOTER()
+@enduml

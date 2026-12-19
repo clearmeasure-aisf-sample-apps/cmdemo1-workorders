@@ -1,0 +1,50 @@
+@startuml
+!include ../templates/plantuml-theme.puml
+
+scale 2/3
+center header
+    C4 Refresh: Level 3 — Core & DataAccess components
+endheader
+
+!includeurl https://raw.githubusercontent.com/RicardoNiepel/C4-PlantUML/release/1-0/C4_Component.puml
+
+title Core domain & DataAccess — Components
+
+Container_Boundary(core, "Core (inner onion, no project references)") {
+    Component(model, "Domain model", "WorkOrder aggregate", "Number, Title, Description, Instructions, Building/Floor/RoomNumber, Priority, Status, Creator, Assignee, Attachments, ExternalReference, AccessNotes; Employee, Role, Team, Vendor, WorkOrderAttachment, WorkOrderStatusChange, SavedSearchView, DatedWorkOrderBatch")
+    Component(status, "WorkOrderStatus", "Value object", "DRT Draft / ASD Assigned / IPG In Progress / CMP Complete / CNL Cancelled; code, JSON key, display, sort order")
+    Component(commands, "State commands", "IStateCommand", "SaveDraft, DraftToAssigned, AssignedToInProgress, InProgressToComplete, InProgressToAssigned (shelve + reason), InProgressToWaitingOnVendor, WaitingOnVendorToInProgress, Assigned/InProgress/WaitingOnVendorToCancelled, CloneWorkOrder, CreateDatedWorkOrders, ReformatWorkOrder, Save/DeleteSearchView, Add/RemoveAttachment")
+    Component(queries, "Queries", "CQRS reads", "WorkOrderSpecification, ByNumber, Reports, SlaHealth, CountByStatus, EmployeeWorkLoad, Teams, Vendors, NotificationsPanel, StatusHistory, BuildingRoomSummary, RecentWorkOrders, SavedSearchViews, FeatureFlags, ApplicationChat")
+    Component(flags, "Feature flags", "FeatureFlagCatalog", "IFeatureFlagEvaluator: OpenFeature -> FeatureFlags config -> catalog default; [RequiresFeature] enforced by bus behavior")
+    Component(import, "CSV bulk import", "WorkOrderBulkImportCsvParser", "Logical line reader, header/column mapping, row limit guard")
+    Component(validation, "Validation", "Validators + field rules", "Command/query validators, WorkOrder field rules (title, description, room, building, floor, reason)")
+    Component(events, "Domain events", "IStateTransitionEvent", "DatedWorkOrdersCreated, WorkOrderAssignedToBot, UserLoggedIn; TracerBullet messages")
+}
+
+Container_Boundary(dataAccess, "DataAccess (references Core only)") {
+    Component(handlers, "MediatR handlers", "Handlers/", "StateCommandHandler (guarded transitions + history rows) and one handler per query")
+    Component(context, "EF Core", "DataContext", "Work-order persistence, mappings, SQLite schema upgrade")
+    Component(pub, "DistributedBus", "IDistributedBus", "Publishes domain events to NServiceBus")
+}
+
+ContainerDb(sql, "SQL Server", "App schema + nServiceBus schema")
+Container(dbup, "Database project", "DbUp console", "44 Update scripts migrate the schema")
+
+Rel(commands, model, "Guards transitions via StateCommandList")
+Rel(commands, status, "Moves between statuses", "WorkOrderStatusTransition history")
+Rel(handlers, context, "Reads/writes", "EF Core")
+Rel(handlers, pub, "Publishes events after state changes")
+Rel(pub, sql, "NServiceBus SQL transport")
+Rel(context, sql, "EF Core")
+Rel(dbup, sql, "Schema migrations")
+Rel(queries, context, "Reads via handlers")
+Rel(flags, commands, "Gates requests", "[RequiresFeature] on request records")
+
+note right of model
+  Work order lifecycle: Draft -> Assigned -> In Progress -> Complete,
+  with shelve (In Progress -> Assigned), Waiting on Vendor pause,
+  and cancellation paths. See arch-state-workorder.puml.
+end note
+
+FOOTER()
+@enduml

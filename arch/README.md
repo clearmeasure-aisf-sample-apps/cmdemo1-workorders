@@ -65,6 +65,20 @@ Each source is listed individually, even when PlantUML and Mermaid describe the 
 | [WorflowForAssignedToInProgressCommand.puml](WorflowForAssignedToInProgressCommand.puml) | Sequence | Starting an assigned work order |
 | [WorflowForInProgressToCompleteCommand.puml](WorflowForInProgressToCompleteCommand.puml) | Sequence | Completing an in-progress work order |
 
+### C4 refresh set (arch/c4-refresh/)
+
+A brand-new C4 set authored from a full repository analysis (December 2026); see
+[c4-refresh/README.md](c4-refresh/README.md) for rendering and authoring notes.
+
+| File | Diagram type | Description |
+|------|--------------|-------------|
+| [c4-refresh/c4-01-system-context.puml](c4-refresh/c4-01-system-context.puml) | C4Context | Users (staff, administrators, AI bot, MCP clients) and external systems (Azure OpenAI, Application Insights, ACR) |
+| [c4-refresh/c4-02-containers.puml](c4-refresh/c4-02-containers.puml) | C4Container | Blazor WASM client, UI.Server host, Worker endpoint, SQL Server (app data + nServiceBus schema) |
+| [c4-refresh/c4-03-component-server.puml](c4-refresh/c4-03-component-server.puml) | C4Component | UI.Server: pages, Web API, gRPC, /mcp, realtime WebSocket, guards, MediatR IBus, NServiceBus endpoint |
+| [c4-refresh/c4-04-component-core-data.puml](c4-refresh/c4-04-component-core-data.puml) | C4Component | Core domain (WorkOrder aggregate, state commands, queries, flags) and DataAccess (handlers, EF Core, DistributedBus), DbUp migrations |
+| [c4-refresh/c4-05-component-worker-ai.puml](c4-refresh/c4-05-component-worker-ai.puml) | C4Component | Worker NServiceBus endpoint, AiBotWorkOrder saga, LlmGateway, MCP tool providers |
+| [c4-refresh/c4-06-deployment.puml](c4-refresh/c4-06-deployment.puml) | Deployment | GitHub Actions → ACR → Octopus Deploy → Azure Container Apps (tdd / uat / prod); local Aspire development |
+
 ### Mermaid sources
 
 | File | Diagram type | Description |
