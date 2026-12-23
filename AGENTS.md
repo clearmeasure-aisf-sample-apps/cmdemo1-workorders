@@ -115,6 +115,15 @@ Usual first-push failures:
 
 No anthropomorphizing: no "I", "me", "you", "we", "us". Terse, direct statements ("Checking this file").
 
+## Tool calls
+
+- Batch independent tool calls into a single message; the harness executes sibling calls concurrently. Only serialize
+  calls with a real data dependency.
+- For more than three fan-out reads (greps, file reads), prefer the `codemode` tool: one JavaScript step can run the
+  calls with `Promise.allSettled` and return only the filtered results.
+- Prefer targeted test runs (`--filter`) while iterating; reserve full `PrivateBuild.ps1` / `AcceptanceTests.ps1`
+  passes for milestones. Never pass `-warnaserror` to `dotnet build`.
+
 ## On-demand docs (read when ...)
 
 | Doc | Read when |
