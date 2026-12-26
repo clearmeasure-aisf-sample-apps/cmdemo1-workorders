@@ -96,5 +96,6 @@
     <PackageVersion Include="Toolbelt.Blazor.SpeechRecognition" Version="1.0.0" />
     <PackageVersion Include="Toolbelt.Blazor.SpeechSynthesis" Version="11.0.0" />
     <PackageVersion Include="TngTech.ArchUnitNET" Version="0.13.5" />
+    <PackageVersion Include="YamlDotNet" Version="18.1.2" />
   </ItemGroup>
 </Project>
