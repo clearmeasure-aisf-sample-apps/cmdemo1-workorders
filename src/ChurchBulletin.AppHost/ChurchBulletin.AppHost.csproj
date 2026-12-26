@@ -15,6 +15,7 @@
   <ItemGroup>
     <ProjectReference Include="..\UI\Server\UI.Server.csproj" />
     <ProjectReference Include="..\Worker\Worker.csproj" />
+      <PackageReference Include="YamlDotNet" />
   </ItemGroup>
 
   <ItemGroup>
