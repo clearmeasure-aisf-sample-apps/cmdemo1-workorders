@@ -1096,7 +1096,7 @@ jobs:
       github.ref == 'refs/heads/master' &&
       (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
       needs.build-result.result == 'success' && needs.changes.outputs.code == 'true'
-    uses: clearmeasure-aisf-sample-apps/cmdemo1-system/.github/workflows/std-release.yml@std-v1.5
+    uses: clearmeasure-aisf-sample-apps/cmdemo1-system/.github/workflows/std-release.yml@std-v1.4
     with:
       std-ref: std-v1.5
       version: ${{ needs.ci.outputs.version }}
