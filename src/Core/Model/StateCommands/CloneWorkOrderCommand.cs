@@ -27,7 +27,8 @@ public record CloneWorkOrderCommand(Guid SourceWorkOrderId, Guid CreatorId)
             Assignee = null,
             AssignedDate = null,
             CompletedDate = null,
-            WaitingOnVendorSince = null
+            WaitingOnVendorSince = null,
+            VendorId = null
         };
 }
 

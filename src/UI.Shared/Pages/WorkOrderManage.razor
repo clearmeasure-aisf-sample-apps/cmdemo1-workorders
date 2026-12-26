@@ -146,6 +146,17 @@
                         <InputTextArea data-testid="@Elements.RoomNumber" id="RoomNumber" @bind-Value="Model.RoomNumber" class="form-control input-textarea input-room" maxlength="@WorkOrder.RoomNumberEntryMaxLength" disabled="@Model.IsReadOnly"/>
                     </div>
                 </div>
+
+                @if (_flags.WaitingOnVendor)
+                {
+                    <VendorSelectField Vendors="_activeVendors" @bind-Value="Model.VendorId" IsReadOnly="Model.IsReadOnly"
+                                       VendorName="@(_workOrder?.Vendor?.Name ?? "None")"
+                                       TestId="@nameof(Elements.Vendor)" DisplayTestId="@nameof(Elements.VendorDisplay)" />
+                    @if (!Model.IsReadOnly)
+                    {
+                        <ValidationMessage For="@(() => Model.VendorId)" data-testid="@Elements.VendorValidation" />
+                    }
+                }
             </div>
 
             <div class="readonly-info">
@@ -241,6 +252,9 @@
         DueDateDisplay,
         ReadOnlyMessage,
         CommandButton,
+        Vendor,
+        VendorValidation,
+        VendorDisplay,
         WorkOrderNumber,
         Status,
         AttachmentsSection,

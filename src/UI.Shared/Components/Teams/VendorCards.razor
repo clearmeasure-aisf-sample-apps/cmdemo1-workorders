@@ -23,6 +23,12 @@ else
                     {
                         <p class="vendor-trade" data-testid="@($"{TeamsAndVendors.Elements.VendorTrade}{vendor.Id}")">@vendor.Trade</p>
                     }
+                    @if (ShowPendingCounts)
+                    {
+                        <p class="vendor-waiting-count" data-testid="@($"{TeamsAndVendors.Elements.VendorWaitingCount}{vendor.Id}")">
+                            @WaitingText(PendingCounts.GetValueOrDefault(vendor.Id))
+                        </p>
+                    }
                     @if (!string.IsNullOrWhiteSpace(vendor.ContactName))
                     {
                         <p class="vendor-contact" data-testid="@($"{TeamsAndVendors.Elements.VendorContactName}{vendor.Id}")">@vendor.ContactName</p>
@@ -50,6 +56,19 @@ else
 @code {
 
     [Parameter, EditorRequired] public IReadOnlyList<Vendor> Vendors { get; set; } = [];
+
+    /// <summary>How many work orders wait on each vendor; vendors with none count zero.</summary>
+    [Parameter] public IReadOnlyDictionary<Guid, int> PendingCounts { get; set; } = new Dictionary<Guid, int>();
+
+    /// <summary>Whether the waiting-on-vendor counts are shown at all.</summary>
+    [Parameter] public bool ShowPendingCounts { get; set; }
+
+    private static string WaitingText(int count) => count switch
+    {
+        0 => "No work orders waiting",
+        1 => "1 work order waiting",
+        _ => $"{count} work orders waiting"
+    };
 
     private static string ToTelHref(string phoneNumber)
     {

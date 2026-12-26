@@ -248,6 +248,11 @@ public class ClientDateFormatterTests
                 return Task.FromResult((TResponse)(object)Array.Empty<WorkOrderStatusChange>());
             }
 
+            if (request is ActiveVendorsQuery)
+            {
+                return Task.FromResult((TResponse)(object)Array.Empty<Vendor>());
+            }
+
             throw new NotImplementedException($"Unhandled request type: {request.GetType().Name}");
         }
     }
