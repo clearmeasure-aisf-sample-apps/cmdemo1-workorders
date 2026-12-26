@@ -1,13 +1,13 @@
-# Permitted repo-root names for this teaching repo.
-# The build fails when the root contains any other name.
-# Shrink this list when an entry is removed so that name cannot come back.
-# Generated build output (build/, private-build.json, build-facts.json,
-# build_version.txt, crap-metrics/, ChurchBulletin.db*) is ignored by the script and is not listed.
+
 #
-# owner decision pending — allowlisted, not deleted, until an owner decides:
 #   .bob  .claude  .cursor  .cursorrules  .squad
 #   AGENTS.md  CLAUDE.md  codebase-audit-report  plan.md
-
+# Generated build output (build/, private-build.json, build-facts.json,
+# Permitted repo-root names for this teaching repo.
+# Shrink this list when an entry is removed so that name cannot come back.
+# The build fails when the root contains any other name.
+# build_version.txt, crap-metrics/, ChurchBulletin.db*) is ignored by the script and is not listed.
+# owner decision pending — allowlisted, not deleted, until an owner decides:
 .bob # owner decision pending
 .claude # owner decision pending
 .config # local dotnet tool restore for mutation runs
@@ -17,6 +17,7 @@
 .github
 .gitignore
 .gitleaks.toml
+.pre-commit-config.yaml
 .squad # owner decision pending
 .vscode
 AGENTS.md # owner decision pending
