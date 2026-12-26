@@ -134,6 +134,11 @@
       "project": "src/Worker/Worker.csproj",
       "package": "ClearMeasureLabs.HostedEndpoint.SqlServerTransport",
       "reason": "SQL transport assembly is loaded by the NServiceBus worker host, not by a Worker call site."
+    },
+    {
+      "project": "src/ChurchBulletin.AppHost/ChurchBulletin.AppHost.csproj",
+      "package": "YamlDotNet",
+      "reason": "Security pin for transitive Aspire.Hosting dependency (GHSA-r5w3-c3gf-w53h / NU1903)."
     }
   ]
 }

@@ -11,3 +11,4 @@ System.Security.Cryptography.Pkcs | Security pin, not a new capability: Microsof
 FsCheck | Transitive dependency of FsCheck.NUnit for the property-based tests of the WorkOrder state machine (src/UnitTests/Core/Model/PropertyBased), requested by the owner for the verification-techniques examples
 FsCheck.NUnit | Property-based tests for the WorkOrder state machine (src/UnitTests/Core/Model/PropertyBased), requested by the owner for the verification-techniques examples
 BenchmarkDotNet | Benchmark tests for hot paths (src/Benchmarks), requested by the owner for the verification-techniques examples
+YamlDotNet | Security pin, not a new capability: Aspire.AppHost.Sdk 13.6.5 brings YamlDotNet 18.1.0 (NU1903 high); pinned to 18.1.2
