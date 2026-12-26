@@ -1,0 +1,14 @@
+@implements IDisposable
+@implements Palermo.BlazorMvc.IListener<WorkOrderChangedEvent>
+@using ClearMeasure.Bootcamp.UI.Shared.Pages
+@inherits AppComponentBase
+
+@if (Count > 0)
+{
+    <a data-testid="@nameof(Elements.UnassignedBadge)" class="nav-link" href="@FilteredHref"
+       title="@($"Unassigned work orders ({Count})")">
+        <i class="bi bi-inbox-fill nav-icon" aria-hidden="true"></i>
+        <span class="nav-text">Unassigned</span>
+        <span class="nav-badge">@Count<span class="visually-hidden"> unassigned work orders</span></span>
+    </a>
+}
