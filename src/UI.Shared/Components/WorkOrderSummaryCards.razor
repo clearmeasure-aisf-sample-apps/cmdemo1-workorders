@@ -1,6 +1,9 @@
 @inherits ComponentBase
 @using System.Globalization
+@using ClearMeasure.Bootcamp.Core.FeatureFlags
 @using ClearMeasure.Bootcamp.Core.Queries
+@using ClearMeasure.Bootcamp.UI.Shared.Services
+@inject IFeatureFlags FeatureFlags
 
 <section class="summary-cards" aria-label="Work order summary">
     <KpiCard TestId="@nameof(Elements.SummaryCardOpen)" Label="Open work orders" Count="Summary?.OpenCount"
@@ -19,6 +22,12 @@
              Note="Includes today" Tone="summary-card--teal"
              Icon="bi-calendar-week" NoteTone="note--warning" Href="@HrefFor(SummaryCard.DueThisWeek)"
              OnSelected="() => OnCardSelected.InvokeAsync(SummaryCard.DueThisWeek)"/>
+    <FeatureGate Enabled="_waitingOnVendorEnabled">
+        <KpiCard TestId="@nameof(Elements.SummaryCardWaitingOnVendor)" Label="Waiting on vendor" Count="Summary?.WaitingOnVendorCount"
+                 Note="Vendor requested" Tone="summary-card--indigo"
+                 Icon="bi-truck" NoteTone="note--warning" Href="@HrefFor(SummaryCard.WaitingOnVendor)"
+                 OnSelected="() => OnCardSelected.InvokeAsync(SummaryCard.WaitingOnVendor)"/>
+    </FeatureGate>
     <KpiCard TestId="@nameof(Elements.SummaryCardCompleted)" Label="Completed (30 days)" Count="Summary?.CompletedLast30Days"
              Note="@AverageNote" Tone="summary-card--success"
              Icon="bi-check2-circle" NoteTone="note--muted" Href="@HrefFor(SummaryCard.Completed)"
@@ -41,8 +50,14 @@
         SummaryCardAssignedToMe,
         SummaryCardOverdue,
         SummaryCardDueThisWeek,
+        SummaryCardWaitingOnVendor,
         SummaryCardCompleted
     }
+
+    private bool _waitingOnVendorEnabled;
+
+    protected override async Task OnInitializedAsync() =>
+        _waitingOnVendorEnabled = await FeatureFlags.IsEnabledAsync(FeatureFlagNames.WaitingOnVendor);
 
     private string AverageNote => Summary?.AverageDaysToClose is { } days
         ? $"Avg. {days.ToString("0.0", CultureInfo.InvariantCulture)} days to close"

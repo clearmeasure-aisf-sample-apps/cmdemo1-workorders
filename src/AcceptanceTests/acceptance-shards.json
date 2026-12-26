@@ -269,7 +269,7 @@
     {
       "name": "ClearMeasure.Bootcamp.AcceptanceTests.App.DashboardTests",
       "shard": 4,
-      "tests": 10,
+      "tests": 11,
       "x64Seconds": 143.3,
       "armSeconds": 128.8,
       "longestX64Seconds": 16.7,

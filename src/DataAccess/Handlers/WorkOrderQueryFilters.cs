@@ -46,6 +46,13 @@ internal static class WorkOrderQueryFilters
     public static IQueryable<WorkOrder> DueThisWeek(IQueryable<WorkOrder> query, DateOnly today) =>
         query.Where(WorkOrderSpecifications.DueThisWeek(today));
 
+    /// <summary>In Progress work orders currently waiting on a vendor.</summary>
+    public static IQueryable<WorkOrder> WaitingOnVendor(IQueryable<WorkOrder> query)
+    {
+        var inProgress = WorkOrderStatus.InProgress;
+        return query.Where(wo => wo.Status == inProgress && wo.WaitingOnVendorSince != null);
+    }
+
     /// <summary>Completed work orders whose completion is within the last <paramref name="days"/> days.</summary>
     public static IQueryable<WorkOrder> CompletedWithin(IQueryable<WorkOrder> query, int days, TimeProvider time) =>
         query.Where(WorkOrderSpecifications.CompletedWithin(days, time));
@@ -118,13 +125,8 @@ internal static class WorkOrderQueryFilters
     private static IQueryable<WorkOrder> ApplyOpen(IQueryable<WorkOrder> query, bool openOnly) =>
         openOnly ? OpenOnly(query) : query;
 
-    private static IQueryable<WorkOrder> ApplyWaitingOnVendor(IQueryable<WorkOrder> query, bool waitingOnVendorOnly)
-    {
-        var inProgress = WorkOrderStatus.InProgress;
-        return waitingOnVendorOnly
-            ? query.Where(wo => wo.Status == inProgress && wo.WaitingOnVendorSince != null)
-            : query;
-    }
+    private static IQueryable<WorkOrder> ApplyWaitingOnVendor(IQueryable<WorkOrder> query, bool waitingOnVendorOnly) =>
+        waitingOnVendorOnly ? WaitingOnVendor(query) : query;
 
     private static IQueryable<WorkOrder> ApplyCompletedWithin(IQueryable<WorkOrder> query, int? days, TimeProvider time) =>
         days == null ? query : CompletedWithin(query, days.Value, time);

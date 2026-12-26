@@ -197,6 +197,7 @@ public class SignedInUserCharacterizationTests
         ctx.Services.AddSingleton<IUiBus>(new StubUiBus());
         ctx.Services.AddSingleton<IBus>(new StubBus());
         ctx.Services.AddSingleton<IUserSession>(new StubUserSession(user));
+        ctx.Services.AddSingleton<IFeatureFlags>(new StubFeatureFlags());
         var auth = ctx.AddAuthorization();
         if (user != null)
         {

@@ -11,6 +11,7 @@ public enum SummaryCard
     AssignedToMe,
     Overdue,
     DueThisWeek,
+    WaitingOnVendor,
     Completed
 }
 
@@ -162,6 +163,7 @@ public sealed record WorkOrderSearchUrlState
         SummaryCard.AssignedToMe => new WorkOrderSearchUrlState { AssignedToMe = true, OpenOnly = true },
         SummaryCard.Overdue => new WorkOrderSearchUrlState { OverdueOnly = true },
         SummaryCard.DueThisWeek => new WorkOrderSearchUrlState { DueThisWeekOnly = true },
+        SummaryCard.WaitingOnVendor => new WorkOrderSearchUrlState { WaitingOnVendorOnly = true },
         SummaryCard.Completed => new WorkOrderSearchUrlState
         {
             Status = WorkOrderStatus.Complete.Key,
