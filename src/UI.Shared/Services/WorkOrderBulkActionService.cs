@@ -2,6 +2,7 @@ using ClearMeasure.Bootcamp.Core;
 using ClearMeasure.Bootcamp.Core.Model;
 using ClearMeasure.Bootcamp.Core.Model.StateCommands;
 using ClearMeasure.Bootcamp.Core.Queries;
+using ClearMeasure.Bootcamp.Core.Services;
 using ClearMeasure.Bootcamp.Core.Services.Impl;
 using ClearMeasure.Bootcamp.UI.Shared.Models;
 using ClearMeasure.Bootcamp.UI.Shared.Pages;
@@ -60,12 +61,21 @@ public class WorkOrderBulkActionService(IBus bus, IUiBus uiBus)
     public Task<BulkActionOutcome> ChangeStatusAsync(IEnumerable<string> numbers, string verb, Employee currentUser) =>
         ApplyAsync(numbers, new BulkStateChange(verb, currentUser, _ => { }));
 
-    private async Task<BulkActionOutcome> ApplyAsync(IEnumerable<string> numbers, BulkStateChange change)
-    {
-        var requested = numbers.ToArray();
-        var byNumber = await LoadByNumberAsync(requested);
-        return await ApplyLoadedAsync(requested, byNumber, change);
-    }
+    /// <summary>
+    /// Sets <see cref="WorkOrder.Priority"/> on each work order through <see cref="SetPriorityCommand"/>.
+    /// Numbers that no longer resolve and orders in a terminal status (Complete, Cancelled) are
+    /// skipped and counted, never errors — the same validation style as the status verbs.
+    /// </summary>
+    public Task<BulkActionOutcome> SetPriorityAsync(
+        IEnumerable<string> numbers, WorkOrderPriority priority, Employee currentUser) =>
+        ApplyAsync(numbers, order =>
+        {
+            var command = new SetPriorityCommand(order, currentUser, priority);
+            return command.IsValid() ? command : null;
+        });
+
+    private Task<BulkActionOutcome> ApplyAsync(IEnumerable<string> numbers, BulkStateChange change) =>
+        ApplyAsync(numbers, change.CommandFor);
 
     private async Task<Dictionary<string, WorkOrder>> LoadByNumberAsync(string[] requested)
     {
@@ -80,30 +90,27 @@ public class WorkOrderBulkActionService(IBus bus, IUiBus uiBus)
             .ToDictionary(order => order.Number!, StringComparer.Ordinal);
     }
 
-    private async Task<BulkActionOutcome> ApplyLoadedAsync(string[] requested, Dictionary<string, WorkOrder> byNumber,
-        BulkStateChange change)
+    private async Task<BulkActionOutcome> ApplyAsync(
+        IEnumerable<string> numbers, Func<WorkOrder, IStateCommand?> commandFor)
     {
+        var requested = numbers.ToArray();
+        var byNumber = await LoadByNumberAsync(requested);
         var updated = 0;
         var skipped = 0;
         foreach (var number in requested)
         {
-            if (!TryGetOrder(byNumber, number, out var order))
+            if (!TryGetOrder(byNumber, number, out var order) || commandFor(order) is not { } command)
             {
                 skipped++;
                 continue;
             }
 
             // The read is one query. Each state command is still its own send.
-#pragma warning disable CM0001
-            var applied = await ApplyOneAsync(order, change);
+#pragma warning disable CM0001 // one send per work order: every command stays its own bus record
+            var result = await bus.Send(command);
 #pragma warning restore CM0001
-            if (applied)
-            {
-                updated++;
-                continue;
-            }
-
-            skipped++;
+            uiBus.Notify(new WorkOrderChangedEvent(result));
+            updated++;
         }
 
         return new BulkActionOutcome(updated, skipped);
@@ -120,16 +127,4 @@ public class WorkOrderBulkActionService(IBus bus, IUiBus uiBus)
         return byNumber.TryGetValue(number, out order!);
     }
 
-    private async Task<bool> ApplyOneAsync(WorkOrder order, BulkStateChange change)
-    {
-        var command = change.CommandFor(order);
-        if (command == null)
-        {
-            return false;
-        }
-
-        var result = await bus.Send(command);
-        uiBus.Notify(new WorkOrderChangedEvent(result));
-        return true;
-    }
 }

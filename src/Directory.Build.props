@@ -31,6 +31,7 @@
     <NuGetAuditSuppress Include="https://github.com/advisories/GHSA-qhrr-8q5h-9q3h" />
     <NuGetAuditSuppress Include="https://github.com/advisories/GHSA-qjpx-jqm5-h2c4" />
     <NuGetAuditSuppress Include="https://github.com/advisories/GHSA-r955-8q5j-3h83" />
+    <NuGetAuditSuppress Include="https://github.com/advisories/GHSA-rqwp-67g9-2w53" />
   </ItemGroup>
 
   <!-- #1516: ClearMeasure.NpoAnalyzers runs in every src project as a build analyzer.

@@ -133,9 +133,11 @@
                         <WorkOrderBulkActionBar SelectedCount="_selection.Count"
                                                 UserOptions="UserOptions"
                                                 StatusOptions="BulkStatusOptions"
+                                                PriorityOptions="BulkPriorityOptions"
                                                 ShowExport="_flags.CsvExport"
                                                 OnAssign="HandleBulkAssign"
                                                 OnChangeStatus="HandleBulkChangeStatus"
+                                                OnSetPriority="HandleBulkSetPriority"
                                                 OnExportSelected="ExportSelectedAsync"
                                                 OnClearSelection="HandleClearSelection"/>
                     }
@@ -218,4 +220,13 @@
 
     public List<SelectListItem> UserOptions { get; set; } = new();
     public List<SelectListItem> StatusOptions { get; set; } = new();
+
+    /// <summary>Priority options for the bulk action bar: every <see cref="WorkOrderPriority"/> value.</summary>
+    private static readonly IReadOnlyList<string> BulkPriorityOptions = [.. Enum.GetNames<WorkOrderPriority>()];
+
+    private async Task HandleBulkSetPriority(WorkOrderPriority priority)
+    {
+        var outcome = await BulkActions.SetPriorityAsync(_selection.Numbers.ToArray(), priority, _currentUser!);
+        await AfterBulkActionAsync(outcome);
+    }
 }
